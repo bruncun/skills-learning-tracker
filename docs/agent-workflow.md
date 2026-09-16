@@ -1,0 +1,184 @@
+# Agent Engineering Workflow
+
+This document defines how people, Codex, GitHub, Vercel, and Storybook work on this project. It uses bounded, black-box feature work so an agent can implement and prove one unit of behavior before application integration.
+
+## Core Rule
+
+One implementation task uses one branch, one Codex task, one pull request, and one Vercel Preview deployment.
+
+GitHub is the source of truth for task status, review, and workflow measurements.
+
+## Task Lifecycle
+
+1. Create a GitHub issue with its task context package.
+2. Start one Codex task from the issue in a local Git worktree by default.
+3. Implement only the scoped work. Let the pre-commit hook run its configured checks. Do not bypass the hook.
+4. Before the pull request is ready for review, run every required check that exists.
+5. Open a pull request that closes the issue. GitHub Actions and Vercel provide automated check results and the preview link.
+6. A person reviews the pull request. For UI work, the reviewer checks the Vercel Preview before approval.
+7. Merge with squash merge after the required checks and human approval pass.
+8. Add the issue-close record, then close the issue.
+
+## Task Context Package
+
+Every implementation issue must state:
+
+- Problem
+- Scope and exclusions
+- Acceptance criteria
+- Sensitivity: standard or sensitive
+- Named feature boundary
+- Input and output contract
+- Fixture scenarios or Storybook states
+- Test plan
+
+The task context package is the working context for the agent. It must be sufficient to implement and verify the task without loading unrelated feature code or starting the full application.
+
+## Feature-Boundary Workflow
+
+Each feature is a black box with independently testable rules and a clear contract.
+
+- Keep domain rules pure and test them without UI, network, database, or authentication setup.
+- Give UI code a feature contract. UI code must not call transport or database code directly.
+- Use fixture-backed fakes of feature contracts in Storybook and focused tests.
+- Connect production adapters only in the application composition layer.
+- Keep transport mechanics small and shared only when they are technical concerns, such as authenticated requests or retries.
+- Do not create a shared business API module only because two features use one route. Share a business contract only when its meaning, permissions, errors, and owner are the same.
+
+When a task changes the application shell or crosses feature boundaries, name one integration owner in the issue. Split independent work into separate issues when possible.
+
+## Agent Boundaries
+
+- Use local Codex worktrees for normal implementation tasks.
+- Use cloud Codex tasks only for small, independent tasks that do not need local services or direct product review.
+- An agent must not merge a pull request, deploy to production, change secrets, or access production data.
+- Every pull request needs human review before merge.
+
+### Sensitive Tasks
+
+Mark a task as **sensitive** when it changes authentication, database migrations, permissions, billing, deployment configuration, secrets, or production data.
+
+A sensitive task needs a human-approved plan before implementation and normal human pull-request approval before merge.
+
+## Checks
+
+The pre-commit hook is the commit-time gate. It runs fast checks for the changed files. Fix a hook failure before committing.
+
+Before a pull request is ready for review, run all required checks that exist.
+
+After the application stack is selected, GitHub Actions must run these required checks:
+
+- Format or lint
+- Type check
+- Unit and integration tests
+- Production build
+- Storybook tests
+- Storybook accessibility checks
+
+Do not add a generic CI workflow before the application framework and package scripts exist.
+
+## Vercel Preview Review
+
+Connect this GitHub repository to one Vercel project. Vercel must create a Preview deployment for each pull request. Only `main` deploys to production.
+
+For a UI pull request, the human reviewer must check the Preview deployment for:
+
+- The target route
+- The core user flow
+- Desktop layout
+- Mobile layout
+
+GitHub status checks and the Vercel integration show automated evidence. Do not copy those results or Preview URLs into the pull-request description.
+
+## Storybook Contract
+
+Install Storybook after the application stack is selected.
+
+- Every visible product change needs a focused Storybook development surface unless it affects only global tokens, infrastructure, or full-flow integration.
+- A development surface can describe a primitive, reusable component, feature module, or page state.
+- Stories use feature fixtures for their important states.
+- Components and feature views with behavior need interaction tests.
+- Stories must pass Storybook accessibility checks.
+- Use Storybook for isolated component, feature, and page states.
+- Use Vercel Previews for full application flows.
+
+## Pull-Request and Main Rules
+
+This project has one human owner. Agents can act through the owner's GitHub account, so GitHub cannot distinguish an agent action from an owner action. A required approval count would not prove an independent review.
+
+Every agent-created implementation change must use its task branch and pull request. The owner reviews the pull request, required checks, and Preview when applicable, completes the review checklist, and performs the squash merge in GitHub. Only the owner may merge.
+
+Do not require an approval count while the owner is the only human collaborator. Reassess this rule when a second human reviewer joins the repository.
+
+### GitHub Free Private Repository Limitation
+
+GitHub Free does not enforce branch protection rules or rulesets for a private repository. Therefore, the task-branch and pull-request-only rule is a documented working rule for the current repository. A local pre-commit hook can reduce accidental direct commits, but it cannot enforce the rule on GitHub.
+
+If the repository becomes public or its GitHub plan changes, protect `main` with pull requests, required checks, squash merge, no force pushes, and no bypass for administrators. Keep the owner review procedure above; do not add a required-approval count unless an independent human reviewer exists.
+
+## Issue Template
+
+Use this format for every implementation issue:
+
+```md
+## Problem
+
+## Scope
+
+## Exclusions
+
+## Acceptance criteria
+- [ ]
+
+## Sensitivity
+Standard / Sensitive
+
+## Feature boundary
+
+## Input and output contract
+
+## Fixture scenarios or Storybook states
+- [ ]
+
+## Test plan
+
+## Integration owner
+<!-- Required only when the task changes the app shell or crosses feature boundaries. -->
+
+## Workflow record
+- Task started:
+- First PR opened:
+- Merged:
+- Rework count:
+- Escaped defect: None / link
+```
+
+## Shared-Contract Decision Record
+
+Create this short record when a shared feature contract is created or changed:
+
+```md
+## Decision
+
+## Context
+
+## Contract owner and consumers
+
+## Alternatives considered
+
+## Consequences
+```
+
+Store only active decisions that affect more than one feature. Do not create records for local implementation details.
+
+Complete the workflow record when the issue closes. Review the available records after every five merged pull requests.
+
+## Workflow Review Checkpoint
+
+The repository workflow at `.github/workflows/workflow-review.yml` runs after a pull request merges to `main`. After every fifth merged pull request, it creates one workflow-review issue.
+
+GitHub Actions must allow the repository `GITHUB_TOKEN` to write issues for this workflow.
+
+The review owner must inspect the five workflow records, decide whether to change the workflow, record any decision, and close the workflow-review issue. This workflow is a governance check. It is not an application CI check.
+
+Track new automation, CI, Storybook, or agent capabilities in their own GitHub issues. Remove or replace a workflow rule when it no longer applies.

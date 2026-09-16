@@ -1,0 +1,39 @@
+name: Agent workflow review
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  create-review-issue:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a workflow-review issue after every fifth merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          merged_count="$(gh pr list --repo "$REPOSITORY" --base main --state merged --limit 1000 --json number --jq 'length')"
+
+          if (( merged_count == 0 || merged_count % 5 != 0 )); then
+            exit 0
+          fi
+
+          title="Agent workflow review after ${merged_count} merged PRs"
+          existing_count="$(gh issue list --repo "$REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq 'length')"
+
+          if (( existing_count > 0 )); then
+            exit 0
+          fi
+
+          gh issue create --repo "$REPOSITORY" \
+            --title "$title" \
+            --body "Review the workflow records from the previous five merged pull requests. Record changes to the workflow or explain why no change is needed, then close this issue."
