@@ -1,0 +1,39 @@
+---
+name: start-next-ready-issue
+description: Claim and complete the oldest eligible ready implementation issue in one isolated local worktree. Use for one sequential issue at a time.
+---
+
+# Start next ready issue
+
+Complete at most one issue per invocation. Use the current repository and its existing GitHub CLI authentication. This workflow uses the GitHub CLI authenticated account (`gh auth status`); it does not use a personal access token, repository secret, webhook, or GitHub Action.
+
+## Select an eligible issue
+
+1. Confirm GitHub access before local changes. If access is unavailable, report the reason and stop; do not create a worktree or branch.
+2. List open issues with `agent:ready`, ordered oldest first.
+3. Read candidates in that order. Select the first implementation issue. Ignore workflow-review and other non-implementation issues; do not change their labels.
+
+If no eligible issue exists, report that result and stop.
+
+## Claim before implementation
+
+Before creating local files, re-read the selected issue and validate its task-context package: Problem, Scope, Exclusions, Acceptance criteria, Sensitivity, Feature boundary, Input and output contract, Fixture scenarios or Storybook states, and Test plan. Require an integration owner when the issue changes the application shell or crosses feature boundaries.
+
+If context is incomplete, the issue needs owner input, sensitive work has no recorded human approval, or labels conflict, remove `agent:ready`, add `agent:blocked`, and comment with the reason. Then report the issue number and stop without implementation.
+
+For a valid issue, atomically as GitHub permits:
+
+1. Remove `agent:ready` and add `agent:running`.
+2. Comment that the issue is claimed, including the planned branch name.
+3. Report the issue number.
+
+If any claim action conflicts or fails, add `agent:blocked` when permitted, report the reason, and stop. If GitHub access is absent, report that the label could not be set. Never select a second issue as a fallback.
+
+## Isolated delivery
+
+Create one local worktree and one task branch for the claimed issue. Name the branch with the repository convention, `codex/issue-<number>-<short-slug>`. Implement only the issue scope in that worktree.
+
+Run the repository-required checks, including Oxfmt, Oxlint with warnings denied, and TypeScript native `tsc` when the selected stack provides them. Preserve unrelated changes and do not bypass hooks. Push the task branch and open one pull request that closes the issue. Use the repository pull-request template and state the verification evidence.
+
+Stop after the pull request is open. Do not merge, deploy, alter secrets, access production data, dispatch more work, or work on another issue. If implementation cannot proceed because of a conflict, missing access, failing required owner action, or other blocker, add `agent:blocked`, comment with the reason, report it, and stop.
+
