@@ -11,13 +11,13 @@ Closes #
 - [ ] I reviewed the changed behavior against the linked issue.
 - [ ] I recorded known limits or created follow-up issues below.
 
-### UI review
+## Review surface
 
-<!-- Complete this section for UI-affecting changes. -->
+<!-- Identify the applicable evidence. Do not paste Chromatic or Vercel URLs; GitHub checks provide those links. -->
 
-- [ ] Not applicable, or I checked the target route in the Vercel Preview.
-- [ ] Not applicable, or I checked the core user flow in the Vercel Preview.
-- [ ] Not applicable, or I checked desktop and mobile layouts in the Vercel Preview.
+- Chromatic Storybook stories:
+- Contract, integration, or migration evidence:
+- Vercel Preview route or flow:
 
 ## Accessibility notes
 
