@@ -4,7 +4,7 @@ This document defines how people, Codex, GitHub, Vercel, and Storybook work on t
 
 ## Core Rule
 
-One implementation task uses one branch, one Codex task, one pull request, and one Vercel Preview deployment.
+One implementation task uses one branch, one Codex task, one pull request, and the review surfaces required by its change.
 
 GitHub is the source of truth for task status, review, and workflow measurements.
 
@@ -14,8 +14,8 @@ GitHub is the source of truth for task status, review, and workflow measurements
 2. Start one Codex task from the issue in a local Git worktree by default.
 3. Implement only the scoped work. Let the pre-commit hook run its configured checks. Do not bypass the hook.
 4. Before the pull request is ready for review, run every required check that exists.
-5. Open a pull request that closes the issue. GitHub Actions and Vercel provide automated check results and the preview link.
-6. A person reviews the pull request. For UI work, the reviewer checks the Vercel Preview before approval.
+5. Open a pull request that closes the issue. GitHub Actions and the applicable review services provide automated evidence and review links.
+6. A person reviews the pull request using the review surfaces named in the pull-request description.
 7. Merge with squash merge after the required checks and human approval pass.
 8. Add the issue-close record, then close the issue.
 
@@ -77,11 +77,24 @@ After the application stack is selected, GitHub Actions must run these required 
 
 Do not add a generic CI workflow before the application framework and package scripts exist.
 
+## Review Surfaces
+
+- Hosted Chromatic Storybook is the primary human review surface for isolated UI components, feature views, and page states.
+- Vercel Preview is required only for route, application-composition, server-integration, or complete-flow changes.
+- Domain, state, transport, and migration work use focused contract, integration, or migration evidence instead of an application preview.
+- Story fixtures must never contain production, personal, or secret data.
+
+GitHub checks provide Chromatic and Vercel links. Do not copy those URLs into pull-request descriptions.
+
+### Chromatic Bootstrap Exception
+
+The pull request that first adds Chromatic cannot receive a normal UI Review: its base branch has no Chromatic build to compare. The owner reviews its published Storybook and UI Test result directly, then merges it. Chromatic must build `main` after that merge before later UI pull requests use UI Review.
+
 ## Vercel Preview Review
 
 Connect this GitHub repository to one Vercel project. Vercel must create a Preview deployment for each pull request. Only `main` deploys to production.
 
-For a UI pull request, the human reviewer must check the Preview deployment for:
+For a pull request that changes a route, application composition, server integration, or a complete flow, the human reviewer must check the Preview deployment for:
 
 - The target route
 - The core user flow
@@ -99,8 +112,9 @@ Install Storybook after the application stack is selected.
 - Stories use feature fixtures for their important states.
 - Components and feature views with behavior need interaction tests.
 - Stories must pass Storybook accessibility checks.
-- Use Storybook for isolated component, feature, and page states.
-- Use Vercel Previews for full application flows.
+- Use Chromatic-hosted Storybook for isolated component, feature, and page-state review.
+- Use Vercel Previews for routes, application composition, server integration, and full application flows.
+- The owner reviews Chromatic results before merging UI work. GitHub Free private repositories cannot enforce this as a merge requirement.
 
 ## Pull-Request and Main Rules
 

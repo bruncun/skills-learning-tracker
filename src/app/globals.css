@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-bg-primary: var(--color-bg-primary);
+  --color-text-primary: var(--color-text-primary);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+  }
+
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+  }
+}
