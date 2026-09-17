@@ -86,6 +86,10 @@ Do not add a generic CI workflow before the application framework and package sc
 
 GitHub checks provide Chromatic and Vercel links. Do not copy those URLs into pull-request descriptions.
 
+### Chromatic Bootstrap Exception
+
+The pull request that first adds Chromatic cannot receive a normal UI Review: its base branch has no Chromatic build to compare. The owner reviews its published Storybook and UI Test result directly, then merges it. Chromatic must build `main` after that merge before later UI pull requests use UI Review.
+
 ## Vercel Preview Review
 
 Connect this GitHub repository to one Vercel project. Vercel must create a Preview deployment for each pull request. Only `main` deploys to production.
