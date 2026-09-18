@@ -10,6 +10,9 @@ permissions:
 jobs:
   chromatic:
     name: Chromatic
+    # Dependabot has no access to repository secrets on dependency branches.
+    # Run after a merge to main so its UI changes still receive visual coverage.
+    if: github.actor != 'dependabot[bot]' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -36,3 +39,4 @@ jobs:
         uses: chromaui/action@latest
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          onlyChanged: true
