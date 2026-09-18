@@ -5,6 +5,8 @@ description: Publish an approved implementation plan from the current planning c
 
 # Publish approved plan
 
+When running in a sandbox, if a command involving host resources, including authentication, credentials, network, OS services, permissions, or paths outside the workspace, exits nonzero, immediately request escalation to rerun the exact command before responding.
+
 Use this skill only in the planning chat that contains the user's approved plan. Do not infer approval from a draft, discussion, or an implementation request.
 
 ## Validate before mutation
@@ -37,4 +39,3 @@ If GitHub access or label creation fails, report the failure and make no further
 ## Safety boundaries
 
 Keep the issue scope equal to the approved plan. Do not publish secrets, access production data, merge code, deploy, or make any additional repository changes. A sensitive issue is ready for a later agent only when its required human approval is recorded in the issue.
-
