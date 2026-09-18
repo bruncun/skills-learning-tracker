@@ -1,0 +1,40 @@
+---
+name: publish-approved-plan
+description: Publish an approved implementation plan from the current planning chat as one GitHub issue ready for sequential agent work. Use only after the plan is approved.
+---
+
+# Publish approved plan
+
+Use this skill only in the planning chat that contains the user's approved plan. Do not infer approval from a draft, discussion, or an implementation request.
+
+## Validate before mutation
+
+Extract the proposed task context and confirm that it contains all of these non-empty fields:
+
+- Problem
+- Scope
+- Exclusions
+- Acceptance criteria
+- Sensitivity (`Standard` or `Sensitive`)
+- Feature boundary
+- Input and output contract
+- Fixture scenarios or Storybook states
+- Test plan
+
+If the work changes the application shell or crosses feature boundaries, it must also name an integration owner. For sensitive work, the approved plan must state the human-approved plan or approval reference.
+
+If any required context is absent, return a compact missing-context report. Do not create or modify an issue.
+
+## Publish one ready issue
+
+1. Confirm GitHub CLI access with `gh auth status`. Use its existing authenticated account only. Do not create, request, store, or expose a personal access token, repository secret, webhook, or GitHub Action.
+2. Create exactly one issue in the current repository. Use the repository issue template headings and populate them with the approved task context.
+3. Add the `agent:ready` label. If the label does not exist, create it with a short description before adding it.
+4. Return the issue URL and number, then stop. Do not claim the issue, create a worktree, start implementation, or process another plan.
+
+If GitHub access or label creation fails, report the failure and make no further mutation. Do not create a partial issue.
+
+## Safety boundaries
+
+Keep the issue scope equal to the approved plan. Do not publish secrets, access production data, merge code, deploy, or make any additional repository changes. A sensitive issue is ready for a later agent only when its required human approval is recorded in the issue.
+
