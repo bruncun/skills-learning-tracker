@@ -1,6 +1,6 @@
 ---
 name: start-next-ready-issue
-description: Claim and complete the oldest eligible ready implementation issue in one isolated local worktree. Use for one sequential issue at a time.
+description: Claim and complete the oldest eligible ready implementation issue. Use for one sequential issue at a time.
 ---
 
 # Start next ready issue
@@ -9,7 +9,7 @@ Complete at most one issue per invocation. Use the current repository and its ex
 
 ## Select an eligible issue
 
-1. Confirm GitHub access before local changes. If access is unavailable, report the reason and stop; do not create a worktree or branch.
+1. Confirm GitHub access before local changes. If access is unavailable, report the reason and stop.
 2. List open issues with `agent:ready`, ordered oldest first.
 3. Read candidates in that order. Select the first implementation issue. Ignore workflow-review and other non-implementation issues; do not change their labels.
 
@@ -31,7 +31,7 @@ If any claim action conflicts or fails, add `agent:blocked` when permitted, repo
 
 ## Isolated delivery
 
-Create one local worktree and one task branch for the claimed issue. Name the branch with the repository convention, `codex/issue-<number>-<short-slug>`. Implement only the issue scope in that worktree.
+Create one task branch for the claimed issue. Name the branch with the repository convention, `codex/issue-<number>-<short-slug>`. Implement only the issue scope.
 
 Run the repository-required checks, including Oxfmt, Oxlint with warnings denied, and TypeScript native `tsc` when the selected stack provides them. Preserve unrelated changes and do not bypass hooks. Push the task branch and open one pull request that closes the issue. Use the repository pull-request template and state the verification evidence.
 
