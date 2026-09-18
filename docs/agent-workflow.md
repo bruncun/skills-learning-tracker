@@ -19,6 +19,16 @@ GitHub is the source of truth for task status, review, and workflow measurements
 7. Merge with squash merge after the required checks and human approval pass.
 8. Add the issue-close record, then close the issue.
 
+## Base-Branch Preflight
+
+Before an agent creates a task branch or worktree, it must:
+
+1. Fetch the target base branch from `origin`.
+2. Verify the fetched `origin/<base>` commit is the intended remote base.
+3. Create the branch and worktree from that fetched remote ref.
+
+For a pull request that uses a hosted preview build, also verify that the configured project root contains the expected `package.json` and framework dependency. This prevents a stale local ref or incorrect root directory from producing a preview that does not represent the intended application.
+
 ## Task Context Package
 
 Every implementation issue must state:
@@ -142,9 +152,11 @@ Use this format for every implementation issue:
 ## Exclusions
 
 ## Acceptance criteria
+
 - [ ]
 
 ## Sensitivity
+
 Standard / Sensitive
 
 ## Feature boundary
@@ -152,14 +164,17 @@ Standard / Sensitive
 ## Input and output contract
 
 ## Fixture scenarios or Storybook states
+
 - [ ]
 
 ## Test plan
 
 ## Integration owner
+
 <!-- Required only when the task changes the app shell or crosses feature boundaries. -->
 
 ## Workflow record
+
 - Task started:
 - First PR opened:
 - Merged:
