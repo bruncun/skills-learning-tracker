@@ -5,6 +5,8 @@ description: Claim and complete the oldest eligible ready implementation issue. 
 
 # Start next ready issue
 
+When running in a sandbox, if a command involving host resources, including authentication, credentials, network, OS services, permissions, or paths outside the workspace, exits nonzero, immediately request escalation to rerun the exact command before responding.
+
 Complete at most one issue per invocation. Use the current repository and its existing GitHub CLI authentication. This workflow uses the GitHub CLI authenticated account (`gh auth status`); it does not use a personal access token, repository secret, webhook, or GitHub Action.
 
 ## Select an eligible issue
