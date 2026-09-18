@@ -23,9 +23,11 @@ GitHub is the source of truth for task status, review, and workflow measurements
 
 Before an agent creates a task branch or worktree, it must:
 
-1. Fetch the target base branch from `origin`.
-2. Verify the fetched `origin/<base>` commit is the intended remote base.
-3. Create the branch and worktree from that fetched remote ref.
+1. Set a GitHub token in the local Codex environment. Never store it in the repository.
+2. Run `gh auth status` in the worktree setup script. Stop initialization if GitHub authentication is unavailable.
+3. Fetch the target base branch from `origin`.
+4. Verify the fetched `origin/<base>` commit is the intended remote base.
+5. Create the branch and worktree from that fetched remote ref.
 
 For a pull request that uses a hosted preview build, also verify that the configured project root contains the expected `package.json` and framework dependency. This prevents a stale local ref or incorrect root directory from producing a preview that does not represent the intended application.
 
