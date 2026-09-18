@@ -100,6 +100,10 @@ GitHub checks provide Chromatic and Vercel links. Do not copy those URLs into pu
 
 The pull request that first adds Chromatic cannot receive a normal UI Review: its base branch has no Chromatic build to compare. The owner reviews its published Storybook and UI Test result directly, then merges it. Chromatic must build `main` after that merge before later UI pull requests use UI Review.
 
+### Dependabot Visual-Test Policy
+
+Dependabot dependency pull requests use normal CI before merge. Chromatic is skipped on Dependabot dependency branches because GitHub Actions does not provide repository secrets to those workflow runs. After a Dependabot pull request merges to `main`, Chromatic runs on the `main` push with TurboSnap enabled. This gives visual coverage without exposing the Chromatic token to Dependabot.
+
 ## Vercel Preview Review
 
 Connect this GitHub repository to one Vercel project. Vercel must create a Preview deployment for each pull request. Only `main` deploys to production.
