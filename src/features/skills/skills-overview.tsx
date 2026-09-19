@@ -108,8 +108,8 @@ export function SkillsOverview() {
     <section className="skills-page" aria-label="Skills">
       <header className="skills-header">
         <div>
-          <p className="eyebrow">Practice library</p>
           <h1>Your skills</h1>
+          <p>Track the skills that matter to you.</p>
         </div>
         <button className="primary" onClick={() => begin("new")}>
           Add skill
@@ -126,9 +126,18 @@ export function SkillsOverview() {
                 style={{ backgroundColor: skill.color }}
                 role="img"
                 aria-label={`${skill.name} color ${skill.color}`}
-              />
-              <h2>{skill.name}</h2>
-              <p>{formatGoal(skill.goal)}</p>
+              >
+                {skill.name.slice(0, 1).toUpperCase()}
+              </span>
+              <div className="skill-card__heading">
+                <div>
+                  <h2>{skill.name}</h2>
+                  <p>{formatGoal(skill.goal)}</p>
+                </div>
+                <button onClick={() => begin(skill)}>
+                  Edit <span className="sr-only">{skill.name}</span>
+                </button>
+              </div>
               <dl>
                 <div>
                   <dt>Total</dt>
@@ -140,12 +149,9 @@ export function SkillsOverview() {
                 </div>
                 <div>
                   <dt>Streak</dt>
-                  <dd>{skill.summary.currentStreak} days</dd>
+                  <dd className="streak">🔥 {skill.summary.currentStreak}d</dd>
                 </div>
               </dl>
-              <button onClick={() => begin(skill)}>
-                Edit <span className="sr-only">{skill.name}</span>
-              </button>
             </li>
           ))}
         </ul>
@@ -164,8 +170,8 @@ export function SkillsOverview() {
               <Dialog.Description>
                 Set a name, color, and optional practice goal.
               </Dialog.Description>
-              <form onSubmit={save}>
-                <label>
+              <form id="skill-editor" onSubmit={save}>
+                <label className="form-field">
                   Skill name
                   <input
                     autoFocus
@@ -173,7 +179,7 @@ export function SkillsOverview() {
                     onChange={(event) => setForm({ ...form, name: event.target.value })}
                   />
                 </label>
-                <fieldset>
+                <fieldset className="color-field">
                   <legend>Color</legend>
                   <div className="palette">
                     {SKILL_PALETTE.map((color) => (
@@ -190,7 +196,7 @@ export function SkillsOverview() {
                     ))}
                   </div>
                 </fieldset>
-                <label>
+                <label className="checkbox-field">
                   <input
                     type="checkbox"
                     checked={form.hasGoal}
@@ -199,9 +205,9 @@ export function SkillsOverview() {
                   Set a goal
                 </label>
                 {form.hasGoal && (
-                  <fieldset>
+                  <fieldset className="goal-fields">
                     <legend>Goal</legend>
-                    <label>
+                    <label className="form-field">
                       Goal type
                       <select
                         value={form.goalType}
@@ -216,7 +222,7 @@ export function SkillsOverview() {
                         <option value="total">Total</option>
                       </select>
                     </label>
-                    <label>
+                    <label className="form-field">
                       Target hours
                       <input
                         type="number"
@@ -230,18 +236,20 @@ export function SkillsOverview() {
                   </fieldset>
                 )}
                 {error && <p role="alert">{error}</p>}
+              </form>
+              <div className="editor-footer">
+                {editing !== "new" && editing && (
+                  <button className="danger" type="button" onClick={() => setDeleting(editing)}>
+                    Delete skill
+                  </button>
+                )}
                 <div className="actions">
                   <Dialog.Close type="button">Cancel</Dialog.Close>
-                  <button className="primary" type="submit">
+                  <button className="primary" type="submit" form="skill-editor">
                     Save
                   </button>
                 </div>
-              </form>
-              {editing !== "new" && editing && (
-                <button className="danger" type="button" onClick={() => setDeleting(editing)}>
-                  Delete skill
-                </button>
-              )}
+              </div>
             </Dialog.Popup>
           </Dialog.Viewport>
         </Dialog.Portal>
@@ -254,7 +262,7 @@ export function SkillsOverview() {
       >
         <AlertDialog.Portal>
           <AlertDialog.Backdrop className="overlay" />
-          <AlertDialog.Viewport className="dialog-viewport">
+          <AlertDialog.Viewport className="dialog-viewport confirm-viewport">
             <AlertDialog.Popup className="confirm">
               <AlertDialog.Title>Delete {deleting?.name}?</AlertDialog.Title>
               <AlertDialog.Description>

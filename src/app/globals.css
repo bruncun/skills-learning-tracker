@@ -172,8 +172,8 @@
   margin: 0;
   font: var(--font-bold) var(--text-3xl)/var(--leading-tight) var(--font-heading);
 }
-.eyebrow {
-  margin: 0 0 var(--space-2);
+.skills-header p {
+  margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
 }
@@ -192,7 +192,7 @@
 }
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -200,26 +200,45 @@
 }
 .skill-card {
   position: relative;
-  padding: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.skill-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 .skill-color {
-  display: block;
-  width: var(--space-4);
-  height: var(--space-4);
-  border-radius: var(--radius-full);
-  margin-bottom: var(--space-4);
+  display: grid;
+  float: left;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  margin-right: var(--space-3);
+  border-radius: var(--radius-md);
+  color: white;
+  font-weight: var(--font-bold);
+}
+.skill-card__heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  gap: var(--space-2);
 }
 .skill-card h2 {
   margin: 0;
-  font: var(--font-semibold) var(--text-xl)/var(--leading-tight) var(--font-heading);
+  font: var(--font-semibold) var(--text-lg)/var(--leading-relaxed) var(--font-heading);
 }
 .skill-card p {
+  margin: var(--space-1) 0 0;
   color: var(--color-text-secondary);
-  min-height: 2.5em;
+  font-size: var(--text-sm);
 }
 .skill-card dl {
   display: grid;
@@ -231,8 +250,9 @@
   font-size: var(--text-xs);
 }
 .skill-card dd {
-  margin: var(--space-1) 0 var(--space-4);
-  font-weight: var(--font-semibold);
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
 }
 .skill-card button {
   border: 1px solid var(--color-border);
@@ -240,6 +260,10 @@
   padding: var(--space-2) var(--space-3);
   background: transparent;
   color: inherit;
+}
+.skill-card .streak {
+  color: var(--color-streak);
+  font-size: var(--text-base);
 }
 .empty {
   padding: var(--space-8);
@@ -266,9 +290,14 @@
   align-self: stretch;
   width: min(100%, 30rem);
   overflow: auto;
+  display: flex;
+  flex-direction: column;
   padding: var(--space-6);
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
+}
+.confirm-viewport {
+  justify-content: center;
 }
 .confirm {
   align-self: center;
@@ -285,12 +314,12 @@
   gap: var(--space-4);
   margin-top: var(--space-5);
 }
-.side-panel label {
+.side-panel .form-field {
   display: grid;
   gap: var(--space-2);
 }
-.side-panel input,
-.side-panel select {
+.side-panel .form-field input,
+.side-panel .form-field select {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: var(--space-2);
@@ -303,10 +332,39 @@
   border: 0;
   padding: 0;
 }
+.side-panel legend {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+.goal-fields {
+  grid-template-columns: 1fr 1fr;
+}
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-semibold);
+}
+.checkbox-field input {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.checkbox-field input:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 3px var(--color-surface);
+}
 .palette {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 .palette label {
   display: block;
@@ -320,7 +378,7 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: var(--radius-full);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 .palette input:focus-visible + span,
 .palette input:checked + span {
@@ -330,6 +388,15 @@
   display: flex;
   justify-content: end;
   gap: var(--space-3);
+}
+.editor-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-subtle);
 }
 .actions button {
   border-radius: var(--radius-md);
@@ -363,5 +430,15 @@
   }
   .dialog-viewport {
     justify-content: stretch;
+  }
+  .goal-fields {
+    grid-template-columns: 1fr;
+  }
+  .editor-footer {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+  .editor-footer > .danger {
+    width: 100%;
   }
 }
