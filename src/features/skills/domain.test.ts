@@ -6,6 +6,9 @@ describe("skills domain", () => {
   it("validates names and goal range", () => {
     expect(validateSkillInput({ name: " ", color: "#059669", goal: null }).name).toBeTruthy();
     expect(
+      validateSkillInput({ name: "x".repeat(81), color: "#059669", goal: null }).name,
+    ).toBeTruthy();
+    expect(
       validateSkillInput({
         name: "Spanish",
         color: "#059669",
@@ -26,6 +29,9 @@ describe("skills domain", () => {
       ok: false,
       message: "A skill with this name already exists.",
     });
+    expect(
+      await adapter.create({ name: "x".repeat(81), color: "#0EA5E9", goal: null }),
+    ).toMatchObject({ ok: false });
     if (create.ok) {
       expect(
         (

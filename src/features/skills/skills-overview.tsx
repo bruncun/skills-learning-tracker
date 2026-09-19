@@ -63,6 +63,8 @@ export function SkillsOverview() {
   };
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError(null);
+    setFieldErrors({});
     const input: CreateSkillInput = {
       name: form.name,
       color: form.color,
@@ -175,7 +177,10 @@ export function SkillsOverview() {
                   maxLength={80}
                   placeholder="e.g. Spanish, Guitar, React"
                   value={form.name}
-                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                  onChange={(event) => {
+                    setFieldErrors((current) => ({ ...current, name: undefined }));
+                    setForm({ ...form, name: event.target.value });
+                  }}
                 />
                 <fieldset className="color-field">
                   <legend onClick={() => selectedColorInput.current?.focus()}>Color</legend>
@@ -208,7 +213,6 @@ export function SkillsOverview() {
                     onChange={(event) => setForm({ ...form, targetHours: event.target.value })}
                   />
                   <SelectField
-                    hideLabel
                     id="goal-type"
                     label="Period"
                     value={form.goalType}
