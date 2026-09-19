@@ -138,8 +138,14 @@ export function SkillsOverview({
   if (loadError)
     return (
       <section className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10" aria-label="Skills">
-        <p role="alert">{loadError}</p>
-        <button onClick={() => void load()}>Try again</button>
+        <div className="grid max-w-content gap-4">
+          <InlineFeedback severity="error">{loadError}</InlineFeedback>
+          <div>
+            <Button variant="secondary" onClick={() => void load()}>
+              Try again
+            </Button>
+          </div>
+        </div>
       </section>
     );
   if (!skills)
