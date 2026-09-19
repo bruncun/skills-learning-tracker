@@ -11,7 +11,7 @@ type ButtonProperties = Readonly<
 >;
 
 const variantClasses: Record<ButtonVariant, string> = {
-  destructive: "bg-[var(--color-error)] text-white hover:opacity-90",
+  destructive: "bg-[var(--color-error)] text-[var(--color-surface)] hover:opacity-90",
   ghost: "bg-transparent text-[var(--color-text-primary)] hover:bg-[var(--color-bg-secondary)]",
   primary: "bg-[var(--color-accent)] text-[#001b13] hover:bg-[var(--color-accent-hover)]",
   secondary:
@@ -19,8 +19,8 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  compact: "min-h-8 px-3 text-sm",
-  standard: "min-h-11 px-4 text-base",
+  compact: "min-h-11 px-3 text-sm sm:min-h-8",
+  standard: "min-h-11 px-5 text-base",
 };
 
 export function Button({
@@ -32,7 +32,7 @@ export function Button({
 }: ButtonProperties) {
   return (
     <button
-      className={`inline-flex items-center justify-center rounded-[var(--radius-md)] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-[var(--radius-md)] font-semibold shadow-[var(--shadow-sm)] transition-[background-color,box-shadow,transform] hover:shadow-[var(--shadow-md)] disabled:cursor-not-allowed disabled:opacity-50 ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
       type={type}
       {...properties}
     />

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 
 import { AuthShell } from "./auth-shell";
 
@@ -12,7 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const args = {
-  brand: "Skills",
+  brand: <BrandLockup />,
   children: (
     <form className="grid gap-4">
       <TextField id="email" label="Email address" required type="email" />

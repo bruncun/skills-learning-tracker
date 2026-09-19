@@ -1,4 +1,5 @@
 export { Button } from "./button";
+export { BrandLockup } from "../brand-lockup/brand-lockup";
 export { Card } from "./card";
 export { InlineFeedback } from "./inline-feedback";
 export { PageContainer } from "./page-container";

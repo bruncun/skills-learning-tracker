@@ -8,7 +8,10 @@ import { TextField } from "./text-field";
 
 describe("shared UI primitives", () => {
   it("keeps native disabled button behavior", () => {
-    expect(renderToStaticMarkup(<Button disabled>Continue</Button>)).toContain("disabled");
+    const markup = renderToStaticMarkup(<Button disabled>Continue</Button>);
+
+    expect(markup).toContain("disabled");
+    expect(markup).toContain("min-h-11");
   });
 
   it("associates text-field labels, hints, and errors", () => {
