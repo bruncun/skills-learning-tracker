@@ -31,11 +31,18 @@ export async function requestMagicLink(
     });
 
     if (error) {
+      console.error("Supabase magic-link request failed.", {
+        code: error.code,
+        status: error.status,
+      });
       return { email, fieldError: null, message: signInCopy.providerFailure, status: "error" };
     }
 
     return { email, fieldError: null, message: signInCopy.sentConfirmation, status: "sent" };
-  } catch {
+  } catch (error) {
+    console.error("Magic-link request threw before Supabase returned a response.", {
+      name: error instanceof Error ? error.name : "unknown",
+    });
     return { email, fieldError: null, message: signInCopy.providerFailure, status: "error" };
   }
 }

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  consoleError: vi.fn(),
   headers: vi.fn(),
   signInWithOtp: vi.fn(),
 }));
@@ -16,8 +17,10 @@ const idleState = { email: "", fieldError: null, message: null, status: "idle" a
 
 describe("requestMagicLink", () => {
   beforeEach(() => {
+    mocks.consoleError.mockReset();
     mocks.headers.mockResolvedValue(new Headers({ origin: "https://skilltrack.test" }));
     mocks.signInWithOtp.mockReset();
+    vi.spyOn(console, "error").mockImplementation(mocks.consoleError);
   });
 
   it("maps invalid email to an associated field error", async () => {
@@ -53,7 +56,9 @@ describe("requestMagicLink", () => {
   });
 
   it("maps provider failures without exposing provider details", async () => {
-    mocks.signInWithOtp.mockResolvedValue({ error: new Error("Account disabled") });
+    mocks.signInWithOtp.mockResolvedValue({
+      error: { code: "email_provider_disabled", status: 400 },
+    });
     const formData = new FormData();
     formData.set("email", "learner@example.com");
 
@@ -62,6 +67,10 @@ describe("requestMagicLink", () => {
       fieldError: null,
       message: "We couldn’t send your link just now. Try again.",
       status: "error",
+    });
+    expect(mocks.consoleError).toHaveBeenCalledWith("Supabase magic-link request failed.", {
+      code: "email_provider_disabled",
+      status: 400,
     });
   });
 });
