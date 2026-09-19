@@ -1,7 +1,6 @@
 "use client";
 
 import { AlertDialog, Dialog } from "@base-ui/react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, SelectField, TextField } from "@/components/ui";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
@@ -18,14 +17,12 @@ import {
 type FormState = {
   name: string;
   color: SkillColor;
-  hasGoal: boolean;
   goalType: "weekly" | "total";
   targetHours: string;
 };
 const blankForm = (): FormState => ({
   name: "",
   color: SKILL_PALETTE[0],
-  hasGoal: false,
   goalType: "weekly",
   targetHours: "",
 });
@@ -55,7 +52,6 @@ export function SkillsOverview() {
         : {
             name: skill.name,
             color: skill.color,
-            hasGoal: Boolean(skill.goal),
             goalType: skill.goal?.type ?? "weekly",
             targetHours: skill.goal ? String(skill.goal.targetHours) : "",
           },
@@ -66,7 +62,9 @@ export function SkillsOverview() {
     const input: CreateSkillInput = {
       name: form.name,
       color: form.color,
-      goal: form.hasGoal ? { type: form.goalType, targetHours: Number(form.targetHours) } : null,
+      goal: form.targetHours
+        ? { type: form.goalType, targetHours: Number(form.targetHours) }
+        : null,
     };
     const errors = validateSkillInput(input);
     if (Object.keys(errors).length) {
@@ -110,12 +108,9 @@ export function SkillsOverview() {
     <section className="skills-page" aria-label="Skills">
       <header className="skills-header">
         <div>
-          <h1>Your skills</h1>
-          <p>Track the skills that matter to you.</p>
+          <h1>Skills</h1>
         </div>
-        <Button onClick={() => begin("new")}>
-          <Plus aria-hidden="true" size={18} /> Add skill
-        </Button>
+        <Button onClick={() => begin("new")}>Add skill</Button>
       </header>
       {skills.length === 0 ? (
         <p className="empty">Add your first skill to start tracking your practice.</p>
@@ -137,7 +132,6 @@ export function SkillsOverview() {
                   <p>{formatGoal(skill.goal)}</p>
                 </div>
                 <Button size="compact" variant="secondary" onClick={() => begin(skill)}>
-                  <Pencil aria-hidden="true" size={15} />
                   <span className="sr-only">Edit </span>Skill
                 </Button>
               </div>
@@ -192,49 +186,38 @@ export function SkillsOverview() {
                     ))}
                   </div>
                 </fieldset>
-                <label className="checkbox-field">
-                  <input
-                    type="checkbox"
-                    checked={form.hasGoal}
-                    onChange={(event) => setForm({ ...form, hasGoal: event.target.checked })}
-                  />{" "}
-                  Set a goal
-                </label>
-                {form.hasGoal && (
-                  <fieldset className="goal-fields">
-                    <legend>Goal</legend>
-                    <SelectField
-                      id="goal-type"
-                      label="Goal type"
-                      value={form.goalType}
-                      onChange={(event) =>
-                        setForm({
-                          ...form,
-                          goalType: event.target.value as FormState["goalType"],
-                        })
-                      }
-                    >
-                      <option value="weekly">Weekly</option>
-                      <option value="total">Total</option>
-                    </SelectField>
-                    <TextField
-                      id="target-hours"
-                      label="Target hours"
-                      type="number"
-                      min="0.25"
-                      max="10000"
-                      step="0.25"
-                      value={form.targetHours}
-                      onChange={(event) => setForm({ ...form, targetHours: event.target.value })}
-                    />
-                  </fieldset>
-                )}
+                <fieldset className="goal-fields">
+                  <SelectField
+                    id="goal-type"
+                    label="Goal type"
+                    value={form.goalType}
+                    onChange={(event) =>
+                      setForm({
+                        ...form,
+                        goalType: event.target.value as FormState["goalType"],
+                      })
+                    }
+                  >
+                    <option value="weekly">Weekly</option>
+                    <option value="total">Total</option>
+                  </SelectField>
+                  <TextField
+                    id="target-hours"
+                    label="Target hours (optional)"
+                    type="number"
+                    min="0.25"
+                    max="10000"
+                    step="0.25"
+                    value={form.targetHours}
+                    onChange={(event) => setForm({ ...form, targetHours: event.target.value })}
+                  />
+                </fieldset>
                 {error && <p role="alert">{error}</p>}
               </form>
               <div className="editor-footer">
                 {editing !== "new" && editing && (
                   <Button variant="destructive" type="button" onClick={() => setDeleting(editing)}>
-                    <Trash2 aria-hidden="true" size={17} /> Delete
+                    Delete
                   </Button>
                 )}
                 <div className="actions">
@@ -265,7 +248,7 @@ export function SkillsOverview() {
               <div className="actions">
                 <AlertDialog.Close>Cancel</AlertDialog.Close>
                 <Button variant="destructive" onClick={() => void remove()}>
-                  <Trash2 aria-hidden="true" size={17} /> Delete skill
+                  Delete skill
                 </Button>
               </div>
             </AlertDialog.Popup>
