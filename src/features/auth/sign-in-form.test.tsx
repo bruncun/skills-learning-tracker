@@ -18,6 +18,7 @@ describe("SignInFormView", () => {
 
     expect(markup).toContain('for="email"');
     expect(markup).toContain('name="next"');
+    expect(markup).toContain("noValidate");
     expect(markup).toContain("rounded-[var(--radius-md)]");
     expect(markup).toContain("Continue with email");
   });
@@ -37,7 +38,7 @@ describe("SignInFormView", () => {
     expect(markup).toContain('aria-invalid="true"');
   });
 
-  it("renders status feedback and disables the pending submit", () => {
+  it("renders request feedback before the field and disables the pending submit", () => {
     const markup = renderToStaticMarkup(
       <SignInFormView
         {...idleProperties}
@@ -50,5 +51,6 @@ describe("SignInFormView", () => {
     expect(markup).toContain("inline-feedback--success");
     expect(markup).toContain("Sending your link…");
     expect(markup).toContain("disabled");
+    expect(markup.indexOf("inline-feedback--success")).toBeLessThan(markup.indexOf('id="email"'));
   });
 });

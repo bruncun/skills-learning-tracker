@@ -27,8 +27,13 @@ export function SignInFormView({
   status,
 }: SignInFormViewProperties) {
   return (
-    <form action={action} className="grid gap-4" onSubmit={onSubmit}>
+    <form action={action} className="grid gap-4" noValidate onSubmit={onSubmit}>
       <input name="next" type="hidden" value={next} />
+      {message ? (
+        <InlineFeedback severity={status === "sent" ? "success" : "error"}>
+          {message}
+        </InlineFeedback>
+      ) : null}
       <TextField
         autoComplete="email"
         defaultValue={email}
@@ -39,11 +44,6 @@ export function SignInFormView({
         required
         type="email"
       />
-      {message ? (
-        <InlineFeedback severity={status === "sent" ? "success" : "error"}>
-          {message}
-        </InlineFeedback>
-      ) : null}
       <Button className="w-full" disabled={pending} type="submit">
         {pending ? "Sending your link…" : "Continue with email"}
       </Button>
