@@ -20,5 +20,4 @@ export function AppShell({ children, header, mainLabel = "Main content" }: AppSh
         {children}
       </main>
     </div>
-  );
 }
