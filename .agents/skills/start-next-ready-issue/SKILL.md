@@ -35,7 +35,6 @@ If any claim action conflicts or fails, add `agent:blocked` when permitted, repo
 
 Create one task branch for the claimed issue. Name the branch with the repository convention, `codex/issue-<number>-<short-slug>`. Implement only the issue scope.
 
-Run the repository-required checks, including Oxfmt, Oxlint with warnings denied, and TypeScript native `tsc` when the selected stack provides them. Preserve unrelated changes and do not bypass hooks. Push the task branch and open one pull request that closes the issue. Use the repository pull-request template and state the verification evidence.
+Run focused behavior checks for changed domain rules, contracts, migrations, interactions, or Storybook states. Commit normally and do not bypass the pre-commit hook. After a successful commit, do not manually repeat formatting, lint, or type checks. Push the task branch and open one pull request that closes the issue. GitHub Actions is the full-suite gate. Run its checks locally only to diagnose a failing CI check or when the change affects CI, dependencies, builds, or migrations. Use the repository pull-request template and state the verification evidence. Do not check any human-review, human-verification, approval, or attestation boxes in the pull-request template. Leave those boxes for a human, even when agent checks have passed.
 
 Stop after the pull request is open. Do not merge, deploy, alter secrets, access production data, dispatch more work, or work on another issue. If implementation cannot proceed because of a conflict, missing access, failing required owner action, or other blocker, add `agent:blocked`, comment with the reason, report it, and stop.
-

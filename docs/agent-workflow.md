@@ -12,9 +12,9 @@ GitHub is the source of truth for task status, review, and workflow measurements
 
 1. Create a GitHub issue with its task context package.
 2. Start one Codex task from the issue in a local Git worktree by default.
-3. Implement only the scoped work. Let the pre-commit hook run its configured checks. Do not bypass the hook.
-4. Before the pull request is ready for review, run every required check that exists.
-5. Open a pull request that closes the issue. GitHub Actions and the applicable review services provide automated evidence and review links.
+3. Implement only the scoped work. Run focused behavior checks when the change needs them. Commit normally and do not bypass the pre-commit hook.
+4. Push the task branch and open a pull request that closes the issue. GitHub Actions and the applicable review services provide automated evidence and review links.
+5. Resolve any failing required CI check. Do not manually repeat a successful commit hook or full CI suite by default.
 6. A person reviews the pull request using the review surfaces named in the pull-request description.
 7. Merge with squash merge after the required checks and human approval pass.
 8. Add the issue-close record, then close the issue.
@@ -74,9 +74,11 @@ A sensitive task needs a human-approved plan before implementation and normal hu
 
 ## Checks
 
-The pre-commit hook is the commit-time gate. It runs fast checks for the changed files. Fix a hook failure before committing.
+The pre-commit hook is the static commit-time gate. It formats staged source files, runs Oxlint with warnings denied, and runs the TypeScript type check. Fix a hook failure before committing. After a successful commit, do not manually repeat formatting, lint, or type checks.
 
-Before a pull request is ready for review, run all required checks that exist.
+Run a focused behavior check during implementation when a change affects domain rules, a contract, a migration, an interaction, or a Storybook state. This can be one focused unit, integration, migration, or Storybook test.
+
+GitHub Actions is the full-suite gate after the pull request opens. It is the default authority for the full formatter, tests, builds, and Storybook checks. Run a full suite locally only when a CI, dependency, build, or migration change needs local diagnosis, or when CI fails.
 
 After the application stack is selected, GitHub Actions must run these required checks:
 
