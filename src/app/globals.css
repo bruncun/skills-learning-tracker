@@ -310,7 +310,7 @@
   border: 0;
   padding: 0;
 }
-.side-panel legend {
+.side-panel .color-field > p {
   display: block;
   margin-bottom: var(--space-2);
   color: var(--color-text-primary);
@@ -328,24 +328,18 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.palette label {
-  display: block;
-}
-.palette input {
-  position: absolute;
-  opacity: 0;
-}
-.palette span {
-  display: block;
+.color-option {
   width: 1.75rem;
   height: 1.75rem;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-full);
   outline-offset: 4px;
 }
-.palette input:checked + span {
+.color-option[aria-checked="true"] {
   outline: 3px solid var(--color-accent);
 }
-.palette input:focus-visible + span {
+.color-option:focus-visible {
   outline: 3px solid var(--color-accent);
 }
 .actions {

@@ -28,6 +28,16 @@ const blankForm = (): FormState => ({
   targetHours: "",
 });
 const adapter = createFixtureSkillsAdapter();
+const colorNames: Record<SkillColor, string> = {
+  "#059669": "Emerald",
+  "#8B5CF6": "Violet",
+  "#3178C6": "Blue",
+  "#EF4444": "Red",
+  "#F97316": "Orange",
+  "#EC4899": "Pink",
+  "#0EA5E9": "Sky blue",
+  "#EAB308": "Amber",
+};
 
 export function SkillsOverview() {
   const [skills, setSkills] = useState<SkillWithSummary[] | null>(null);
@@ -37,7 +47,7 @@ export function SkillsOverview() {
   const [form, setForm] = useState<FormState>(blankForm);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
-  const selectedColorInput = useRef<HTMLInputElement>(null);
+  const colorButtons = useRef<Array<HTMLButtonElement | null>>([]);
   const load = async () => {
     const response = await adapter.list();
     if (response.ok) setSkills(response.value);
@@ -60,6 +70,25 @@ export function SkillsOverview() {
             targetHours: skill.goal ? String(skill.goal.targetHours) : "",
           },
     );
+  };
+  const chooseColor = (color: SkillColor, index: number) => {
+    setForm((current) => ({ ...current, color }));
+    requestAnimationFrame(() => colorButtons.current[index]?.focus());
+  };
+  const handleColorKey = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+    event.preventDefault();
+    const nextIndex =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? SKILL_PALETTE.length - 1
+          : (index +
+              (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1) +
+              SKILL_PALETTE.length) %
+            SKILL_PALETTE.length;
+    chooseColor(SKILL_PALETTE[nextIndex], nextIndex);
   };
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -182,24 +211,28 @@ export function SkillsOverview() {
                     setForm({ ...form, name: event.target.value });
                   }}
                 />
-                <fieldset className="color-field">
-                  <legend onClick={() => selectedColorInput.current?.focus()}>Color</legend>
-                  <div className="palette">
+                <div className="color-field">
+                  <p id="skill-color-label">Color</p>
+                  <div aria-labelledby="skill-color-label" className="palette" role="radiogroup">
                     {SKILL_PALETTE.map((color) => (
-                      <label key={color} title={color}>
-                        <input
-                          type="radio"
-                          ref={form.color === color ? selectedColorInput : undefined}
-                          name="color"
-                          value={color}
-                          checked={form.color === color}
-                          onChange={() => setForm({ ...form, color })}
-                        />
-                        <span style={{ backgroundColor: color }} />
-                      </label>
+                      <button
+                        aria-checked={form.color === color}
+                        aria-label={colorNames[color]}
+                        className="color-option"
+                        key={color}
+                        onClick={() => chooseColor(color, SKILL_PALETTE.indexOf(color))}
+                        onKeyDown={(event) => handleColorKey(event, SKILL_PALETTE.indexOf(color))}
+                        ref={(element) => {
+                          colorButtons.current[SKILL_PALETTE.indexOf(color)] = element;
+                        }}
+                        role="radio"
+                        style={{ backgroundColor: color }}
+                        tabIndex={form.color === color ? 0 : -1}
+                        type="button"
+                      />
                     ))}
                   </div>
-                </fieldset>
+                </div>
                 <fieldset className="goal-fields">
                   <TextField
                     id="target-hours"
