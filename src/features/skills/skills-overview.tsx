@@ -233,7 +233,7 @@ export function SkillsOverview({
                 {editing === "new" ? "Add a skill" : "Edit skill"}
               </Dialog.Title>
               <Dialog.Description className="sr-only">Edit skill details.</Dialog.Description>
-              <form className="mt-5 grid gap-4" id="skill-editor" onSubmit={save}>
+              <form className="mt-5 grid gap-4" id="skill-editor" noValidate onSubmit={save}>
                 <TextField
                   autoFocus
                   id="skill-name"
