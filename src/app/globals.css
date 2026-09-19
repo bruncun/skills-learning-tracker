@@ -78,3 +78,21 @@
     }
   }
 }
+
+@layer components {
+  .inline-feedback--info {
+    background: var(--color-bg-tertiary);
+  }
+
+  .inline-feedback--success {
+    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+  }
+
+  .inline-feedback--warning {
+    background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
+  }
+
+  .inline-feedback--error {
+    background: color-mix(in srgb, var(--color-error) 12%, var(--color-surface));
+  }
+}

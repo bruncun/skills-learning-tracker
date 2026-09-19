@@ -36,11 +36,20 @@ describe("shared UI primitives", () => {
 
     expect(markup).toContain('aria-describedby="level-error"');
     expect(markup).toContain('id="level-error"');
+    expect(markup).toContain("appearance-none");
+    expect(markup).toContain('aria-hidden="true"');
   });
 
-  it("uses alert semantics for error feedback", () => {
-    expect(
-      renderToStaticMarkup(<InlineFeedback severity="error">Failed</InlineFeedback>),
-    ).toContain('role="alert"');
+  it("uses distinct severity presentation and alert semantics", () => {
+    const info = renderToStaticMarkup(<InlineFeedback>Information</InlineFeedback>);
+    const success = renderToStaticMarkup(
+      <InlineFeedback severity="success">Success</InlineFeedback>,
+    );
+    const error = renderToStaticMarkup(<InlineFeedback severity="error">Failed</InlineFeedback>);
+
+    expect(info).toContain("inline-feedback--info");
+    expect(success).toContain("inline-feedback--success");
+    expect(error).toContain("inline-feedback--error");
+    expect(error).toContain('role="alert"');
   });
 });

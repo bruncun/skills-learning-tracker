@@ -36,7 +36,7 @@ export function TextField({
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         aria-required={required || undefined}
-        className="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[var(--color-text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[var(--color-text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
         id={id}
         required={required}
         {...properties}

@@ -33,17 +33,23 @@ export function SelectField({
           {hint}
         </p>
       ) : null}
-      <select
-        aria-describedby={describedBy}
-        aria-invalid={error ? true : undefined}
-        aria-required={required || undefined}
-        className="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[var(--color-text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
-        id={id}
-        required={required}
-        {...properties}
-      >
-        {children}
-      </select>
+      <div className="relative">
+        <select
+          aria-describedby={describedBy}
+          aria-invalid={error ? true : undefined}
+          aria-required={required || undefined}
+          className="h-11 w-full appearance-none rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 pr-10 text-[var(--color-text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+          id={id}
+          required={required}
+          {...properties}
+        >
+          {children}
+        </select>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-4 top-1/2 size-2 -translate-y-2/3 rotate-45 border-b-2 border-r-2 border-[var(--color-text-secondary)]"
+        />
+      </div>
       {error ? (
         <p className="text-sm text-[var(--color-error)]" id={errorId}>
           {error}
