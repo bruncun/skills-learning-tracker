@@ -13,11 +13,11 @@ export function DashboardConfirmation({ signOutAction }: DashboardConfirmationPr
       className="mx-auto grid w-full max-w-2xl gap-6 py-12"
     >
       <div className="grid gap-3">
-        <p className="text-sm font-semibold text-[var(--color-accent-strong)]">SkillTrack</p>
+        <p className="text-sm font-semibold text-[var(--color-accent)]">SkillTrack</p>
         <h1 className="text-balance text-3xl font-bold tracking-tight" id="dashboard-title">
           You’re ready to build momentum.
         </h1>
-        <p className="text-pretty text-[var(--color-text-muted)]">
+        <p className="text-pretty text-[var(--color-text-secondary)]">
           Your private practice space is ready. Start with a skill and make every session count.
         </p>
       </div>

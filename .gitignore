@@ -1,6 +1,7 @@
 # Challenge reference files (used during development, not part of your solution)
-# Keep design and workflow context available to every worktree. Do not add secrets
-# or personal data to these files.
+spec/
+guidance/
+AGENTS.md
 CLAUDE.md
 README-template.md
 preview.jpg
