@@ -1,7 +1,9 @@
 "use client";
 
 import { AlertDialog, Dialog } from "@base-ui/react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Button, SelectField, TextField } from "@/components/ui";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
 import {
   formatGoal,
@@ -111,9 +113,9 @@ export function SkillsOverview() {
           <h1>Your skills</h1>
           <p>Track the skills that matter to you.</p>
         </div>
-        <button className="primary" onClick={() => begin("new")}>
-          Add skill
-        </button>
+        <Button onClick={() => begin("new")}>
+          <Plus aria-hidden="true" size={18} /> Add skill
+        </Button>
       </header>
       {skills.length === 0 ? (
         <p className="empty">Add your first skill to start tracking your practice.</p>
@@ -121,22 +123,23 @@ export function SkillsOverview() {
         <ul className="skills-grid" aria-label="Skill cards">
           {skills.map((skill) => (
             <li className="skill-card" key={skill.id}>
-              <span
-                className="skill-color"
-                style={{ backgroundColor: skill.color }}
-                role="img"
-                aria-label={`${skill.name} color ${skill.color}`}
-              >
-                {skill.name.slice(0, 1).toUpperCase()}
-              </span>
               <div className="skill-card__heading">
+                <span
+                  className="skill-color"
+                  style={{ backgroundColor: skill.color }}
+                  role="img"
+                  aria-label={`${skill.name} color ${skill.color}`}
+                >
+                  {skill.name.slice(0, 1).toUpperCase()}
+                </span>
                 <div>
                   <h2>{skill.name}</h2>
                   <p>{formatGoal(skill.goal)}</p>
                 </div>
-                <button onClick={() => begin(skill)}>
-                  Edit <span className="sr-only">{skill.name}</span>
-                </button>
+                <Button size="compact" variant="secondary" onClick={() => begin(skill)}>
+                  <Pencil aria-hidden="true" size={15} />
+                  <span className="sr-only">Edit </span>Skill
+                </Button>
               </div>
               <dl>
                 <div>
@@ -146,10 +149,6 @@ export function SkillsOverview() {
                 <div>
                   <dt>Sessions</dt>
                   <dd>{skill.summary.sessionCount}</dd>
-                </div>
-                <div>
-                  <dt>Streak</dt>
-                  <dd className="streak">🔥 {skill.summary.currentStreak}d</dd>
                 </div>
               </dl>
             </li>
@@ -167,18 +166,15 @@ export function SkillsOverview() {
           <Dialog.Viewport className="dialog-viewport">
             <Dialog.Popup className="side-panel">
               <Dialog.Title>{editing === "new" ? "Add a skill" : "Edit skill"}</Dialog.Title>
-              <Dialog.Description>
-                Set a name, color, and optional practice goal.
-              </Dialog.Description>
+              <Dialog.Description className="sr-only">Edit skill details.</Dialog.Description>
               <form id="skill-editor" onSubmit={save}>
-                <label className="form-field">
-                  Skill name
-                  <input
-                    autoFocus
-                    value={form.name}
-                    onChange={(event) => setForm({ ...form, name: event.target.value })}
-                  />
-                </label>
+                <TextField
+                  autoFocus
+                  id="skill-name"
+                  label="Skill name"
+                  value={form.name}
+                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                />
                 <fieldset className="color-field">
                   <legend>Color</legend>
                   <div className="palette">
@@ -207,47 +203,45 @@ export function SkillsOverview() {
                 {form.hasGoal && (
                   <fieldset className="goal-fields">
                     <legend>Goal</legend>
-                    <label className="form-field">
-                      Goal type
-                      <select
-                        value={form.goalType}
-                        onChange={(event) =>
-                          setForm({
-                            ...form,
-                            goalType: event.target.value as FormState["goalType"],
-                          })
-                        }
-                      >
-                        <option value="weekly">Weekly</option>
-                        <option value="total">Total</option>
-                      </select>
-                    </label>
-                    <label className="form-field">
-                      Target hours
-                      <input
-                        type="number"
-                        min="0.25"
-                        max="10000"
-                        step="0.25"
-                        value={form.targetHours}
-                        onChange={(event) => setForm({ ...form, targetHours: event.target.value })}
-                      />
-                    </label>
+                    <SelectField
+                      id="goal-type"
+                      label="Goal type"
+                      value={form.goalType}
+                      onChange={(event) =>
+                        setForm({
+                          ...form,
+                          goalType: event.target.value as FormState["goalType"],
+                        })
+                      }
+                    >
+                      <option value="weekly">Weekly</option>
+                      <option value="total">Total</option>
+                    </SelectField>
+                    <TextField
+                      id="target-hours"
+                      label="Target hours"
+                      type="number"
+                      min="0.25"
+                      max="10000"
+                      step="0.25"
+                      value={form.targetHours}
+                      onChange={(event) => setForm({ ...form, targetHours: event.target.value })}
+                    />
                   </fieldset>
                 )}
                 {error && <p role="alert">{error}</p>}
               </form>
               <div className="editor-footer">
                 {editing !== "new" && editing && (
-                  <button className="danger" type="button" onClick={() => setDeleting(editing)}>
-                    Delete skill
-                  </button>
+                  <Button variant="destructive" type="button" onClick={() => setDeleting(editing)}>
+                    <Trash2 aria-hidden="true" size={17} /> Delete
+                  </Button>
                 )}
                 <div className="actions">
                   <Dialog.Close type="button">Cancel</Dialog.Close>
-                  <button className="primary" type="submit" form="skill-editor">
+                  <Button type="submit" form="skill-editor">
                     Save
-                  </button>
+                  </Button>
                 </div>
               </div>
             </Dialog.Popup>
@@ -270,9 +264,9 @@ export function SkillsOverview() {
               </AlertDialog.Description>
               <div className="actions">
                 <AlertDialog.Close>Cancel</AlertDialog.Close>
-                <button className="danger" onClick={() => void remove()}>
-                  Delete skill
-                </button>
+                <Button variant="destructive" onClick={() => void remove()}>
+                  <Trash2 aria-hidden="true" size={17} /> Delete skill
+                </Button>
               </div>
             </AlertDialog.Popup>
           </AlertDialog.Viewport>

@@ -215,21 +215,20 @@
 }
 .skill-color {
   display: grid;
-  float: left;
   width: 2.5rem;
   height: 2.5rem;
   place-items: center;
-  margin-right: var(--space-3);
+  margin: 0;
   border-radius: var(--radius-md);
   color: white;
   font-weight: var(--font-bold);
 }
 .skill-card__heading {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  min-height: 3.5rem;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 2.5rem;
+  gap: var(--space-3);
 }
 .skill-card h2 {
   margin: 0;
@@ -244,6 +243,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-2);
+  margin-top: var(--space-5);
 }
 .skill-card dt {
   color: var(--color-text-secondary);
@@ -260,10 +260,6 @@
   padding: var(--space-2) var(--space-3);
   background: transparent;
   color: inherit;
-}
-.skill-card .streak {
-  color: var(--color-streak);
-  font-size: var(--text-base);
 }
 .empty {
   padding: var(--space-8);
@@ -314,18 +310,6 @@
   gap: var(--space-4);
   margin-top: var(--space-5);
 }
-.side-panel .form-field {
-  display: grid;
-  gap: var(--space-2);
-}
-.side-panel .form-field input,
-.side-panel .form-field select {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2);
-  background: var(--color-surface);
-  color: inherit;
-}
 .side-panel fieldset {
   display: grid;
   gap: var(--space-2);
@@ -337,6 +321,9 @@
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
+}
+.side-panel > p {
+  margin: 0;
 }
 .goal-fields {
   grid-template-columns: 1fr 1fr;
