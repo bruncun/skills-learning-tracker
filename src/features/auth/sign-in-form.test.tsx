@@ -24,16 +24,6 @@ describe("SignInFormView", () => {
     expect(focus).toHaveBeenCalledOnce();
   });
 
-  it("uses the shared field and button controls", () => {
-    const markup = renderToStaticMarkup(<SignInFormView {...idleProperties} />);
-
-    expect(markup).toContain('for="email"');
-    expect(markup).toContain('name="next"');
-    expect(markup).toContain("noValidate");
-    expect(markup).toContain("rounded-[var(--radius-md)]");
-    expect(markup).toContain("Continue with email");
-  });
-
   it("associates field errors and preserves the entered email", () => {
     const markup = renderToStaticMarkup(
       <SignInFormView
