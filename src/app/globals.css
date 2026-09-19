@@ -340,12 +340,7 @@
   outline: 3px solid var(--color-text-primary);
 }
 .color-option:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 4px;
-}
-.color-option[aria-checked="true"]:focus-visible {
   outline: 3px solid var(--color-text-primary);
-  box-shadow: 0 0 0 3px var(--color-accent);
 }
 .actions {
   display: flex;
