@@ -4,6 +4,7 @@ type SelectFieldProperties = Readonly<
   Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> & {
     error?: string;
     hint?: string;
+    hideLabel?: boolean;
     id: string;
     label: string;
   }
@@ -13,6 +14,7 @@ export function SelectField({
   children,
   error,
   hint,
+  hideLabel = false,
   id,
   label,
   required,
@@ -24,7 +26,10 @@ export function SelectField({
 
   return (
     <div className="grid gap-1.5">
-      <label className="font-medium text-[var(--color-text-primary)]" htmlFor={id}>
+      <label
+        className={`${hideLabel ? "sr-only" : "font-medium text-[var(--color-text-primary)]"}`}
+        htmlFor={id}
+      >
         {label}
         {required ? <span aria-hidden="true"> *</span> : null}
       </label>

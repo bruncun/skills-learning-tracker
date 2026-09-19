@@ -321,7 +321,7 @@
 .palette {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .palette label {
   display: block;
@@ -337,9 +337,12 @@
   border-radius: var(--radius-full);
   outline-offset: 4px;
 }
-.palette input:focus-visible + span,
 .palette input:checked + span {
-  outline: 3px solid var(--color-text-primary);
+  outline: 2px solid var(--color-surface);
+  box-shadow: 0 0 0 4px var(--color-text-primary);
+}
+.palette input:focus-visible + span {
+  outline: 3px solid var(--color-accent);
 }
 .actions {
   display: flex;
@@ -382,8 +385,7 @@
     padding: var(--space-6) var(--space-4);
   }
   .skills-header {
-    align-items: start;
-    flex-direction: column;
+    align-items: center;
   }
   .side-panel {
     width: 100%;
@@ -393,6 +395,9 @@
   }
   .goal-fields {
     grid-template-columns: 1fr;
+  }
+  .skill-card__heading > button {
+    min-height: 2rem;
   }
   .editor-footer {
     align-items: stretch;

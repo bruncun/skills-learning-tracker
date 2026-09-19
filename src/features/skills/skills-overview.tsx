@@ -192,7 +192,7 @@ export function SkillsOverview() {
                 <fieldset className="goal-fields">
                   <TextField
                     id="target-hours"
-                    label="Goal (hours, optional)"
+                    label="Goal (optional)"
                     placeholder="Hours"
                     type="number"
                     min="0.25"
@@ -202,6 +202,7 @@ export function SkillsOverview() {
                     onChange={(event) => setForm({ ...form, targetHours: event.target.value })}
                   />
                   <SelectField
+                    hideLabel
                     id="goal-type"
                     label="Period"
                     value={form.goalType}
@@ -244,7 +245,7 @@ export function SkillsOverview() {
             <AlertDialog.Popup className="confirm">
               <AlertDialog.Title>Delete {deleting?.name}?</AlertDialog.Title>
               <AlertDialog.Description>
-                All associated sessions are deleted. This action cannot be undone.
+                This will remove the skill and its associated sessions. This cannot be undone.
               </AlertDialog.Description>
               <div className="actions">
                 <AlertDialog.Close render={<Button variant="ghost">Cancel</Button>} />
