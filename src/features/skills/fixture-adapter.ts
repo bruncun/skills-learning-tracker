@@ -8,17 +8,17 @@ import {
   type SkillWithSummary,
   type SkillsContract,
   type UpdateSkillInput,
-  validateSkillInput,
+  skillInputSchema,
 } from "./domain";
 
 type Session = { skillId: string; durationMinutes: number; date: string };
-type FixtureOptions = { failList?: boolean; failMutations?: boolean };
+type FixtureOptions = { failList?: boolean; failMutations?: boolean; now?: () => Date };
 
-function summaryFor(skillId: string, sessions: Session[]): SkillSummary {
+function summaryFor(skillId: string, sessions: Session[], now: Date): SkillSummary {
   const skillSessions = sessions.filter((session) => session.skillId === skillId);
   const dates = new Set(skillSessions.map((session) => session.date));
   let streak = 0;
-  const day = new Date("2026-03-19T12:00:00Z");
+  const day = new Date(now);
   while (dates.has(day.toISOString().slice(0, 10))) {
     streak += 1;
     day.setUTCDate(day.getUTCDate() - 1);
@@ -33,9 +33,10 @@ function summaryFor(skillId: string, sessions: Session[]): SkillSummary {
 export function createFixtureSkillsAdapter(options: FixtureOptions = {}): SkillsContract {
   let skills = structuredClone(sampleData.skills) as Skill[];
   const sessions = structuredClone(sampleData.sessions) as Session[];
+  const now = options.now ?? (() => new Date());
   const result = (skill: Skill): SkillWithSummary => ({
     ...skill,
-    summary: summaryFor(skill.id, sessions),
+    summary: summaryFor(skill.id, sessions, now()),
   });
   const mutate = <T>(action: () => T): OperationResult<T> => {
     if (options.failMutations)
@@ -43,8 +44,8 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
     return { ok: true, value: action() };
   };
   const validate = (input: CreateSkillInput, excludedId?: string): string | null => {
-    const errors = validateSkillInput(input);
-    if (Object.keys(errors).length) return Object.values(errors)[0] ?? "Check the form.";
+    const parsed = skillInputSchema.safeParse(input);
+    if (!parsed.success) return parsed.error.issues[0]?.message ?? "Check the form.";
     if (
       skills.some(
         (skill) =>

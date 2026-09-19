@@ -1,3 +1,6 @@
+import type { Tables } from "@/lib/supabase/database.types";
+import { z } from "zod";
+
 export const SKILL_PALETTE = [
   "#059669",
   "#8B5CF6",
@@ -9,19 +12,33 @@ export const SKILL_PALETTE = [
   "#EAB308",
 ] as const;
 
-export type SkillColor = (typeof SKILL_PALETTE)[number];
-export type GoalType = "weekly" | "total";
-export type SkillGoal = { type: GoalType; targetHours: number };
+export const skillColorSchema = z.enum(SKILL_PALETTE);
+export const skillGoalSchema = z.object({
+  type: z.enum(["weekly", "total"]),
+  targetHours: z.number().min(0.25, "Enter goal hours from 0.25 to 10,000.").max(10_000),
+});
+export const skillInputSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Enter a skill name from 1 to 80 characters.")
+    .max(80, "Enter a skill name from 1 to 80 characters."),
+  color: skillColorSchema,
+  goal: skillGoalSchema.nullable(),
+});
+
+export type SkillColor = z.infer<typeof skillColorSchema>;
+export type GoalType = z.infer<typeof skillGoalSchema.shape.type>;
+export type SkillGoal = z.infer<typeof skillGoalSchema>;
 export type SkillSummary = { totalHours: number; sessionCount: number; currentStreak: number };
-export type Skill = {
-  id: string;
-  name: string;
+type SkillRow = Tables<"skills">;
+export type Skill = Pick<SkillRow, "id" | "name"> & {
   color: SkillColor;
   goal: SkillGoal | null;
-  createdAt: string;
+  createdAt: SkillRow["created_at"];
 };
 export type SkillWithSummary = Skill & { summary: SkillSummary };
-export type SkillInput = { name: string; color: SkillColor; goal: SkillGoal | null };
+export type SkillInput = z.infer<typeof skillInputSchema>;
 export type CreateSkillInput = SkillInput;
 export type UpdateSkillInput = SkillInput;
 export type OperationResult<T> = { ok: true; value: T } | { ok: false; message: string };
@@ -34,26 +51,13 @@ export type SkillsContract = {
 
 export type ValidationErrors = Partial<Record<"name" | "color" | "goal", string>>;
 
-export function validateSkillInput(input: {
-  name: string;
-  color: string;
-  goal: SkillGoal | null;
-}): ValidationErrors {
-  const errors: ValidationErrors = {};
-  const name = input.name.trim();
-  if (name.length === 0 || name.length > 80)
-    errors.name = "Enter a skill name from 1 to 80 characters.";
-  if (!SKILL_PALETTE.includes(input.color as SkillColor))
-    errors.color = "Select a color from the fixed palette.";
-  if (
-    input.goal &&
-    (!Number.isFinite(input.goal.targetHours) ||
-      input.goal.targetHours < 0.25 ||
-      input.goal.targetHours > 10_000)
-  ) {
-    errors.goal = "Enter goal hours from 0.25 to 10,000.";
-  }
-  return errors;
+export function fieldErrorsFor(error: z.ZodError): ValidationErrors {
+  return error.issues.reduce<ValidationErrors>((errors, issue) => {
+    const field = issue.path[0];
+    if ((field === "name" || field === "color" || field === "goal") && !errors[field])
+      errors[field] = issue.message;
+    return errors;
+  }, {});
 }
 
 export function formatHours(hours: number): string {

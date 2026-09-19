@@ -11,8 +11,10 @@ import {
   type CreateSkillInput,
   type SkillColor,
   type SkillWithSummary,
+  type SkillsContract,
   type ValidationErrors,
-  validateSkillInput,
+  fieldErrorsFor,
+  skillInputSchema,
 } from "./domain";
 
 type FormState = {
@@ -27,7 +29,7 @@ const blankForm = (): FormState => ({
   goalType: "weekly",
   targetHours: "",
 });
-const adapter = createFixtureSkillsAdapter();
+const fixtureAdapter = createFixtureSkillsAdapter();
 const colorNames: Record<SkillColor, string> = {
   "#059669": "Emerald",
   "#8B5CF6": "Violet",
@@ -39,7 +41,9 @@ const colorNames: Record<SkillColor, string> = {
   "#EAB308": "Amber",
 };
 
-export function SkillsOverview() {
+export function SkillsOverview({
+  adapter = fixtureAdapter,
+}: Readonly<{ adapter?: SkillsContract }>) {
   const [skills, setSkills] = useState<SkillWithSummary[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<SkillWithSummary | "new" | null>(null);
@@ -101,13 +105,15 @@ export function SkillsOverview() {
         ? { type: form.goalType, targetHours: Number(form.targetHours) }
         : null,
     };
-    const errors = validateSkillInput(input);
-    if (Object.keys(errors).length) {
-      setFieldErrors(errors);
+    const parsed = skillInputSchema.safeParse(input);
+    if (!parsed.success) {
+      setFieldErrors(fieldErrorsFor(parsed.error));
       return;
     }
     const response =
-      editing === "new" ? await adapter.create(input) : await adapter.update(editing!.id, input);
+      editing === "new"
+        ? await adapter.create(parsed.data)
+        : await adapter.update(editing!.id, parsed.data);
     if (!response.ok) {
       setError(response.message);
       return;
@@ -128,34 +134,48 @@ export function SkillsOverview() {
   };
   if (loadError)
     return (
-      <section className="skills-page" aria-label="Skills">
+      <section className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10" aria-label="Skills">
         <p role="alert">{loadError}</p>
         <button onClick={() => void load()}>Try again</button>
       </section>
     );
   if (!skills)
     return (
-      <section className="skills-page" aria-label="Skills" aria-busy="true">
+      <section
+        className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10"
+        aria-label="Skills"
+        aria-busy="true"
+      >
         <p>Loading skills…</p>
       </section>
     );
   return (
-    <section className="skills-page" aria-label="Skills">
-      <header className="skills-header">
+    <section className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10" aria-label="Skills">
+      <header className="mb-8 flex items-center justify-between gap-4">
         <div>
-          <h1>Skills</h1>
+          <h1 className="font-[family-name:var(--font-heading)] text-2xl font-bold leading-[var(--leading-snug)]">
+            Skills
+          </h1>
         </div>
         <Button onClick={() => begin("new")}>Add skill</Button>
       </header>
       {skills.length === 0 ? (
-        <p className="empty">Add your first skill to start tracking your practice.</p>
+        <p className="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] p-8 text-center text-[var(--color-text-secondary)]">
+          Add your first skill to start tracking your practice.
+        </p>
       ) : (
-        <ul className="skills-grid" aria-label="Skill cards">
+        <ul
+          className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4 p-0"
+          aria-label="Skill cards"
+        >
           {skills.map((skill) => (
-            <li className="skill-card" key={skill.id}>
-              <div className="skill-card__heading">
+            <li
+              className="relative rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-sm transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md"
+              key={skill.id}
+            >
+              <div className="grid min-h-10 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3">
                 <span
-                  className="skill-color"
+                  className="grid size-10 place-items-center rounded-[var(--radius-md)] font-bold text-white"
                   style={{ backgroundColor: skill.color }}
                   role="img"
                   aria-label={`${skill.name} color: ${colorNames[skill.color]}`}
@@ -163,25 +183,36 @@ export function SkillsOverview() {
                   {skill.name.slice(0, 1).toUpperCase()}
                 </span>
                 <div>
-                  <h2>{skill.name}</h2>
-                  <p>{formatGoal(skill.goal)}</p>
+                  <h2 className="truncate font-[family-name:var(--font-heading)] text-sm font-semibold leading-[var(--leading-normal)]">
+                    {skill.name}
+                  </h2>
+                  <p className="m-0 text-sm text-[var(--color-text-secondary)]">
+                    {formatGoal(skill.goal)}
+                  </p>
                 </div>
-                <Button size="compact" variant="ghost" onClick={() => begin(skill)}>
+                <Button
+                  className="min-h-8"
+                  size="compact"
+                  variant="ghost"
+                  onClick={() => begin(skill)}
+                >
                   Edit
                 </Button>
               </div>
-              <dl>
+              <dl className="mt-5 grid grid-cols-3 gap-2">
                 <div>
-                  <dt>Total</dt>
-                  <dd>{formatHours(skill.summary.totalHours)}</dd>
+                  <dt className="text-xs text-[var(--color-text-secondary)]">Total</dt>
+                  <dd className="mt-1 text-lg font-bold">
+                    {formatHours(skill.summary.totalHours)}
+                  </dd>
                 </div>
                 <div>
-                  <dt>Sessions</dt>
-                  <dd>{skill.summary.sessionCount}</dd>
+                  <dt className="text-xs text-[var(--color-text-secondary)]">Sessions</dt>
+                  <dd className="mt-1 text-lg font-bold">{skill.summary.sessionCount}</dd>
                 </div>
                 <div>
-                  <dt>Streak</dt>
-                  <dd>{skill.summary.currentStreak}d</dd>
+                  <dt className="text-xs text-[var(--color-text-secondary)]">Streak</dt>
+                  <dd className="mt-1 text-lg font-bold">{skill.summary.currentStreak}d</dd>
                 </div>
               </dl>
             </li>
@@ -195,12 +226,14 @@ export function SkillsOverview() {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Backdrop className="overlay" />
-          <Dialog.Viewport className="dialog-viewport">
-            <Dialog.Popup className="side-panel">
-              <Dialog.Title>{editing === "new" ? "Add a skill" : "Edit skill"}</Dialog.Title>
+          <Dialog.Backdrop className="fixed inset-0 bg-black/42 backdrop-blur-[3px]" />
+          <Dialog.Viewport className="pointer-events-none fixed inset-0 flex justify-stretch sm:justify-end">
+            <Dialog.Popup className="pointer-events-auto flex w-full flex-col overflow-auto bg-[var(--color-surface)] p-6 shadow-lg sm:w-[min(100%,30rem)]">
+              <Dialog.Title className="font-[family-name:var(--font-heading)] text-xl font-semibold leading-[var(--leading-normal)]">
+                {editing === "new" ? "Add a skill" : "Edit skill"}
+              </Dialog.Title>
               <Dialog.Description className="sr-only">Edit skill details.</Dialog.Description>
-              <form id="skill-editor" onSubmit={save}>
+              <form className="mt-5 grid gap-4" id="skill-editor" onSubmit={save}>
                 <TextField
                   autoFocus
                   id="skill-name"
@@ -215,14 +248,27 @@ export function SkillsOverview() {
                     setForm({ ...form, name: event.target.value });
                   }}
                 />
-                <div className="color-field">
-                  <p id="skill-color-label">Color</p>
-                  <div aria-labelledby="skill-color-label" className="palette" role="radiogroup">
+                <div>
+                  <p
+                    className="mb-2 text-base font-medium text-[var(--color-text-primary)]"
+                    id="skill-color-label"
+                  >
+                    Color
+                  </p>
+                  <div
+                    aria-labelledby="skill-color-label"
+                    className="flex flex-wrap gap-2"
+                    role="radiogroup"
+                  >
                     {SKILL_PALETTE.map((color) => (
                       <button
                         aria-checked={form.color === color}
                         aria-label={colorNames[color]}
-                        className="color-option"
+                        className={`size-7 rounded-full p-0 outline-offset-4 focus-visible:outline-[3px] focus-visible:outline-[var(--color-text-primary)] ${
+                          form.color === color
+                            ? "outline-[3px] outline-[var(--color-text-primary)]"
+                            : ""
+                        }`}
                         key={color}
                         onClick={() => chooseColor(color, SKILL_PALETTE.indexOf(color))}
                         onKeyDown={(event) => handleColorKey(event, SKILL_PALETTE.indexOf(color))}
@@ -237,17 +283,21 @@ export function SkillsOverview() {
                     ))}
                   </div>
                 </div>
-                <fieldset className="goal-fields">
+                <fieldset className="grid grid-cols-2 gap-2 border-0 p-0">
                   <TextField
                     id="target-hours"
                     label="Goal"
+                    error={fieldErrors.goal}
                     placeholder="Hours"
                     type="number"
                     min="0.25"
                     max="10000"
                     step="0.25"
                     value={form.targetHours}
-                    onChange={(event) => setForm({ ...form, targetHours: event.target.value })}
+                    onChange={(event) => {
+                      setFieldErrors((current) => ({ ...current, goal: undefined }));
+                      setForm({ ...form, targetHours: event.target.value });
+                    }}
                   />
                   <SelectField
                     id="goal-type"
@@ -263,13 +313,18 @@ export function SkillsOverview() {
                 </fieldset>
                 {error && <p role="alert">{error}</p>}
               </form>
-              <div className="editor-footer">
+              <div className="mt-auto flex flex-col-reverse items-stretch gap-3 pt-5 sm:flex-row sm:items-center sm:justify-end">
                 {editing !== "new" && editing && (
-                  <Button variant="destructive" type="button" onClick={() => setDeleting(editing)}>
+                  <Button
+                    className="w-full sm:mr-auto sm:w-auto"
+                    variant="destructive"
+                    type="button"
+                    onClick={() => setDeleting(editing)}
+                  >
                     Delete
                   </Button>
                 )}
-                <div className="actions">
+                <div className="flex justify-end gap-3">
                   <Dialog.Close render={<Button variant="ghost">Cancel</Button>} />
                   <Button type="submit" form="skill-editor">
                     Save
@@ -287,14 +342,16 @@ export function SkillsOverview() {
         }}
       >
         <AlertDialog.Portal>
-          <AlertDialog.Backdrop className="overlay" />
-          <AlertDialog.Viewport className="dialog-viewport confirm-viewport">
-            <AlertDialog.Popup className="confirm">
-              <AlertDialog.Title>Delete {deleting?.name}?</AlertDialog.Title>
-              <AlertDialog.Description>
+          <AlertDialog.Backdrop className="fixed inset-0 bg-black/42 backdrop-blur-[3px]" />
+          <AlertDialog.Viewport className="pointer-events-none fixed inset-0 flex justify-center">
+            <AlertDialog.Popup className="pointer-events-auto m-4 h-fit w-[min(100%,30rem)] self-center overflow-auto rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-6 shadow-lg">
+              <AlertDialog.Title className="truncate font-[family-name:var(--font-heading)] text-xl font-semibold leading-[var(--leading-normal)]">
+                Delete {deleting?.name}?
+              </AlertDialog.Title>
+              <AlertDialog.Description className="mt-3 text-[var(--color-text-secondary)]">
                 This will remove the skill and its associated sessions. This cannot be undone.
               </AlertDialog.Description>
-              <div className="actions">
+              <div className="mt-5 flex justify-end gap-3 pt-5">
                 <AlertDialog.Close render={<Button variant="ghost">Cancel</Button>} />
                 <Button variant="destructive" onClick={() => void remove()}>
                   Delete skill

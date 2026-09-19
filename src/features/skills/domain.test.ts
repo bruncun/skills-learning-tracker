@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
-import { formatGoal, validateSkillInput } from "./domain";
+import { formatGoal, skillInputSchema } from "./domain";
 
 describe("skills domain", () => {
   it("validates names and goal range", () => {
-    expect(validateSkillInput({ name: " ", color: "#059669", goal: null }).name).toBeTruthy();
+    expect(skillInputSchema.safeParse({ name: " ", color: "#059669", goal: null }).success).toBe(
+      false,
+    );
     expect(
-      validateSkillInput({ name: "x".repeat(81), color: "#059669", goal: null }).name,
-    ).toBeTruthy();
+      skillInputSchema.safeParse({ name: "x".repeat(81), color: "#059669", goal: null }).success,
+    ).toBe(false);
     expect(
-      validateSkillInput({
+      skillInputSchema.safeParse({
         name: "Spanish",
         color: "#059669",
         goal: { type: "weekly", targetHours: 0.1 },
-      }).goal,
-    ).toBeTruthy();
+      }).success,
+    ).toBe(false);
     expect(formatGoal({ type: "weekly", targetHours: 5 })).toBe("5h each week");
   });
 
@@ -44,6 +46,15 @@ describe("skills domain", () => {
       ).toBe(true);
       expect((await adapter.remove(create.value.id)).ok).toBe(true);
     }
+  });
+
+  it("calculates a current streak from the injected fixture clock", async () => {
+    const adapter = createFixtureSkillsAdapter({ now: () => new Date("2026-03-19T12:00:00Z") });
+    const result = await adapter.list();
+
+    expect(result).toMatchObject({ ok: true });
+    if (result.ok)
+      expect(result.value.find((skill) => skill.id === "skill-1")?.summary.currentStreak).toBe(8);
   });
 
   it("returns configured failures", async () => {
