@@ -71,6 +71,13 @@ begin
   end;
 
   begin
+    insert into public.skills (user_id, name, color, goal_type, goal_target_hours)
+    values (demo_user, 'Impossible weekly goal', '#123456', 'weekly', 169);
+    raise exception 'weekly goal limit was not enforced';
+  exception when check_violation then null;
+  end;
+
+  begin
     insert into public.practice_sessions (user_id, skill_id, duration_minutes, practice_date)
     values (demo_user, other_skill, 1, (now() at time zone 'America/New_York')::date);
     raise exception 'cross-user skill reference was not rejected';
