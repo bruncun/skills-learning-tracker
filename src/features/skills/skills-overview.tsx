@@ -43,6 +43,7 @@ export function SkillsOverview({
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
   const colorButtons = useRef<Array<HTMLButtonElement | null>>([]);
+  const focusTarget = useRef<"name" | "goal" | "color" | null>(null);
   const load = async () => {
     const response = await adapter.list();
     if (response.ok) setSkills(response.value);
@@ -51,6 +52,14 @@ export function SkillsOverview({
   useEffect(() => {
     void load();
   }, []);
+  useEffect(() => {
+    const target = focusTarget.current;
+    if (!target) return;
+    focusTarget.current = null;
+    if (target === "name") document.getElementById("skill-name")?.focus();
+    else if (target === "goal") document.getElementById("target-hours")?.focus();
+    else colorButtons.current.find(Boolean)?.focus();
+  }, [fieldErrors]);
   const begin = (skill: SkillWithSummary | "new") => {
     setEditing(skill);
     setError(null);
@@ -99,12 +108,8 @@ export function SkillsOverview({
     const parsed = skillInputSchema.safeParse(input);
     if (!parsed.success) {
       const errors = fieldErrorsFor(parsed.error);
+      focusTarget.current = errors.name ? "name" : errors.goal ? "goal" : "color";
       setFieldErrors(errors);
-      requestAnimationFrame(() => {
-        if (errors.name) document.getElementById("skill-name")?.focus();
-        else if (errors.goal) document.getElementById("target-hours")?.focus();
-        else colorButtons.current.find(Boolean)?.focus();
-      });
       return;
     }
     const response =
