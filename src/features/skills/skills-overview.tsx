@@ -2,7 +2,7 @@
 
 import { AlertDialog, Dialog } from "@base-ui/react";
 import { useEffect, useRef, useState } from "react";
-import { Button, SelectField, TextField } from "@/components/ui";
+import { Button, InlineFeedback, SelectField, TextField } from "@/components/ui";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
 import { SKILL_COLORS, skillColorName } from "./skill-colors";
 import {
@@ -237,6 +237,7 @@ export function SkillsOverview({
               </Dialog.Title>
               <Dialog.Description className="sr-only">Edit skill details.</Dialog.Description>
               <form className="mt-5 grid gap-4" id="skill-editor" noValidate onSubmit={save}>
+                {error && <InlineFeedback severity="error">{error}</InlineFeedback>}
                 <TextField
                   autoFocus
                   id="skill-name"
@@ -315,7 +316,6 @@ export function SkillsOverview({
                     <option value="total">Total hours</option>
                   </SelectField>
                 </div>
-                {error && <p role="alert">{error}</p>}
               </form>
               <div className="mt-auto flex flex-col items-stretch gap-3 pt-5 sm:flex-row sm:items-center sm:justify-end">
                 <div className="order-1 flex justify-end gap-3 sm:order-2">
