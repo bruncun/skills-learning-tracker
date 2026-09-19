@@ -11,6 +11,7 @@ import {
   type CreateSkillInput,
   type SkillColor,
   type SkillWithSummary,
+  type ValidationErrors,
   validateSkillInput,
 } from "./domain";
 
@@ -35,6 +36,7 @@ export function SkillsOverview() {
   const [deleting, setDeleting] = useState<SkillWithSummary | null>(null);
   const [form, setForm] = useState<FormState>(blankForm);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
   const selectedColorInput = useRef<HTMLInputElement>(null);
   const load = async () => {
     const response = await adapter.list();
@@ -47,6 +49,7 @@ export function SkillsOverview() {
   const begin = (skill: SkillWithSummary | "new") => {
     setEditing(skill);
     setError(null);
+    setFieldErrors({});
     setForm(
       skill === "new"
         ? blankForm()
@@ -69,7 +72,7 @@ export function SkillsOverview() {
     };
     const errors = validateSkillInput(input);
     if (Object.keys(errors).length) {
-      setError(Object.values(errors)[0] ?? "Check the form.");
+      setFieldErrors(errors);
       return;
     }
     const response =
@@ -132,7 +135,7 @@ export function SkillsOverview() {
                   <h2>{skill.name}</h2>
                   <p>{formatGoal(skill.goal)}</p>
                 </div>
-                <Button size="compact" variant="secondary" onClick={() => begin(skill)}>
+                <Button size="compact" variant="ghost" onClick={() => begin(skill)}>
                   Edit
                 </Button>
               </div>
@@ -167,6 +170,9 @@ export function SkillsOverview() {
                   autoFocus
                   id="skill-name"
                   label="Skill name"
+                  required
+                  error={fieldErrors.name}
+                  maxLength={80}
                   placeholder="e.g. Spanish, Guitar, React"
                   value={form.name}
                   onChange={(event) => setForm({ ...form, name: event.target.value })}
@@ -192,7 +198,7 @@ export function SkillsOverview() {
                 <fieldset className="goal-fields">
                   <TextField
                     id="target-hours"
-                    label="Goal (optional)"
+                    label="Goal"
                     placeholder="Hours"
                     type="number"
                     min="0.25"

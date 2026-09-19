@@ -293,6 +293,8 @@
   font-size: var(--text-xl);
   font-weight: var(--font-semibold);
   line-height: var(--leading-normal);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 .side-panel form {
   display: grid;
@@ -307,7 +309,7 @@
 }
 .side-panel legend {
   display: block;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
   color: var(--color-text-primary);
   font-size: var(--text-base);
   font-weight: var(--font-medium);
@@ -338,8 +340,7 @@
   outline-offset: 4px;
 }
 .palette input:checked + span {
-  outline: 2px solid var(--color-surface);
-  box-shadow: 0 0 0 4px var(--color-text-primary);
+  outline: 3px solid var(--color-accent);
 }
 .palette input:focus-visible + span {
   outline: 3px solid var(--color-accent);
@@ -392,9 +393,6 @@
   }
   .dialog-viewport {
     justify-content: stretch;
-  }
-  .goal-fields {
-    grid-template-columns: 1fr;
   }
   .skill-card__heading > button {
     min-height: 2rem;

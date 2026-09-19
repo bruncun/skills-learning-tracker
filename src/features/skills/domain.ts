@@ -57,7 +57,7 @@ export function validateSkillInput(input: {
 }
 
 export function formatHours(hours: number): string {
-  return `${hours % 1 === 0 ? hours : hours.toFixed(2).replace(/0+$/, "")} h`;
+  return `${hours % 1 === 0 ? hours : hours.toFixed(2).replace(/0+$/, "")}h`;
 }
 
 export function formatGoal(goal: SkillGoal | null): string {

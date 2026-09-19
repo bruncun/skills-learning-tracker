@@ -12,7 +12,7 @@ describe("skills domain", () => {
         goal: { type: "weekly", targetHours: 0.1 },
       }).goal,
     ).toBeTruthy();
-    expect(formatGoal({ type: "weekly", targetHours: 5 })).toBe("5 h each week");
+    expect(formatGoal({ type: "weekly", targetHours: 5 })).toBe("5h each week");
   });
 
   it("supports CRUD and rejects a duplicate name", async () => {
