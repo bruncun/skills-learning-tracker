@@ -15,7 +15,7 @@ GitHub is the source of truth for task status, review, and workflow measurements
 3. Implement only the scoped work. Run focused behavior checks when the change needs them. Commit normally and do not bypass the pre-commit hook.
 4. Push the task branch and open a pull request that closes the issue. GitHub Actions and the applicable review services provide automated evidence and review links.
 5. Resolve any failing required CI check. Do not manually repeat a successful commit hook or full CI suite by default.
-6. A person reviews the pull request using the review surfaces named in the pull-request description.
+6. Run the manual adversarial review after CI passes. A person then reviews the pull request using the required review surfaces.
 7. Merge with squash merge after the required checks and human approval pass.
 8. Add the issue-close record, then close the issue.
 
@@ -52,7 +52,7 @@ Each feature is a black box with independently testable rules and a clear contra
 
 - Keep domain rules pure and test them without UI, network, database, or authentication setup.
 - Give UI code a feature contract. UI code must not call transport or database code directly.
-- Use fixture-backed fakes of feature contracts in Storybook and focused tests.
+- Use fixture-backed fakes of feature contracts in focused tests.
 - Connect production adapters only in the application composition layer.
 - Keep transport mechanics small and shared only when they are technical concerns, such as authenticated requests or retries.
 - Do not create a shared business API module only because two features use one route. Share a business contract only when its meaning, permissions, errors, and owner are the same.
@@ -62,7 +62,6 @@ When a task changes the application shell or crosses feature boundaries, name on
 ## Agent Boundaries
 
 - Use local Codex worktrees for normal implementation tasks.
-- Use cloud Codex tasks only for small, independent tasks that do not need local services or direct product review.
 - An agent must not merge a pull request, deploy to production, change secrets, or access production data.
 - Every pull request needs human review before merge.
 
@@ -93,16 +92,12 @@ Do not add a generic CI workflow before the application framework and package sc
 
 ## Review Surfaces
 
-- Hosted Chromatic Storybook is the primary human review surface for isolated UI components, feature views, and page states.
-- Vercel Preview is required only for route, application-composition, server-integration, or complete-flow changes.
+- Hosted Chromatic Storybook is the primary human review surface for shared UI components and shared layouts.
+- Vercel Preview is the primary human review surface for product features, routes, application composition, server integration, and complete flows.
 - Domain, state, transport, and migration work use focused contract, integration, or migration evidence instead of an application preview.
 - Story fixtures must never contain production, personal, or secret data.
 
 GitHub checks provide Chromatic and Vercel links. Do not copy those URLs into pull-request descriptions.
-
-### Chromatic Bootstrap Exception
-
-The pull request that first adds Chromatic cannot receive a normal UI Review: its base branch has no Chromatic build to compare. The owner reviews its published Storybook and UI Test result directly, then merges it. Chromatic must build `main` after that merge before later UI pull requests use UI Review.
 
 ### Dependabot Visual-Test Policy
 
@@ -110,9 +105,9 @@ Dependabot dependency pull requests use normal CI before merge. Chromatic is ski
 
 ## Vercel Preview Review
 
-Connect this GitHub repository to one Vercel project. Vercel must create a Preview deployment for each pull request. Only `main` deploys to production.
+Connect this GitHub repository to one Vercel project. Vercel must create a Preview deployment for each pushed task-branch commit. Only `main` deploys to production.
 
-For a pull request that changes a route, application composition, server integration, or a complete flow, the human reviewer must check the Preview deployment for:
+For a product UI pull request, the human reviewer must check the Preview deployment for:
 
 - The target route
 - The core user flow
@@ -121,18 +116,23 @@ For a pull request that changes a route, application composition, server integra
 
 GitHub status checks and the Vercel integration show automated evidence. Do not copy those results or Preview URLs into the pull-request description.
 
-## Storybook Contract
+## Storybook and Chromatic Contract
 
-Install Storybook after the application stack is selected.
+Storybook contains reusable UI components and shared layouts only. Store its stories under `src/components/`. Do not add feature or page stories.
 
-- Every visible product change needs a focused Storybook development surface unless it affects only global tokens, infrastructure, or full-flow integration.
-- A development surface can describe a primitive, reusable component, feature module, or page state.
-- Stories use feature fixtures for their important states.
-- Components and feature views with behavior need interaction tests.
-- Stories must pass Storybook accessibility checks.
-- Use Chromatic-hosted Storybook for isolated component, feature, and page-state review.
-- Use Vercel Previews for routes, application composition, server integration, and full application flows.
-- The owner reviews Chromatic results before merging UI work. GitHub Free private repositories cannot enforce this as a merge requirement.
+- A shared UI component has more than one real consumer, or is an established shared layout.
+- Shared UI stories cover important states. Interactive shared UI has interaction tests. All shared stories pass accessibility checks.
+- Chromatic runs only when shared UI, global visual inputs, Storybook configuration, or UI build dependencies change. TurboSnap stays enabled.
+- Use Vercel Previews for product feature UI. Use focused tests for feature contracts, state, and behavior.
+- The owner reviews Chromatic results before merging a shared UI change. GitHub Free private repositories cannot enforce this as a merge requirement.
+
+### Shared UI Changes
+
+Feature work composes shared UI but does not modify it by default. A shared UI change needs its own issue and pull request. The owner can approve an explicit exception when one feature change must include a shared UI fix. The issue and pull request must name the shared impact and include shared UI coverage.
+
+## Adversarial Review
+
+Run `$adversarial-review` in a separate, clean Codex task after required CI checks pass and before human review. It is read-only and advisory. It checks the pull request against its issue, relevant requirements, architecture, and review rules. It must not edit files, post GitHub comments, change labels, approve, merge, deploy, or access secrets.
 
 ## Pull-Request and Main Rules
 
@@ -188,6 +188,8 @@ Standard / Sensitive
 - Merged:
 - Rework count:
 - Escaped defect: None / link
+- Chromatic captures: Not run / count
+- Shared UI exception: None / link
 ```
 
 ## Shared-Contract Decision Record
@@ -216,6 +218,6 @@ The repository workflow at `.github/workflows/workflow-review.yml` runs after a 
 
 GitHub Actions must allow the repository `GITHUB_TOKEN` to write issues for this workflow.
 
-The review owner must inspect the five workflow records, decide whether to change the workflow, record any decision, and close the workflow-review issue. This workflow is a governance check. It is not an application CI check.
+The review owner must inspect the five workflow records, Chromatic capture counts, Vercel usage, shared UI exceptions, and adversarial-review findings. The owner decides whether to change the workflow, records any decision, and closes the workflow-review issue. This workflow is a governance check. It is not an application CI check.
 
 Track new automation, CI, Storybook, or agent capabilities in their own GitHub issues. Remove or replace a workflow rule when it no longer applies.

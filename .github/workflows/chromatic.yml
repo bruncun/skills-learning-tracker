@@ -3,6 +3,22 @@ name: Chromatic
 on:
   push:
     branches: ["**"]
+    paths:
+      - ".github/workflows/chromatic.yml"
+      - ".storybook/**"
+      - "src/components/**"
+      - "src/app/globals.css"
+      - "src/app/layout.tsx"
+      - "src/app/tokens.css"
+      - "public/**"
+      - "next.config.ts"
+      - "postcss.config.mjs"
+      - "package.json"
+      - "pnpm-lock.yaml"
+
+concurrency:
+  group: chromatic-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
