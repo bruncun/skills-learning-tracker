@@ -1,5 +1,5 @@
-import { AuthShell } from "@/components/auth-shell/auth-shell";
 import { SignInForm } from "@/components/sign-in-form/sign-in-form";
+import { SignInScreen } from "@/components/sign-in-form/sign-in-screen";
 import { getSafeReturnPath } from "@/lib/auth/return-path";
 
 type SignInPageProperties = Readonly<{ searchParams: Promise<{ error?: string; next?: string }> }>;
@@ -9,13 +9,8 @@ export default async function SignInPage({ searchParams }: SignInPageProperties)
   const safeNext = getSafeReturnPath(next);
 
   return (
-    <AuthShell>
-      <h1 id="auth-title">Sign in to continue</h1>
-      <p>Enter your email. We will send one secure sign-in link.</p>
-      {error === "callback" ? (
-        <p role="alert">The sign-in link is invalid or expired. Request a new link.</p>
-      ) : null}
+    <SignInScreen callbackError={error === "callback"}>
       <SignInForm next={safeNext} />
-    </AuthShell>
+    </SignInScreen>
   );
 }

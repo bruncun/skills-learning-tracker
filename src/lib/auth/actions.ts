@@ -15,7 +15,7 @@ export async function requestMagicLink(
   const next = getSafeReturnPath(String(formData.get("next") ?? ""));
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { email, message: "Enter a valid email address.", status: "error" };
+    return { email, fieldError: "Enter a valid email address.", message: null, status: "error" };
   }
 
   try {
@@ -30,12 +30,27 @@ export async function requestMagicLink(
     });
 
     if (error) {
-      return { email, message: "We could not send a sign-in link. Try again.", status: "error" };
+      return {
+        email,
+        fieldError: null,
+        message: "We couldn’t send a link. Please try again.",
+        status: "error",
+      };
     }
 
-    return { email, message: "Check your email for a sign-in link.", status: "sent" };
+    return {
+      email,
+      fieldError: null,
+      message: "Check your inbox for your sign-in link.",
+      status: "sent",
+    };
   } catch {
-    return { email, message: "We could not send a sign-in link. Try again.", status: "error" };
+    return {
+      email,
+      fieldError: null,
+      message: "We couldn’t send a link. Please try again.",
+      status: "error",
+    };
   }
 }
 
