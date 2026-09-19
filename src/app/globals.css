@@ -3,9 +3,32 @@
 
 @theme inline {
   --color-bg-primary: var(--color-bg-primary);
+  --color-bg-secondary: var(--color-bg-secondary);
+  --color-bg-tertiary: var(--color-bg-tertiary);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
   --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-subtle: var(--color-accent-subtle);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --color-streak: var(--color-streak);
+  --color-progress: var(--color-progress);
+  --color-heatmap-empty: var(--color-heatmap-empty);
+  --color-heatmap-light: var(--color-heatmap-light);
+  --color-heatmap-medium: var(--color-heatmap-medium);
+  --color-heatmap-heavy: var(--color-heatmap-heavy);
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
 }
 
 @layer base {
@@ -21,5 +44,37 @@
     background: var(--color-bg-primary);
     color: var(--color-text-primary);
     font-family: var(--font-body);
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-surface);
+  }
+
+  a {
+    color: var(--color-text-primary);
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 0.125em;
+    text-underline-offset: 0.15em;
+  }
+
+  a:hover {
+    text-decoration-color: var(--color-accent-hover);
+  }
+
+  :focus-visible {
+    outline: 0.1875rem solid var(--color-accent);
+    outline-offset: 0.1875rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
