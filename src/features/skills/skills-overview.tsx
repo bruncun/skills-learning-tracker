@@ -132,7 +132,7 @@ export function SkillsOverview() {
                   <p>{formatGoal(skill.goal)}</p>
                 </div>
                 <Button size="compact" variant="secondary" onClick={() => begin(skill)}>
-                  <span className="sr-only">Edit </span>Skill
+                  Edit
                 </Button>
               </div>
               <dl>
