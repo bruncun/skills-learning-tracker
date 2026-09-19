@@ -82,6 +82,17 @@ to `.env.local` and use the local URL and publishable key reported by
 or secret values to Git. `db:test` verifies the database-only constraints,
 timezone rule, ownership relation, preferences trigger, and RLS isolation.
 
+### Supabase authentication setup
+
+Set these local variables in `.env.local`. Do not commit their values.
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+```
+
+In the hosted Supabase dashboard, enable Email authentication. Add both your local callback URL (for example, `http://localhost:3000/auth/callback`) and deployed callback URL (`https://your-domain/auth/callback`) to the Authentication redirect allowlist. The app uses passwordless magic links and does not need a service-role key.
+
 1. **Read the spec** — Start with `spec/product-definition.md`, then `core-requirements.md`. Understand what you're building before you write code.
 
 2. **Review the brand kit** — `guidance/brand-kit.md` gives you the visual foundation. The brand kit and preview image give you a solid design foundation. Use them as your starting point — or, if you have a clear design vision of your own, feel free to create your own brand kit and go in a different direction. The starter CSS tokens and optional Tailwind config are ready to use.
