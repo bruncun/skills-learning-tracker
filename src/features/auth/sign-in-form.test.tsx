@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { focusInvalidSignInField } from "./sign-in-form";
 import { SignInFormView } from "./sign-in-form-view";
 
 const idleProperties = {
@@ -13,6 +14,16 @@ const idleProperties = {
 };
 
 describe("SignInFormView", () => {
+  it("moves focus to the invalid email field after server validation", () => {
+    const focus = vi.fn();
+    const getElementById = vi.fn(() => ({ focus }) as unknown as HTMLElement);
+
+    focusInvalidSignInField("Enter a valid email address.", getElementById);
+
+    expect(getElementById).toHaveBeenCalledWith("email");
+    expect(focus).toHaveBeenCalledOnce();
+  });
+
   it("uses the shared field and button controls", () => {
     const markup = renderToStaticMarkup(<SignInFormView {...idleProperties} />);
 

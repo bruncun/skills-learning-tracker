@@ -25,7 +25,7 @@ describe("signOut", () => {
 
     await expect(signOut()).rejects.toThrow("redirected");
 
-    expect(mocks.signOut).toHaveBeenCalledOnce();
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
     expect(mocks.redirect).toHaveBeenCalledWith("/sign-in");
   });
 
