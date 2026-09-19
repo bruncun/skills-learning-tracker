@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertDialog, Dialog } from "@base-ui/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, SelectField, TextField } from "@/components/ui";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
 import {
@@ -35,6 +35,7 @@ export function SkillsOverview() {
   const [deleting, setDeleting] = useState<SkillWithSummary | null>(null);
   const [form, setForm] = useState<FormState>(blankForm);
   const [error, setError] = useState<string | null>(null);
+  const selectedColorInput = useRef<HTMLInputElement>(null);
   const load = async () => {
     const response = await adapter.list();
     if (response.ok) setSkills(response.value);
@@ -166,16 +167,18 @@ export function SkillsOverview() {
                   autoFocus
                   id="skill-name"
                   label="Skill name"
+                  placeholder="e.g. Spanish, Guitar, React"
                   value={form.name}
                   onChange={(event) => setForm({ ...form, name: event.target.value })}
                 />
                 <fieldset className="color-field">
-                  <legend>Color</legend>
+                  <legend onClick={() => selectedColorInput.current?.focus()}>Color</legend>
                   <div className="palette">
                     {SKILL_PALETTE.map((color) => (
                       <label key={color} title={color}>
                         <input
                           type="radio"
+                          ref={form.color === color ? selectedColorInput : undefined}
                           name="color"
                           value={color}
                           checked={form.color === color}
@@ -187,23 +190,10 @@ export function SkillsOverview() {
                   </div>
                 </fieldset>
                 <fieldset className="goal-fields">
-                  <SelectField
-                    id="goal-type"
-                    label="Goal type"
-                    value={form.goalType}
-                    onChange={(event) =>
-                      setForm({
-                        ...form,
-                        goalType: event.target.value as FormState["goalType"],
-                      })
-                    }
-                  >
-                    <option value="weekly">Weekly</option>
-                    <option value="total">Total</option>
-                  </SelectField>
                   <TextField
                     id="target-hours"
-                    label="Target hours (optional)"
+                    label="Goal (hours, optional)"
+                    placeholder="Hours"
                     type="number"
                     min="0.25"
                     max="10000"
@@ -211,6 +201,17 @@ export function SkillsOverview() {
                     value={form.targetHours}
                     onChange={(event) => setForm({ ...form, targetHours: event.target.value })}
                   />
+                  <SelectField
+                    id="goal-type"
+                    label="Period"
+                    value={form.goalType}
+                    onChange={(event) =>
+                      setForm({ ...form, goalType: event.target.value as FormState["goalType"] })
+                    }
+                  >
+                    <option value="weekly">Per week</option>
+                    <option value="total">Total hours</option>
+                  </SelectField>
                 </fieldset>
                 {error && <p role="alert">{error}</p>}
               </form>
@@ -221,7 +222,7 @@ export function SkillsOverview() {
                   </Button>
                 )}
                 <div className="actions">
-                  <Dialog.Close type="button">Cancel</Dialog.Close>
+                  <Dialog.Close render={<Button variant="ghost">Cancel</Button>} />
                   <Button type="submit" form="skill-editor">
                     Save
                   </Button>
@@ -246,7 +247,7 @@ export function SkillsOverview() {
                 All associated sessions are deleted. This action cannot be undone.
               </AlertDialog.Description>
               <div className="actions">
-                <AlertDialog.Close>Cancel</AlertDialog.Close>
+                <AlertDialog.Close render={<Button variant="ghost">Cancel</Button>} />
                 <Button variant="destructive" onClick={() => void remove()}>
                   Delete skill
                 </Button>

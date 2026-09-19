@@ -175,19 +175,6 @@
   font-weight: var(--font-bold);
   line-height: var(--leading-snug);
 }
-.primary,
-.danger,
-.skills-page button:not(.skill-card button) {
-  border: 0;
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-4);
-  background: #047857;
-  color: #fff;
-  font-weight: var(--font-semibold);
-}
-.danger {
-  background: var(--color-error);
-}
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -258,13 +245,6 @@
   font-size: var(--text-lg);
   font-weight: var(--font-bold);
 }
-.skill-card button {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
-  background: transparent;
-  color: inherit;
-}
 .empty {
   padding: var(--space-8);
   border: 1px dashed var(--color-border);
@@ -275,7 +255,8 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 45%);
+  background: rgb(0 0 0 / 42%);
+  backdrop-filter: blur(3px);
 }
 .dialog-viewport {
   position: fixed;
@@ -374,7 +355,7 @@
   padding-top: var(--space-5);
   border-top: 1px solid var(--color-border-subtle);
 }
-.editor-footer > .danger {
+.editor-footer > button {
   margin-right: auto;
 }
 .confirm .actions {
@@ -385,15 +366,6 @@
 .confirm p {
   margin: var(--space-3) 0 0;
   color: var(--color-text-secondary);
-}
-.actions button {
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-4);
-}
-.actions button:not(.primary):not(.danger) {
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: inherit;
 }
 .sr-only {
   position: absolute;
