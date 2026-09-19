@@ -19,7 +19,7 @@ describe("SignInFormView", () => {
     expect(markup).toContain('for="email"');
     expect(markup).toContain('name="next"');
     expect(markup).toContain("rounded-[var(--radius-md)]");
-    expect(markup).toContain("Send sign-in link");
+    expect(markup).toContain("Continue with email");
   });
 
   it("associates field errors and preserves the entered email", () => {
@@ -41,14 +41,14 @@ describe("SignInFormView", () => {
     const markup = renderToStaticMarkup(
       <SignInFormView
         {...idleProperties}
-        message="Check your inbox for your sign-in link."
+        message="Your sign-in link is on its way. Check your inbox to keep going."
         pending
         status="sent"
       />,
     );
 
     expect(markup).toContain("inline-feedback--success");
-    expect(markup).toContain("Sending link…");
+    expect(markup).toContain("Sending your link…");
     expect(markup).toContain("disabled");
   });
 });

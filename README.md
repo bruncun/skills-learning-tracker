@@ -91,7 +91,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
-In the hosted Supabase dashboard, enable Email authentication. Add both your local callback URL (for example, `http://localhost:3000/auth/callback`) and deployed callback URL (`https://your-domain/auth/callback`) to the Authentication redirect allowlist. The app uses passwordless magic links and does not need a service-role key.
+In the hosted Supabase dashboard, enable Email authentication. Add both your local callback URL (for example, `http://localhost:3000/auth/callback`) and deployed callback URL (`https://your-domain/auth/callback`) to the Authentication redirect allowlist. Configure these two values in both Vercel Preview and Production, then redeploy after each change. The app uses passwordless magic links and does not need a service-role key or other privileged credential.
 
 1. **Read the spec** — Start with `spec/product-definition.md`, then `core-requirements.md`. Understand what you're building before you write code.
 

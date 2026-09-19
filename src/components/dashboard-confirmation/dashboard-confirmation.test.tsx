@@ -8,7 +8,7 @@ describe("DashboardConfirmation", () => {
     const markup = renderToStaticMarkup(<DashboardConfirmation />);
 
     expect(markup).toContain('aria-labelledby="dashboard-title"');
-    expect(markup).toContain("Your dashboard is ready.");
+    expect(markup).toContain("Your private practice space is ready.");
     expect(markup).toContain("Sign out");
     expect(markup).toContain("rounded-[var(--radius-md)]");
   });

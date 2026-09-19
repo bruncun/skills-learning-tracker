@@ -33,7 +33,7 @@ export async function requestMagicLink(
       return {
         email,
         fieldError: null,
-        message: "We couldn’t send a link. Please try again.",
+        message: "We couldn’t send your link just now. Try again.",
         status: "error",
       };
     }
@@ -41,14 +41,14 @@ export async function requestMagicLink(
     return {
       email,
       fieldError: null,
-      message: "Check your inbox for your sign-in link.",
+      message: "Your sign-in link is on its way. Check your inbox to keep going.",
       status: "sent",
     };
   } catch {
     return {
       email,
       fieldError: null,
-      message: "We couldn’t send a link. Please try again.",
+      message: "We couldn’t send your link just now. Try again.",
       status: "error",
     };
   }

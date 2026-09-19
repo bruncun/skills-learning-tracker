@@ -47,7 +47,7 @@ export function SignInFormView({
         </InlineFeedback>
       ) : null}
       <Button className="w-full" disabled={pending} type="submit">
-        {pending ? "Sending link…" : "Send sign-in link"}
+        {pending ? "Sending your link…" : "Continue with email"}
       </Button>
     </form>
   );

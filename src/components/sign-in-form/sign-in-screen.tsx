@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AuthShell } from "../auth-shell/auth-shell";
+import { BrandLockup } from "../brand-lockup/brand-lockup";
 import { InlineFeedback } from "../ui/inline-feedback";
 
 type SignInScreenProperties = Readonly<{
@@ -11,14 +12,14 @@ type SignInScreenProperties = Readonly<{
 export function SignInScreen({ callbackError = false, children }: SignInScreenProperties) {
   return (
     <AuthShell
-      brand="Skills"
-      description="Enter your email and we’ll send you a sign-in link."
-      title="Welcome to Skills"
+      brand={<BrandLockup />}
+      description="Enter your email to keep building the practice that adds up."
+      title="Your progress starts here."
     >
       <div className="grid gap-4">
         {callbackError ? (
           <InlineFeedback severity="error">
-            That link is invalid or has expired. Request a new one.
+            That sign-in link has expired. Request a fresh one to continue.
           </InlineFeedback>
         ) : null}
         {children}
