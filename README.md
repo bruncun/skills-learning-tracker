@@ -63,6 +63,25 @@ skills-learning-tracker/
 
 ## Getting Started
 
+### Local database
+
+The repository uses the pinned Supabase CLI. Install Docker, then run these
+commands from the repository root:
+
+```sh
+pnpm db:start
+pnpm db:reset
+pnpm db:types
+pnpm db:test
+```
+
+`db:reset` applies every migration and the deterministic local seed. The seed
+contains `demo@example.com`, six skills, and 47 sessions. Copy `.env.example`
+to `.env.local` and use the local URL and publishable key reported by
+`pnpm db:start`. Do not add hosted project references, generated local state,
+or secret values to Git. `db:test` verifies the database-only constraints,
+timezone rule, ownership relation, preferences trigger, and RLS isolation.
+
 1. **Read the spec** — Start with `spec/product-definition.md`, then `core-requirements.md`. Understand what you're building before you write code.
 
 2. **Review the brand kit** — `guidance/brand-kit.md` gives you the visual foundation. The brand kit and preview image give you a solid design foundation. Use them as your starting point — or, if you have a clear design vision of your own, feel free to create your own brand kit and go in a different direction. The starter CSS tokens and optional Tailwind config are ready to use.

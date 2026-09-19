@@ -43,6 +43,8 @@ people are redirected away from auth entry routes to the application.
 ## Data and contract boundaries
 
 - Supabase Auth is the identity source.
+- The active [Supabase data-boundary decision](./decisions/2026-09-18-supabase-data-boundary.md)
+  defines the database ownership, timezone, generated-type, and cascade rules.
 - Skills, practice sessions, and user preferences belong to one authenticated user.
 - Row Level Security is the permission boundary for every user-owned table.
 - A skill deletion removes its associated practice sessions.
