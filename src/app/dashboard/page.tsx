@@ -1,8 +1,9 @@
 import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
-import { DashboardConfirmation } from "@/components/dashboard-confirmation/dashboard-confirmation";
 import { TopBar } from "@/components/top-bar/top-bar";
-import { signOut } from "@/lib/auth/actions";
+import { DashboardConfirmation } from "@/features/auth/dashboard-confirmation";
+
+import { signOut } from "./actions";
 
 export default function DashboardPage() {
   return (

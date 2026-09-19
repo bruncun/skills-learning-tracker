@@ -1,6 +1,8 @@
-import { SignInForm } from "@/components/sign-in-form/sign-in-form";
-import { SignInScreen } from "@/components/sign-in-form/sign-in-screen";
-import { getSafeReturnPath } from "@/lib/auth/return-path";
+import { getSafeReturnPath } from "@/features/auth/return-path";
+import { SignInForm } from "@/features/auth/sign-in-form";
+import { SignInScreen } from "@/features/auth/sign-in-screen";
+
+import { requestMagicLink } from "./actions";
 
 type SignInPageProperties = Readonly<{ searchParams: Promise<{ error?: string; next?: string }> }>;
 
@@ -10,7 +12,7 @@ export default async function SignInPage({ searchParams }: SignInPageProperties)
 
   return (
     <SignInScreen callbackError={error === "callback"}>
-      <SignInForm next={safeNext} />
+      <SignInForm next={safeNext} requestMagicLink={requestMagicLink} />
     </SignInScreen>
   );
 }

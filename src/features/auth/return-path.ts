@@ -1,4 +1,4 @@
-const defaultReturnPath = "/dashboard";
+export const defaultReturnPath = "/dashboard";
 
 /** Returns a local application path or the protected dashboard path. */
 export function getSafeReturnPath(value: string | null | undefined): string {
@@ -15,5 +15,3 @@ export function getSafeReturnPath(value: string | null | undefined): string {
     return defaultReturnPath;
   }
 }
-
-export { defaultReturnPath };

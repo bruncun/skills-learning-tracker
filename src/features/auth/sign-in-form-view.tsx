@@ -1,9 +1,7 @@
 import type { FormEventHandler } from "react";
 
-import type { SignInState } from "../../lib/auth/types";
-import { Button } from "../ui/button";
-import { InlineFeedback } from "../ui/inline-feedback";
-import { TextField } from "../ui/text-field";
+import type { SignInState } from "./auth-contract";
+import { Button, InlineFeedback, TextField } from "@/components/ui";
 
 type FormAction = (formData: FormData) => void | Promise<void>;
 

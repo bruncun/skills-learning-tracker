@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getSafeReturnPath } from "@/lib/auth/return-path";
+import { getSafeReturnPath } from "@/features/auth/return-path";
 import { copyResponseCookies, refreshSupabaseSession } from "@/lib/supabase/proxy";
 
 const publicPaths = new Set(["/", "/sign-in", "/auth/callback"]);

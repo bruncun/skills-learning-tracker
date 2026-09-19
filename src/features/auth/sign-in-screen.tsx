@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
-import { AuthShell } from "../auth-shell/auth-shell";
-import { BrandLockup } from "../brand-lockup/brand-lockup";
-import { InlineFeedback } from "../ui/inline-feedback";
+import { AuthShell } from "@/components/auth-shell/auth-shell";
+import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
+import { InlineFeedback } from "@/components/ui";
+
+import { signInCopy } from "./auth-contract";
 
 type SignInScreenProperties = Readonly<{
   callbackError?: boolean;
@@ -18,9 +20,7 @@ export function SignInScreen({ callbackError = false, children }: SignInScreenPr
     >
       <div className="grid gap-4">
         {callbackError ? (
-          <InlineFeedback severity="error">
-            That sign-in link has expired. Request a fresh one to continue.
-          </InlineFeedback>
+          <InlineFeedback severity="error">{signInCopy.callbackFailure}</InlineFeedback>
         ) : null}
         {children}
       </div>

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getSafeReturnPath } from "@/lib/auth/return-path";
+import { getSafeReturnPath } from "@/features/auth/return-path";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
