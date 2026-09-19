@@ -236,49 +236,6 @@
   gap: var(--space-2);
   margin-top: var(--space-5);
 }
-.skill-card__summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-top: var(--space-5);
-}
-.skill-card__summary dl {
-  flex: 1;
-  margin-top: 0;
-}
-.skill-streak {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-streak);
-}
-.skill-progress {
-  position: relative;
-  display: grid;
-  flex: 0 0 4.25rem;
-  place-items: center;
-  color: var(--color-text-primary);
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-}
-.skill-progress svg {
-  width: 4.25rem;
-  height: 4.25rem;
-  transform: rotate(-90deg);
-}
-.skill-progress circle {
-  fill: none;
-  stroke-width: 3.5;
-}
-.skill-progress__track {
-  stroke: var(--color-bg-tertiary);
-}
-.skill-progress__value {
-  stroke-linecap: round;
-}
-.skill-progress span {
-  position: absolute;
-}
 .skill-card dt {
   color: var(--color-text-secondary);
   font-size: var(--text-xs);
@@ -380,10 +337,15 @@
   outline-offset: 4px;
 }
 .color-option[aria-checked="true"] {
-  outline: 3px solid var(--color-accent);
+  outline: 3px solid var(--color-text-primary);
 }
 .color-option:focus-visible {
   outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.color-option[aria-checked="true"]:focus-visible {
+  outline: 3px solid var(--color-text-primary);
+  box-shadow: 0 0 0 3px var(--color-accent);
 }
 .actions {
   display: flex;

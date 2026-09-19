@@ -1,7 +1,6 @@
 "use client";
 
 import { AlertDialog, Dialog } from "@base-ui/react";
-import { Flame } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, SelectField, TextField } from "@/components/ui";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
@@ -152,71 +151,41 @@ export function SkillsOverview() {
         <p className="empty">Add your first skill to start tracking your practice.</p>
       ) : (
         <ul className="skills-grid" aria-label="Skill cards">
-          {skills.map((skill) => {
-            const progress = skill.goal
-              ? Math.min(100, Math.round((skill.summary.totalHours / skill.goal.targetHours) * 100))
-              : null;
-            return (
-              <li className="skill-card" key={skill.id}>
-                <div className="skill-card__heading">
-                  <span
-                    className="skill-color"
-                    style={{ backgroundColor: skill.color }}
-                    role="img"
-                    aria-label={`${skill.name} color ${skill.color}`}
-                  >
-                    {skill.name.slice(0, 1).toUpperCase()}
-                  </span>
-                  <div>
-                    <h2>{skill.name}</h2>
-                    <p>{formatGoal(skill.goal)}</p>
-                  </div>
-                  <Button size="compact" variant="ghost" onClick={() => begin(skill)}>
-                    Edit
-                  </Button>
+          {skills.map((skill) => (
+            <li className="skill-card" key={skill.id}>
+              <div className="skill-card__heading">
+                <span
+                  className="skill-color"
+                  style={{ backgroundColor: skill.color }}
+                  role="img"
+                  aria-label={`${skill.name} color: ${colorNames[skill.color]}`}
+                >
+                  {skill.name.slice(0, 1).toUpperCase()}
+                </span>
+                <div>
+                  <h2>{skill.name}</h2>
+                  <p>{formatGoal(skill.goal)}</p>
                 </div>
-                <div className="skill-card__summary">
-                  <dl>
-                    <div>
-                      <dt>Total</dt>
-                      <dd>{formatHours(skill.summary.totalHours)}</dd>
-                    </div>
-                    <div>
-                      <dt>Sessions</dt>
-                      <dd>{skill.summary.sessionCount}</dd>
-                    </div>
-                    <div>
-                      <dt>Streak</dt>
-                      <dd className="skill-streak">
-                        <Flame aria-hidden="true" size={16} /> {skill.summary.currentStreak}d
-                      </dd>
-                    </div>
-                  </dl>
-                  {progress !== null && (
-                    <div
-                      className="skill-progress"
-                      role="img"
-                      aria-label={`${skill.name} goal progress: ${progress}%`}
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 36 36">
-                        <circle className="skill-progress__track" cx="18" cy="18" r="15.5" />
-                        <circle
-                          className="skill-progress__value"
-                          cx="18"
-                          cy="18"
-                          r="15.5"
-                          pathLength="100"
-                          stroke={skill.color}
-                          strokeDasharray={`${progress} ${100 - progress}`}
-                        />
-                      </svg>
-                      <span>{progress}%</span>
-                    </div>
-                  )}
+                <Button size="compact" variant="ghost" onClick={() => begin(skill)}>
+                  Edit
+                </Button>
+              </div>
+              <dl>
+                <div>
+                  <dt>Total</dt>
+                  <dd>{formatHours(skill.summary.totalHours)}</dd>
                 </div>
-              </li>
-            );
-          })}
+                <div>
+                  <dt>Sessions</dt>
+                  <dd>{skill.summary.sessionCount}</dd>
+                </div>
+                <div>
+                  <dt>Streak</dt>
+                  <dd>{skill.summary.currentStreak}d</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
         </ul>
       )}
       <Dialog.Root
