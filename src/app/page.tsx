@@ -1,14 +1,17 @@
 import { AppShell } from "@/components/app-shell/app-shell";
-import { PageContainer } from "@/components/ui/page-container";
+import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
+import { TopBar } from "@/components/top-bar/top-bar";
+import { SkillsOverview } from "@/features/skills/skills-overview";
 
 export default function HomePage() {
   return (
-    <AppShell>
-      <PageContainer className="py-12">
-        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold">
-          Skills Learning Tracker
-        </h1>
-      </PageContainer>
+    <AppShell
+      header={
+        <TopBar brand={<BrandLockup />} endContent={<span aria-label="Guest profile">G</span>} />
+      }
+      mainLabel="Skills dashboard"
+    >
+      <SkillsOverview />
     </AppShell>
   );
 }
