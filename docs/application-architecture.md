@@ -14,8 +14,9 @@ not a product specification, implementation issue, or delivery-status record.
 
 ## Identity and guest boundary
 
-- Supabase Auth provides passwordless email magic links. The application has no
-  password signup, password sign-in, or password-reset flow.
+- The active [passwordless authentication decision](./decisions/2026-09-19-passwordless-auth.md)
+  defines the email magic-link flow. The application has no password signup,
+  password sign-in, or password-reset flow.
 - Authenticated users have real, private, persistent data.
 - Guest mode uses supplied sample data through a browser-memory feature adapter.
   Guest data never reaches Supabase and ends with the browser session.
@@ -45,14 +46,15 @@ people are redirected away from auth entry routes to the application.
 - Supabase Auth is the identity source.
 - The active [Supabase data-boundary decision](./decisions/2026-09-18-supabase-data-boundary.md)
   defines the database ownership, timezone, generated-type, and cascade rules.
+- The active [runtime validation decision](./decisions/2026-09-19-runtime-validation.md)
+  defines feature-owned Zod schemas at input and contract boundaries.
 - Skills, practice sessions, and user preferences belong to one authenticated user.
 - Row Level Security is the permission boundary for every user-owned table.
 - A skill deletion removes its associated practice sessions.
 - Supabase generated types stay at database and production-adapter boundaries.
   Feature models map them to stable feature contracts when needed.
 - Domain rules are pure. Feature contracts make success, validation, and recoverable
-  failure states explicit. Fixture adapters implement those contracts for Storybook
-  and focused tests.
+  failure states explicit. Fixture adapters implement those contracts for focused tests.
 
 ## Initial delivery dependency map
 

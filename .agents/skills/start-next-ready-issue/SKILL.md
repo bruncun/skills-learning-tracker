@@ -19,7 +19,7 @@ If no eligible issue exists, report that result and stop.
 
 ## Claim before implementation
 
-Before creating local files, re-read the selected issue and validate its task-context package: Problem, Scope, Exclusions, Acceptance criteria, Sensitivity, Feature boundary, Input and output contract, Fixture scenarios or Storybook states, and Test plan. Require an integration owner when the issue changes the application shell or crosses feature boundaries.
+Re-read the selected issue and validate its task-context package: Problem, Scope, Exclusions, Acceptance criteria, Sensitivity, Feature boundary, Input and output contract, Fixture scenarios or reusable UI states, and Test plan. Require an integration owner when the issue changes the application shell or crosses feature boundaries.
 
 If context is incomplete, the issue needs owner input, sensitive work has no recorded human approval, or labels conflict, remove `agent:ready`, add `agent:blocked`, and comment with the reason. Then report the issue number and stop without implementation.
 
@@ -35,6 +35,6 @@ If any claim action conflicts or fails, add `agent:blocked` when permitted, repo
 
 Create one task branch for the claimed issue. Name the branch with the repository convention, `codex/issue-<number>-<short-slug>`. Implement only the issue scope.
 
-Run focused behavior checks for changed domain rules, contracts, migrations, interactions, or Storybook states. Commit normally and do not bypass the pre-commit hook. After a successful commit, do not manually repeat formatting, lint, or type checks. Push the task branch and open one pull request that closes the issue. GitHub Actions is the full-suite gate. Run its checks locally only to diagnose a failing CI check or when the change affects CI, dependencies, builds, or migrations. Use the repository pull-request template and state the verification evidence. Do not check any human-review, human-verification, approval, or attestation boxes in the pull-request template. Leave those boxes for a human, even when agent checks have passed.
+Run focused behavior checks for changed domain rules, contracts, migrations, interactions, or shared UI states. Commit normally and do not bypass the pre-commit hook. After a successful commit, do not manually repeat formatting, lint, or type checks. Push commits when a Vercel Preview is useful. Open one pull request that closes the issue when the work is ready for review. GitHub Actions is the full-suite gate. Run its checks locally only to diagnose a failing CI check or when the change affects CI, dependencies, builds, or migrations. Use the repository pull-request template and state the verification evidence. Do not check any human-review, human-verification, approval, or attestation boxes in the pull-request template. Leave those boxes for a human, even when agent checks have passed.
 
 Stop after the pull request is open. Do not merge, deploy, alter secrets, access production data, dispatch more work, or work on another issue. If implementation cannot proceed because of a conflict, missing access, failing required owner action, or other blocker, add `agent:blocked`, comment with the reason, report it, and stop.

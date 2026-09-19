@@ -15,9 +15,13 @@ Closes #
 
 <!-- Identify the applicable evidence. Do not paste Chromatic or Vercel URLs; GitHub checks provide those links. -->
 
-- Chromatic Storybook stories:
+- Shared UI Chromatic stories:
 - Contract, integration, or migration evidence:
-- Vercel Preview route or flow:
+- Product UI Vercel Preview route or flow:
+
+## Adversarial review
+
+<!-- State "Not run" or summarize the read-only adversarial-review result. -->
 
 ## Accessibility notes
 
