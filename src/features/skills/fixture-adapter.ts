@@ -1,7 +1,9 @@
 import sampleData from "../../../data/sample-skills.json";
 import {
   formatHours,
+  fieldErrorsFor,
   type CreateSkillInput,
+  type OperationFailure,
   type OperationResult,
   type Skill,
   type SkillSummary,
@@ -43,9 +45,14 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
       return { ok: false, message: "We could not save your change. Try again." };
     return { ok: true, value: action() };
   };
-  const validate = (input: CreateSkillInput, excludedId?: string): string | null => {
+  const validate = (input: CreateSkillInput, excludedId?: string): OperationFailure | null => {
     const parsed = skillInputSchema.safeParse(input);
-    if (!parsed.success) return parsed.error.issues[0]?.message ?? "Check the form.";
+    if (!parsed.success)
+      return {
+        ok: false,
+        message: parsed.error.issues[0]?.message ?? "Check the form.",
+        fieldErrors: fieldErrorsFor(parsed.error),
+      };
     if (
       skills.some(
         (skill) =>
@@ -53,7 +60,11 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
           skill.name.toLocaleLowerCase() === input.name.trim().toLocaleLowerCase(),
       )
     )
-      return "A skill with this name already exists.";
+      return {
+        ok: false,
+        message: "A skill with this name already exists.",
+        fieldErrors: { name: "A skill with this name already exists." },
+      };
     return null;
   };
   return {
@@ -64,7 +75,7 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
     },
     async create(input) {
       const error = validate(input);
-      if (error) return { ok: false, message: error };
+      if (error) return error;
       return mutate(() => {
         const skill: Skill = {
           ...input,
@@ -78,7 +89,7 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
     },
     async update(id, input: UpdateSkillInput) {
       const error = validate(input, id);
-      if (error) return { ok: false, message: error };
+      if (error) return error;
       return mutate(() => {
         const index = skills.findIndex((skill) => skill.id === id);
         if (index === -1) throw new Error("Skill not found");

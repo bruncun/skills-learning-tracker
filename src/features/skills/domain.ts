@@ -13,10 +13,22 @@ export const SKILL_PALETTE = [
 ] as const;
 
 export const skillColorSchema = z.enum(SKILL_PALETTE);
-export const skillGoalSchema = z.object({
-  type: z.enum(["weekly", "total"]),
-  targetHours: z.number().min(0.25, "Enter goal hours from 0.25 to 10,000.").max(10_000),
-});
+export const skillGoalSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("weekly"),
+    targetHours: z
+      .number()
+      .min(0.25, "Enter weekly goal hours from 0.25 to 168.")
+      .max(168, "Enter weekly goal hours from 0.25 to 168."),
+  }),
+  z.object({
+    type: z.literal("total"),
+    targetHours: z
+      .number()
+      .min(0.25, "Enter total goal hours from 0.25 to 10,000.")
+      .max(10_000, "Enter total goal hours from 0.25 to 10,000."),
+  }),
+]);
 export const skillInputSchema = z.object({
   name: z
     .string()
@@ -28,7 +40,7 @@ export const skillInputSchema = z.object({
 });
 
 export type SkillColor = z.infer<typeof skillColorSchema>;
-export type GoalType = z.infer<typeof skillGoalSchema.shape.type>;
+export type GoalType = z.infer<typeof skillGoalSchema>["type"];
 export type SkillGoal = z.infer<typeof skillGoalSchema>;
 export type SkillSummary = { totalHours: number; sessionCount: number; currentStreak: number };
 type SkillRow = Tables<"skills">;
@@ -41,7 +53,8 @@ export type SkillWithSummary = Skill & { summary: SkillSummary };
 export type SkillInput = z.infer<typeof skillInputSchema>;
 export type CreateSkillInput = SkillInput;
 export type UpdateSkillInput = SkillInput;
-export type OperationResult<T> = { ok: true; value: T } | { ok: false; message: string };
+export type OperationFailure = { ok: false; message: string; fieldErrors?: ValidationErrors };
+export type OperationResult<T> = { ok: true; value: T } | OperationFailure;
 export type SkillsContract = {
   list(): Promise<OperationResult<SkillWithSummary[]>>;
   create(input: CreateSkillInput): Promise<OperationResult<SkillWithSummary>>;

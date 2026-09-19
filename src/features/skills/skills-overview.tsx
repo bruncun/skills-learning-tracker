@@ -115,7 +115,8 @@ export function SkillsOverview({
         ? await adapter.create(parsed.data)
         : await adapter.update(editing!.id, parsed.data);
     if (!response.ok) {
-      setError(response.message);
+      if (response.fieldErrors) setFieldErrors(response.fieldErrors);
+      else setError(response.message);
       return;
     }
     await load();
@@ -165,7 +166,7 @@ export function SkillsOverview({
         </p>
       ) : (
         <ul
-          className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4 p-0"
+          className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4"
           aria-label="Skill cards"
         >
           {skills.map((skill) => (
@@ -291,7 +292,7 @@ export function SkillsOverview({
                     placeholder="Hours"
                     type="number"
                     min="0.25"
-                    max="10000"
+                    max={form.goalType === "weekly" ? "168" : "10000"}
                     step="0.25"
                     value={form.targetHours}
                     onChange={(event) => {
@@ -303,9 +304,10 @@ export function SkillsOverview({
                     id="goal-type"
                     label="Period"
                     value={form.goalType}
-                    onChange={(event) =>
-                      setForm({ ...form, goalType: event.target.value as FormState["goalType"] })
-                    }
+                    onChange={(event) => {
+                      setFieldErrors((current) => ({ ...current, goal: undefined }));
+                      setForm({ ...form, goalType: event.target.value as FormState["goalType"] });
+                    }}
                   >
                     <option value="weekly">Per week</option>
                     <option value="total">Total hours</option>

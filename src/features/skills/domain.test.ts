@@ -17,6 +17,13 @@ describe("skills domain", () => {
         goal: { type: "weekly", targetHours: 0.1 },
       }).success,
     ).toBe(false);
+    expect(
+      skillInputSchema.safeParse({
+        name: "Spanish",
+        color: "#059669",
+        goal: { type: "weekly", targetHours: 169 },
+      }).success,
+    ).toBe(false);
     expect(formatGoal({ type: "weekly", targetHours: 5 })).toBe("5h each week");
   });
 
@@ -30,6 +37,7 @@ describe("skills domain", () => {
     expect(duplicate).toMatchObject({
       ok: false,
       message: "A skill with this name already exists.",
+      fieldErrors: { name: "A skill with this name already exists." },
     });
     expect(
       await adapter.create({ name: "x".repeat(81), color: "#0EA5E9", goal: null }),
