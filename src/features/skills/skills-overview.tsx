@@ -107,7 +107,13 @@ export function SkillsOverview({
     };
     const parsed = skillInputSchema.safeParse(input);
     if (!parsed.success) {
-      setFieldErrors(fieldErrorsFor(parsed.error));
+      const errors = fieldErrorsFor(parsed.error);
+      setFieldErrors(errors);
+      requestAnimationFrame(() => {
+        if (errors.name) document.getElementById("skill-name")?.focus();
+        else if (errors.goal) document.getElementById("target-hours")?.focus();
+        else colorButtons.current.find(Boolean)?.focus();
+      });
       return;
     }
     const response =
@@ -284,7 +290,7 @@ export function SkillsOverview({
                     ))}
                   </div>
                 </div>
-                <fieldset className="grid grid-cols-2 gap-2 border-0 p-0">
+                <div className="grid grid-cols-2 gap-2">
                   <TextField
                     id="target-hours"
                     label="Goal"
@@ -312,13 +318,19 @@ export function SkillsOverview({
                     <option value="weekly">Per week</option>
                     <option value="total">Total hours</option>
                   </SelectField>
-                </fieldset>
+                </div>
                 {error && <p role="alert">{error}</p>}
               </form>
-              <div className="mt-auto flex flex-col-reverse items-stretch gap-3 pt-5 sm:flex-row sm:items-center sm:justify-end">
+              <div className="mt-auto flex flex-col items-stretch gap-3 pt-5 sm:flex-row sm:items-center sm:justify-end">
+                <div className="order-1 flex justify-end gap-3 sm:order-2">
+                  <Dialog.Close render={<Button variant="ghost">Cancel</Button>} />
+                  <Button type="submit" form="skill-editor">
+                    Save
+                  </Button>
+                </div>
                 {editing !== "new" && editing && (
                   <Button
-                    className="w-full sm:mr-auto sm:w-auto"
+                    className="order-2 w-full sm:order-1 sm:mr-auto sm:w-auto"
                     variant="destructive"
                     type="button"
                     onClick={() => setDeleting(editing)}
@@ -326,12 +338,6 @@ export function SkillsOverview({
                     Delete
                   </Button>
                 )}
-                <div className="flex justify-end gap-3">
-                  <Dialog.Close render={<Button variant="ghost">Cancel</Button>} />
-                  <Button type="submit" form="skill-editor">
-                    Save
-                  </Button>
-                </div>
               </div>
             </Dialog.Popup>
           </Dialog.Viewport>
