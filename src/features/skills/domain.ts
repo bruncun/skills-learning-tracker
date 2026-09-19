@@ -1,16 +1,9 @@
 import type { Tables } from "@/lib/supabase/database.types";
 import { z } from "zod";
+import { SKILL_PALETTE, type SkillColor } from "./skill-colors";
 
-export const SKILL_PALETTE = [
-  "#059669",
-  "#8B5CF6",
-  "#3178C6",
-  "#EF4444",
-  "#F97316",
-  "#EC4899",
-  "#0EA5E9",
-  "#EAB308",
-] as const;
+export { SKILL_PALETTE } from "./skill-colors";
+export type { SkillColor } from "./skill-colors";
 
 export const skillColorSchema = z.enum(SKILL_PALETTE);
 export const skillGoalSchema = z.discriminatedUnion("type", [
@@ -39,7 +32,6 @@ export const skillInputSchema = z.object({
   goal: skillGoalSchema.nullable(),
 });
 
-export type SkillColor = z.infer<typeof skillColorSchema>;
 export type GoalType = z.infer<typeof skillGoalSchema>["type"];
 export type SkillGoal = z.infer<typeof skillGoalSchema>;
 export type SkillSummary = { totalHours: number; sessionCount: number; currentStreak: number };

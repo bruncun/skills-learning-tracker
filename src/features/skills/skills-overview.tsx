@@ -4,6 +4,7 @@ import { AlertDialog, Dialog } from "@base-ui/react";
 import { useEffect, useRef, useState } from "react";
 import { Button, SelectField, TextField } from "@/components/ui";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
+import { SKILL_COLORS, skillColorName } from "./skill-colors";
 import {
   formatGoal,
   formatHours,
@@ -25,21 +26,11 @@ type FormState = {
 };
 const blankForm = (): FormState => ({
   name: "",
-  color: SKILL_PALETTE[0],
+  color: SKILL_COLORS[0].value,
   goalType: "weekly",
   targetHours: "",
 });
 const fixtureAdapter = createFixtureSkillsAdapter();
-const colorNames: Record<SkillColor, string> = {
-  "#059669": "Emerald",
-  "#8B5CF6": "Violet",
-  "#3178C6": "Blue",
-  "#EF4444": "Red",
-  "#F97316": "Orange",
-  "#EC4899": "Pink",
-  "#0EA5E9": "Sky blue",
-  "#EAB308": "Amber",
-};
 
 export function SkillsOverview({
   adapter = fixtureAdapter,
@@ -185,7 +176,7 @@ export function SkillsOverview({
                   className="grid size-10 place-items-center rounded-[var(--radius-md)] font-bold text-white"
                   style={{ backgroundColor: skill.color }}
                   role="img"
-                  aria-label={`${skill.name} color: ${colorNames[skill.color]}`}
+                  aria-label={`${skill.name} color: ${skillColorName(skill.color)}`}
                 >
                   {skill.name.slice(0, 1).toUpperCase()}
                 </span>
@@ -267,20 +258,20 @@ export function SkillsOverview({
                     className="flex flex-wrap gap-2"
                     role="radiogroup"
                   >
-                    {SKILL_PALETTE.map((color) => (
+                    {SKILL_COLORS.map(({ name, value: color }, index) => (
                       <button
                         aria-checked={form.color === color}
-                        aria-label={colorNames[color]}
+                        aria-label={name}
                         className={`size-7 rounded-full p-0 outline-offset-4 focus-visible:outline-[3px] focus-visible:outline-[var(--color-text-primary)] ${
                           form.color === color
                             ? "outline-[3px] outline-[var(--color-text-primary)]"
                             : ""
                         }`}
                         key={color}
-                        onClick={() => chooseColor(color, SKILL_PALETTE.indexOf(color))}
-                        onKeyDown={(event) => handleColorKey(event, SKILL_PALETTE.indexOf(color))}
+                        onClick={() => chooseColor(color, index)}
+                        onKeyDown={(event) => handleColorKey(event, index)}
                         ref={(element) => {
-                          colorButtons.current[SKILL_PALETTE.indexOf(color)] = element;
+                          colorButtons.current[index] = element;
                         }}
                         role="radio"
                         style={{ backgroundColor: color }}
