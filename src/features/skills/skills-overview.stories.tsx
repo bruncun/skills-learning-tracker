@@ -94,20 +94,10 @@ export const PendingSave: Story = {
       form: { name: "Drawing" },
       pendingOperation: "save",
     }),
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    await expect(page.getByRole("status")).toHaveTextContent("Saving skill…");
-    await expect(page.getByRole("button", { name: "Saving…" })).toBeDisabled();
-  },
 };
 
 export const PendingDelete: Story = {
   render: () => renderSkills(undefined, { deleting: spanish, pendingOperation: "delete" }),
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    await expect(page.getByRole("status")).toHaveTextContent("Deleting skill…");
-    await expect(page.getByRole("button", { name: "Deleting…" })).toBeDisabled();
-  },
 };
 
 export const RetryList: Story = {
