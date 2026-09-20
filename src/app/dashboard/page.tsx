@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 import { TopBar } from "@/components/top-bar/top-bar";
-import { SignOutButton } from "@/features/auth/sign-out-button";
+import { AccountControl } from "@/features/auth/account-control";
 import { SkillsOverview } from "@/features/skills/skills-overview";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -19,17 +19,10 @@ export default async function DashboardPage() {
         <TopBar
           brand={<BrandLockup />}
           endContent={
-            <>
-              <span
-                aria-label={`Signed in as ${data.user.email ?? "your account"}`}
-                className="grid size-9 place-items-center rounded-full bg-[var(--color-accent)] font-semibold text-[#001b13]"
-              >
-                {(data.user.email?.slice(0, 1) ?? "U").toUpperCase()}
-              </span>
-              <form action={signOut}>
-                <SignOutButton compact />
-              </form>
-            </>
+            <AccountControl
+              authenticatedEmail={data.user.email ?? "your account"}
+              signOutAction={signOut}
+            />
           }
         />
       }
