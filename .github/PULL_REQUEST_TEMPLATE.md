@@ -17,7 +17,7 @@ Closes #
 
 - Shared UI Chromatic stories:
 - Contract, integration, or migration evidence:
-- Product UI Vercel Preview route or flow:
+- Product UI local Storybook story links approved before this pull request:
 
 ## Adversarial review
 

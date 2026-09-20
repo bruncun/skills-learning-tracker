@@ -13,11 +13,12 @@ GitHub is the source of truth for task status, review, and workflow measurements
 1. Create a GitHub issue with its task context package.
 2. Start one Codex task from the issue in a local Git worktree by default.
 3. Implement only the scoped work. Run focused behavior checks when the change needs them. Commit normally and do not bypass the pre-commit hook.
-4. Push the task branch and open a pull request that closes the issue. GitHub Actions and the applicable review services provide automated evidence and review links.
-5. Resolve any failing required CI check. Do not manually repeat a successful commit hook or full CI suite by default.
-6. Run the manual adversarial review after CI passes. A person then reviews the pull request using the required review surfaces.
-7. Merge with squash merge after the required checks and human approval pass.
-8. Add the issue-close record, then close the issue.
+4. For product UI work, start Storybook from the task worktree on an available local port. Give the owner direct localhost links to the changed stories and wait for approval before opening the pull request.
+5. Push the task branch and open a pull request that closes the issue. GitHub Actions and the applicable review services provide automated evidence and review links.
+6. Resolve any failing required CI check. Do not manually repeat a successful commit hook or full CI suite by default.
+7. Run the manual adversarial review after CI passes. A person then reviews the pull request using the required review surfaces.
+8. Merge with squash merge after the required checks and human approval pass.
+9. Add the issue-close record, then close the issue.
 
 ## Base-Branch Preflight
 
@@ -92,8 +93,9 @@ Do not add a generic CI workflow before the application framework and package sc
 
 ## Review Surfaces
 
-- Hosted Chromatic Storybook is the primary human review surface for shared UI components and shared layouts.
-- Vercel Preview is the primary human review surface for product features, routes, application composition, server integration, and complete flows.
+- Local Storybook is the primary human review surface for product UI, shared UI components, shared layouts, and feature views. Start it from the task worktree with `pnpm storybook --port <available-port>` and provide direct story links such as `http://localhost:<available-port>/?path=/story/<story-id>`.
+- Hosted Chromatic Storybook is automated visual evidence for relevant pull requests and `main` pushes.
+- Vercel Preview is the primary human review surface for server integration and complete flows.
 - Domain, state, transport, and migration work use focused contract, integration, or migration evidence instead of an application preview.
 - Story fixtures must never contain production, personal, or secret data.
 
@@ -107,10 +109,9 @@ Dependabot dependency pull requests use normal CI before merge. Chromatic is ski
 
 Connect this GitHub repository to one Vercel project. Vercel must create a Preview deployment for each pushed task-branch commit. Only `main` deploys to production.
 
-For a product UI pull request, the human reviewer must check the Preview deployment for:
+For a pull request with server integration or a complete flow, the human reviewer must check the Preview deployment for:
 
-- The target route
-- The core user flow
+- The target integrated route or flow
 - Desktop layout
 - Mobile layout
 
@@ -118,12 +119,13 @@ GitHub status checks and the Vercel integration show automated evidence. Do not 
 
 ## Storybook and Chromatic Contract
 
-Storybook contains reusable UI components and shared layouts only. Store its stories under `src/components/`. Do not add feature or page stories.
+Storybook contains reusable UI components, shared layouts, and feature views. Store stories under `src/components/` or `src/features/`. Do not add route stories under `src/app/`.
 
+- A story is a bounded development surface. Use its fixture state and feature contract to implement or verify UI without loading unrelated routes or features.
 - A shared UI component has more than one real consumer, or is an established shared layout.
 - Shared UI stories cover important states. Interactive shared UI has interaction tests. All shared stories pass accessibility checks.
-- Chromatic runs only when shared UI, global visual inputs, Storybook configuration, or UI build dependencies change. TurboSnap stays enabled.
-- Use Vercel Previews for product feature UI. Use focused tests for feature contracts, state, and behavior.
+- Chromatic runs only for relevant pull-request events and `main` pushes. It does not run on task-branch pushes before a pull request exists. TurboSnap stays enabled.
+- Use local Storybook review for product feature UI. Use focused tests for feature contracts, state, and behavior.
 - The owner reviews Chromatic results before merging a shared UI change. GitHub Free private repositories cannot enforce this as a merge requirement.
 
 ### Shared UI Changes

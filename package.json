@@ -12,7 +12,7 @@
     "lint": "oxlint --deny-warnings",
     "types": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
-    "storybook": "storybook dev -p 6006",
+    "storybook": "storybook dev",
     "build-storybook": "storybook build",
     "test:storybook": "vitest run --project storybook",
     "test": "pnpm test:unit && pnpm test:storybook",
