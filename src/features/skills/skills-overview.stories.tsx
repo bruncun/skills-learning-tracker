@@ -37,7 +37,6 @@ export const Populated: Story = {
   render: () => renderSkills(),
   parameters: {
     chromatic: {
-      modes: { dark: { globals: { theme: "dark" } } },
       viewports: [375, 1440],
     },
   },
