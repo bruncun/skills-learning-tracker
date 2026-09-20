@@ -6,20 +6,22 @@ import { Button } from "@/components/ui";
 
 type SignOutButtonProperties = Readonly<{
   compact?: boolean;
+  pending?: boolean;
 }>;
 
-export function SignOutButton({ compact = false }: SignOutButtonProperties) {
-  const { pending } = useFormStatus();
+export function SignOutButton({ compact = false, pending }: SignOutButtonProperties) {
+  const { pending: formPending } = useFormStatus();
+  const isPending = pending ?? formPending;
 
   return (
     <Button
       aria-live="polite"
-      disabled={pending}
+      disabled={isPending}
       size={compact ? "compact" : undefined}
       type="submit"
       variant="secondary"
     >
-      {pending ? "Signing out…" : "Sign out"}
+      {isPending ? "Signing out…" : "Sign out"}
     </Button>
   );
 }
