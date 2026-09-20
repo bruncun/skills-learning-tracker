@@ -50,6 +50,22 @@ jobs:
       - name: Build application
         run: pnpm build
 
+      - name: Start local Supabase
+        run: pnpm db:start
+
+      - name: Reset local Supabase
+        run: pnpm db:reset
+
+      - name: Export local Supabase public configuration
+        run: |
+          pnpm exec supabase status -o env | sed -n -E \
+            -e 's/^API_URL="(.*)"$/NEXT_PUBLIC_SUPABASE_URL=\1/p' \
+            -e 's/^PUBLISHABLE_KEY="(.*)"$/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\1/p' \
+            >> "$GITHUB_ENV"
+
+      - name: Run Cypress end-to-end tests
+        run: pnpm test:e2e:local
+
       - name: Build Storybook
         run: pnpm build-storybook
 

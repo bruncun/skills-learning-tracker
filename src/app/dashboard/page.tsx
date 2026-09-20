@@ -1,14 +1,49 @@
 import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 import { TopBar } from "@/components/top-bar/top-bar";
-import { DashboardConfirmation } from "@/features/auth/dashboard-confirmation";
+import { SignOutButton } from "@/features/auth/sign-out-button";
+import { SkillsOverview } from "@/features/skills/skills-overview";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
-import { signOut } from "./actions";
+import { createSkill, listSkills, removeSkill, signOut, updateSkill } from "./actions";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) redirect("/sign-in");
+
   return (
-    <AppShell header={<TopBar brand={<BrandLockup />} />}>
-      <DashboardConfirmation signOutAction={signOut} />
+    <AppShell
+      header={
+        <TopBar
+          brand={<BrandLockup />}
+          endContent={
+            <>
+              <span
+                aria-label={`Signed in as ${data.user.email ?? "your account"}`}
+                className="grid size-9 place-items-center rounded-full bg-[var(--color-accent)] font-semibold text-[#001b13]"
+              >
+                {(data.user.email?.slice(0, 1) ?? "U").toUpperCase()}
+              </span>
+              <form action={signOut}>
+                <SignOutButton compact />
+              </form>
+            </>
+          }
+        />
+      }
+      mainLabel="Dashboard"
+    >
+      <SkillsOverview
+        adapter={{
+          list: listSkills,
+          create: createSkill,
+          update: updateSkill,
+          remove: removeSkill,
+        }}
+        title="Dashboard"
+      />
     </AppShell>
   );
 }

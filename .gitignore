@@ -50,6 +50,8 @@ coverage/
 test-results/
 playwright-report/
 storybook-static/
+cypress/screenshots/
+cypress/videos/
 
 # Misc
 *.tsbuildinfo
