@@ -27,7 +27,10 @@ For a valid issue, atomically as GitHub permits:
 
 1. Remove `agent:ready` and add `agent:running`.
 2. Comment that the issue is claimed, including the planned branch name.
-3. Report the issue number.
+3. Rename the current Codex task to `#<issue-number> — <issue-title>`.
+4. Report the issue number.
+
+If task renaming is unavailable, continue with the issue workflow. Do not rename any other task.
 
 If any claim action conflicts or fails, add `agent:blocked` when permitted, report the reason, and stop. If GitHub access is absent, report that the label could not be set. Never select a second issue as a fallback.
 
