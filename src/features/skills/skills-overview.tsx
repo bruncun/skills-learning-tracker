@@ -3,6 +3,7 @@
 import { AlertDialog, Dialog } from "@base-ui/react";
 import { useEffect, useRef, useState } from "react";
 import { Button, InlineFeedback, SelectField, TextField } from "@/components/ui";
+import { useFocusInvalidControl } from "@/hooks/use-focus-invalid-control";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
 import { SKILL_COLORS, skillColorName } from "./skill-colors";
 import {
@@ -52,14 +53,14 @@ export function SkillsOverview({
   useEffect(() => {
     void load();
   }, []);
-  useEffect(() => {
+  useFocusInvalidControl(fieldErrors, () => {
     const target = focusTarget.current;
-    if (!target) return;
+    if (!target) return null;
     focusTarget.current = null;
-    if (target === "name") document.getElementById("skill-name")?.focus();
-    else if (target === "goal") document.getElementById("target-hours")?.focus();
-    else colorButtons.current.find(Boolean)?.focus();
-  }, [fieldErrors]);
+    if (target === "name") return document.getElementById("skill-name");
+    if (target === "goal") return document.getElementById("target-hours");
+    return colorButtons.current.find(Boolean);
+  });
   const begin = (skill: SkillWithSummary | "new") => {
     setEditing(skill);
     setError(null);
@@ -117,8 +118,16 @@ export function SkillsOverview({
         ? await adapter.create(parsed.data)
         : await adapter.update(editing!.id, parsed.data);
     if (!response.ok) {
-      if (response.fieldErrors) setFieldErrors(response.fieldErrors);
-      else setError(response.message);
+      if (response.fieldErrors) {
+        focusTarget.current = response.fieldErrors.name
+          ? "name"
+          : response.fieldErrors.goal
+            ? "goal"
+            : response.fieldErrors.color
+              ? "color"
+              : null;
+        setFieldErrors(response.fieldErrors);
+      } else setError(response.message);
       return;
     }
     await load();
