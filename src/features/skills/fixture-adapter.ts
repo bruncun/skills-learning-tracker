@@ -14,7 +14,16 @@ import {
 } from "./domain";
 
 type Session = { skillId: string; durationMinutes: number; date: string };
-type FixtureOptions = { failList?: boolean; failMutations?: boolean; now?: () => Date };
+export type FixtureOptions = {
+  failList?: boolean;
+  failListCount?: number;
+  failMutations?: boolean;
+  initialSkills?: Skill[];
+  initialSessions?: Session[];
+  now?: () => Date;
+  pendingList?: boolean;
+  pendingMutations?: boolean;
+};
 
 function summaryFor(skillId: string, sessions: Session[], now: Date): SkillSummary {
   const skillSessions = sessions.filter((session) => session.skillId === skillId);
@@ -33,9 +42,13 @@ function summaryFor(skillId: string, sessions: Session[], now: Date): SkillSumma
 }
 
 export function createFixtureSkillsAdapter(options: FixtureOptions = {}): SkillsContract {
-  let skills = structuredClone(sampleData.skills) as Skill[];
-  const sessions = structuredClone(sampleData.sessions) as Session[];
+  let skills = structuredClone(options.initialSkills ?? sampleData.skills) as Skill[];
+  const sessions = structuredClone(options.initialSessions ?? sampleData.sessions) as Session[];
   const now = options.now ?? (() => new Date());
+  let listFailuresRemaining = options.failList
+    ? Number.POSITIVE_INFINITY
+    : (options.failListCount ?? 0);
+  let nextId = skills.length + 1;
   const result = (skill: Skill): SkillWithSummary => ({
     ...skill,
     summary: summaryFor(skill.id, sessions, now()),
@@ -69,19 +82,23 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
   };
   return {
     async list() {
-      return options.failList
-        ? { ok: false, message: "Skills are unavailable. Try again later." }
-        : { ok: true, value: skills.map(result) };
+      if (options.pendingList) return new Promise<never>(() => {});
+      if (listFailuresRemaining > 0) {
+        listFailuresRemaining -= 1;
+        return { ok: false, message: "Skills are unavailable. Try again later." };
+      }
+      return { ok: true, value: skills.map(result) };
     },
     async create(input) {
       const error = validate(input);
       if (error) return error;
+      if (options.pendingMutations) return new Promise<never>(() => {});
       return mutate(() => {
         const skill: Skill = {
           ...input,
           name: input.name.trim(),
-          id: `skill-${crypto.randomUUID()}`,
-          createdAt: new Date().toISOString(),
+          id: `fixture-skill-${nextId++}`,
+          createdAt: now().toISOString(),
         };
         skills = [...skills, skill];
         return result(skill);
@@ -90,6 +107,7 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
     async update(id, input: UpdateSkillInput) {
       const error = validate(input, id);
       if (error) return error;
+      if (options.pendingMutations) return new Promise<never>(() => {});
       return mutate(() => {
         const index = skills.findIndex((skill) => skill.id === id);
         if (index === -1) throw new Error("Skill not found");
@@ -99,6 +117,7 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
       });
     },
     async remove(id) {
+      if (options.pendingMutations) return new Promise<never>(() => {});
       return mutate(() => {
         skills = skills.filter((skill) => skill.id !== id);
       });

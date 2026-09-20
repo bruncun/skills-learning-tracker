@@ -13,7 +13,7 @@ GitHub is the source of truth for task status, review, and workflow measurements
 1. Create a GitHub issue with its task context package.
 2. Start one Codex task from the issue in a local Git worktree by default.
 3. Implement only the scoped work. Run focused behavior checks when the change needs them. Commit normally and do not bypass the pre-commit hook.
-4. For product UI work, start Storybook from the task worktree on an available local port. Give the owner direct localhost links to the changed stories and wait for approval before opening the pull request.
+4. For product UI work, start Storybook from the task worktree on a verified, unused local port. Give the owner direct localhost links to the changed stories and wait for approval before opening the pull request.
 5. Push the task branch and open a pull request that closes the issue. GitHub Actions and the applicable review services provide automated evidence and review links.
 6. Resolve any failing required CI check. Do not manually repeat a successful commit hook or full CI suite by default.
 7. Run the manual adversarial review after CI passes. A person then reviews the pull request using the required review surfaces.
@@ -93,7 +93,7 @@ Do not add a generic CI workflow before the application framework and package sc
 
 ## Review Surfaces
 
-- Local Storybook is the primary human review surface for product UI, shared UI components, shared layouts, and feature views. Start it from the task worktree with `pnpm storybook --port <available-port>` and provide direct story links such as `http://localhost:<available-port>/?path=/story/<story-id>`.
+- Local Storybook is the primary human review surface for product UI, shared UI components, shared layouts, and feature views. Before starting it, check that the selected port has no listener. If it is in use, do not stop or reuse the process; select another port. Start it from the task worktree with `pnpm exec storybook dev --ci --port <available-port>`, retain its process ID, and verify that its story index includes each changed story ID before providing direct links such as `http://localhost:<available-port>/?path=/story/<story-id>`. Stop only the process started by the current task after review.
 - Hosted Chromatic Storybook is automated visual evidence for relevant pull requests and `main` pushes.
 - Vercel Preview is the primary human review surface for server integration and complete flows.
 - Domain, state, transport, and migration work use focused contract, integration, or migration evidence instead of an application preview.
@@ -122,6 +122,8 @@ GitHub status checks and the Vercel integration show automated evidence. Do not 
 Storybook contains reusable UI components, shared layouts, and feature views. Store stories under `src/components/` or `src/features/`. Do not add route stories under `src/app/`.
 
 - A story is a bounded development surface. Use its fixture state and feature contract to implement or verify UI without loading unrelated routes or features.
+- Named UI-state stories must render the described state immediately for human review. Use a separate, clearly named interaction-proof story when a user action transitions to a named state. Interaction-proof stories start before the action, use a `play` function to prove the transition, and disable Chromatic snapshots only when their final visual state is already captured by a named UI-state story.
+- Unit tests own pure domain rules and feature-contract behavior. Static stories own visual and accessible UI states. Storybook interaction tests own component-level user behavior, including keyboard and focus behavior. End-to-end tests own route wiring, server integration, and complete user flows. Cover the same scenario in more than one layer only when each layer proves a different risk.
 - A shared UI component has more than one real consumer, or is an established shared layout.
 - Shared UI stories cover important states. Interactive shared UI has interaction tests. All shared stories pass accessibility checks.
 - Chromatic runs only for relevant pull-request events and `main` pushes. It does not run on task-branch pushes before a pull request exists. TurboSnap stays enabled.
