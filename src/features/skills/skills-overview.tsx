@@ -183,11 +183,6 @@ export function SkillsOverview({
     );
   return (
     <section className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10" aria-label="Skills">
-      {pendingOperation && (
-        <p className="sr-only" role="status">
-          {pendingOperation === "save" ? "Saving skill…" : "Deleting skill…"}
-        </p>
-      )}
       <header className="mb-8 flex items-center justify-between gap-4">
         <div>
           <h1 className="font-[family-name:var(--font-heading)] text-2xl font-bold leading-[var(--leading-snug)]">
@@ -270,6 +265,11 @@ export function SkillsOverview({
                 {editing === "new" ? "Add a skill" : "Edit skill"}
               </Dialog.Title>
               <Dialog.Description className="sr-only">Edit skill details.</Dialog.Description>
+              {pendingOperation === "save" && (
+                <p className="sr-only" role="status">
+                  Saving skill…
+                </p>
+              )}
               <form className="mt-5 grid gap-4" id="skill-editor" noValidate onSubmit={save}>
                 {error && <InlineFeedback severity="error">{error}</InlineFeedback>}
                 <TextField
@@ -397,6 +397,11 @@ export function SkillsOverview({
                 This will remove the skill and its associated sessions. This cannot be undone.
               </AlertDialog.Description>
               {error && <InlineFeedback severity="error">{error}</InlineFeedback>}
+              {pendingOperation === "delete" && (
+                <p className="sr-only" role="status">
+                  Deleting skill…
+                </p>
+              )}
               <div className="mt-5 flex justify-end gap-3 pt-5">
                 <AlertDialog.Close
                   render={
