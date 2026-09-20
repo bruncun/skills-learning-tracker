@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 import { TopBar } from "@/components/top-bar/top-bar";
-import { Button } from "@/components/ui";
+import { SignOutButton } from "@/features/auth/sign-out-button";
 import { SkillsOverview } from "@/features/skills/skills-overview";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -27,9 +27,7 @@ export default async function DashboardPage() {
                 {(data.user.email?.slice(0, 1) ?? "U").toUpperCase()}
               </span>
               <form action={signOut}>
-                <Button size="compact" type="submit" variant="secondary">
-                  Sign out
-                </Button>
+                <SignOutButton compact />
               </form>
             </>
           }

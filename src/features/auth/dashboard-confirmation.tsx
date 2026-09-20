@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui";
+import { SignOutButton } from "./sign-out-button";
 
 type SignOutAction = () => void | Promise<void>;
 
@@ -22,9 +22,7 @@ export function DashboardConfirmation({ signOutAction }: DashboardConfirmationPr
         </p>
       </div>
       <form action={signOutAction}>
-        <Button type="submit" variant="secondary">
-          Sign out
-        </Button>
+        <SignOutButton />
       </form>
     </section>
   );
