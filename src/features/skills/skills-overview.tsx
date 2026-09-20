@@ -35,7 +35,8 @@ const fixtureAdapter = createFixtureSkillsAdapter();
 
 export function SkillsOverview({
   adapter = fixtureAdapter,
-}: Readonly<{ adapter?: SkillsContract }>) {
+  title = "Skills",
+}: Readonly<{ adapter?: SkillsContract; title?: string }>) {
   const [skills, setSkills] = useState<SkillWithSummary[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<SkillWithSummary | "new" | null>(null);
@@ -43,9 +44,11 @@ export function SkillsOverview({
   const [form, setForm] = useState<FormState>(blankForm);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
+  const [pendingOperation, setPendingOperation] = useState<"save" | "delete" | null>(null);
   const colorButtons = useRef<Array<HTMLButtonElement | null>>([]);
   const focusTarget = useRef<"name" | "goal" | "color" | null>(null);
   const load = async () => {
+    setLoadError(null);
     const response = await adapter.list();
     if (response.ok) setSkills(response.value);
     else setLoadError(response.message);
@@ -113,36 +116,47 @@ export function SkillsOverview({
       setFieldErrors(errors);
       return;
     }
-    const response =
-      editing === "new"
-        ? await adapter.create(parsed.data)
-        : await adapter.update(editing!.id, parsed.data);
-    if (!response.ok) {
-      if (response.fieldErrors) {
-        focusTarget.current = response.fieldErrors.name
-          ? "name"
-          : response.fieldErrors.goal
-            ? "goal"
-            : response.fieldErrors.color
-              ? "color"
-              : null;
-        setFieldErrors(response.fieldErrors);
-      } else setError(response.message);
-      return;
+    setPendingOperation("save");
+    try {
+      const response =
+        editing === "new"
+          ? await adapter.create(parsed.data)
+          : await adapter.update(editing!.id, parsed.data);
+      if (!response.ok) {
+        if (response.fieldErrors) {
+          focusTarget.current = response.fieldErrors.name
+            ? "name"
+            : response.fieldErrors.goal
+              ? "goal"
+              : response.fieldErrors.color
+                ? "color"
+                : null;
+          setFieldErrors(response.fieldErrors);
+        } else setError(response.message);
+        return;
+      }
+      await load();
+      setEditing(null);
+    } finally {
+      setPendingOperation(null);
     }
-    await load();
-    setEditing(null);
   };
   const remove = async () => {
     if (!deleting) return;
-    const response = await adapter.remove(deleting.id);
-    if (!response.ok) {
-      setError(response.message);
-      return;
+    setError(null);
+    setPendingOperation("delete");
+    try {
+      const response = await adapter.remove(deleting.id);
+      if (!response.ok) {
+        setError(response.message);
+        return;
+      }
+      setDeleting(null);
+      setEditing(null);
+      await load();
+    } finally {
+      setPendingOperation(null);
     }
-    setDeleting(null);
-    setEditing(null);
-    await load();
   };
   if (loadError)
     return (
@@ -169,10 +183,15 @@ export function SkillsOverview({
     );
   return (
     <section className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10" aria-label="Skills">
+      {pendingOperation && (
+        <p className="sr-only" role="status">
+          {pendingOperation === "save" ? "Saving skill…" : "Deleting skill…"}
+        </p>
+      )}
       <header className="mb-8 flex items-center justify-between gap-4">
         <div>
           <h1 className="font-[family-name:var(--font-heading)] text-2xl font-bold leading-[var(--leading-snug)]">
-            Skills
+            {title}
           </h1>
         </div>
         <Button onClick={() => begin("new")}>Add skill</Button>
@@ -334,9 +353,15 @@ export function SkillsOverview({
               </form>
               <div className="mt-auto flex flex-col items-stretch gap-3 pt-5 sm:flex-row sm:items-center sm:justify-end">
                 <div className="order-1 flex justify-end gap-3 sm:order-2">
-                  <Dialog.Close render={<Button variant="ghost">Cancel</Button>} />
-                  <Button type="submit" form="skill-editor">
-                    Save
+                  <Dialog.Close
+                    render={
+                      <Button disabled={pendingOperation === "save"} variant="ghost">
+                        Cancel
+                      </Button>
+                    }
+                  />
+                  <Button disabled={pendingOperation === "save"} type="submit" form="skill-editor">
+                    {pendingOperation === "save" ? "Saving…" : "Save"}
                   </Button>
                 </div>
                 {editing !== "new" && editing && (
@@ -344,6 +369,7 @@ export function SkillsOverview({
                     className="order-2 w-full sm:order-1 sm:mr-auto sm:w-auto"
                     variant="destructive"
                     type="button"
+                    disabled={pendingOperation === "save"}
                     onClick={() => setDeleting(editing)}
                   >
                     Delete
@@ -370,10 +396,21 @@ export function SkillsOverview({
               <AlertDialog.Description className="mt-3 text-[var(--color-text-secondary)]">
                 This will remove the skill and its associated sessions. This cannot be undone.
               </AlertDialog.Description>
+              {error && <InlineFeedback severity="error">{error}</InlineFeedback>}
               <div className="mt-5 flex justify-end gap-3 pt-5">
-                <AlertDialog.Close render={<Button variant="ghost">Cancel</Button>} />
-                <Button variant="destructive" onClick={() => void remove()}>
-                  Delete skill
+                <AlertDialog.Close
+                  render={
+                    <Button disabled={pendingOperation === "delete"} variant="ghost">
+                      Cancel
+                    </Button>
+                  }
+                />
+                <Button
+                  disabled={pendingOperation === "delete"}
+                  variant="destructive"
+                  onClick={() => void remove()}
+                >
+                  {pendingOperation === "delete" ? "Deleting…" : "Delete skill"}
                 </Button>
               </div>
             </AlertDialog.Popup>
