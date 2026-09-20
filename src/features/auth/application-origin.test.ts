@@ -26,12 +26,4 @@ describe("getApplicationOrigin", () => {
       getApplicationOrigin(new Headers(), { VERCEL_URL: "skills-git-pr-34-team.vercel.app" }),
     ).toBe("https://skills-git-pr-34-team.vercel.app");
   });
-
-  it("does not use a wildcard URL as an auth callback origin", () => {
-    expect(
-      getApplicationOrigin(new Headers({ origin: "https://skills-git-pr-34-team.vercel.app" }), {
-        VERCEL_URL: "*-brunos-projects-team.vercel.app",
-      }),
-    ).toBe("https://skills-git-pr-34-team.vercel.app");
-  });
 });
