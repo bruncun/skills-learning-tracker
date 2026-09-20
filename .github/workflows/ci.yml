@@ -58,10 +58,10 @@ jobs:
 
       - name: Export local Supabase public configuration
         run: |
-          pnpm exec supabase status -o env | awk -F= '
-            $1 == "API_URL" { print "NEXT_PUBLIC_SUPABASE_URL=" $2 }
-            $1 == "ANON_KEY" { print "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=" $2 }
-          ' >> "$GITHUB_ENV"
+          pnpm exec supabase status -o env | sed -n -E \
+            -e 's/^API_URL="(.*)"$/NEXT_PUBLIC_SUPABASE_URL=\1/p' \
+            -e 's/^PUBLISHABLE_KEY="(.*)"$/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\1/p' \
+            >> "$GITHUB_ENV"
 
       - name: Run Cypress end-to-end tests
         run: pnpm test:e2e:local
