@@ -12,11 +12,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const supabase = await createSupabaseServerClient();
+    const response = NextResponse.redirect(new URL(next, request.url));
+    const supabase = await createSupabaseServerClient(response);
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(new URL(next, request.url));
+      return response;
     }
   } catch {
     // Use the same recovery state for configuration and provider failures.

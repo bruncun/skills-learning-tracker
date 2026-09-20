@@ -82,6 +82,25 @@ to `.env.local` and use the local URL and publishable key reported by
 or secret values to Git. `db:test` verifies the database-only constraints,
 timezone rule, ownership relation, preferences trigger, and RLS isolation.
 
+### End-to-end tests
+
+The Cypress suite proves the local integration through a real browser, local
+Supabase Auth, the local captured-email service, and Postgres with RLS. It does
+not use hosted credentials or a service-role client.
+
+Start and reset local Supabase first. Then copy the local API URL and anon key
+from `pnpm exec supabase status -o env` into `.env.local` as
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+```sh
+pnpm db:start
+pnpm db:reset
+pnpm test:e2e:local
+```
+
+The suite verifies the magic-link flow, protected-route redirect, persisted
+skill CRUD, sign-out, and isolation between two authenticated users.
+
 ### Supabase authentication setup
 
 Set these local variables in `.env.local`. Do not commit their values.
