@@ -16,14 +16,14 @@ jobs:
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
-      - name: Create a workflow-review issue after every tenth merge
+      - name: Create a workflow-review issue after every fifth merge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPOSITORY: ${{ github.repository }}
         run: |
           merged_count="$(gh pr list --repo "$REPOSITORY" --base main --state merged --limit 1000 --json number --jq 'length')"
 
-          if (( merged_count == 0 || merged_count % 10 != 0 )); then
+          if (( merged_count == 0 || merged_count % 5 != 0 )); then
             exit 0
           fi
 
@@ -36,4 +36,4 @@ jobs:
 
           gh issue create --repo "$REPOSITORY" \
             --title "$title" \
-            --body "Review the workflow records from the previous ten merged pull requests. Record changes to the workflow or explain why no change is needed, then close this issue."
+            --body "Review the workflow records from the previous five merged pull requests. Record changes to the workflow or explain why no change is needed, then close this issue."
