@@ -121,6 +121,7 @@ GitHub status checks and the Vercel integration show automated evidence. Do not 
 
 Storybook contains reusable UI components, shared layouts, and feature views. Store stories under `src/components/` or `src/features/`. Do not add route stories under `src/app/`.
 
+- A story is a bounded development surface. Use its fixture state and feature contract to implement or verify UI without loading unrelated routes or features.
 - A shared UI component has more than one real consumer, or is an established shared layout.
 - Shared UI stories cover important states. Interactive shared UI has interaction tests. All shared stories pass accessibility checks.
 - Chromatic runs only for relevant pull-request events and `main` pushes. It does not run on task-branch pushes before a pull request exists. TurboSnap stays enabled.
