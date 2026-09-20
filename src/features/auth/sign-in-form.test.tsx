@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { focusInvalidSignInField } from "./sign-in-form";
+import { getInvalidSignInFocusTarget } from "./sign-in-form";
 import { SignInFormView } from "./sign-in-form-view";
 
 const idleProperties = {
@@ -14,14 +14,14 @@ const idleProperties = {
 };
 
 describe("SignInFormView", () => {
-  it("moves focus to the invalid email field after server validation", () => {
+  it("selects the email field after server validation", () => {
     const focus = vi.fn();
     const getElementById = vi.fn(() => ({ focus }) as unknown as HTMLElement);
 
-    focusInvalidSignInField("Enter a valid email address.", getElementById);
+    const target = getInvalidSignInFocusTarget("Enter a valid email address.", getElementById);
 
     expect(getElementById).toHaveBeenCalledWith("email");
-    expect(focus).toHaveBeenCalledOnce();
+    expect(target).toEqual({ focus });
   });
 
   it("associates field errors and preserves the entered email", () => {
