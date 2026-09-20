@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 
 import { signInCopy, type SignInState } from "@/features/auth/auth-contract";
+import { getApplicationOrigin } from "@/features/auth/application-origin";
 import { getEmailValidationError } from "@/features/auth/email";
 import { getSafeReturnPath } from "@/features/auth/return-path";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -21,11 +22,11 @@ export async function requestMagicLink(
 
   try {
     const supabase = await createSupabaseServerClient();
-    const origin = (await headers()).get("origin");
+    const origin = getApplicationOrigin(await headers());
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${origin ?? "http://localhost:3000"}/auth/callback?next=${encodeURIComponent(next)}`,
+        emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
         shouldCreateUser: true,
       },
     });

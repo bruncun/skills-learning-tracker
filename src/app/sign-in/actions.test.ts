@@ -52,6 +52,29 @@ describe("requestMagicLink", () => {
     });
   });
 
+  it("uses the forwarded Vercel preview host for the callback", async () => {
+    mocks.headers.mockResolvedValue(
+      new Headers({
+        origin: "https://skills.example.com",
+        "x-forwarded-host": "skills-git-pr-34-team.vercel.app",
+        "x-forwarded-proto": "https",
+      }),
+    );
+    mocks.signInWithOtp.mockResolvedValue({ error: null });
+    const formData = new FormData();
+    formData.set("email", "learner@example.com");
+
+    await requestMagicLink(idleState, formData);
+
+    expect(mocks.signInWithOtp).toHaveBeenCalledWith({
+      email: "learner@example.com",
+      options: {
+        emailRedirectTo: "https://skills-git-pr-34-team.vercel.app/auth/callback?next=%2Fdashboard",
+        shouldCreateUser: true,
+      },
+    });
+  });
+
   it("maps provider failures without exposing provider details", async () => {
     mocks.signInWithOtp.mockResolvedValue({ error: new Error("Account disabled") });
     const formData = new FormData();
