@@ -79,20 +79,22 @@ export function StreakSummary({
       </div>
       <dl className={compact ? "grid grid-cols-2 gap-2" : "mt-4 grid grid-cols-2 gap-4"}>
         <div>
-          <dt className="text-xs text-[var(--color-text-secondary)]">Current streak</dt>
+          <dt className="text-xs text-[var(--color-text-secondary)]">
+            <span className="sr-only">Current {name} streak</span>
+            <span aria-hidden="true">Current streak</span>
+          </dt>
           <dd
-            aria-label={`Current ${name} streak: ${metrics.currentDays} days`}
             className={`m-0 font-bold ${compact ? "text-base" : "text-3xl"} ${celebrate ? "motion-safe:animate-pulse" : ""}`}
           >
             {metrics.currentDays} {metrics.currentDays === 1 ? "day" : "days"}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-[var(--color-text-secondary)]">Longest streak</dt>
-          <dd
-            aria-label={`Longest ${name} streak: ${metrics.longestDays} days`}
-            className="m-0 text-sm font-medium text-[var(--color-text-secondary)]"
-          >
+          <dt className="text-xs text-[var(--color-text-secondary)]">
+            <span className="sr-only">Longest {name} streak</span>
+            <span aria-hidden="true">Longest streak</span>
+          </dt>
+          <dd className="m-0 text-sm font-medium text-[var(--color-text-secondary)]">
             {metrics.longestDays} {metrics.longestDays === 1 ? "day" : "days"}
           </dd>
         </div>

@@ -24,11 +24,16 @@ export function DashboardClient({
 
   useEffect(() => {
     let active = true;
-    void streaks.getDashboardSummary().then((result) => {
-      if (!active) return;
-      if (result.ok) setStreakData(result.value);
-      else setStreakError(result.message);
-    });
+    void streaks
+      .getDashboardSummary()
+      .then((result) => {
+        if (!active) return;
+        if (result.ok) setStreakData(result.value);
+        else setStreakError(result.message);
+      })
+      .catch(() => {
+        if (active) setStreakError("Streaks are unavailable. Try again later.");
+      });
     return () => {
       active = false;
     };
