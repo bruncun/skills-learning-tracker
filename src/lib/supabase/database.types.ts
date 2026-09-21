@@ -125,6 +125,17 @@ export type Database = {
         };
         Relationships: [];
       };
+      heatmap_daily_skill_activity: {
+        Row: {
+          practice_date: string | null;
+          session_count: number | null;
+          skill_color: string | null;
+          skill_id: string | null;
+          skill_name: string | null;
+          total_minutes: number | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       [_ in never]: never;

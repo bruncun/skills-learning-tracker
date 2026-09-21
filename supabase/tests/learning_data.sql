@@ -25,6 +25,15 @@ begin
   insert into public.skills (id, user_id, name, color)
   values (other_skill, second_user, 'Private skill', '#123456');
 
+  insert into public.practice_sessions (user_id, skill_id, duration_minutes, practice_date)
+  values (second_user, other_skill, 99, '2026-01-15');
+
+  insert into public.practice_sessions (user_id, skill_id, duration_minutes, practice_date)
+  values
+    (demo_user, demo_skill, 30, '2026-01-15'),
+    (demo_user, demo_skill, 45, '2026-01-15'),
+    (demo_user, '10000000-0000-0000-0000-000000000002', 20, '2026-01-15');
+
   insert into public.skills (user_id, name, color)
   values (demo_user, '  Trimmed skill  ', '#abcdef')
   returning id into test_skill;
@@ -104,6 +113,43 @@ begin
   if exists (select 1 from public.user_preferences where user_id = '22222222-2222-2222-2222-222222222222') then
     raise exception 'RLS exposed another user preferences';
   end if;
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'heatmap_daily_skill_activity'
+      and column_name in ('notes', 'user_id')
+  ) then
+    raise exception 'heatmap view exposed private session fields';
+  end if;
+  if not exists (
+    select 1
+    from public.heatmap_daily_skill_activity
+    where practice_date = '2026-01-15'
+      and skill_id = '10000000-0000-0000-0000-000000000001'
+      and skill_name = 'Spanish'
+      and skill_color = '#059669'
+      and total_minutes = 75
+      and session_count = 2
+  ) then
+    raise exception 'heatmap view did not aggregate same-day skill activity';
+  end if;
+  if not exists (
+    select 1
+    from public.heatmap_daily_skill_activity
+    where practice_date = '2026-01-15'
+      and skill_id = '10000000-0000-0000-0000-000000000002'
+      and total_minutes = 20
+      and session_count = 1
+  ) then
+    raise exception 'heatmap view did not keep multiple skills separate on one date';
+  end if;
+  if exists (
+    select 1 from public.heatmap_daily_skill_activity
+    where skill_id = '30000000-0000-0000-0000-000000000001'
+  ) then
+    raise exception 'heatmap view exposed another user activity';
+  end if;
   if (select count(*) from public.dashboard_skill_summaries) <> 7 then
     raise exception 'summary view did not scope results to the authenticated owner';
   end if;
@@ -111,8 +157,8 @@ begin
     select 1
     from public.dashboard_skill_summaries
     where skill_id = '10000000-0000-0000-0000-000000000001'
-      and session_count = 15
-      and total_hours = 566::numeric / 60
+      and session_count = 17
+      and total_hours = 641::numeric / 60
       and current_streak = 0
       and longest_streak = 8
       and streak_status = 'broken'
