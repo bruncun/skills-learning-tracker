@@ -114,8 +114,19 @@ begin
       and session_count = 15
       and total_hours = 566::numeric / 60
       and current_streak = 0
+      and longest_streak = 8
+      and streak_status = 'broken'
   ) then
     raise exception 'summary view did not return correct dashboard metrics';
+  end if;
+  if not exists (
+    select 1
+    from public.dashboard_overall_streak_summaries
+    where current_streak = 0
+      and longest_streak = 8
+      and streak_status = 'broken'
+  ) then
+    raise exception 'overall streak view did not return correct metrics';
   end if;
 end;
 $$;

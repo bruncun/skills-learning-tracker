@@ -27,7 +27,7 @@ import {
   type SessionValidationErrors,
 } from "./domain";
 
-export type SessionDefaultContext = { today: string; timezone: string };
+export type SessionDefaultContext = { today: string };
 export type SessionMutation =
   | { status: "failed"; type: "create" | "update" | "remove"; skillIds: string[] }
   | { status: "succeeded"; type: "create" | "update" | "remove"; skillIds: string[] };
@@ -62,7 +62,7 @@ function browserDefaultContext(): SessionDefaultContext {
   const values = Object.fromEntries(
     parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]),
   );
-  return { timezone, today: `${values.year}-${values.month}-${values.day}` };
+  return { today: `${values.year}-${values.month}-${values.day}` };
 }
 
 export function recentSessions<T extends Session>(sessions: T[]): T[] {
@@ -206,7 +206,7 @@ export function SessionsView({
     setFieldErrors({});
     setError(null);
     setPendingOperation("save");
-    const input: SessionInput = { ...form, timezone: context.timezone };
+    const input: SessionInput = form;
     const previous = editing !== "new" ? editing : null;
     const temporary: VisibleSession | null =
       editing === "new" && duration.ok

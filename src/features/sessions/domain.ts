@@ -21,7 +21,6 @@ export type SessionInput = {
   duration: string;
   practiceDate: string;
   notes?: string | null;
-  timezone?: string;
 };
 
 export type NormalizedSessionInput = {
@@ -29,11 +28,10 @@ export type NormalizedSessionInput = {
   durationMinutes: number;
   practiceDate: string;
   notes: string | null;
-  timezone?: string;
 };
 
 export type SessionValidationErrors = Partial<
-  Record<"skillId" | "duration" | "practiceDate" | "notes" | "timezone", string>
+  Record<"skillId" | "duration" | "practiceDate" | "notes", string>
 >;
 
 export type SessionOperationFailure = Omit<OperationFailure, "fieldErrors"> & {
@@ -78,19 +76,6 @@ function isValidDate(value: string) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function isValidTimezone(timezone: string) {
-  try {
-    Intl.DateTimeFormat(undefined, { timeZone: timezone });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function isNotFutureDate(value: string) {
-  return value <= new Date().toISOString().slice(0, 10);
-}
-
 const durationSchema = z
   .string()
   .trim()
@@ -109,11 +94,7 @@ export const sessionInputSchema = z
   .object({
     skillId: z.string().trim().min(1, "Select a skill."),
     duration: durationSchema,
-    practiceDate: z
-      .string()
-      .trim()
-      .refine(isValidDate, "Enter a valid practice date.")
-      .refine(isNotFutureDate, "The practice date cannot be in the future."),
+    practiceDate: z.string().trim().refine(isValidDate, "Enter a valid practice date."),
     notes: z
       .string()
       .trim()
@@ -121,12 +102,6 @@ export const sessionInputSchema = z
       .nullable()
       .optional()
       .transform((value) => value || null),
-    timezone: z
-      .string()
-      .trim()
-      .refine((value) => !value || isValidTimezone(value), "Enter a valid IANA timezone.")
-      .optional()
-      .transform((value) => value || undefined),
   })
   .transform(({ duration, ...input }) => ({
     ...input,
@@ -144,7 +119,6 @@ export function normalizeSessionInput(
       "duration",
       "practiceDate",
       "notes",
-      "timezone",
     ]);
     return {
       ok: false,
@@ -160,7 +134,6 @@ export function normalizeSessionInput(
       durationMinutes: parsed.data.durationMinutes,
       practiceDate: parsed.data.practiceDate,
       notes: parsed.data.notes,
-      ...(parsed.data.timezone ? { timezone: parsed.data.timezone } : {}),
     },
     ...(parsed.data.durationWarning ? { durationWarning: parsed.data.durationWarning } : {}),
   };

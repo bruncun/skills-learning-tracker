@@ -26,7 +26,6 @@ describe("session domain", () => {
         duration: "0",
         practiceDate: "2026-02-30",
         notes: " ",
-        timezone: "Not/A_Timezone",
       }),
     ).toMatchObject({
       ok: false,
@@ -34,7 +33,6 @@ describe("session domain", () => {
         skillId: "Select a skill.",
         duration: expect.any(String),
         practiceDate: "Enter a valid practice date.",
-        timezone: "Enter a valid IANA timezone.",
       },
     });
 
@@ -55,7 +53,6 @@ describe("session domain", () => {
         duration: "1h 30m",
         practiceDate: "2026-09-20",
         notes: " note ",
-        timezone: " America/New_York ",
       }),
     ).toMatchObject({
       success: true,
@@ -64,7 +61,6 @@ describe("session domain", () => {
         durationMinutes: 90,
         practiceDate: "2026-09-20",
         notes: "note",
-        timezone: "America/New_York",
       },
     });
 

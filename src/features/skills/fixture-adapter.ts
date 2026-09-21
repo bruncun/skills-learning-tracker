@@ -1,4 +1,5 @@
 import sampleData from "../../../data/sample-skills.json";
+import { calculateStreakMetrics } from "@/features/streaks/domain";
 import {
   fieldErrorsFor,
   type CreateSkillInput,
@@ -22,22 +23,28 @@ export type FixtureOptions = {
   now?: () => Date;
   pendingList?: boolean;
   pendingMutations?: boolean;
+  timezone?: string;
   sessionSource?: () => Session[];
 };
 
-function summaryFor(skillId: string, sessions: Session[], now: Date): SkillSummary {
+function summaryFor(
+  skillId: string,
+  sessions: Session[],
+  now: Date,
+  timezone: string,
+): SkillSummary {
   const skillSessions = sessions.filter((session) => session.skillId === skillId);
-  const dates = new Set(skillSessions.map((session) => session.date));
-  let streak = 0;
-  const day = new Date(now);
-  while (dates.has(day.toISOString().slice(0, 10))) {
-    streak += 1;
-    day.setUTCDate(day.getUTCDate() - 1);
-  }
+  const streak = calculateStreakMetrics(
+    skillSessions.map((session) => session.date),
+    now,
+    timezone,
+  );
   return {
     totalHours: skillSessions.reduce((total, session) => total + session.durationMinutes, 0) / 60,
     sessionCount: skillSessions.length,
-    currentStreak: streak,
+    currentStreak: streak.currentDays,
+    longestStreak: streak.longestDays,
+    streakStatus: streak.status,
   };
 }
 
@@ -52,7 +59,7 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
   let nextId = skills.length + 1;
   const result = (skill: Skill): SkillWithSummary => ({
     ...skill,
-    summary: summaryFor(skill.id, sessionSource(), now()),
+    summary: summaryFor(skill.id, sessionSource(), now(), options.timezone ?? "UTC"),
   });
   const mutate = <T>(action: () => T): OperationResult<T> => {
     if (options.failMutations)

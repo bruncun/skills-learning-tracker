@@ -12,7 +12,13 @@ const spanish: SkillWithSummary = {
   color: "#059669",
   goal: { type: "weekly", targetHours: 5 },
   createdAt: "2025-11-01T10:00:00Z",
-  summary: { totalHours: 9.42, sessionCount: 14, currentStreak: 8 },
+  summary: {
+    totalHours: 9.42,
+    sessionCount: 14,
+    currentStreak: 8,
+    longestStreak: 8,
+    streakStatus: "active",
+  },
 };
 type FixtureOptions = Parameters<typeof createFixtureSkillsAdapter>[0];
 type InitialState = NonNullable<Parameters<typeof SkillsOverview>[0]["initialState"]>;

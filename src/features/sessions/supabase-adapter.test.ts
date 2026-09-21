@@ -21,7 +21,6 @@ function clientFor(response: object) {
     insert: vi.fn(() => query),
     update: vi.fn(() => query),
     delete: vi.fn(() => query),
-    upsert: vi.fn(async () => ({ error: null })),
     eq: vi.fn(() => query),
     single: vi.fn(async () => response),
     maybeSingle: vi.fn(async () => response),
@@ -52,24 +51,16 @@ describe("Supabase sessions adapter", () => {
     expect(client.query.order).toHaveBeenNthCalledWith(2, "created_at", { ascending: false });
   });
 
-  it("stores the supplied timezone before inserting the session", async () => {
+  it("does not write user preferences when inserting a session", async () => {
     const client = clientFor({ data: sessionRow, error: null });
     const adapter = createSupabaseSessionsAdapter(client as never, "user-1");
 
-    await expect(
-      adapter.create({
-        skillId: "skill-1",
-        duration: "45",
-        practiceDate: "2026-09-20",
-        timezone: "America/New_York",
-      }),
-    ).resolves.toMatchObject({ ok: true, value: { id: "session-1" } });
-    expect(client.from).toHaveBeenNthCalledWith(1, "user_preferences");
-    expect(client.query.upsert).toHaveBeenCalledWith(
-      { user_id: "user-1", timezone: "America/New_York" },
-      { onConflict: "user_id" },
-    );
-    expect(client.from).toHaveBeenNthCalledWith(2, "practice_sessions");
+    await expect(adapter.create(input())).resolves.toMatchObject({
+      ok: true,
+      value: { id: "session-1" },
+    });
+    expect(client.from).toHaveBeenCalledTimes(1);
+    expect(client.from).toHaveBeenCalledWith("practice_sessions");
   });
 
   it("maps recoverable database errors to safe failures", async () => {
@@ -77,7 +68,7 @@ describe("Supabase sessions adapter", () => {
       clientFor({ data: null, error: { code: "23503" } }) as never,
       "user-1",
     );
-    await expect(adapter.create({ ...input(), timezone: undefined })).resolves.toEqual({
+    await expect(adapter.create(input())).resolves.toEqual({
       ok: false,
       message: "The selected skill is no longer available. Refresh and try again.",
     });

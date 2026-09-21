@@ -74,10 +74,9 @@ export function createFixtureSessionsAdapter(
       if (options.pendingMutations) return new Promise<never>(() => {});
       return mutate(() => {
         const timestamp = now().toISOString();
-        const { timezone: _timezone, ...values } = normalized.value;
         const session: Session = {
           id: `fixture-session-${nextId++}`,
-          ...values,
+          ...normalized.value,
           createdAt: timestamp,
           updatedAt: timestamp,
         };
@@ -92,8 +91,11 @@ export function createFixtureSessionsAdapter(
       return mutate(() => {
         const index = state.sessions.findIndex((session) => session.id === id);
         if (index < 0) throw new Error("Session not found");
-        const { timezone: _timezone, ...values } = normalized.value;
-        const session = { ...state.sessions[index], ...values, updatedAt: now().toISOString() };
+        const session = {
+          ...state.sessions[index],
+          ...normalized.value,
+          updatedAt: now().toISOString(),
+        };
         state.sessions[index] = session;
         state.sessions = sortSessions(state.sessions);
         return session;
