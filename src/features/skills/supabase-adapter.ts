@@ -84,11 +84,19 @@ export function createSupabaseSkillsAdapter(
   userId: string,
 ): SkillsContract {
   return {
-    async list(): Promise<OperationResult<SkillWithSummary[]>> {
+    async list(skillIds): Promise<OperationResult<SkillWithSummary[]>> {
       const [{ data: skills, error: skillsError }, { data: summaries, error: summariesError }] =
         await Promise.all([
-          supabase.from("skills").select().order("created_at", { ascending: true }),
-          supabase.from("dashboard_skill_summaries").select(),
+          skillIds?.length
+            ? supabase
+                .from("skills")
+                .select()
+                .in("id", skillIds)
+                .order("created_at", { ascending: true })
+            : supabase.from("skills").select().order("created_at", { ascending: true }),
+          skillIds?.length
+            ? supabase.from("dashboard_skill_summaries").select().in("skill_id", skillIds)
+            : supabase.from("dashboard_skill_summaries").select(),
         ]);
       const error = skillsError ?? summariesError;
       if (error || !skills || !summaries) return mapDatabaseFailure(error ?? {});

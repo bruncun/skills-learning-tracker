@@ -31,8 +31,10 @@ async function getSessionsAdapter() {
   return createSupabaseSessionsAdapter(supabase, userId);
 }
 
-export async function listSkills(): Promise<OperationResult<SkillWithSummary[]>> {
-  return (await getSkillsAdapter()).list();
+export async function listSkills(
+  skillIds?: string[],
+): Promise<OperationResult<SkillWithSummary[]>> {
+  return (await getSkillsAdapter()).list(skillIds);
 }
 
 export async function createSkill(

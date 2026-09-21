@@ -23,8 +23,12 @@ import {
 } from "./domain";
 
 export type SessionDefaultContext = { today: string; timezone: string };
+export type SessionMutation =
+  | { status: "failed"; type: "create" | "update" | "remove"; skillIds: string[] }
+  | { status: "succeeded"; type: "create" | "update" | "remove"; skillIds: string[] };
 
 type FormState = { skillId: string; duration: string; practiceDate: string; notes: string };
+type VisibleSession = Session & { pending?: boolean };
 type InitialState = {
   deleting?: Session;
   editing?: Session | "new";
@@ -56,7 +60,7 @@ function browserDefaultContext(): SessionDefaultContext {
   return { timezone, today: `${values.year}-${values.month}-${values.day}` };
 }
 
-export function recentSessions(sessions: Session[]) {
+export function recentSessions<T extends Session>(sessions: T[]): T[] {
   return sessions
     .toSorted(
       (left, right) =>
@@ -106,15 +110,17 @@ export function SessionsView({
   contract,
   defaultContext,
   initialState,
+  onMutation,
   skills,
 }: Readonly<{
   contract: SessionsContract;
   defaultContext?: SessionDefaultContext;
   initialState?: InitialState;
+  onMutation?: (mutation: SessionMutation) => void;
   skills: Skill[];
 }>) {
   const context = defaultContext ?? browserDefaultContext();
-  const [sessions, setSessions] = useState<Session[] | null>(null);
+  const [sessions, setSessions] = useState<VisibleSession[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Session | "new" | null>(initialState?.editing ?? null);
   const [deleting, setDeleting] = useState<Session | null>(initialState?.deleting ?? null);
@@ -190,12 +196,55 @@ export function SessionsView({
     setError(null);
     setPendingOperation("save");
     const input: SessionInput = { ...form, timezone: context.timezone };
+    const previous = editing !== "new" ? editing : null;
+    const temporary: VisibleSession | null =
+      editing === "new" && duration.ok
+        ? {
+            createdAt: new Date().toISOString(),
+            durationMinutes: duration.durationMinutes,
+            id: `pending-${crypto.randomUUID()}`,
+            notes: form.notes.trim() || null,
+            pending: true,
+            practiceDate: form.practiceDate,
+            skillId: form.skillId,
+            updatedAt: new Date().toISOString(),
+          }
+        : null;
+    if (temporary) setSessions((current) => [temporary, ...(current ?? [])]);
+    if (previous && duration.ok) {
+      setSessions((current) =>
+        (current ?? []).map((session) =>
+          session.id === previous.id
+            ? {
+                ...session,
+                durationMinutes: duration.durationMinutes,
+                notes: form.notes.trim() || null,
+                practiceDate: form.practiceDate,
+                skillId: form.skillId,
+              }
+            : session,
+        ),
+      );
+    }
     try {
       const response =
         editing === "new"
           ? await contract.create(input)
           : await contract.update(editing!.id, input);
       if (!response.ok) {
+        if (temporary)
+          setSessions(
+            (current) => current?.filter((session) => session.id !== temporary.id) ?? null,
+          );
+        if (previous)
+          setSessions((current) =>
+            (current ?? []).map((session) => (session.id === previous.id ? previous : session)),
+          );
+        onMutation?.({
+          status: "failed",
+          type: editing === "new" ? "create" : "update",
+          skillIds: [form.skillId, previous?.skillId].filter((id): id is string => Boolean(id)),
+        });
         if (response.fieldErrors) {
           const first = ["skillId", "duration", "practiceDate", "notes"] as const;
           focusTarget.current = first.find((field) => response.fieldErrors?.[field]) ?? null;
@@ -204,8 +253,17 @@ export function SessionsView({
         return;
       }
       setSessions((current) => {
-        const remaining = (current ?? []).filter((session) => session.id !== response.value.id);
+        const remaining = (current ?? []).filter(
+          (session) => session.id !== response.value.id && session.id !== temporary?.id,
+        );
         return [response.value, ...remaining];
+      });
+      onMutation?.({
+        status: "succeeded",
+        type: editing === "new" ? "create" : "update",
+        skillIds: [response.value.skillId, previous?.skillId].filter((id): id is string =>
+          Boolean(id),
+        ),
       });
       const skill = skills.find((item) => item.id === response.value.skillId);
       setAnnouncement(
@@ -213,6 +271,17 @@ export function SessionsView({
       );
       setEditing(null);
     } catch {
+      if (temporary)
+        setSessions((current) => current?.filter((session) => session.id !== temporary.id) ?? null);
+      if (previous)
+        setSessions((current) =>
+          (current ?? []).map((session) => (session.id === previous.id ? previous : session)),
+        );
+      onMutation?.({
+        status: "failed",
+        type: editing === "new" ? "create" : "update",
+        skillIds: [form.skillId, previous?.skillId].filter((id): id is string => Boolean(id)),
+      });
       setError("We could not save your session. Try again.");
     } finally {
       setPendingOperation(null);
@@ -223,15 +292,21 @@ export function SessionsView({
     if (!deleting) return;
     setError(null);
     setPendingOperation("delete");
+    const removed = deleting;
+    setSessions((current) => (current ?? []).filter((session) => session.id !== removed.id));
     try {
       const response = await contract.remove(deleting.id);
       if (!response.ok) {
+        setSessions((current) => recentSessions([removed, ...(current ?? [])]));
+        onMutation?.({ status: "failed", type: "remove", skillIds: [removed.skillId] });
         setError(response.message);
         return;
       }
-      setSessions((current) => (current ?? []).filter((session) => session.id !== deleting.id));
+      onMutation?.({ status: "succeeded", type: "remove", skillIds: [removed.skillId] });
       setDeleting(null);
     } catch {
+      setSessions((current) => recentSessions([removed, ...(current ?? [])]));
+      onMutation?.({ status: "failed", type: "remove", skillIds: [removed.skillId] });
       setError("We could not delete this session. Try again.");
     } finally {
       setPendingOperation(null);
@@ -304,6 +379,11 @@ export function SessionsView({
                     {session.notes ? (
                       <p className="mt-1 line-clamp-2 text-sm text-[var(--color-text-secondary)]">
                         {session.notes}
+                      </p>
+                    ) : null}
+                    {session.pending ? (
+                      <p className="mt-1 text-sm text-[var(--color-text-secondary)]" role="status">
+                        Saving session…
                       </p>
                     ) : null}
                   </div>

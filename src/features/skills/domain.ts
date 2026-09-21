@@ -48,7 +48,7 @@ export type UpdateSkillInput = SkillInput;
 export type OperationFailure = { ok: false; message: string; fieldErrors?: ValidationErrors };
 export type OperationResult<T> = { ok: true; value: T } | OperationFailure;
 export type SkillsContract = {
-  list(): Promise<OperationResult<SkillWithSummary[]>>;
+  list(skillIds?: string[]): Promise<OperationResult<SkillWithSummary[]>>;
   create(input: CreateSkillInput): Promise<OperationResult<SkillWithSummary>>;
   update(id: string, input: UpdateSkillInput): Promise<OperationResult<SkillWithSummary>>;
   remove(id: string): Promise<OperationResult<void>>;

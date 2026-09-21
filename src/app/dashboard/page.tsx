@@ -2,11 +2,21 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 import { TopBar } from "@/components/top-bar/top-bar";
 import { AccountControl } from "@/features/auth/account-control";
-import { SkillsOverview } from "@/features/skills/skills-overview";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-import { createSkill, listSkills, removeSkill, signOut, updateSkill } from "./actions";
+import {
+  createSession,
+  createSkill,
+  listSessions,
+  listSkills,
+  removeSession,
+  removeSkill,
+  signOut,
+  updateSession,
+  updateSkill,
+} from "./actions";
+import { DashboardClient } from "./dashboard-client";
 
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient();
@@ -28,14 +38,19 @@ export default async function DashboardPage() {
       }
       mainLabel="Dashboard"
     >
-      <SkillsOverview
-        adapter={{
+      <DashboardClient
+        skills={{
           list: listSkills,
           create: createSkill,
           update: updateSkill,
           remove: removeSkill,
         }}
-        title="Dashboard"
+        sessions={{
+          list: listSessions,
+          create: createSession,
+          update: updateSession,
+          remove: removeSession,
+        }}
       />
     </AppShell>
   );

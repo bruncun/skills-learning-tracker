@@ -54,8 +54,18 @@ function formFor(skill: SkillWithSummary | "new" | null): FormState {
 export function SkillsOverview({
   adapter = fixtureAdapter,
   initialState,
+  onSkillsChange,
+  refreshSkillIds,
+  refreshKey,
   title = "Skills",
-}: Readonly<{ adapter?: SkillsContract; initialState?: InitialState; title?: string }>) {
+}: Readonly<{
+  adapter?: SkillsContract;
+  initialState?: InitialState;
+  onSkillsChange?: (skills: SkillWithSummary[]) => void;
+  refreshKey?: number;
+  refreshSkillIds?: string[];
+  title?: string;
+}>) {
   const [skills, setSkills] = useState<SkillWithSummary[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<SkillWithSummary | "new" | null>(
@@ -73,13 +83,20 @@ export function SkillsOverview({
   );
   const colorButtons = useRef<Array<HTMLButtonElement | null>>([]);
   const focusTarget = useRef<"name" | "goal" | "color" | null>(null);
-  const load = async () => {
+  const load = async (preserveVisibleSkills = false, skillIds?: string[]) => {
     setLoadError(null);
-    setSkills(null);
+    if (!preserveVisibleSkills) setSkills(null);
     try {
-      const response = await adapter.list();
-      if (response.ok) setSkills(response.value);
-      else setLoadError(response.message);
+      const response = await adapter.list(skillIds);
+      if (response.ok) {
+        const nextSkills = skillIds
+          ? (skills ?? []).map(
+              (skill) => response.value.find((updated) => updated.id === skill.id) ?? skill,
+            )
+          : response.value;
+        setSkills(nextSkills);
+        onSkillsChange?.(nextSkills);
+      } else setLoadError(response.message);
     } catch {
       setLoadError("Skills are unavailable. Try again later.");
     }
@@ -87,6 +104,9 @@ export function SkillsOverview({
   useEffect(() => {
     void load();
   }, []);
+  useEffect(() => {
+    if (refreshKey !== undefined && skills !== null) void load(true, refreshSkillIds);
+  }, [refreshKey]);
   useFocusInvalidControl(fieldErrors, () => {
     const target = focusTarget.current;
     if (!target) return null;
