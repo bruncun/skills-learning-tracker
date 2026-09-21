@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 
 import { signInCopy, type SignInState } from "@/features/auth/auth-contract";
-import { getEmailValidationError } from "@/features/auth/email";
+import { normalizeEmail } from "@/features/auth/email";
 import { getSafeReturnPath } from "@/features/auth/return-path";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -11,13 +11,20 @@ export async function requestMagicLink(
   _previousState: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
-  const email = String(formData.get("email") ?? "").trim();
+  const emailInput = String(formData.get("email") ?? "");
   const next = getSafeReturnPath(String(formData.get("next") ?? ""));
-  const fieldError = getEmailValidationError(email);
+  const emailResult = normalizeEmail(emailInput);
 
-  if (fieldError) {
-    return { email, fieldError, message: null, status: "error" };
+  if (!emailResult.ok) {
+    return {
+      email: emailInput.trim(),
+      fieldError: emailResult.message,
+      message: null,
+      status: "error",
+    };
   }
+
+  const email = emailResult.value;
 
   try {
     const supabase = await createSupabaseServerClient();

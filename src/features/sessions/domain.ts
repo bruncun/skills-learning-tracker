@@ -1,4 +1,6 @@
 import type { Tables } from "@/lib/supabase/database.types";
+import { zodFieldErrors } from "@/lib/zod-field-errors";
+import { z } from "zod";
 
 import type { OperationFailure } from "@/features/skills/domain";
 
@@ -74,37 +76,65 @@ function isValidDate(value: string) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+const durationSchema = z
+  .string()
+  .trim()
+  .superRefine((value, context) => {
+    const result = parseDuration(value);
+    if (!result.ok) context.addIssue({ code: "custom", message: result.message });
+  })
+  .transform((value) => {
+    const result = parseDuration(value);
+    return result.ok
+      ? { durationMinutes: result.durationMinutes, warning: result.warning }
+      : { durationMinutes: 0, warning: undefined };
+  });
+
+export const sessionInputSchema = z
+  .object({
+    skillId: z.string().trim().min(1, "Select a skill."),
+    duration: durationSchema,
+    practiceDate: z.string().trim().refine(isValidDate, "Enter a valid practice date."),
+    notes: z
+      .string()
+      .trim()
+      .max(2_000, "Notes must be 2,000 characters or fewer.")
+      .nullable()
+      .optional()
+      .transform((value) => value || null),
+  })
+  .transform(({ duration, ...input }) => ({
+    ...input,
+    durationMinutes: duration.durationMinutes,
+    ...(duration.warning ? { durationWarning: duration.warning } : {}),
+  }));
+
 export function normalizeSessionInput(
   input: SessionInput,
 ): { ok: true; value: NormalizedSessionInput; durationWarning?: string } | SessionOperationFailure {
-  const errors: SessionValidationErrors = {};
-  const skillId = input.skillId.trim();
-  const practiceDate = input.practiceDate.trim();
-  const notes = input.notes?.trim() || null;
-  const parsedDuration = parseDuration(input.duration);
-  const durationMinutes = parsedDuration.ok ? parsedDuration.durationMinutes : 0;
-  const durationWarning = parsedDuration.ok ? parsedDuration.warning : undefined;
-
-  if (!skillId) errors.skillId = "Select a skill.";
-  if (!parsedDuration.ok) errors.duration = parsedDuration.message;
-  if (!isValidDate(practiceDate)) errors.practiceDate = "Enter a valid practice date.";
-  if (notes && notes.length > 2_000) errors.notes = "Notes must be 2,000 characters or fewer.";
-
-  if (Object.keys(errors).length > 0)
+  const parsed = sessionInputSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors = zodFieldErrors(parsed.error, [
+      "skillId",
+      "duration",
+      "practiceDate",
+      "notes",
+    ]);
     return {
       ok: false,
-      message: Object.values(errors)[0] ?? "Check the form.",
-      fieldErrors: errors,
+      message: Object.values(fieldErrors)[0] ?? "Check the form.",
+      fieldErrors,
     };
+  }
 
   return {
     ok: true,
     value: {
-      skillId,
-      durationMinutes,
-      practiceDate,
-      notes,
+      skillId: parsed.data.skillId,
+      durationMinutes: parsed.data.durationMinutes,
+      practiceDate: parsed.data.practiceDate,
+      notes: parsed.data.notes,
     },
-    ...(durationWarning ? { durationWarning } : {}),
+    ...(parsed.data.durationWarning ? { durationWarning: parsed.data.durationWarning } : {}),
   };
 }

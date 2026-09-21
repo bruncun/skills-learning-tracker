@@ -1,5 +1,6 @@
 import type { Tables } from "@/lib/supabase/database.types";
 import type { StreakStatus } from "@/features/streaks/domain";
+import { zodFieldErrors } from "@/lib/zod-field-errors";
 import { z } from "zod";
 import { SKILL_PALETTE, type SkillColor } from "./skill-colors";
 
@@ -64,12 +65,7 @@ export type SkillsContract = {
 export type ValidationErrors = Partial<Record<"name" | "color" | "goal", string>>;
 
 export function fieldErrorsFor(error: z.ZodError): ValidationErrors {
-  return error.issues.reduce<ValidationErrors>((errors, issue) => {
-    const field = issue.path[0];
-    if ((field === "name" || field === "color" || field === "goal") && !errors[field])
-      errors[field] = issue.message;
-    return errors;
-  }, {});
+  return zodFieldErrors(error, ["name", "color", "goal"]);
 }
 
 export function formatHours(hours: number): string {

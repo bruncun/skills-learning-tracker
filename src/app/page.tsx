@@ -1,8 +1,9 @@
 import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 import { TopBar } from "@/components/top-bar/top-bar";
-import { SkillsOverview } from "@/features/skills/skills-overview";
 import Link from "next/link";
+
+import { GuestDashboardClient } from "./dashboard/guest-dashboard-client";
 
 export default function HomePage() {
   return (
@@ -30,7 +31,7 @@ export default function HomePage() {
       }
       mainLabel="Skills dashboard"
     >
-      <SkillsOverview />
+      <GuestDashboardClient />
     </AppShell>
   );
 }

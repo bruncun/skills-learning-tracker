@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/skills/skills-overview", () => ({
-  SkillsOverview: () => <div>Skills content</div>,
+vi.mock("./dashboard/guest-dashboard-client", () => ({
+  GuestDashboardClient: () => <div>Guest dashboard content</div>,
 }));
 
 import HomePage from "./page";

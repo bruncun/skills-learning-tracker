@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeSessionInput, parseDuration } from "./domain";
+import { normalizeSessionInput, parseDuration, sessionInputSchema } from "./domain";
 
 describe("session domain", () => {
   it.each([
@@ -46,18 +46,29 @@ describe("session domain", () => {
     ).toMatchObject({ ok: true, value: { notes: null, durationMinutes: 45 } });
   });
 
-  it("does not accept or normalize a timezone", () => {
-    const input = {
-      skillId: "skill-1",
-      duration: "45",
-      practiceDate: "2026-09-20",
-      timezone: "America/New_York",
-    };
-    const normalized = normalizeSessionInput(input);
-    expect(normalized).toMatchObject({
-      ok: true,
-      value: { skillId: "skill-1", durationMinutes: 45, practiceDate: "2026-09-20", notes: null },
+  it("uses the schema to return normalized values and deterministic field errors", () => {
+    expect(
+      sessionInputSchema.safeParse({
+        skillId: " skill-1 ",
+        duration: "1h 30m",
+        practiceDate: "2026-09-20",
+        notes: " note ",
+      }),
+    ).toMatchObject({
+      success: true,
+      data: {
+        skillId: "skill-1",
+        durationMinutes: 90,
+        practiceDate: "2026-09-20",
+        notes: "note",
+      },
     });
-    if (normalized.ok) expect(normalized.value).not.toHaveProperty("timezone");
+
+    const result = normalizeSessionInput({
+      skillId: "",
+      duration: "0",
+      practiceDate: "not-a-date",
+    });
+    expect(result).toMatchObject({ ok: false, message: "Select a skill." });
   });
 });
