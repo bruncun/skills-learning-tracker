@@ -1,3 +1,5 @@
+import { addIsoLocalDays, addIsoLocalMonths, isoLocalDateAtTimezone } from "@/lib/local-date";
+
 export type HeatmapIntensity = "none" | "low" | "medium" | "high" | "very-high";
 export type HeatmapDayState = "future" | "empty" | "active";
 
@@ -44,51 +46,18 @@ export type HeatmapContract = {
   listActivity(query: HeatmapQuery): Promise<HeatmapResult<DailySkillActivity[]>>;
 };
 
-function localDate(now: Date, timezone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: timezone,
-    year: "numeric",
-  }).formatToParts(now);
-  const values = Object.fromEntries(
-    parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]),
-  );
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-function dateFromIso(value: string): Date {
-  return new Date(`${value}T12:00:00.000Z`);
-}
-
-function isoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(value: string, days: number): string {
-  const date = dateFromIso(value);
-  date.setUTCDate(date.getUTCDate() + days);
-  return isoDate(date);
-}
-
 function firstOfMonth(value: string): string {
   return `${value.slice(0, 7)}-01`;
 }
 
-function addMonths(value: string, months: number): string {
-  const date = dateFromIso(firstOfMonth(value));
-  date.setUTCMonth(date.getUTCMonth() + months);
-  return isoDate(date);
-}
-
 export function desktopHeatmapQuery(now: Date, timezone: string): HeatmapQuery {
-  const endDate = localDate(now, timezone);
-  return { startDate: addMonths(endDate, -5), endDate };
+  const endDate = isoLocalDateAtTimezone(now, timezone);
+  return { startDate: addIsoLocalMonths(firstOfMonth(endDate), -5), endDate };
 }
 
 export function mobileHeatmapQuery(now: Date, timezone: string): HeatmapQuery {
-  const endDate = localDate(now, timezone);
-  return { startDate: addDays(endDate, -90), endDate };
+  const endDate = isoLocalDateAtTimezone(now, timezone);
+  return { startDate: addIsoLocalDays(endDate, -90), endDate };
 }
 
 export function intensityForMinutes(minutes: number): HeatmapIntensity {
@@ -101,7 +70,8 @@ export function intensityForMinutes(minutes: number): HeatmapIntensity {
 
 function listDates(query: HeatmapQuery): string[] {
   const dates: string[] = [];
-  for (let date = query.startDate; date <= query.endDate; date = addDays(date, 1)) dates.push(date);
+  for (let date = query.startDate; date <= query.endDate; date = addIsoLocalDays(date, 1))
+    dates.push(date);
   return dates;
 }
 
@@ -122,7 +92,7 @@ export function buildHeatmapDataset(
   now: Date,
   timezone: string,
 ): HeatmapDataset {
-  const today = localDate(now, timezone);
+  const today = isoLocalDateAtTimezone(now, timezone);
   const byDate = new Map<string, DailySkillActivity[]>();
   for (const item of activity) {
     if (item.date < query.startDate || item.date > query.endDate) continue;

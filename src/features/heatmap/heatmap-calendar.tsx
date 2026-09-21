@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { InlineFeedback, SelectField } from "@/components/ui";
+import { addIsoLocalDays } from "@/lib/local-date";
 import type { HeatmapDataset, HeatmapDay, HeatmapQuery, HeatmapSkill } from "./domain";
 
 type HeatmapCalendarProps = Readonly<{
@@ -28,21 +29,11 @@ function dateAtNoon(value: string): Date {
   return new Date(`${value}T12:00:00.000Z`);
 }
 
-function isoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(value: string, days: number): string {
-  const date = dateAtNoon(value);
-  date.setUTCDate(date.getUTCDate() + days);
-  return isoDate(date);
-}
-
 function shiftQuery(query: HeatmapQuery, days: number): HeatmapQuery {
   return {
     ...query,
-    endDate: addDays(query.endDate, days),
-    startDate: addDays(query.startDate, days),
+    endDate: addIsoLocalDays(query.endDate, days),
+    startDate: addIsoLocalDays(query.startDate, days),
   };
 }
 

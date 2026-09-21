@@ -1,13 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { addIsoLocalDays, isoLocalDateAtTimezone } from "@/lib/local-date";
 import { createFixtureHeatmapAdapter } from "./fixture-adapter";
 import { desktopHeatmapQuery, type HeatmapSkill } from "./domain";
 import { HeatmapCalendar } from "./heatmap-calendar";
 
 function isoDateDaysAgo(days: number): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() - days);
-  return date.toISOString().slice(0, 10);
+  return addIsoLocalDays(isoLocalDateAtTimezone(new Date(), "UTC"), -days);
 }
 
 const skills: HeatmapSkill[] = [
