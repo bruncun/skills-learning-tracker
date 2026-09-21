@@ -1,4 +1,5 @@
 import type { Tables } from "@/lib/supabase/database.types";
+import { isValidIsoLocalDate } from "@/lib/local-date";
 import { zodFieldErrors } from "@/lib/zod-field-errors";
 import { z } from "zod";
 
@@ -47,8 +48,6 @@ export type SessionsContract = {
   remove(id: string): Promise<SessionOperationResult<void>>;
 };
 
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-
 export function parseDuration(
   value: string,
 ): { ok: true; durationMinutes: number; warning?: string } | { ok: false; message: string } {
@@ -70,12 +69,6 @@ export function parseDuration(
     : { ok: true, durationMinutes: minutes };
 }
 
-function isValidDate(value: string) {
-  if (!datePattern.test(value)) return false;
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
 const durationSchema = z
   .string()
   .trim()
@@ -94,7 +87,7 @@ export const sessionInputSchema = z
   .object({
     skillId: z.string().trim().min(1, "Select a skill."),
     duration: durationSchema,
-    practiceDate: z.string().trim().refine(isValidDate, "Enter a valid practice date."),
+    practiceDate: z.string().trim().refine(isValidIsoLocalDate, "Enter a valid practice date."),
     notes: z
       .string()
       .trim()
