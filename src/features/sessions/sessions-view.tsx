@@ -258,19 +258,11 @@ export function SessionsView({
           >
             Recent sessions
           </h2>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            Keep your practice record current.
-          </p>
         </div>
         <Button disabled={!hasSkills || sessions === null} onClick={() => begin("new")}>
           Log session
         </Button>
       </header>
-      {!hasSkills ? (
-        <InlineFeedback className="mt-5" severity="info">
-          Add a skill before you log a session.
-        </InlineFeedback>
-      ) : null}
       <div className="mt-5">
         {loadError ? (
           <div className="grid gap-3">

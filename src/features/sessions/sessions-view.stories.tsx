@@ -77,10 +77,6 @@ export const RecentSessions: Story = {
   parameters: { chromatic: { viewports: [375, 1440] } },
 };
 
-export const EmptySkills: Story = {
-  render: () => renderSessions(undefined, undefined, []),
-};
-
 export const EmptyHistory: Story = {
   render: () => renderSessions({ initialSessions: [] }),
 };
