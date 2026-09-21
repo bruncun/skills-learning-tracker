@@ -8,7 +8,7 @@ import {
   createFixtureSessionsAdapter,
 } from "@/features/sessions/fixture-adapter";
 
-import { DashboardScreen } from "./dashboard-client";
+import { DashboardClient } from "./dashboard-client";
 
 export function createGuestDashboardContracts() {
   const sessionState = createFixtureSessionState();
@@ -28,5 +28,5 @@ export function createGuestDashboardContracts() {
 /** Provides browser-only, ephemeral contracts for the guest dashboard. */
 export function GuestDashboardClient() {
   const [contracts] = useState(createGuestDashboardContracts);
-  return <DashboardScreen {...contracts} />;
+  return <DashboardClient {...contracts} />;
 }

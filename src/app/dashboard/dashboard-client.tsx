@@ -8,7 +8,7 @@ import type { SkillsContract, SkillWithSummary } from "@/features/skills/domain"
 import type { SessionsContract } from "@/features/sessions/domain";
 
 /** Coordinates dashboard feature contracts without sharing feature state. */
-export function DashboardScreen({
+export function DashboardClient({
   sessions,
   skills,
 }: Readonly<{ sessions: SessionsContract; skills: SkillsContract }>) {
@@ -45,6 +45,3 @@ export function DashboardScreen({
     </div>
   );
 }
-
-/** @deprecated Use DashboardScreen for new dashboard entry points. */
-export const DashboardClient = DashboardScreen;

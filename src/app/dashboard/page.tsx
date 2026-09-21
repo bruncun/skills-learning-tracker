@@ -16,7 +16,7 @@ import {
   updateSession,
   updateSkill,
 } from "./actions";
-import { DashboardScreen } from "./dashboard-client";
+import { DashboardClient } from "./dashboard-client";
 
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient();
@@ -38,7 +38,7 @@ export default async function DashboardPage() {
       }
       mainLabel="Dashboard"
     >
-      <DashboardScreen
+      <DashboardClient
         skills={{
           list: listSkills,
           create: createSkill,
