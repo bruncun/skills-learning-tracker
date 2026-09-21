@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { createFixtureSessionsAdapter } from "@/features/sessions/fixture-adapter";
 import { createFixtureSkillsAdapter } from "@/features/skills/fixture-adapter";
+import { createFixtureStreaksAdapter } from "@/features/streaks/fixture-adapter";
 
 import { DashboardClient } from "./dashboard-client";
 import { createGuestDashboardContracts } from "./guest-dashboard-client";
@@ -13,6 +14,7 @@ describe("DashboardClient", () => {
       <DashboardClient
         sessions={createFixtureSessionsAdapter()}
         skills={createFixtureSkillsAdapter()}
+        streaks={createFixtureStreaksAdapter()}
       />,
     );
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { createFixtureSkillsAdapter } from "@/features/skills/fixture-adapter";
+import { createFixtureStreaksAdapter } from "@/features/streaks/fixture-adapter";
 import {
   createFixtureSessionState,
   createFixtureSessionsAdapter,
@@ -22,6 +23,13 @@ export function createGuestDashboardContracts() {
         })),
     }),
     sessions: createFixtureSessionsAdapter({ state: sessionState }),
+    streaks: createFixtureStreaksAdapter({
+      skillIds: ["skill-1", "skill-2", "skill-3", "skill-4"],
+      sessions: sessionState.sessions.map(({ skillId, practiceDate }) => ({
+        skillId,
+        practiceDate,
+      })),
+    }),
   };
 }
 

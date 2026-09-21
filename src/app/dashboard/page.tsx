@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 import { TopBar } from "@/components/top-bar/top-bar";
 import { AccountControl } from "@/features/auth/account-control";
+import { createSupabaseStreaksAdapter } from "@/features/streaks/supabase-adapter";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
@@ -51,6 +52,7 @@ export default async function DashboardPage() {
           update: updateSession,
           remove: removeSession,
         }}
+        streaks={createSupabaseStreaksAdapter(supabase)}
       />
     </AppShell>
   );
