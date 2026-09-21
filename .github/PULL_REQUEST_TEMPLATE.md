@@ -16,8 +16,9 @@ Closes #
 <!-- Identify the applicable evidence. Do not paste Chromatic or Vercel URLs; GitHub checks provide those links. -->
 
 - Shared UI Chromatic stories:
-- Contract, integration, or migration evidence:
-- Product UI local Storybook story links approved before this pull request:
+- Contract, migration, or focused behavior evidence:
+- Product-surface local Storybook story links approved before this pull request:
+- Integration end-to-end journeys and CI evidence:
 
 ## Adversarial review
 

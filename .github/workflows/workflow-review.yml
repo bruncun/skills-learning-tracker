@@ -36,4 +36,4 @@ jobs:
 
           gh issue create --repo "$REPOSITORY" \
             --title "$title" \
-            --body "Review the workflow records from the previous five merged pull requests. Record changes to the workflow or explain why no change is needed, then close this issue."
+            --body "Review the previous five merged pull requests, linked issues, CI results, adversarial-review findings, Storybook or Chromatic evidence, and follow-up defects. Record one short decision: a workflow change, an observed pain point, or no change. Then close this issue."
