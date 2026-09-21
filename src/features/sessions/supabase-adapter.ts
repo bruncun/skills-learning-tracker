@@ -39,14 +39,6 @@ function mapDatabaseFailure(error: { code?: string; message?: string }): Session
   return failure();
 }
 
-async function saveTimezone(client: SessionsClient, userId: string, timezone?: string) {
-  if (!timezone) return null;
-  const { error } = await client
-    .from("user_preferences")
-    .upsert({ user_id: userId, timezone }, { onConflict: "user_id" });
-  return error ? mapDatabaseFailure(error) : null;
-}
-
 function valuesFor(
   input: Omit<ReturnType<typeof normalizeSessionInput> & { ok: true }, "ok">["value"],
 ) {
@@ -75,8 +67,6 @@ export function createSupabaseSessionsAdapter(
     async create(input) {
       const normalized = normalizeSessionInput(input);
       if (!normalized.ok) return normalized;
-      const timezoneFailure = await saveTimezone(supabase, userId, normalized.value.timezone);
-      if (timezoneFailure) return timezoneFailure;
       const values = valuesFor(normalized.value);
       const { data, error } = await supabase
         .from("practice_sessions")
@@ -88,8 +78,6 @@ export function createSupabaseSessionsAdapter(
     async update(id, input) {
       const normalized = normalizeSessionInput(input);
       if (!normalized.ok) return normalized;
-      const timezoneFailure = await saveTimezone(supabase, userId, normalized.value.timezone);
-      if (timezoneFailure) return timezoneFailure;
       const values = valuesFor(normalized.value);
       const { data, error } = await supabase
         .from("practice_sessions")

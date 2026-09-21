@@ -1,4 +1,5 @@
 import type { Tables } from "@/lib/supabase/database.types";
+import type { StreakStatus } from "@/features/streaks/domain";
 import { z } from "zod";
 import { SKILL_PALETTE, type SkillColor } from "./skill-colors";
 
@@ -34,7 +35,13 @@ export const skillInputSchema = z.object({
 
 export type GoalType = z.infer<typeof skillGoalSchema>["type"];
 export type SkillGoal = z.infer<typeof skillGoalSchema>;
-export type SkillSummary = { totalHours: number; sessionCount: number; currentStreak: number };
+export type SkillSummary = {
+  totalHours: number;
+  sessionCount: number;
+  currentStreak: number;
+  longestStreak: number;
+  streakStatus: StreakStatus;
+};
 type SkillRow = Tables<"skills">;
 export type Skill = Pick<SkillRow, "id" | "name"> & {
   color: SkillColor;

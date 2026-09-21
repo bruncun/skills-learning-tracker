@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Tables } from "@/lib/supabase/database.types";
+import { isStreakStatus } from "@/features/streaks/domain";
 
 import {
   fieldErrorsFor,
@@ -49,8 +50,16 @@ function mapRow(row: SkillsRow, summary?: SummaryRow): SkillWithSummary {
           totalHours: Number(summary.total_hours),
           sessionCount: Number(summary.session_count),
           currentStreak: Number(summary.current_streak),
+          longestStreak: Number(summary.longest_streak),
+          streakStatus: isStreakStatus(summary.streak_status) ? summary.streak_status : "none",
         }
-      : { totalHours: 0, sessionCount: 0, currentStreak: 0 },
+      : {
+          totalHours: 0,
+          sessionCount: 0,
+          currentStreak: 0,
+          longestStreak: 0,
+          streakStatus: "none",
+        },
   };
 }
 

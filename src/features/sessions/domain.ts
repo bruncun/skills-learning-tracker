@@ -19,7 +19,6 @@ export type SessionInput = {
   duration: string;
   practiceDate: string;
   notes?: string | null;
-  timezone?: string;
 };
 
 export type NormalizedSessionInput = {
@@ -27,11 +26,10 @@ export type NormalizedSessionInput = {
   durationMinutes: number;
   practiceDate: string;
   notes: string | null;
-  timezone?: string;
 };
 
 export type SessionValidationErrors = Partial<
-  Record<"skillId" | "duration" | "practiceDate" | "notes" | "timezone", string>
+  Record<"skillId" | "duration" | "practiceDate" | "notes", string>
 >;
 
 export type SessionOperationFailure = Omit<OperationFailure, "fieldErrors"> & {
@@ -76,15 +74,6 @@ function isValidDate(value: string) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function isValidTimezone(timezone: string) {
-  try {
-    Intl.DateTimeFormat(undefined, { timeZone: timezone });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export function normalizeSessionInput(
   input: SessionInput,
 ): { ok: true; value: NormalizedSessionInput; durationWarning?: string } | SessionOperationFailure {
@@ -92,7 +81,6 @@ export function normalizeSessionInput(
   const skillId = input.skillId.trim();
   const practiceDate = input.practiceDate.trim();
   const notes = input.notes?.trim() || null;
-  const timezone = input.timezone?.trim() || undefined;
   const parsedDuration = parseDuration(input.duration);
   const durationMinutes = parsedDuration.ok ? parsedDuration.durationMinutes : 0;
   const durationWarning = parsedDuration.ok ? parsedDuration.warning : undefined;
@@ -101,7 +89,6 @@ export function normalizeSessionInput(
   if (!parsedDuration.ok) errors.duration = parsedDuration.message;
   if (!isValidDate(practiceDate)) errors.practiceDate = "Enter a valid practice date.";
   if (notes && notes.length > 2_000) errors.notes = "Notes must be 2,000 characters or fewer.";
-  if (timezone && !isValidTimezone(timezone)) errors.timezone = "Enter a valid IANA timezone.";
 
   if (Object.keys(errors).length > 0)
     return {
@@ -117,7 +104,6 @@ export function normalizeSessionInput(
       durationMinutes,
       practiceDate,
       notes,
-      ...(timezone ? { timezone } : {}),
     },
     ...(durationWarning ? { durationWarning } : {}),
   };

@@ -106,12 +106,22 @@ export type Database = {
       };
     };
     Views: {
+      dashboard_overall_streak_summaries: {
+        Row: {
+          current_streak: number | null;
+          longest_streak: number | null;
+          streak_status: string | null;
+        };
+        Relationships: [];
+      };
       dashboard_skill_summaries: {
         Row: {
-          current_streak: number;
-          session_count: number;
-          skill_id: string;
-          total_hours: number;
+          current_streak: number | null;
+          longest_streak: number | null;
+          session_count: number | null;
+          skill_id: string | null;
+          streak_status: string | null;
+          total_hours: number | null;
         };
         Relationships: [];
       };

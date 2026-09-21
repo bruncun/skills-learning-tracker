@@ -46,7 +46,13 @@ describe("Supabase skills adapter", () => {
           color: "#059669",
           goal: { type: "weekly", targetHours: 4 },
           createdAt: "2026-09-01T00:00:00.000Z",
-          summary: { totalHours: 0, sessionCount: 0, currentStreak: 0 },
+          summary: {
+            totalHours: 0,
+            sessionCount: 0,
+            currentStreak: 0,
+            longestStreak: 0,
+            streakStatus: "none",
+          },
         },
       ],
     });

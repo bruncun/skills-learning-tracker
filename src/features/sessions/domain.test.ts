@@ -26,7 +26,6 @@ describe("session domain", () => {
         duration: "0",
         practiceDate: "2026-02-30",
         notes: " ",
-        timezone: "Not/A_Timezone",
       }),
     ).toMatchObject({
       ok: false,
@@ -34,7 +33,6 @@ describe("session domain", () => {
         skillId: "Select a skill.",
         duration: expect.any(String),
         practiceDate: "Enter a valid practice date.",
-        timezone: "Enter a valid IANA timezone.",
       },
     });
 
@@ -46,5 +44,20 @@ describe("session domain", () => {
         notes: "  ",
       }),
     ).toMatchObject({ ok: true, value: { notes: null, durationMinutes: 45 } });
+  });
+
+  it("does not accept or normalize a timezone", () => {
+    const input = {
+      skillId: "skill-1",
+      duration: "45",
+      practiceDate: "2026-09-20",
+      timezone: "America/New_York",
+    };
+    const normalized = normalizeSessionInput(input);
+    expect(normalized).toMatchObject({
+      ok: true,
+      value: { skillId: "skill-1", durationMinutes: 45, practiceDate: "2026-09-20", notes: null },
+    });
+    if (normalized.ok) expect(normalized.value).not.toHaveProperty("timezone");
   });
 });
