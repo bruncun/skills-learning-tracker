@@ -82,6 +82,22 @@ describe("Supabase sessions adapter", () => {
       message: "The selected skill is no longer available. Refresh and try again.",
     });
   });
+
+  it("does not call Supabase for invalid create or update input", async () => {
+    const client = clientFor({ data: sessionRow, error: null });
+    const adapter = createSupabaseSessionsAdapter(client as never, "user-1");
+    const invalidInput = { ...input(), duration: "0" };
+
+    await expect(adapter.create(invalidInput)).resolves.toMatchObject({
+      ok: false,
+      fieldErrors: { duration: expect.any(String) },
+    });
+    await expect(adapter.update("session-1", invalidInput)).resolves.toMatchObject({
+      ok: false,
+      fieldErrors: { duration: expect.any(String) },
+    });
+    expect(client.from).not.toHaveBeenCalled();
+  });
 });
 
 function input() {

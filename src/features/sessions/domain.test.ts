@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeSessionInput, parseDuration } from "./domain";
+import { normalizeSessionInput, parseDuration, sessionInputSchema } from "./domain";
 
 describe("session domain", () => {
   it.each([
@@ -46,5 +46,33 @@ describe("session domain", () => {
         notes: "  ",
       }),
     ).toMatchObject({ ok: true, value: { notes: null, durationMinutes: 45 } });
+  });
+
+  it("uses the schema to return normalized values and deterministic field errors", () => {
+    expect(
+      sessionInputSchema.safeParse({
+        skillId: " skill-1 ",
+        duration: "1h 30m",
+        practiceDate: "2026-09-20",
+        notes: " note ",
+        timezone: " America/New_York ",
+      }),
+    ).toMatchObject({
+      success: true,
+      data: {
+        skillId: "skill-1",
+        durationMinutes: 90,
+        practiceDate: "2026-09-20",
+        notes: "note",
+        timezone: "America/New_York",
+      },
+    });
+
+    const result = normalizeSessionInput({
+      skillId: "",
+      duration: "0",
+      practiceDate: "not-a-date",
+    });
+    expect(result).toMatchObject({ ok: false, message: "Select a skill." });
   });
 });

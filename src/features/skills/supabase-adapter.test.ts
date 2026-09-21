@@ -79,4 +79,14 @@ describe("Supabase skills adapter", () => {
     });
     expect(client.from).toHaveBeenCalledWith("skills");
   });
+
+  it("does not call Supabase for invalid create or update input", async () => {
+    const client = clientFor({ data: skillRow, error: null });
+    const adapter = createSupabaseSkillsAdapter(client as never, "user-1");
+    const invalidInput = { name: "", color: "#059669" as const, goal: null };
+
+    await expect(adapter.create(invalidInput)).resolves.toMatchObject({ ok: false });
+    await expect(adapter.update("skill-1", invalidInput)).resolves.toMatchObject({ ok: false });
+    expect(client.from).not.toHaveBeenCalled();
+  });
 });
