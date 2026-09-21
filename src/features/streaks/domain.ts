@@ -1,4 +1,5 @@
 import type { OperationResult } from "@/features/skills/domain";
+import { addIsoLocalDays, isoLocalDateAtTimezone } from "@/lib/local-date";
 
 export type StreakStatus = "active" | "at-risk" | "broken" | "none";
 
@@ -23,25 +24,6 @@ export type StreaksContract = {
 
 export type StreakSession = { skillId: string; practiceDate: string };
 
-function dateAtTimezone(now: Date, timezone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: timezone,
-    year: "numeric",
-  }).formatToParts(now);
-  const values = Object.fromEntries(
-    parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]),
-  );
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-function previousDay(value: string): string {
-  const date = new Date(`${value}T12:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
-}
-
 export function calculateStreakMetrics(
   practiceDates: Iterable<string>,
   now: Date,
@@ -53,18 +35,22 @@ export function calculateStreakMetrics(
   let longestDays = 1;
   let runDays = 1;
   for (let index = 1; index < dates.length; index += 1) {
-    if (previousDay(dates[index - 1]) === dates[index]) runDays += 1;
+    if (addIsoLocalDays(dates[index - 1], -1) === dates[index]) runDays += 1;
     else runDays = 1;
     longestDays = Math.max(longestDays, runDays);
   }
 
-  const today = dateAtTimezone(now, timezone);
+  const today = isoLocalDateAtTimezone(now, timezone);
   const latest = dates[0];
-  const status = latest === today ? "active" : latest === previousDay(today) ? "at-risk" : "broken";
+  const status =
+    latest === today ? "active" : latest === addIsoLocalDays(today, -1) ? "at-risk" : "broken";
   if (status === "broken") return { currentDays: 0, longestDays, status };
 
   let currentDays = 1;
-  while (currentDays < dates.length && previousDay(dates[currentDays - 1]) === dates[currentDays])
+  while (
+    currentDays < dates.length &&
+    addIsoLocalDays(dates[currentDays - 1], -1) === dates[currentDays]
+  )
     currentDays += 1;
   return { currentDays, longestDays, status };
 }
