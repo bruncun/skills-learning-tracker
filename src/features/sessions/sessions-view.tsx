@@ -304,6 +304,7 @@ export function SessionsView({
       }
       onMutation?.({ status: "succeeded", type: "remove", skillIds: [removed.skillId] });
       setDeleting(null);
+      setEditing(null);
     } catch {
       setSessions((current) => recentSessions([removed, ...(current ?? [])]));
       onMutation?.({ status: "failed", type: "remove", skillIds: [removed.skillId] });
@@ -558,6 +559,7 @@ export function SessionsView({
                 <Button
                   disabled={pendingOperation === "delete"}
                   variant="destructive"
+                  type="button"
                   onClick={() => void remove()}
                 >
                   {pendingOperation === "delete" ? "Deleting…" : "Delete session"}

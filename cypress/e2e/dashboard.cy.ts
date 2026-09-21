@@ -25,6 +25,15 @@ function signInByMagicLink(email: string) {
   cy.location("pathname").should("eq", "/dashboard");
 }
 
+function skillMetrics(name: string, total: string, sessions: string) {
+  cy.contains("h2", name)
+    .closest("li")
+    .within(() => {
+      cy.contains("dt", "Total").parent().find("dd").should("have.text", total);
+      cy.contains("dt", "Sessions").parent().find("dd").should("have.text", sessions);
+    });
+}
+
 describe("authenticated dashboard", () => {
   it("redirects anonymous users, completes magic-link sign-in, and supports persisted CRUD", () => {
     const email = uniqueEmail("dashboard");
@@ -76,5 +85,49 @@ describe("authenticated dashboard", () => {
     signInByMagicLink(secondEmail);
     cy.contains("Add your first skill to start tracking your practice.").should("be.visible");
     cy.contains("h2", privateName).should("not.exist");
+  });
+
+  it("persists session create, edit, delete, and refreshed skill metrics", () => {
+    const email = uniqueEmail("sessions");
+    const skillName = `E2E session skill ${Cypress._.random(1_000, 9_999)}`;
+
+    signInByMagicLink(email);
+    cy.contains("button", "Add skill").click();
+    cy.get("#skill-name").type(skillName);
+    cy.contains("button", "Save").click();
+    skillMetrics(skillName, "0h", "0");
+
+    cy.contains("button", "Log session").click();
+    cy.get("#session-duration").type("45");
+    cy.contains("button", "Save session").click();
+    cy.get('[aria-label="Recent sessions"]').contains(skillName).should("be.visible");
+    cy.get('[aria-label="Recent sessions"]').contains("45 min").should("be.visible");
+    skillMetrics(skillName, "0.75h", "1");
+
+    cy.reload();
+    cy.get('[aria-label="Recent sessions"]').contains(skillName).should("be.visible");
+    skillMetrics(skillName, "0.75h", "1");
+
+    cy.get('[aria-label="Recent sessions"]')
+      .find(`[aria-label="Edit ${skillName} session"]`)
+      .click();
+    cy.get("#session-duration").clear().type("1h");
+    cy.contains("button", "Save session").click();
+    cy.get('[aria-label="Recent sessions"]').contains("1h").should("be.visible");
+    skillMetrics(skillName, "1h", "1");
+
+    cy.get('[aria-label="Recent sessions"]')
+      .find(`[aria-label="Edit ${skillName} session"]`)
+      .click();
+    cy.contains("button", "Delete").click();
+    cy.contains("button", "Delete session").click();
+    cy.get('[aria-label="Recent sessions"]').should("not.exist");
+    cy.contains("Your logged sessions will appear here.").should("be.visible");
+    skillMetrics(skillName, "0h", "0");
+
+    cy.reload();
+    cy.get('[aria-label="Recent sessions"]').should("not.exist");
+    cy.contains("Your logged sessions will appear here.").should("be.visible");
+    skillMetrics(skillName, "0h", "0");
   });
 });
