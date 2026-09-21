@@ -75,10 +75,13 @@ export function DashboardClient({
             <StreakSummary metrics={streakData.overall} name="overall" />
           </section>
         ) : (
-          <div
-            aria-label="Loading streak summary"
-            className="h-36 animate-pulse rounded-[var(--radius-lg)] bg-[var(--color-bg-tertiary)]"
-          />
+          <section aria-busy="true" aria-label="Streak summary">
+            <span className="sr-only">Loading streak summary…</span>
+            <div
+              aria-hidden="true"
+              className="h-36 animate-pulse rounded-[var(--radius-lg)] bg-[var(--color-bg-tertiary)]"
+            />
+          </section>
         )}
         <SkillsOverview
           adapter={skills}
