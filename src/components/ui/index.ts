@@ -1,6 +1,7 @@
 export { Button } from "./button";
 export { BrandLockup } from "../brand-lockup/brand-lockup";
 export { Card } from "./card";
+export { EditorDrawer } from "./editor-drawer";
 export { InlineFeedback } from "./inline-feedback";
 export { PageContainer } from "./page-container";
 export { SelectField } from "./select-field";

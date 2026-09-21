@@ -2,7 +2,7 @@
 
 import { AlertDialog, Dialog } from "@base-ui/react";
 import { useEffect, useRef, useState } from "react";
-import { Button, InlineFeedback, SelectField, TextField } from "@/components/ui";
+import { Button, EditorDrawer, InlineFeedback, SelectField, TextField } from "@/components/ui";
 import { useFocusInvalidControl } from "@/hooks/use-focus-invalid-control";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
 import { SKILL_COLORS, skillColorName } from "./skill-colors";
@@ -268,135 +268,130 @@ export function SkillsOverview({
           </ul>
         )}
       </div>
-      <Dialog.Root
+      <EditorDrawer
         open={editing !== null}
         onOpenChange={(open) => {
           if (!open) setEditing(null);
         }}
+        title={editing === "new" ? "Add a skill" : "Edit skill"}
+        description={<span className="sr-only">Edit skill details.</span>}
+        footer={
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">
+            <div className="order-1 flex justify-end gap-3 sm:order-2">
+              <Dialog.Close
+                render={
+                  <Button disabled={pendingOperation === "save"} variant="ghost">
+                    Cancel
+                  </Button>
+                }
+              />
+              <Button disabled={pendingOperation === "save"} type="submit" form="skill-editor">
+                {pendingOperation === "save" ? "Saving…" : "Save"}
+              </Button>
+            </div>
+            {editing !== "new" && editing && (
+              <Button
+                className="order-2 w-full sm:order-1 sm:mr-auto sm:w-auto"
+                variant="destructive"
+                type="button"
+                disabled={pendingOperation === "save"}
+                onClick={() => setDeleting(editing)}
+              >
+                Delete
+              </Button>
+            )}
+          </div>
+        }
       >
-        <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 bg-black/42 backdrop-blur-[3px]" />
-          <Dialog.Viewport className="pointer-events-none fixed inset-0 flex justify-stretch sm:justify-end">
-            <Dialog.Popup className="pointer-events-auto flex w-full flex-col overflow-auto bg-[var(--color-surface)] p-6 shadow-lg sm:w-[min(100%,30rem)]">
-              <Dialog.Title className="font-[family-name:var(--font-heading)] text-xl font-semibold leading-[var(--leading-normal)]">
-                {editing === "new" ? "Add a skill" : "Edit skill"}
-              </Dialog.Title>
-              <Dialog.Description className="sr-only">Edit skill details.</Dialog.Description>
-              {pendingOperation === "save" && (
-                <p className="sr-only" role="status">
-                  Saving skill…
-                </p>
-              )}
-              <form className="mt-5 grid gap-4" id="skill-editor" noValidate onSubmit={save}>
-                {error && <InlineFeedback severity="error">{error}</InlineFeedback>}
-                <TextField
-                  autoFocus
-                  id="skill-name"
-                  label="Skill name"
-                  required
-                  error={fieldErrors.name}
-                  maxLength={80}
-                  placeholder="e.g. Spanish, Guitar, React"
-                  value={form.name}
-                  onChange={(event) => {
-                    setFieldErrors((current) => ({ ...current, name: undefined }));
-                    setForm({ ...form, name: event.target.value });
-                  }}
-                />
-                <div>
-                  <p
-                    className="mb-2 text-base font-medium text-[var(--color-text-primary)]"
-                    id="skill-color-label"
-                  >
-                    Color
-                  </p>
-                  <div
-                    aria-labelledby="skill-color-label"
-                    className="flex flex-wrap gap-2"
-                    role="radiogroup"
-                  >
-                    {SKILL_COLORS.map(({ name, value: color }, index) => (
-                      <button
-                        aria-checked={form.color === color}
-                        aria-label={name}
-                        className={`size-7 rounded-full p-0 outline-offset-4 focus-visible:outline-[3px] focus-visible:outline-[var(--color-text-primary)] ${
-                          form.color === color
-                            ? "outline-[3px] outline-[var(--color-text-primary)]"
-                            : ""
-                        }`}
-                        key={color}
-                        onClick={() => chooseColor(color, index)}
-                        onKeyDown={(event) => handleColorKey(event, index)}
-                        ref={(element) => {
-                          colorButtons.current[index] = element;
-                        }}
-                        role="radio"
-                        style={{ backgroundColor: color }}
-                        tabIndex={form.color === color ? 0 : -1}
-                        type="button"
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <TextField
-                    id="target-hours"
-                    label="Goal"
-                    error={fieldErrors.goal}
-                    placeholder="Hours"
-                    type="number"
-                    min="0.25"
-                    max={form.goalType === "weekly" ? "168" : "10000"}
-                    step="0.25"
-                    value={form.targetHours}
-                    onChange={(event) => {
-                      setFieldErrors((current) => ({ ...current, goal: undefined }));
-                      setForm({ ...form, targetHours: event.target.value });
+        <>
+          {pendingOperation === "save" && (
+            <p className="sr-only" role="status">
+              Saving skill…
+            </p>
+          )}
+          <form className="grid gap-4" id="skill-editor" noValidate onSubmit={save}>
+            {error && <InlineFeedback severity="error">{error}</InlineFeedback>}
+            <TextField
+              autoFocus
+              id="skill-name"
+              label="Skill name"
+              required
+              error={fieldErrors.name}
+              maxLength={80}
+              placeholder="e.g. Spanish, Guitar, React"
+              value={form.name}
+              onChange={(event) => {
+                setFieldErrors((current) => ({ ...current, name: undefined }));
+                setForm({ ...form, name: event.target.value });
+              }}
+            />
+            <div>
+              <p
+                className="mb-2 text-base font-medium text-[var(--color-text-primary)]"
+                id="skill-color-label"
+              >
+                Color
+              </p>
+              <div
+                aria-labelledby="skill-color-label"
+                className="flex flex-wrap gap-2"
+                role="radiogroup"
+              >
+                {SKILL_COLORS.map(({ name, value: color }, index) => (
+                  <button
+                    aria-checked={form.color === color}
+                    aria-label={name}
+                    className={`size-7 rounded-full p-0 outline-offset-4 focus-visible:outline-[3px] focus-visible:outline-[var(--color-text-primary)] ${
+                      form.color === color
+                        ? "outline-[3px] outline-[var(--color-text-primary)]"
+                        : ""
+                    }`}
+                    key={color}
+                    onClick={() => chooseColor(color, index)}
+                    onKeyDown={(event) => handleColorKey(event, index)}
+                    ref={(element) => {
+                      colorButtons.current[index] = element;
                     }}
-                  />
-                  <SelectField
-                    id="goal-type"
-                    label="Period"
-                    value={form.goalType}
-                    onChange={(event) => {
-                      setFieldErrors((current) => ({ ...current, goal: undefined }));
-                      setForm({ ...form, goalType: event.target.value as FormState["goalType"] });
-                    }}
-                  >
-                    <option value="weekly">Per week</option>
-                    <option value="total">Total hours</option>
-                  </SelectField>
-                </div>
-              </form>
-              <div className="mt-auto flex flex-col items-stretch gap-3 pt-5 sm:flex-row sm:items-center sm:justify-end">
-                <div className="order-1 flex justify-end gap-3 sm:order-2">
-                  <Dialog.Close
-                    render={
-                      <Button disabled={pendingOperation === "save"} variant="ghost">
-                        Cancel
-                      </Button>
-                    }
-                  />
-                  <Button disabled={pendingOperation === "save"} type="submit" form="skill-editor">
-                    {pendingOperation === "save" ? "Saving…" : "Save"}
-                  </Button>
-                </div>
-                {editing !== "new" && editing && (
-                  <Button
-                    className="order-2 w-full sm:order-1 sm:mr-auto sm:w-auto"
-                    variant="destructive"
+                    role="radio"
+                    style={{ backgroundColor: color }}
+                    tabIndex={form.color === color ? 0 : -1}
                     type="button"
-                    disabled={pendingOperation === "save"}
-                    onClick={() => setDeleting(editing)}
-                  >
-                    Delete
-                  </Button>
-                )}
+                  />
+                ))}
               </div>
-            </Dialog.Popup>
-          </Dialog.Viewport>
-        </Dialog.Portal>
-      </Dialog.Root>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <TextField
+                id="target-hours"
+                label="Goal"
+                error={fieldErrors.goal}
+                placeholder="Hours"
+                type="number"
+                min="0.25"
+                max={form.goalType === "weekly" ? "168" : "10000"}
+                step="0.25"
+                value={form.targetHours}
+                onChange={(event) => {
+                  setFieldErrors((current) => ({ ...current, goal: undefined }));
+                  setForm({ ...form, targetHours: event.target.value });
+                }}
+              />
+              <SelectField
+                id="goal-type"
+                label="Period"
+                value={form.goalType}
+                onChange={(event) => {
+                  setFieldErrors((current) => ({ ...current, goal: undefined }));
+                  setForm({ ...form, goalType: event.target.value as FormState["goalType"] });
+                }}
+              >
+                <option value="weekly">Per week</option>
+                <option value="total">Total hours</option>
+              </SelectField>
+            </div>
+          </form>
+        </>
+      </EditorDrawer>
       <AlertDialog.Root
         open={deleting !== null}
         onOpenChange={(open) => {
