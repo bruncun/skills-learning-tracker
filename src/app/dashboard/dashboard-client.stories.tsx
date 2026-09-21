@@ -4,6 +4,7 @@ import { createFixtureSessionsAdapter } from "@/features/sessions/fixture-adapte
 import { createFixtureSkillsAdapter } from "@/features/skills/fixture-adapter";
 
 import { DashboardClient } from "./dashboard-client";
+import { GuestDashboardClient } from "./guest-dashboard-client";
 
 const meta = {
   component: DashboardClient,
@@ -26,4 +27,12 @@ export const SessionWriteFailure: Story = {
     sessions: createFixtureSessionsAdapter({ failMutations: true }),
     skills: createFixtureSkillsAdapter(),
   },
+};
+
+export const Guest: Story = {
+  args: {
+    sessions: createFixtureSessionsAdapter(),
+    skills: createFixtureSkillsAdapter(),
+  },
+  render: () => <GuestDashboardClient />,
 };

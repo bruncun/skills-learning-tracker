@@ -22,6 +22,7 @@ export type FixtureOptions = {
   now?: () => Date;
   pendingList?: boolean;
   pendingMutations?: boolean;
+  sessionSource?: () => Session[];
 };
 
 function summaryFor(skillId: string, sessions: Session[], now: Date): SkillSummary {
@@ -43,6 +44,7 @@ function summaryFor(skillId: string, sessions: Session[], now: Date): SkillSumma
 export function createFixtureSkillsAdapter(options: FixtureOptions = {}): SkillsContract {
   let skills = structuredClone(options.initialSkills ?? sampleData.skills) as Skill[];
   const sessions = structuredClone(options.initialSessions ?? sampleData.sessions) as Session[];
+  const sessionSource = options.sessionSource ?? (() => sessions);
   const now = options.now ?? (() => new Date());
   let listFailuresRemaining = options.failList
     ? Number.POSITIVE_INFINITY
@@ -50,7 +52,7 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
   let nextId = skills.length + 1;
   const result = (skill: Skill): SkillWithSummary => ({
     ...skill,
-    summary: summaryFor(skill.id, sessions, now()),
+    summary: summaryFor(skill.id, sessionSource(), now()),
   });
   const mutate = <T>(action: () => T): OperationResult<T> => {
     if (options.failMutations)

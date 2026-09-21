@@ -15,7 +15,10 @@ export type FixtureSessionsOptions = {
   now?: () => Date;
   pendingList?: boolean;
   pendingMutations?: boolean;
+  state?: FixtureSessionState;
 };
+
+export type FixtureSessionState = { sessions: Session[] };
 
 function fixtureSession(row: (typeof sampleData.sessions)[number]): Session {
   return {
@@ -41,13 +44,19 @@ function unavailable<T>(): SessionOperationResult<T> {
   return { ok: false, message: "Sessions are unavailable. Try again." };
 }
 
+export function createFixtureSessionState(initialSessions?: Session[]): FixtureSessionState {
+  return {
+    sessions: sortSessions(
+      structuredClone(initialSessions ?? sampleData.sessions.map(fixtureSession)),
+    ),
+  };
+}
+
 export function createFixtureSessionsAdapter(
   options: FixtureSessionsOptions = {},
 ): SessionsContract {
-  let sessions = sortSessions(
-    structuredClone(options.initialSessions ?? sampleData.sessions.map(fixtureSession)),
-  );
-  let nextId = sessions.length + 1;
+  const state = options.state ?? createFixtureSessionState(options.initialSessions);
+  let nextId = state.sessions.length + 1;
   const now = options.now ?? (() => new Date());
   const mutate = <T>(action: () => T): SessionOperationResult<T> =>
     options.failMutations ? unavailable<T>() : { ok: true, value: action() };
@@ -57,7 +66,7 @@ export function createFixtureSessionsAdapter(
       if (options.pendingList) return new Promise<never>(() => {});
       return options.failList
         ? unavailable<Session[]>()
-        : { ok: true, value: sortSessions(sessions) };
+        : { ok: true, value: sortSessions(state.sessions) };
     },
     async create(input: SessionInput) {
       const normalized = normalizeSessionInput(input);
@@ -72,7 +81,7 @@ export function createFixtureSessionsAdapter(
           createdAt: timestamp,
           updatedAt: timestamp,
         };
-        sessions = sortSessions([...sessions, session]);
+        state.sessions = sortSessions([...state.sessions, session]);
         return session;
       });
     },
@@ -81,19 +90,19 @@ export function createFixtureSessionsAdapter(
       if (!normalized.ok) return normalized;
       if (options.pendingMutations) return new Promise<never>(() => {});
       return mutate(() => {
-        const index = sessions.findIndex((session) => session.id === id);
+        const index = state.sessions.findIndex((session) => session.id === id);
         if (index < 0) throw new Error("Session not found");
         const { timezone: _timezone, ...values } = normalized.value;
-        const session = { ...sessions[index], ...values, updatedAt: now().toISOString() };
-        sessions[index] = session;
-        sessions = sortSessions(sessions);
+        const session = { ...state.sessions[index], ...values, updatedAt: now().toISOString() };
+        state.sessions[index] = session;
+        state.sessions = sortSessions(state.sessions);
         return session;
       });
     },
     async remove(id) {
       if (options.pendingMutations) return new Promise<never>(() => {});
       return mutate(() => {
-        sessions = sessions.filter((session) => session.id !== id);
+        state.sessions = state.sessions.filter((session) => session.id !== id);
       });
     },
   };
