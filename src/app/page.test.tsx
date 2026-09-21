@@ -15,5 +15,6 @@ describe("HomePage", () => {
     expect(markup).toContain(">?</span>");
     expect(markup).toContain('href="/sign-in"');
     expect(markup).toContain(">Sign in</a>");
+    expect(markup.indexOf(">Sign in</a>")).toBeLessThan(markup.indexOf('aria-label="Guest user"'));
   });
 });

@@ -12,18 +12,18 @@ export default function HomePage() {
           brand={<BrandLockup />}
           endContent={
             <>
+              <Link
+                className="text-sm font-semibold text-[var(--color-text-primary)] decoration-[var(--color-accent)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--color-accent-hover)] hover:underline hover:decoration-[var(--color-accent-hover)] focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]"
+                href="/sign-in"
+              >
+                Sign in
+              </Link>
               <span
                 aria-label="Guest user"
                 className="grid size-9 place-items-center rounded-full bg-[var(--color-bg-tertiary)] font-semibold text-[var(--color-text-secondary)]"
               >
                 ?
               </span>
-              <Link
-                className="text-sm font-semibold text-[var(--color-text-primary)] underline decoration-[var(--color-accent)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--color-accent-hover)] hover:decoration-[var(--color-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]"
-                href="/sign-in"
-              >
-                Sign in
-              </Link>
             </>
           }
         />

@@ -15,15 +15,15 @@ export function AccountControl({
 }: AccountControlProperties) {
   return (
     <>
+      <form action={signOutAction}>
+        <SignOutButton compact pending={pending} />
+      </form>
       <span
         aria-label={`Signed in as ${authenticatedEmail}`}
         className="grid size-9 place-items-center rounded-full bg-[var(--color-accent)] font-semibold text-[#001b13]"
       >
         {authenticatedEmail.slice(0, 1).toUpperCase()}
       </span>
-      <form action={signOutAction}>
-        <SignOutButton compact pending={pending} />
-      </form>
     </>
   );
 }
