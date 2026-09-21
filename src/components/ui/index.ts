@@ -7,3 +7,4 @@ export { PageContainer } from "./page-container";
 export { SelectField } from "./select-field";
 export { Skeleton } from "./skeleton";
 export { TextField } from "./text-field";
+export { TextareaField } from "./textarea-field";

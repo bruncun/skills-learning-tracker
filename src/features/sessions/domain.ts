@@ -1,7 +1,7 @@
 import type { Tables } from "@/lib/supabase/database.types";
 import { z } from "zod";
 
-import type { OperationFailure, OperationResult } from "@/features/skills/domain";
+import type { OperationFailure } from "@/features/skills/domain";
 
 type SessionRow = Tables<"practice_sessions">;
 
@@ -35,15 +35,17 @@ export type SessionValidationErrors = Partial<
   Record<"skillId" | "duration" | "practiceDate" | "notes" | "timezone", string>
 >;
 
-export type SessionOperationFailure = OperationFailure & {
+export type SessionOperationFailure = Omit<OperationFailure, "fieldErrors"> & {
   fieldErrors?: SessionValidationErrors;
 };
 
+export type SessionOperationResult<T> = { ok: true; value: T } | SessionOperationFailure;
+
 export type SessionsContract = {
-  list(): Promise<OperationResult<Session[]>>;
-  create(input: SessionInput): Promise<OperationResult<Session>>;
-  update(id: string, input: SessionInput): Promise<OperationResult<Session>>;
-  remove(id: string): Promise<OperationResult<void>>;
+  list(): Promise<SessionOperationResult<Session[]>>;
+  create(input: SessionInput): Promise<SessionOperationResult<Session>>;
+  update(id: string, input: SessionInput): Promise<SessionOperationResult<Session>>;
+  remove(id: string): Promise<SessionOperationResult<void>>;
 };
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
