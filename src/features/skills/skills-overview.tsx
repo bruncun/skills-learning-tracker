@@ -65,6 +65,7 @@ function formFor(skill: SkillWithSummary | "new" | null): FormState {
 
 export function SkillsOverview({
   adapter = fixtureAdapter,
+  celebrateSkillIds,
   initialState,
   onSkillsChange,
   refreshSkillIds,
@@ -72,6 +73,7 @@ export function SkillsOverview({
   title = "Skills",
 }: Readonly<{
   adapter?: SkillsContract;
+  celebrateSkillIds?: string[];
   initialState?: InitialState;
   onSkillsChange?: (skills: SkillWithSummary[]) => void;
   refreshKey?: number;
@@ -290,6 +292,7 @@ export function SkillsOverview({
                 </dl>
                 <div className="mt-4 border-t border-[var(--color-border)] pt-3">
                   <StreakSummary
+                    celebrate={celebrateSkillIds?.includes(skill.id)}
                     compact
                     name={skill.name}
                     metrics={{

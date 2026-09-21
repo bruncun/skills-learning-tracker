@@ -19,10 +19,33 @@ import {
 } from "./actions";
 import { DashboardClient } from "./dashboard-client";
 
+function todayInTimezone(timezone: string): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: timezone,
+      year: "numeric",
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(
+      parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]),
+    );
+    return `${values.year}-${values.month}-${values.day}`;
+  } catch {
+    return todayInTimezone("UTC");
+  }
+}
+
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) redirect("/sign-in");
+
+  const { data: preferences } = await supabase
+    .from("user_preferences")
+    .select("timezone")
+    .maybeSingle();
+  const defaultContext = { today: todayInTimezone(preferences?.timezone ?? "UTC") };
 
   return (
     <AppShell
@@ -40,6 +63,7 @@ export default async function DashboardPage() {
       mainLabel="Dashboard"
     >
       <DashboardClient
+        defaultSessionContext={defaultContext}
         skills={{
           list: listSkills,
           create: createSkill,
