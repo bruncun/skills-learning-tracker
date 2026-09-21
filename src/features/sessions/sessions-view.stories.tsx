@@ -81,6 +81,14 @@ export const EmptyHistory: Story = {
   render: () => renderSessions({ initialSessions: [] }),
 };
 
+export const Loading: Story = {
+  render: () => renderSessions({ pendingList: true }),
+};
+
+export const ListFailure: Story = {
+  render: () => renderSessions({ failList: true }),
+};
+
 export const NewSessionWithNotes: Story = {
   render: () => renderSessions(undefined, { editing: "new", notesExpanded: true }),
 };

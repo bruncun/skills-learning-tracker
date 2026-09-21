@@ -1,5 +1,4 @@
 import type { Tables } from "@/lib/supabase/database.types";
-import { z } from "zod";
 
 import type { OperationFailure } from "@/features/skills/domain";
 
@@ -123,11 +122,3 @@ export function normalizeSessionInput(
     ...(durationWarning ? { durationWarning } : {}),
   };
 }
-
-export const sessionInputSchema = z.object({
-  skillId: z.string(),
-  duration: z.string(),
-  practiceDate: z.string(),
-  notes: z.string().nullable().optional(),
-  timezone: z.string().optional(),
-});

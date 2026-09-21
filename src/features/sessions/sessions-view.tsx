@@ -1,17 +1,22 @@
 "use client";
 
-import { AlertDialog, Dialog } from "@base-ui/react";
+import { Dialog } from "@base-ui/react";
 import { useEffect, useRef, useState } from "react";
 
 import {
   Button,
+  ConfirmationDialog,
   EditorDrawer,
   InlineFeedback,
+  ListState,
+  OptionalFieldGroup,
+  SectionHeader,
   SelectField,
   TextareaField,
   TextField,
 } from "@/components/ui";
 import { useFocusInvalidControl } from "@/hooks/use-focus-invalid-control";
+import { useResourceEditorState } from "@/hooks/use-resource-editor-state";
 import type { Skill } from "@/features/skills/domain";
 
 import {
@@ -122,19 +127,29 @@ export function SessionsView({
   const context = defaultContext ?? browserDefaultContext();
   const [sessions, setSessions] = useState<VisibleSession[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<Session | "new" | null>(initialState?.editing ?? null);
-  const [deleting, setDeleting] = useState<Session | null>(initialState?.deleting ?? null);
-  const [form, setForm] = useState<FormState>(() => ({
-    ...formFor(initialState?.editing ?? null, skills, [], context),
-    ...initialState?.form,
-  }));
-  const [fieldErrors, setFieldErrors] = useState<SessionValidationErrors>(
-    initialState?.fieldErrors ?? {},
-  );
-  const [error, setError] = useState<string | null>(initialState?.error ?? null);
-  const [pendingOperation, setPendingOperation] = useState<"save" | "delete" | null>(
-    initialState?.pendingOperation ?? null,
-  );
+  const {
+    begin: beginEditor,
+    clearFeedback,
+    deleting,
+    editing,
+    error,
+    fieldErrors,
+    form,
+    pendingOperation,
+    setDeleting,
+    setEditing,
+    setError,
+    setFieldErrors,
+    setForm,
+    setPendingOperation,
+  } = useResourceEditorState<Session, FormState, SessionValidationErrors>({
+    deleting: initialState?.deleting,
+    editing: initialState?.editing,
+    error: initialState?.error,
+    fieldErrors: initialState?.fieldErrors,
+    form: { ...formFor(initialState?.editing ?? null, skills, [], context), ...initialState?.form },
+    pendingOperation: initialState?.pendingOperation,
+  });
   const [notesExpanded, setNotesExpanded] = useState(initialState?.notesExpanded ?? false);
   const [announcement, setAnnouncement] = useState("");
   const focusTarget = useRef<keyof SessionValidationErrors | null>(null);
@@ -162,18 +177,14 @@ export function SessionsView({
 
   const begin = (session: Session | "new") => {
     const knownSessions = sessions ?? [];
-    setEditing(session);
-    setDeleting(null);
-    setError(null);
-    setFieldErrors({});
+    beginEditor(session, formFor(session, skills, knownSessions, context));
     setNotesExpanded(session !== "new" && Boolean(session.notes));
-    setForm(formFor(session, skills, knownSessions, context));
   };
 
   const updateField = <Field extends keyof FormState>(field: Field, value: FormState[Field]) => {
     setForm((current) => ({ ...current, [field]: value }));
     setFieldErrors((current) => ({ ...current, [field]: undefined }));
-    setError(null);
+    clearFeedback();
   };
 
   const save = async (event: React.FormEvent) => {
@@ -326,40 +337,24 @@ export function SessionsView({
       <p aria-atomic="true" aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2
-            className="font-[family-name:var(--font-heading)] text-xl font-semibold"
-            id="recent-sessions-title"
-          >
-            Recent sessions
-          </h2>
-        </div>
-        <Button disabled={!hasSkills || sessions === null} onClick={() => begin("new")}>
-          Log session
-        </Button>
-      </header>
-      <div className="mt-5">
-        {loadError ? (
-          <div className="grid gap-3">
-            <InlineFeedback severity="error">{loadError}</InlineFeedback>
-            <Button
-              className="w-fit"
-              size="compact"
-              variant="secondary"
-              onClick={() => void load()}
-            >
-              Try again
+      <div id="recent-sessions-title">
+        <SectionHeader
+          action={
+            <Button disabled={!hasSkills || sessions === null} onClick={() => begin("new")}>
+              Log session
             </Button>
-          </div>
-        ) : !sessions ? (
-          <p role="status" className="text-sm text-[var(--color-text-secondary)]">
-            Loading sessions…
-          </p>
-        ) : displayedSessions.length === 0 ? (
-          <p className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] p-5 text-sm text-[var(--color-text-secondary)]">
-            Your logged sessions will appear here.
-          </p>
+          }
+          title="Recent sessions"
+        />
+      </div>
+      <div className="mt-5">
+        {loadError || !sessions || sessions.length === 0 ? (
+          <ListState
+            emptyMessage="Your logged sessions will appear here."
+            error={loadError}
+            loadingLabel={!sessions ? "Loading sessions…" : undefined}
+            onRetry={() => void load()}
+          />
         ) : (
           <ul
             aria-label="Recent sessions"
@@ -499,7 +494,12 @@ export function SessionsView({
               value={form.practiceDate}
               onChange={(event) => updateField("practiceDate", event.target.value)}
             />
-            {notesExpanded ? (
+            <OptionalFieldGroup
+              error={fieldErrors.notes}
+              expanded={notesExpanded}
+              label="notes (optional)"
+              onExpandedChange={setNotesExpanded}
+            >
               <TextareaField
                 disabled={pendingOperation === "save"}
                 error={fieldErrors.notes}
@@ -509,66 +509,22 @@ export function SessionsView({
                 value={form.notes}
                 onChange={(event) => updateField("notes", event.target.value)}
               />
-            ) : (
-              <Button
-                className="justify-start"
-                size="compact"
-                variant="ghost"
-                onClick={() => setNotesExpanded(true)}
-              >
-                Add notes (optional)
-              </Button>
-            )}
+            </OptionalFieldGroup>
           </form>
         </>
       </EditorDrawer>
-      <AlertDialog.Root
+      <ConfirmationDialog
+        confirmLabel="Delete session"
+        description="This will permanently remove this practice session."
+        error={error}
         open={deleting !== null}
+        pending={pendingOperation === "delete"}
+        title="Delete this session?"
+        onConfirm={() => void remove()}
         onOpenChange={(open) => {
           if (!open && pendingOperation !== "delete") setDeleting(null);
         }}
-      >
-        <AlertDialog.Portal>
-          <AlertDialog.Backdrop className="fixed inset-0 bg-black/42 backdrop-blur-[3px]" />
-          <AlertDialog.Viewport className="pointer-events-none fixed inset-0 flex justify-center">
-            <AlertDialog.Popup className="pointer-events-auto m-4 h-fit w-[min(100%,30rem)] self-center rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-6 shadow-lg">
-              <AlertDialog.Title className="font-[family-name:var(--font-heading)] text-xl font-semibold">
-                Delete this session?
-              </AlertDialog.Title>
-              <AlertDialog.Description className="mt-3 text-[var(--color-text-secondary)]">
-                This will permanently remove this practice session.
-              </AlertDialog.Description>
-              {error ? (
-                <InlineFeedback className="mt-4" severity="error">
-                  {error}
-                </InlineFeedback>
-              ) : null}
-              {pendingOperation === "delete" ? (
-                <p className="sr-only" role="status">
-                  Deleting session…
-                </p>
-              ) : null}
-              <div className="mt-5 flex justify-end gap-3">
-                <AlertDialog.Close
-                  render={
-                    <Button disabled={pendingOperation === "delete"} variant="ghost">
-                      Cancel
-                    </Button>
-                  }
-                />
-                <Button
-                  disabled={pendingOperation === "delete"}
-                  variant="destructive"
-                  type="button"
-                  onClick={() => void remove()}
-                >
-                  {pendingOperation === "delete" ? "Deleting…" : "Delete session"}
-                </Button>
-              </div>
-            </AlertDialog.Popup>
-          </AlertDialog.Viewport>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+      />
     </section>
   );
 }

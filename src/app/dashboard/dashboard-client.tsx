@@ -24,15 +24,18 @@ export function DashboardClient({
   };
 
   return (
-    <div className="grid gap-6">
-      <SkillsOverview
-        adapter={skills}
-        onSkillsChange={setSkillData}
-        refreshKey={skillsRefresh}
-        refreshSkillIds={refreshSkillIds}
-        title="Dashboard"
-      />
-      <div className="mx-auto w-full max-w-page px-4 pb-6 sm:px-5 sm:pb-10">
+    <div className="mx-auto w-full max-w-page px-4 py-6 sm:px-5 sm:py-10">
+      <h1 className="mb-8 font-[family-name:var(--font-heading)] text-3xl font-bold leading-[var(--leading-snug)]">
+        Dashboard
+      </h1>
+      <div className="grid gap-6">
+        <SkillsOverview
+          adapter={skills}
+          onSkillsChange={setSkillData}
+          refreshKey={skillsRefresh}
+          refreshSkillIds={refreshSkillIds}
+          title="Skills"
+        />
         <SessionsView
           contract={sessions}
           onMutation={handleSessionMutation}
