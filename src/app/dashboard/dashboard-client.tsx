@@ -1,0 +1,44 @@
+"use client";
+
+import { useState } from "react";
+
+import { SessionsView, type SessionMutation } from "@/features/sessions/sessions-view";
+import { SkillsOverview } from "@/features/skills/skills-overview";
+import type { SkillsContract, SkillWithSummary } from "@/features/skills/domain";
+import type { SessionsContract } from "@/features/sessions/domain";
+
+/** Coordinates dashboard feature contracts without sharing feature state. */
+export function DashboardClient({
+  sessions,
+  skills,
+}: Readonly<{ sessions: SessionsContract; skills: SkillsContract }>) {
+  const [skillData, setSkillData] = useState<SkillWithSummary[]>([]);
+  const [refreshSkillIds, setRefreshSkillIds] = useState<string[]>([]);
+  const [skillsRefresh, setSkillsRefresh] = useState(0);
+
+  const handleSessionMutation = (mutation: SessionMutation) => {
+    if (mutation.status === "succeeded") {
+      setRefreshSkillIds(mutation.skillIds);
+      setSkillsRefresh((value) => value + 1);
+    }
+  };
+
+  return (
+    <div className="grid gap-6">
+      <SkillsOverview
+        adapter={skills}
+        onSkillsChange={setSkillData}
+        refreshKey={skillsRefresh}
+        refreshSkillIds={refreshSkillIds}
+        title="Dashboard"
+      />
+      <div className="mx-auto w-full max-w-page px-4 pb-6 sm:px-5 sm:pb-10">
+        <SessionsView
+          contract={sessions}
+          onMutation={handleSessionMutation}
+          skills={skillData.map(({ summary: _summary, ...skill }) => skill)}
+        />
+      </div>
+    </div>
+  );
+}

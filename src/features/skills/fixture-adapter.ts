@@ -81,13 +81,16 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
     return null;
   };
   return {
-    async list() {
+    async list(skillIds) {
       if (options.pendingList) return new Promise<never>(() => {});
       if (listFailuresRemaining > 0) {
         listFailuresRemaining -= 1;
         return { ok: false, message: "Skills are unavailable. Try again later." };
       }
-      return { ok: true, value: skills.map(result) };
+      return {
+        ok: true,
+        value: skills.filter((skill) => !skillIds || skillIds.includes(skill.id)).map(result),
+      };
     },
     async create(input) {
       const error = validate(input);
