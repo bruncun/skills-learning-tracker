@@ -13,7 +13,7 @@ const statusContent: Record<
     icon: Flame,
     label: "Active today",
     message: "Active today",
-    tone: "text-[var(--color-streak)]",
+    tone: "text-amber-800 dark:text-amber-300",
   },
   "at-risk": {
     icon: CircleAlert,
