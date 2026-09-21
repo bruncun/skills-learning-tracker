@@ -14,7 +14,7 @@ export function AuthShell({ brand, children, description, footer, title }: AuthS
   return (
     <main
       aria-label="Authentication"
-      className="grid min-h-dvh place-items-center bg-[var(--color-bg-secondary)] p-4 sm:p-6"
+      className="grid min-h-dvh place-items-center bg-[var(--color-bg-primary)] p-4 sm:p-6"
     >
       <Card as="section" className="w-full max-w-md">
         <div className="mb-8 text-center">

@@ -15,5 +15,6 @@ describe("AuthShell", () => {
     expect(markup).toContain("Sign in");
     expect(markup).toContain("<form>Form</form>");
     expect(markup).toContain("Support");
+    expect(markup).toContain("bg-[var(--color-bg-primary)]");
   });
 });
