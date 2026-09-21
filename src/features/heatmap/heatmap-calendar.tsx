@@ -275,7 +275,6 @@ export function HeatmapCalendar({
                   <div
                     aria-label="Practice heatmap calendar"
                     className="grid gap-1"
-                    role="grid"
                     style={{
                       gridTemplateColumns: `repeat(${weekColumns}, var(--heatmap-cell))`,
                       gridTemplateRows: "repeat(7, var(--heatmap-cell))",
@@ -298,7 +297,6 @@ export function HeatmapCalendar({
                           ref={(element) => {
                             buttons.current[index] = element;
                           }}
-                          role="gridcell"
                           style={{
                             gridColumnStart: Math.floor((firstWeekday + index) / 7) + 1,
                             gridRowStart: ((firstWeekday + index) % 7) + 1,
