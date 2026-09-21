@@ -95,7 +95,7 @@ Do not add a generic CI workflow before the application framework and package sc
 
 - Local Storybook is the primary human review surface for product UI, shared UI components, shared layouts, and feature views. Start it from the task worktree with `pnpm storybook --port <available-port>` and provide direct story links such as `http://localhost:<available-port>/?path=/story/<story-id>`.
 - Hosted Chromatic Storybook is automated visual evidence for relevant pull requests and `main` pushes.
-- Vercel Preview is the primary human review surface for server integration and complete flows.
+- Passing automated integration coverage is the approval evidence for integration-only work. A Vercel Preview is optional diagnostic evidence during this workflow trial; it is not a required manual application-review gate.
 - Domain, state, transport, and migration work use focused contract, integration, or migration evidence instead of an application preview.
 - Story fixtures must never contain production, personal, or secret data.
 
@@ -109,7 +109,7 @@ Dependabot dependency pull requests use normal CI before merge. Chromatic is ski
 
 Connect this GitHub repository to one Vercel project. Vercel must create a Preview deployment for each pushed task-branch commit. Only `main` deploys to production.
 
-For a pull request with server integration or a complete flow, the human reviewer must check the Preview deployment for:
+When a Vercel Preview is used to diagnose a pull request with server integration or a complete flow, the human reviewer can check:
 
 - The target integrated route or flow
 - Desktop layout
