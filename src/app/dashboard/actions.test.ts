@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
+  createSupabaseSkillsAdapter: vi.fn(),
   getUser: vi.fn(),
   list: vi.fn(),
   revalidatePath: vi.fn(),
@@ -21,7 +22,7 @@ vi.mock("@/lib/supabase/server", () => ({
   })),
 }));
 vi.mock("@/features/skills/supabase-adapter", () => ({
-  createSupabaseSkillsAdapter: vi.fn(() => ({
+  createSupabaseSkillsAdapter: mocks.createSupabaseSkillsAdapter.mockImplementation(() => ({
     list: mocks.list,
     create: mocks.create,
     update: mocks.update,
@@ -37,6 +38,7 @@ describe("signOut", () => {
     mocks.revalidatePath.mockClear();
     mocks.getUser.mockResolvedValue({ data: { user: { id: "user-1" } }, error: null });
     mocks.signOut.mockReset();
+    mocks.createSupabaseSkillsAdapter.mockClear();
     mocks.list.mockReset();
     mocks.create.mockReset();
     mocks.update.mockReset();
@@ -60,7 +62,7 @@ describe("signOut", () => {
     expect(mocks.redirect).toHaveBeenCalledWith("/sign-in");
   });
 
-  it("verifies identity, returns typed skill results, and revalidates successful mutations", async () => {
+  it("uses the verified identity, returns typed skill results, and revalidates successful mutations", async () => {
     const input = { name: "Spanish", color: "#059669", goal: null } as const;
     mocks.list.mockResolvedValue({ ok: true, value: [] });
     mocks.create.mockResolvedValue({ ok: true, value: { id: "skill-1" } });
@@ -80,6 +82,7 @@ describe("signOut", () => {
     expect(mocks.remove).toHaveBeenCalledWith("skill-1");
     expect(mocks.revalidatePath).toHaveBeenCalledTimes(2);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/dashboard");
+    expect(mocks.createSupabaseSkillsAdapter).toHaveBeenCalledWith(expect.anything(), "user-1");
   });
 
   it("redirects skill actions when there is no verified user", async () => {
@@ -87,5 +90,26 @@ describe("signOut", () => {
 
     await expect(listSkills()).rejects.toThrow("redirected");
     expect(mocks.redirect).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("redirects skill actions when identity verification returns an error", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error: new Error("Expired session") });
+
+    await expect(createSkill({ name: "Spanish", color: "#059669", goal: null })).rejects.toThrow(
+      "redirected",
+    );
+
+    expect(mocks.redirect).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("returns recoverable adapter failures without revalidation", async () => {
+    mocks.create.mockResolvedValue({ ok: false, message: "Skills are unavailable. Try again." });
+
+    await expect(createSkill({ name: "Spanish", color: "#059669", goal: null })).resolves.toEqual({
+      ok: false,
+      message: "Skills are unavailable. Try again.",
+    });
+
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 });
