@@ -4,19 +4,31 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 import { createSupabaseSkillsAdapter } from "@/features/skills/supabase-adapter";
+import { createSupabaseSessionsAdapter } from "@/features/sessions/supabase-adapter";
 import type {
   CreateSkillInput,
   OperationResult,
   SkillWithSummary,
   UpdateSkillInput,
 } from "@/features/skills/domain";
+import type { Session, SessionInput } from "@/features/sessions/domain";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-async function getSkillsAdapter() {
+async function getDashboardContext() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) redirect("/sign-in");
-  return createSupabaseSkillsAdapter(supabase, data.user.id);
+  return { supabase, userId: data.user.id };
+}
+
+async function getSkillsAdapter() {
+  const { supabase, userId } = await getDashboardContext();
+  return createSupabaseSkillsAdapter(supabase, userId);
+}
+
+async function getSessionsAdapter() {
+  const { supabase, userId } = await getDashboardContext();
+  return createSupabaseSessionsAdapter(supabase, userId);
 }
 
 export async function listSkills(): Promise<OperationResult<SkillWithSummary[]>> {
@@ -42,6 +54,31 @@ export async function updateSkill(
 
 export async function removeSkill(id: string): Promise<OperationResult<void>> {
   const result = await (await getSkillsAdapter()).remove(id);
+  if (result.ok) revalidatePath("/dashboard");
+  return result;
+}
+
+export async function listSessions(): Promise<OperationResult<Session[]>> {
+  return (await getSessionsAdapter()).list();
+}
+
+export async function createSession(input: SessionInput): Promise<OperationResult<Session>> {
+  const result = await (await getSessionsAdapter()).create(input);
+  if (result.ok) revalidatePath("/dashboard");
+  return result;
+}
+
+export async function updateSession(
+  id: string,
+  input: SessionInput,
+): Promise<OperationResult<Session>> {
+  const result = await (await getSessionsAdapter()).update(id, input);
+  if (result.ok) revalidatePath("/dashboard");
+  return result;
+}
+
+export async function removeSession(id: string): Promise<OperationResult<void>> {
+  const result = await (await getSessionsAdapter()).remove(id);
   if (result.ok) revalidatePath("/dashboard");
   return result;
 }

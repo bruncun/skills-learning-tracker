@@ -24,7 +24,10 @@ function clientFor(response: object) {
     single: vi.fn(async () => response),
     maybeSingle: vi.fn(async () => response),
   };
-  return { from: vi.fn(() => query) };
+  const summaryQuery = { select: vi.fn(async () => ({ data: [], error: null })) };
+  return {
+    from: vi.fn((table: string) => (table === "dashboard_skill_summaries" ? summaryQuery : query)),
+  };
 }
 
 describe("Supabase skills adapter", () => {
