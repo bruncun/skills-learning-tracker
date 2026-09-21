@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 import { TopBar } from "@/components/top-bar/top-bar";
 import { AccountControl } from "@/features/auth/account-control";
+import { isoLocalDateAtTimezone } from "@/lib/local-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
@@ -19,23 +20,6 @@ import {
 } from "./actions";
 import { DashboardClient } from "./dashboard-client";
 
-function todayInTimezone(timezone: string): string {
-  try {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      day: "2-digit",
-      month: "2-digit",
-      timeZone: timezone,
-      year: "numeric",
-    }).formatToParts(new Date());
-    const values = Object.fromEntries(
-      parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]),
-    );
-    return `${values.year}-${values.month}-${values.day}`;
-  } catch {
-    return todayInTimezone("UTC");
-  }
-}
-
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
@@ -45,7 +29,9 @@ export default async function DashboardPage() {
     .from("user_preferences")
     .select("timezone")
     .maybeSingle();
-  const defaultContext = { today: todayInTimezone(preferences?.timezone ?? "UTC") };
+  const defaultContext = {
+    today: isoLocalDateAtTimezone(new Date(), preferences?.timezone ?? "UTC"),
+  };
 
   return (
     <AppShell
