@@ -17,11 +17,9 @@ Resolve required design decisions before an item that depends on them is approve
 
 Create feature-bound vertical slices. Keep coupled work in one item. Split a numbered feature only when the slices have separate inputs, outputs, acceptance checks, and implementation paths that can proceed independently.
 
-Group items into dependency waves:
+Order items from first to last. Use the order to support sequential planning and publication. Consider independent implementation paths when deciding where to split a feature, but do not create dependency waves or organize the batch for parallel planning.
 
-- Items in the same wave have no implementation dependency on another item in that wave.
-- An item in a later wave names every earlier implementation item that it needs.
-- Dependencies affect issue readiness, not whether the item can be planned and approved now.
+Name every implementation dependency for an item. Dependencies affect issue readiness, not whether the item can be planned and approved now.
 
 Every item must include these non-empty fields. Use `None` where a field has no applicable value.
 
@@ -46,8 +44,7 @@ Set readiness to `Ready` when the item has no unmet implementation dependencies.
 Use the normal Plan Mode approval conversation. When the batch is decision complete, produce one `<proposed_plan>` block that contains:
 
 1. The selected feature set and the decisions shared by its items.
-2. Dependency waves with item IDs.
-3. The required task-context package for each item.
-4. A short publication order. State that no parent milestone issue is created.
+2. One ordered list of item IDs from first to last, with the required task-context package for each item.
+3. A short publication order. State that no parent milestone issue is created.
 
 After approval, use `$plan-batch-item` to refine one item at a time. An approved batch plan is planning context only; it is not a GitHub artifact.

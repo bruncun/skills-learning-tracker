@@ -5,11 +5,13 @@ description: Refine one approved feature-batch item into an issue-ready implemen
 
 # Plan batch item
 
-Use this skill with Plan Mode after a feature batch is approved. Refine one selected item into the complete plan for one implementation issue. Do not create a GitHub issue, branch, or worktree.
+Use this skill with Plan Mode after a feature batch is approved. Refine the next batch item into the complete plan for one implementation issue. Do not create a GitHub issue, branch, or worktree.
 
 ## Required context
 
-Require an approved batch plan and a selected item ID. If either is absent, ask for it before planning. Read the selected item, its shared decisions, and its dependency wave. Preserve locked batch decisions. Reopen a batch decision only when new evidence shows that the selected item cannot meet its acceptance criteria.
+Require an approved batch plan. Read its ordered item list and the planning-chat history. Unless the user explicitly identifies a different item to re-plan or target, select the earliest item that has not been refined and published in this planning-chat workflow. Do not require the user to specify the next item ID.
+
+If the earliest unfinished item already has an approved but unpublished item plan, direct the user to `$publish-approved-plan` instead of producing a duplicate plan. If no usable approved batch plan or prior-item record is available, ask for the missing context or the item ID. Read the selected item and its shared decisions. Preserve locked batch decisions. Reopen a batch decision only when new evidence shows that the selected item cannot meet its acceptance criteria.
 
 Inspect the implementation and project guidance for the selected item. Ask only questions that materially affect its behavior, contract, user experience, or delivery checks.
 
