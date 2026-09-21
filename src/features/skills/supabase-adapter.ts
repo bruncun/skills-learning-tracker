@@ -54,14 +54,16 @@ function mapRow(row: SkillsRow, summary?: SummaryRow): SkillWithSummary {
   };
 }
 
-function validate(input: CreateSkillInput): OperationFailure | null {
+function validate(
+  input: CreateSkillInput,
+): { ok: true; value: CreateSkillInput } | OperationFailure {
   const parsed = skillInputSchema.safeParse(input);
   if (!parsed.success)
     return failure(
       parsed.error.issues[0]?.message ?? "Check the form.",
       fieldErrorsFor(parsed.error),
     );
-  return null;
+  return { ok: true, value: parsed.data };
 }
 
 function mapDatabaseFailure(error: { code?: string; message?: string }): OperationFailure {
@@ -107,22 +109,22 @@ export function createSupabaseSkillsAdapter(
       };
     },
     async create(input) {
-      const validationFailure = validate(input);
-      if (validationFailure) return validationFailure;
+      const validated = validate(input);
+      if (!validated.ok) return validated;
       const { data, error } = await supabase
         .from("skills")
-        .insert({ ...valuesFor(input), user_id: userId })
+        .insert({ ...valuesFor(validated.value), user_id: userId })
         .select()
         .single();
       if (error) return mapDatabaseFailure(error);
       return { ok: true, value: mapRow(data) };
     },
     async update(id, input: UpdateSkillInput) {
-      const validationFailure = validate(input);
-      if (validationFailure) return validationFailure;
+      const validated = validate(input);
+      if (!validated.ok) return validated;
       const { data, error } = await supabase
         .from("skills")
-        .update(valuesFor(input))
+        .update(valuesFor(validated.value))
         .eq("id", id)
         .select()
         .maybeSingle();
