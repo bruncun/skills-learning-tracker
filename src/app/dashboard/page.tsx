@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import {
   createSession,
   createSkill,
+  getDashboardStreakSummary,
   listSessions,
   listSkills,
   removeSession,
@@ -51,6 +52,7 @@ export default async function DashboardPage() {
           update: updateSession,
           remove: removeSession,
         }}
+        streaks={{ getDashboardSummary: getDashboardStreakSummary }}
       />
     </AppShell>
   );

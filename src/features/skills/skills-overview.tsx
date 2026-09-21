@@ -16,6 +16,7 @@ import {
 import { useFocusInvalidControl } from "@/hooks/use-focus-invalid-control";
 import { useResourceEditorState } from "@/hooks/use-resource-editor-state";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
+import { StreakSummary } from "@/features/streaks/streak-summary";
 import { SKILL_COLORS, skillColorName } from "./skill-colors";
 import {
   formatGoal,
@@ -275,7 +276,7 @@ export function SkillsOverview({
                     Edit
                   </Button>
                 </div>
-                <dl className="mt-5 grid grid-cols-3 gap-2">
+                <dl className="mt-5 grid grid-cols-2 gap-2">
                   <div>
                     <dt className="text-xs text-[var(--color-text-secondary)]">Total</dt>
                     <dd className="mt-1 text-lg font-bold">
@@ -286,11 +287,18 @@ export function SkillsOverview({
                     <dt className="text-xs text-[var(--color-text-secondary)]">Sessions</dt>
                     <dd className="mt-1 text-lg font-bold">{skill.summary.sessionCount}</dd>
                   </div>
-                  <div>
-                    <dt className="text-xs text-[var(--color-text-secondary)]">Streak</dt>
-                    <dd className="mt-1 text-lg font-bold">{skill.summary.currentStreak}d</dd>
-                  </div>
                 </dl>
+                <div className="mt-4 border-t border-[var(--color-border)] pt-3">
+                  <StreakSummary
+                    compact
+                    name={skill.name}
+                    metrics={{
+                      currentDays: skill.summary.currentStreak,
+                      longestDays: skill.summary.longestStreak,
+                      status: skill.summary.streakStatus,
+                    }}
+                  />
+                </div>
               </li>
             ))}
           </ul>
