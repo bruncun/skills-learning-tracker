@@ -75,9 +75,14 @@ export function SkillsOverview({
   const focusTarget = useRef<"name" | "goal" | "color" | null>(null);
   const load = async () => {
     setLoadError(null);
-    const response = await adapter.list();
-    if (response.ok) setSkills(response.value);
-    else setLoadError(response.message);
+    setSkills(null);
+    try {
+      const response = await adapter.list();
+      if (response.ok) setSkills(response.value);
+      else setLoadError(response.message);
+    } catch {
+      setLoadError("Skills are unavailable. Try again later.");
+    }
   };
   useEffect(() => {
     void load();
@@ -175,29 +180,6 @@ export function SkillsOverview({
       setPendingOperation(null);
     }
   };
-  if (loadError)
-    return (
-      <section className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10" aria-label="Skills">
-        <div className="grid max-w-content gap-4">
-          <InlineFeedback severity="error">{loadError}</InlineFeedback>
-          <div>
-            <Button variant="secondary" onClick={() => void load()}>
-              Try again
-            </Button>
-          </div>
-        </div>
-      </section>
-    );
-  if (!skills)
-    return (
-      <section
-        className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10"
-        aria-label="Skills"
-        aria-busy="true"
-      >
-        <p>Loading skills…</p>
-      </section>
-    );
   return (
     <section className="mx-auto max-w-page px-4 py-6 sm:px-5 sm:py-10" aria-label="Skills">
       <header className="mb-8 flex items-center justify-between gap-4">
@@ -208,66 +190,84 @@ export function SkillsOverview({
         </div>
         <Button onClick={() => begin("new")}>Add skill</Button>
       </header>
-      {skills.length === 0 ? (
-        <p className="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] p-8 text-center text-[var(--color-text-secondary)]">
-          Add your first skill to start tracking your practice.
-        </p>
-      ) : (
-        <ul
-          className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4"
-          aria-label="Skill cards"
-        >
-          {skills.map((skill) => (
-            <li
-              className="relative rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-sm transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md"
-              key={skill.id}
-            >
-              <div className="grid min-h-10 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3">
-                <span
-                  className="grid size-10 place-items-center rounded-[var(--radius-md)] font-bold text-white"
-                  style={{ backgroundColor: skill.color }}
-                  role="img"
-                  aria-label={`${skill.name} color: ${skillColorName(skill.color)}`}
-                >
-                  {skill.name.slice(0, 1).toUpperCase()}
-                </span>
-                <div>
-                  <h2 className="truncate font-[family-name:var(--font-heading)] text-sm font-semibold leading-[var(--leading-normal)]">
-                    {skill.name}
-                  </h2>
-                  <p className="m-0 text-sm text-[var(--color-text-secondary)]">
-                    {formatGoal(skill.goal)}
-                  </p>
+      <div className="min-h-[143px]">
+        {loadError ? (
+          <div className="flex min-h-[143px] flex-col items-center justify-center gap-4 text-center">
+            <p role="alert" className="m-0 text-[var(--color-error)]">
+              {loadError}
+            </p>
+            <Button size="compact" variant="secondary" onClick={() => void load()}>
+              Try again
+            </Button>
+          </div>
+        ) : !skills ? (
+          <p
+            className="flex min-h-[143px] items-center justify-center text-center text-[var(--color-text-secondary)]"
+            role="status"
+          >
+            Loading skills…
+          </p>
+        ) : skills.length === 0 ? (
+          <p className="flex min-h-[143px] items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] p-8 text-center text-[var(--color-text-secondary)]">
+            Add your first skill to start tracking your practice.
+          </p>
+        ) : (
+          <ul
+            className="m-0 grid min-h-[143px] list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4"
+            aria-label="Skill cards"
+          >
+            {skills.map((skill) => (
+              <li
+                className="relative rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-sm transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md"
+                key={skill.id}
+              >
+                <div className="grid min-h-10 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3">
+                  <span
+                    className="grid size-10 place-items-center rounded-[var(--radius-md)] font-bold text-white"
+                    style={{ backgroundColor: skill.color }}
+                    role="img"
+                    aria-label={`${skill.name} color: ${skillColorName(skill.color)}`}
+                  >
+                    {skill.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <div>
+                    <h2 className="truncate font-[family-name:var(--font-heading)] text-sm font-semibold leading-[var(--leading-normal)]">
+                      {skill.name}
+                    </h2>
+                    <p className="m-0 text-sm text-[var(--color-text-secondary)]">
+                      {formatGoal(skill.goal)}
+                    </p>
+                  </div>
+                  <Button
+                    className="min-h-8"
+                    size="compact"
+                    variant="ghost"
+                    onClick={() => begin(skill)}
+                  >
+                    Edit
+                  </Button>
                 </div>
-                <Button
-                  className="min-h-8"
-                  size="compact"
-                  variant="ghost"
-                  onClick={() => begin(skill)}
-                >
-                  Edit
-                </Button>
-              </div>
-              <dl className="mt-5 grid grid-cols-3 gap-2">
-                <div>
-                  <dt className="text-xs text-[var(--color-text-secondary)]">Total</dt>
-                  <dd className="mt-1 text-lg font-bold">
-                    {formatHours(skill.summary.totalHours)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[var(--color-text-secondary)]">Sessions</dt>
-                  <dd className="mt-1 text-lg font-bold">{skill.summary.sessionCount}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[var(--color-text-secondary)]">Streak</dt>
-                  <dd className="mt-1 text-lg font-bold">{skill.summary.currentStreak}d</dd>
-                </div>
-              </dl>
-            </li>
-          ))}
-        </ul>
-      )}
+                <dl className="mt-5 grid grid-cols-3 gap-2">
+                  <div>
+                    <dt className="text-xs text-[var(--color-text-secondary)]">Total</dt>
+                    <dd className="mt-1 text-lg font-bold">
+                      {formatHours(skill.summary.totalHours)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[var(--color-text-secondary)]">Sessions</dt>
+                    <dd className="mt-1 text-lg font-bold">{skill.summary.sessionCount}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[var(--color-text-secondary)]">Streak</dt>
+                    <dd className="mt-1 text-lg font-bold">{skill.summary.currentStreak}d</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <Dialog.Root
         open={editing !== null}
         onOpenChange={(open) => {
