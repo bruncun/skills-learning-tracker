@@ -5,6 +5,7 @@ import { Button } from "./button";
 import { InlineFeedback } from "./inline-feedback";
 import { SelectField } from "./select-field";
 import { TextField } from "./text-field";
+import { TextareaField } from "./textarea-field";
 
 describe("shared UI primitives", () => {
   it("keeps native disabled button behavior", () => {
@@ -41,6 +42,16 @@ describe("shared UI primitives", () => {
     expect(markup).toContain('id="level-error"');
     expect(markup).toContain("appearance-none");
     expect(markup).toContain('aria-hidden="true"');
+  });
+
+  it("associates textarea guidance and errors with the control", () => {
+    const markup = renderToStaticMarkup(
+      <TextareaField error="Keep notes brief." hint="Optional." id="notes" label="Notes" />,
+    );
+
+    expect(markup).toContain('for="notes"');
+    expect(markup).toContain('aria-describedby="notes-hint notes-error"');
+    expect(markup).toContain("<textarea");
   });
 
   it("uses distinct severity presentation and alert semantics", () => {

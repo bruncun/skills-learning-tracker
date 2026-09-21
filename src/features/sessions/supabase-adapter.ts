@@ -1,16 +1,21 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Tables } from "@/lib/supabase/database.types";
-import type { OperationFailure, OperationResult } from "@/features/skills/domain";
 
-import { normalizeSessionInput, type Session, type SessionsContract } from "./domain";
+import {
+  normalizeSessionInput,
+  type Session,
+  type SessionOperationFailure,
+  type SessionOperationResult,
+  type SessionsContract,
+} from "./domain";
 
 type SessionsClient = SupabaseClient<Database>;
 type SessionRow = Tables<"practice_sessions">;
 
 const unavailableMessage = "Sessions are unavailable. Try again.";
 
-function failure(message = unavailableMessage): OperationFailure {
+function failure(message = unavailableMessage): SessionOperationFailure {
   return { ok: false, message };
 }
 
@@ -26,7 +31,7 @@ function mapRow(row: SessionRow): Session {
   };
 }
 
-function mapDatabaseFailure(error: { code?: string; message?: string }): OperationFailure {
+function mapDatabaseFailure(error: { code?: string; message?: string }): SessionOperationFailure {
   if (error.code === "23503")
     return failure("The selected skill is no longer available. Refresh and try again.");
   if (error.code === "23514" || error.message?.includes("practice_date cannot be in the future"))
@@ -58,7 +63,7 @@ export function createSupabaseSessionsAdapter(
   userId: string,
 ): SessionsContract {
   return {
-    async list(): Promise<OperationResult<Session[]>> {
+    async list(): Promise<SessionOperationResult<Session[]>> {
       const { data, error } = await supabase
         .from("practice_sessions")
         .select()

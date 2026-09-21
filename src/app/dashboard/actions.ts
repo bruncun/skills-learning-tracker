@@ -11,7 +11,7 @@ import type {
   SkillWithSummary,
   UpdateSkillInput,
 } from "@/features/skills/domain";
-import type { Session, SessionInput } from "@/features/sessions/domain";
+import type { Session, SessionInput, SessionOperationResult } from "@/features/sessions/domain";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 async function getDashboardContext() {
@@ -58,11 +58,11 @@ export async function removeSkill(id: string): Promise<OperationResult<void>> {
   return result;
 }
 
-export async function listSessions(): Promise<OperationResult<Session[]>> {
+export async function listSessions(): Promise<SessionOperationResult<Session[]>> {
   return (await getSessionsAdapter()).list();
 }
 
-export async function createSession(input: SessionInput): Promise<OperationResult<Session>> {
+export async function createSession(input: SessionInput): Promise<SessionOperationResult<Session>> {
   const result = await (await getSessionsAdapter()).create(input);
   if (result.ok) revalidatePath("/dashboard");
   return result;
@@ -71,13 +71,13 @@ export async function createSession(input: SessionInput): Promise<OperationResul
 export async function updateSession(
   id: string,
   input: SessionInput,
-): Promise<OperationResult<Session>> {
+): Promise<SessionOperationResult<Session>> {
   const result = await (await getSessionsAdapter()).update(id, input);
   if (result.ok) revalidatePath("/dashboard");
   return result;
 }
 
-export async function removeSession(id: string): Promise<OperationResult<void>> {
+export async function removeSession(id: string): Promise<SessionOperationResult<void>> {
   const result = await (await getSessionsAdapter()).remove(id);
   if (result.ok) revalidatePath("/dashboard");
   return result;

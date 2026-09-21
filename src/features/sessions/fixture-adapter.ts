@@ -1,12 +1,11 @@
 import sampleData from "../../../data/sample-skills.json";
 
-import type { OperationResult } from "@/features/skills/domain";
-
 import {
   normalizeSessionInput,
   type Session,
   type SessionInput,
   type SessionsContract,
+  type SessionOperationResult,
 } from "./domain";
 
 export type FixtureSessionsOptions = {
@@ -38,7 +37,7 @@ function sortSessions(sessions: Session[]) {
   );
 }
 
-function unavailable<T>(): OperationResult<T> {
+function unavailable<T>(): SessionOperationResult<T> {
   return { ok: false, message: "Sessions are unavailable. Try again." };
 }
 
@@ -50,7 +49,7 @@ export function createFixtureSessionsAdapter(
   );
   let nextId = sessions.length + 1;
   const now = options.now ?? (() => new Date());
-  const mutate = <T>(action: () => T): OperationResult<T> =>
+  const mutate = <T>(action: () => T): SessionOperationResult<T> =>
     options.failMutations ? unavailable<T>() : { ok: true, value: action() };
 
   return {
