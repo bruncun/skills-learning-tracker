@@ -1,6 +1,5 @@
 import sampleData from "../../../data/sample-skills.json";
 import {
-  formatHours,
   fieldErrorsFor,
   type CreateSkillInput,
   type OperationFailure,
@@ -127,6 +126,3 @@ export function createFixtureSkillsAdapter(options: FixtureOptions = {}): Skills
     },
   };
 }
-
-export const fixtureSkillsAdapter = createFixtureSkillsAdapter();
-export { formatHours };
