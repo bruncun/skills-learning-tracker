@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { createSupabaseSkillsAdapter } from "@/features/skills/supabase-adapter";
 import { createSupabaseSessionsAdapter } from "@/features/sessions/supabase-adapter";
+import { createSupabaseStreaksAdapter } from "@/features/streaks/supabase-adapter";
 import type {
   CreateSkillInput,
   OperationResult,
@@ -12,6 +13,7 @@ import type {
   UpdateSkillInput,
 } from "@/features/skills/domain";
 import type { Session, SessionInput, SessionOperationResult } from "@/features/sessions/domain";
+import type { DashboardStreakSummary } from "@/features/streaks/domain";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 async function getDashboardContext() {
@@ -62,6 +64,13 @@ export async function removeSkill(id: string): Promise<OperationResult<void>> {
 
 export async function listSessions(): Promise<SessionOperationResult<Session[]>> {
   return (await getSessionsAdapter()).list();
+}
+
+export async function getDashboardStreakSummary(): Promise<
+  OperationResult<DashboardStreakSummary>
+> {
+  const { supabase } = await getDashboardContext();
+  return createSupabaseStreaksAdapter(supabase).getDashboardSummary();
 }
 
 export async function createSession(input: SessionInput): Promise<SessionOperationResult<Session>> {
