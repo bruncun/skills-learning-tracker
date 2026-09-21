@@ -106,7 +106,15 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      dashboard_skill_summaries: {
+        Row: {
+          current_streak: number;
+          session_count: number;
+          skill_id: string;
+          total_hours: number;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       [_ in never]: never;

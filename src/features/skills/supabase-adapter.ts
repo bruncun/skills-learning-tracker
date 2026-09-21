@@ -16,6 +16,7 @@ import {
 
 type SkillsClient = SupabaseClient<Database>;
 type SkillsRow = Tables<"skills">;
+type SummaryRow = Database["public"]["Views"]["dashboard_skill_summaries"]["Row"];
 
 const unavailableMessage = "Skills are unavailable. Try again.";
 const duplicateNameMessage = "A skill with this name already exists.";
@@ -27,7 +28,7 @@ function failure(
   return fieldErrors ? { ok: false, message, fieldErrors } : { ok: false, message };
 }
 
-function mapRow(row: SkillsRow): SkillWithSummary {
+function mapRow(row: SkillsRow, summary?: SummaryRow): SkillWithSummary {
   const goal =
     row.goal_type === "weekly" && row.goal_target_hours !== null
       ? { type: "weekly" as const, targetHours: Number(row.goal_target_hours) }
@@ -41,7 +42,16 @@ function mapRow(row: SkillsRow): SkillWithSummary {
     goal,
     createdAt: row.created_at,
   };
-  return { ...skill, summary: { totalHours: 0, sessionCount: 0, currentStreak: 0 } };
+  return {
+    ...skill,
+    summary: summary
+      ? {
+          totalHours: Number(summary.total_hours),
+          sessionCount: Number(summary.session_count),
+          currentStreak: Number(summary.current_streak),
+        }
+      : { totalHours: 0, sessionCount: 0, currentStreak: 0 },
+  };
 }
 
 function validate(input: CreateSkillInput): OperationFailure | null {
@@ -75,12 +85,18 @@ export function createSupabaseSkillsAdapter(
 ): SkillsContract {
   return {
     async list(): Promise<OperationResult<SkillWithSummary[]>> {
-      const { data, error } = await supabase
-        .from("skills")
-        .select()
-        .order("created_at", { ascending: true });
-      if (error) return mapDatabaseFailure(error);
-      return { ok: true, value: data.map(mapRow) };
+      const [{ data: skills, error: skillsError }, { data: summaries, error: summariesError }] =
+        await Promise.all([
+          supabase.from("skills").select().order("created_at", { ascending: true }),
+          supabase.from("dashboard_skill_summaries").select(),
+        ]);
+      const error = skillsError ?? summariesError;
+      if (error || !skills || !summaries) return mapDatabaseFailure(error ?? {});
+      const summaryBySkillId = new Map(summaries.map((summary) => [summary.skill_id, summary]));
+      return {
+        ok: true,
+        value: skills.map((skill) => mapRow(skill, summaryBySkillId.get(skill.id))),
+      };
     },
     async create(input) {
       const validationFailure = validate(input);

@@ -104,6 +104,19 @@ begin
   if exists (select 1 from public.user_preferences where user_id = '22222222-2222-2222-2222-222222222222') then
     raise exception 'RLS exposed another user preferences';
   end if;
+  if (select count(*) from public.dashboard_skill_summaries) <> 7 then
+    raise exception 'summary view did not scope results to the authenticated owner';
+  end if;
+  if not exists (
+    select 1
+    from public.dashboard_skill_summaries
+    where skill_id = '10000000-0000-0000-0000-000000000001'
+      and session_count = 15
+      and total_hours = 566::numeric / 60
+      and current_streak = 0
+  ) then
+    raise exception 'summary view did not return correct dashboard metrics';
+  end if;
 end;
 $$;
 
