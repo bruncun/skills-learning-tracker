@@ -14,6 +14,7 @@ const spanish: SkillWithSummary = {
   createdAt: "2025-11-01T10:00:00Z",
   summary: {
     totalHours: 9.42,
+    weekHours: 2.5,
     sessionCount: 14,
     currentStreak: 8,
     longestStreak: 8,
@@ -148,7 +149,7 @@ export const SubmitEditedSkill: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getAllByRole("button", { name: "Edit" })[0]);
+    await userEvent.click(canvas.getAllByRole("button", { name: /Edit/ })[0]);
     const name = page.getByLabelText("Skill name *");
     await userEvent.clear(name);
     await userEvent.type(name, "Spanish conversation");
@@ -192,7 +193,7 @@ export const ConfirmDelete: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getAllByRole("button", { name: "Edit" })[0]);
+    await userEvent.click(canvas.getAllByRole("button", { name: /Edit/ })[0]);
     await userEvent.click(page.getByRole("button", { name: "Delete" }));
     await userEvent.click(page.getByRole("button", { name: "Delete skill" }));
     await expect(canvas.queryByRole("heading", { name: "Spanish" })).not.toBeInTheDocument();

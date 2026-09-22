@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react";
+import { Flame, Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   Button,
@@ -9,17 +10,15 @@ import {
   InlineFeedback,
   ListState,
   OptionalFieldGroup,
-  SectionHeader,
   SelectField,
   TextField,
 } from "@/components/ui";
 import { useFocusInvalidControl } from "@/hooks/use-focus-invalid-control";
 import { useResourceEditorState } from "@/hooks/use-resource-editor-state";
 import { createFixtureSkillsAdapter } from "./fixture-adapter";
-import { StreakSummary } from "@/features/streaks/streak-summary";
 import { SKILL_COLORS, skillColorName } from "./skill-colors";
 import {
-  formatGoal,
+  goalProgress,
   formatHours,
   SKILL_PALETTE,
   type CreateSkillInput,
@@ -30,6 +29,79 @@ import {
   fieldErrorsFor,
   skillInputSchema,
 } from "./domain";
+
+const streakIconTones: Record<SkillWithSummary["summary"]["streakStatus"], string> = {
+  active: "text-[var(--color-accent-hover)] dark:text-[var(--color-accent)]",
+  "at-risk": "text-amber-800 dark:text-amber-300",
+  broken: "text-[var(--color-text-secondary)]",
+  none: "text-[var(--color-text-secondary)]",
+};
+
+function ProgressRing({
+  goal,
+  color,
+  summary,
+  skillName,
+}: Readonly<{
+  goal: SkillWithSummary["goal"];
+  color: string;
+  summary: SkillWithSummary["summary"];
+  skillName: string;
+}>) {
+  const progress = goalProgress(summary, goal);
+  const fill = Math.min(Math.max(progress.value ?? 0, 0), 1) * 100;
+  const circumference = 2 * Math.PI * 22;
+  return (
+    <div
+      aria-label={`${skillName}: ${progress.copy}`}
+      aria-valuemax={goal?.targetHours}
+      aria-valuemin={0}
+      aria-valuenow={
+        goal ? (goal.type === "weekly" ? summary.weekHours : summary.totalHours) : undefined
+      }
+      className="relative grid size-14 shrink-0 place-items-center"
+      role="progressbar"
+    >
+      <svg aria-hidden="true" className="absolute inset-0 size-full -rotate-90" viewBox="0 0 56 56">
+        <circle
+          cx="28"
+          cy="28"
+          fill="none"
+          r="22"
+          stroke="var(--color-bg-tertiary)"
+          strokeWidth="6"
+        />
+        {goal ? (
+          <circle
+            cx="28"
+            cy="28"
+            fill="none"
+            r="22"
+            stroke={color}
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - fill / 100)}
+            strokeLinecap="round"
+            strokeWidth="6"
+          />
+        ) : null}
+      </svg>
+      <span
+        aria-hidden="true"
+        className="relative grid size-10 place-items-center rounded-full bg-[var(--color-surface)] text-xs font-bold text-[#0A0E0C]"
+      >
+        {goal ? `${Math.round((progress.value ?? 0) * 100)}%` : "—"}
+      </span>
+    </div>
+  );
+}
+
+function compactGoalCopy(skill: SkillWithSummary): string {
+  if (!skill.goal) return "No goal";
+  const current = skill.goal.type === "weekly" ? skill.summary.weekHours : skill.summary.totalHours;
+  return skill.goal.type === "weekly"
+    ? `${formatHours(current)} / ${formatHours(skill.goal.targetHours)} wk`
+    : `${Math.round((current / skill.goal.targetHours) * 100)}% of ${formatHours(skill.goal.targetHours)}`;
+}
 
 type FormState = {
   name: string;
@@ -229,12 +301,24 @@ export function SkillsOverview({
     }
   };
   return (
-    <section aria-label="Skills">
-      <SectionHeader
-        action={<Button onClick={() => begin("new")}>Add skill</Button>}
-        title={title}
-      />
-      <div className="min-h-[143px]">
+    <section
+      aria-label="Skills"
+      className="min-h-[143px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5"
+    >
+      <header className="mb-6 flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold leading-[var(--leading-snug)]">
+            {title}
+          </h2>
+          {skills ? (
+            <p className="m-0 text-base text-[var(--color-text-secondary)]">
+              {skills.length} tracked
+            </p>
+          ) : null}
+        </div>
+        <Button onClick={() => begin("new")}>Add skill</Button>
+      </header>
+      <div>
         {loadError || !skills || skills.length === 0 ? (
           <ListState
             emptyMessage="Add your first skill to start tracking your practice."
@@ -244,62 +328,76 @@ export function SkillsOverview({
           />
         ) : (
           <ul
-            className="m-0 grid min-h-[143px] list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4"
-            aria-label="Skill cards"
+            className="m-0 grid min-h-[143px] list-none grid-cols-1 gap-x-14 gap-y-5 p-0 sm:grid-cols-2 lg:grid-cols-4"
+            aria-label="Skills"
           >
             {skills.map((skill) => (
               <li
-                className="relative rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-sm transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md"
+                className="relative grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)_3.5rem] items-center gap-3"
                 key={skill.id}
               >
-                <div className="grid min-h-10 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3">
-                  <span
-                    className="grid size-10 place-items-center rounded-[var(--radius-md)] font-bold text-white"
-                    style={{ backgroundColor: skill.color }}
-                    role="img"
-                    aria-label={`${skill.name} color: ${skillColorName(skill.color)}`}
-                  >
-                    {skill.name.slice(0, 1).toUpperCase()}
-                  </span>
-                  <div>
-                    <h2 className="truncate font-[family-name:var(--font-heading)] text-sm font-semibold leading-[var(--leading-normal)]">
+                <span
+                  className="grid size-11 place-items-center rounded-[var(--radius-md)] font-bold text-white"
+                  style={{ backgroundColor: skill.color }}
+                  role="img"
+                  aria-label={`${skill.name} color: ${skillColorName(skill.color)}`}
+                >
+                  {skill.name.slice(0, 1).toUpperCase()}
+                </span>
+                <div className="relative min-w-0 -top-0.75">
+                  <div className="relative inline-flex min-h-6 max-w-full items-baseline gap-1.5 pr-10">
+                    <h2 className="truncate font-[family-name:var(--font-heading)] text-base font-semibold leading-[var(--leading-normal)]">
                       {skill.name}
                     </h2>
-                    <p className="m-0 text-sm text-[var(--color-text-secondary)]">
-                      {formatGoal(skill.goal)}
-                    </p>
+                    <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium">
+                      <Flame
+                        aria-hidden="true"
+                        className={
+                          celebrateSkillIds?.includes(skill.id)
+                            ? `motion-safe:animate-pulse ${streakIconTones[skill.summary.streakStatus]}`
+                            : streakIconTones[skill.summary.streakStatus]
+                        }
+                        size={15}
+                      />
+                      {skill.summary.currentStreak > 0 ? (
+                        <span className={streakIconTones[skill.summary.streakStatus]}>
+                          {skill.summary.currentStreak}d
+                        </span>
+                      ) : null}
+                      <span className="sr-only">
+                        {skill.summary.currentStreak > 0
+                          ? `${skill.summary.currentStreak} day streak`
+                          : "No active streak"}
+                        , status: {skill.summary.streakStatus}
+                      </span>
+                    </span>
+                    <Button
+                      className="absolute -top-1.75 right-0 min-h-6 min-w-6 p-1 opacity-70 hover:opacity-100"
+                      size="compact"
+                      variant="ghost"
+                      aria-label={`Edit ${skill.name}`}
+                      onClick={() => begin(skill)}
+                    >
+                      <Pencil aria-hidden="true" size={14} />
+                    </Button>
                   </div>
-                  <Button
-                    className="min-h-8"
-                    size="compact"
-                    variant="ghost"
-                    onClick={() => begin(skill)}
-                  >
-                    Edit
-                  </Button>
+                  <p className="m-0 mt-0.5 flex items-baseline gap-1 text-2xl font-bold leading-none tracking-tight">
+                    <span>{formatHours(skill.summary.totalHours).slice(0, -1)}</span>
+                    <span className="text-sm font-medium tracking-normal text-[var(--color-text-secondary)]">
+                      hrs
+                    </span>
+                  </p>
+                  <p className="m-0 mt-1 truncate text-sm text-[var(--color-text-secondary)]">
+                    <span aria-hidden="true">{compactGoalCopy(skill)}</span>
+                    <span className="sr-only">{goalProgress(skill.summary, skill.goal).copy}</span>
+                  </p>
                 </div>
-                <dl className="mt-5 grid grid-cols-2 gap-2">
-                  <div>
-                    <dt className="text-xs text-[var(--color-text-secondary)]">Total</dt>
-                    <dd className="mt-1 text-lg font-bold">
-                      {formatHours(skill.summary.totalHours)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-[var(--color-text-secondary)]">Sessions</dt>
-                    <dd className="mt-1 text-lg font-bold">{skill.summary.sessionCount}</dd>
-                  </div>
-                </dl>
-                <div className="mt-4 border-t border-[var(--color-border)] pt-3">
-                  <StreakSummary
-                    celebrate={celebrateSkillIds?.includes(skill.id)}
-                    compact
-                    name={skill.name}
-                    metrics={{
-                      currentDays: skill.summary.currentStreak,
-                      longestDays: skill.summary.longestStreak,
-                      status: skill.summary.streakStatus,
-                    }}
+                <div className="justify-self-end">
+                  <ProgressRing
+                    color={skill.color}
+                    goal={skill.goal}
+                    skillName={skill.name}
+                    summary={skill.summary}
                   />
                 </div>
               </li>

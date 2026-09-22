@@ -133,6 +133,7 @@ describe("DashboardClient", () => {
     expect(after.value[0]?.summary).toMatchObject({
       sessionCount: beforeSummary.sessionCount + 1,
       totalHours: beforeSummary.totalHours + 0.75,
+      weekHours: beforeSummary.weekHours + 0.75,
     });
   });
 });

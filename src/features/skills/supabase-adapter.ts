@@ -48,6 +48,7 @@ function mapRow(row: SkillsRow, summary?: SummaryRow): SkillWithSummary {
     summary: summary
       ? {
           totalHours: Number(summary.total_hours),
+          weekHours: Number(summary.week_hours),
           sessionCount: Number(summary.session_count),
           currentStreak: Number(summary.current_streak),
           longestStreak: Number(summary.longest_streak),
@@ -55,6 +56,7 @@ function mapRow(row: SkillsRow, summary?: SummaryRow): SkillWithSummary {
         }
       : {
           totalHours: 0,
+          weekHours: 0,
           sessionCount: 0,
           currentStreak: 0,
           longestStreak: 0,

@@ -122,6 +122,7 @@ export type Database = {
           skill_id: string | null;
           streak_status: string | null;
           total_hours: number | null;
+          week_hours: number | null;
         };
         Relationships: [];
       };
