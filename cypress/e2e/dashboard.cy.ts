@@ -25,12 +25,12 @@ function signInByMagicLink(email: string) {
   cy.location("pathname").should("eq", "/dashboard");
 }
 
-function skillMetrics(name: string, total: string, sessions: string) {
+function skillMetrics(name: string, totalHours: string) {
   cy.contains("h2", name)
     .closest("li")
     .within(() => {
-      cy.contains("dt", "Total").parent().find("dd").should("have.text", total);
-      cy.contains("dt", "Sessions").parent().find("dd").should("have.text", sessions);
+      cy.get("p").first().should("have.text", `${totalHours}hrs`);
+      cy.get('[role="progressbar"]').should("have.attr", "aria-label", `${name}: No goal set`);
     });
 }
 
@@ -52,12 +52,18 @@ describe("authenticated dashboard", () => {
     cy.reload();
     cy.contains("h2", originalName).should("be.visible");
 
-    cy.contains("h2", originalName).closest("li").contains("button", "Edit").click();
+    cy.contains("h2", originalName)
+      .closest("li")
+      .find(`button[aria-label="Edit ${originalName}"]`)
+      .click();
     cy.get("#skill-name").clear().type(updatedName);
     cy.contains("button", "Save").click();
     cy.contains("h2", updatedName).should("be.visible");
 
-    cy.contains("h2", updatedName).closest("li").contains("button", "Edit").click();
+    cy.contains("h2", updatedName)
+      .closest("li")
+      .find(`button[aria-label="Edit ${updatedName}"]`)
+      .click();
     cy.contains("button", "Delete").click();
     cy.contains("button", "Delete skill").click();
     cy.contains("h2", updatedName).should("not.exist");
@@ -95,18 +101,18 @@ describe("authenticated dashboard", () => {
     cy.contains("button", "Add skill").click();
     cy.get("#skill-name").type(skillName);
     cy.contains("button", "Save").click();
-    skillMetrics(skillName, "0h", "0");
+    skillMetrics(skillName, "0");
 
     cy.contains("button", "Log session").click();
     cy.get("#session-duration").type("45");
     cy.contains("button", "Save session").click();
     cy.get('[aria-label="Recent sessions"]').contains(skillName).should("be.visible");
     cy.get('[aria-label="Recent sessions"]').contains("45 min").should("be.visible");
-    skillMetrics(skillName, "0.75h", "1");
+    skillMetrics(skillName, "0.75");
 
     cy.reload();
     cy.get('[aria-label="Recent sessions"]').contains(skillName).should("be.visible");
-    skillMetrics(skillName, "0.75h", "1");
+    skillMetrics(skillName, "0.75");
 
     cy.get('[aria-label="Recent sessions"]')
       .find(`[aria-label="Edit ${skillName} session"]`)
@@ -114,7 +120,7 @@ describe("authenticated dashboard", () => {
     cy.get("#session-duration").clear().type("1h");
     cy.contains("button", "Save session").click();
     cy.get('[aria-label="Recent sessions"]').contains("1h").should("be.visible");
-    skillMetrics(skillName, "1h", "1");
+    skillMetrics(skillName, "1");
 
     cy.get('[aria-label="Recent sessions"]')
       .find(`[aria-label="Edit ${skillName} session"]`)
@@ -123,11 +129,11 @@ describe("authenticated dashboard", () => {
     cy.contains("button", "Delete session").click();
     cy.get('[aria-label="Recent sessions"]').should("not.exist");
     cy.contains("Your logged sessions will appear here.").should("be.visible");
-    skillMetrics(skillName, "0h", "0");
+    skillMetrics(skillName, "0");
 
     cy.reload();
     cy.get('[aria-label="Recent sessions"]').should("not.exist");
     cy.contains("Your logged sessions will appear here.").should("be.visible");
-    skillMetrics(skillName, "0h", "0");
+    skillMetrics(skillName, "0");
   });
 });
