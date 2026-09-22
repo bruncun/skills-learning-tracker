@@ -206,7 +206,7 @@ export function HeatmapCalendar({
           ) : null}
         </div>
       ) : null}
-      {dataset && !isLoading && !error ? (
+      {dataset && !isLoading ? (
         <>
           <div className="mt-6 flex items-center justify-between gap-3">
             <button

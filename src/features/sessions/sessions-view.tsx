@@ -28,9 +28,20 @@ import {
 } from "./domain";
 
 export type SessionDefaultContext = { today: string };
+export type SessionActivityKey = { skillId: string; practiceDate: string };
 export type SessionMutation =
-  | { status: "failed"; type: "create" | "update" | "remove"; skillIds: string[] }
-  | { status: "succeeded"; type: "create" | "update" | "remove"; skillIds: string[] };
+  | {
+      status: "failed";
+      type: "create" | "update" | "remove";
+      skillIds: string[];
+      activityKeys: SessionActivityKey[];
+    }
+  | {
+      status: "succeeded";
+      type: "create" | "update" | "remove";
+      skillIds: string[];
+      activityKeys: SessionActivityKey[];
+    };
 
 type FormState = { skillId: string; duration: string; practiceDate: string; notes: string };
 type VisibleSession = Session & { pending?: boolean };
@@ -255,6 +266,12 @@ export function SessionsView({
           status: "failed",
           type: editing === "new" ? "create" : "update",
           skillIds: [form.skillId, previous?.skillId].filter((id): id is string => Boolean(id)),
+          activityKeys: [
+            { skillId: form.skillId, practiceDate: form.practiceDate },
+            ...(previous
+              ? [{ skillId: previous.skillId, practiceDate: previous.practiceDate }]
+              : []),
+          ],
         });
         if (response.fieldErrors) {
           const first = ["skillId", "duration", "practiceDate", "notes"] as const;
@@ -275,6 +292,10 @@ export function SessionsView({
         skillIds: [response.value.skillId, previous?.skillId].filter((id): id is string =>
           Boolean(id),
         ),
+        activityKeys: [
+          { skillId: response.value.skillId, practiceDate: response.value.practiceDate },
+          ...(previous ? [{ skillId: previous.skillId, practiceDate: previous.practiceDate }] : []),
+        ],
       });
       const skill = skills.find((item) => item.id === response.value.skillId);
       setAnnouncement(
@@ -292,6 +313,10 @@ export function SessionsView({
         status: "failed",
         type: editing === "new" ? "create" : "update",
         skillIds: [form.skillId, previous?.skillId].filter((id): id is string => Boolean(id)),
+        activityKeys: [
+          { skillId: form.skillId, practiceDate: form.practiceDate },
+          ...(previous ? [{ skillId: previous.skillId, practiceDate: previous.practiceDate }] : []),
+        ],
       });
       setError("We could not save your session. Try again.");
     } finally {
@@ -309,16 +334,31 @@ export function SessionsView({
       const response = await contract.remove(deleting.id);
       if (!response.ok) {
         setSessions((current) => recentSessions([removed, ...(current ?? [])]));
-        onMutation?.({ status: "failed", type: "remove", skillIds: [removed.skillId] });
+        onMutation?.({
+          status: "failed",
+          type: "remove",
+          skillIds: [removed.skillId],
+          activityKeys: [{ skillId: removed.skillId, practiceDate: removed.practiceDate }],
+        });
         setError(response.message);
         return;
       }
-      onMutation?.({ status: "succeeded", type: "remove", skillIds: [removed.skillId] });
+      onMutation?.({
+        status: "succeeded",
+        type: "remove",
+        skillIds: [removed.skillId],
+        activityKeys: [{ skillId: removed.skillId, practiceDate: removed.practiceDate }],
+      });
       setDeleting(null);
       setEditing(null);
     } catch {
       setSessions((current) => recentSessions([removed, ...(current ?? [])]));
-      onMutation?.({ status: "failed", type: "remove", skillIds: [removed.skillId] });
+      onMutation?.({
+        status: "failed",
+        type: "remove",
+        skillIds: [removed.skillId],
+        activityKeys: [{ skillId: removed.skillId, practiceDate: removed.practiceDate }],
+      });
       setError("We could not delete this session. Try again.");
     } finally {
       setPendingOperation(null);
