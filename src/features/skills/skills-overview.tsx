@@ -349,32 +349,28 @@ export function SkillsOverview({
                     <h2 className="truncate font-[family-name:var(--font-heading)] text-base font-semibold leading-[var(--leading-normal)]">
                       {skill.name}
                     </h2>
-                    {(() => {
-                      return (
-                        <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium">
-                          <Flame
-                            aria-hidden="true"
-                            className={
-                              celebrateSkillIds?.includes(skill.id)
-                                ? `motion-safe:animate-pulse ${streakIconTones[skill.summary.streakStatus]}`
-                                : streakIconTones[skill.summary.streakStatus]
-                            }
-                            size={15}
-                          />
-                          {skill.summary.currentStreak > 0 ? (
-                            <span className={streakIconTones[skill.summary.streakStatus]}>
-                              {skill.summary.currentStreak}d
-                            </span>
-                          ) : null}
-                          <span className="sr-only">
-                            {skill.summary.currentStreak > 0
-                              ? `${skill.summary.currentStreak} day streak`
-                              : "No active streak"}
-                            , status: {skill.summary.streakStatus}
-                          </span>
+                    <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium">
+                      <Flame
+                        aria-hidden="true"
+                        className={
+                          celebrateSkillIds?.includes(skill.id)
+                            ? `motion-safe:animate-pulse ${streakIconTones[skill.summary.streakStatus]}`
+                            : streakIconTones[skill.summary.streakStatus]
+                        }
+                        size={15}
+                      />
+                      {skill.summary.currentStreak > 0 ? (
+                        <span className={streakIconTones[skill.summary.streakStatus]}>
+                          {skill.summary.currentStreak}d
                         </span>
-                      );
-                    })()}
+                      ) : null}
+                      <span className="sr-only">
+                        {skill.summary.currentStreak > 0
+                          ? `${skill.summary.currentStreak} day streak`
+                          : "No active streak"}
+                        , status: {skill.summary.streakStatus}
+                      </span>
+                    </span>
                     <Button
                       className="absolute -top-1.75 right-0 min-h-6 min-w-6 p-1 opacity-70 hover:opacity-100"
                       size="compact"
