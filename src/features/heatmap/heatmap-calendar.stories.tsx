@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, within } from "storybook/test";
 
 import { addIsoLocalDays, isoLocalDateAtTimezone } from "@/lib/local-date";
 import { createFixtureHeatmapAdapter } from "./fixture-adapter";
@@ -47,6 +48,11 @@ type Story = StoryObj<typeof meta>;
 export const Activity: Story = {
   args: { dataset, skills },
   parameters: { chromatic: { viewports: [375, 1440] } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("combobox", { name: "Filter practice activity by skill" }),
+    ).toBeVisible();
+  },
 };
 export const Empty: Story = {
   args: { dataset: emptyDataset, skills },

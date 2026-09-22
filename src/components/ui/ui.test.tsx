@@ -31,7 +31,7 @@ describe("shared UI primitives", () => {
     expect(markup).toContain('aria-invalid="true"');
   });
 
-  it("associates select errors with the control", () => {
+  it("keeps visible select labels and associates errors with the control", () => {
     const markup = renderToStaticMarkup(
       <SelectField error="Choose a level." id="level" label="Level">
         <option>Beginner</option>
@@ -40,8 +40,30 @@ describe("shared UI primitives", () => {
 
     expect(markup).toContain('aria-describedby="level-error"');
     expect(markup).toContain('id="level-error"');
+    expect(markup).toContain(
+      '<label class="font-medium text-[var(--color-text-primary)]" for="level">Level</label>',
+    );
     expect(markup).toContain("appearance-none");
     expect(markup).toContain('aria-hidden="true"');
+  });
+
+  it("uses an explicit accessible name without rendering a visible select label", () => {
+    const markup = renderToStaticMarkup(
+      <SelectField
+        accessibleName="Experience level"
+        error="Choose a level."
+        hint="Select your current level."
+        id="compact-level"
+        labelPresentation="no-label"
+      >
+        <option>Beginner</option>
+      </SelectField>,
+    );
+
+    expect(markup).toContain('aria-label="Experience level"');
+    expect(markup).toContain('aria-describedby="compact-level-hint compact-level-error"');
+    expect(markup).toContain('class="grid self-end gap-1.5"');
+    expect(markup).not.toContain("<label");
   });
 
   it("associates textarea guidance and errors with the control", () => {

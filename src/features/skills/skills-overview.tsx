@@ -422,8 +422,9 @@ export function SkillsOverview({
                   }}
                 />
                 <SelectField
+                  accessibleName="Goal period"
                   id="goal-type"
-                  label="Period"
+                  labelPresentation="no-label"
                   value={form.goalType}
                   onChange={(event) => {
                     setFieldErrors((current) => ({ ...current, goal: undefined }));

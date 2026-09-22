@@ -66,6 +66,11 @@ export const AddForm: Story = {
 
 export const EditForm: Story = {
   render: () => renderSkills(undefined, { editing: spanish }),
+  parameters: interactionProof,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(page.getByRole("combobox", { name: "Goal period" })).toBeVisible();
+  },
 };
 
 export const DuplicateName: Story = {
