@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   SessionsView,
+  type SessionActivityKey,
   type SessionDefaultContext,
   type SessionMutation,
 } from "@/features/sessions/sessions-view";
@@ -12,6 +13,133 @@ import type { SkillsContract, SkillWithSummary } from "@/features/skills/domain"
 import type { SessionsContract } from "@/features/sessions/domain";
 import { StreakSummary } from "@/features/streaks/streak-summary";
 import type { DashboardStreakSummary, StreaksContract } from "@/features/streaks/domain";
+import { HeatmapCalendar } from "@/features/heatmap/heatmap-calendar";
+import {
+  buildHeatmapDataset,
+  type DailySkillActivity,
+  type HeatmapContract,
+  type HeatmapQuery,
+} from "@/features/heatmap/domain";
+import { addIsoLocalMonths } from "@/lib/local-date";
+
+export type DashboardHeatmapContext = { today: string; timezone: string };
+
+export function desktopQueryForToday(today: string): HeatmapQuery {
+  return { endDate: today, startDate: addIsoLocalMonths(`${today.slice(0, 7)}-01`, -5) };
+}
+
+export function replaceActivityForDates(
+  activity: DailySkillActivity[],
+  dates: string[],
+  replacement: DailySkillActivity[],
+): DailySkillActivity[] {
+  const affected = new Set(dates);
+  return [...activity.filter((item) => !affected.has(item.date)), ...replacement];
+}
+
+export function targetedRefreshQueries(
+  query: HeatmapQuery,
+  activityKeys: SessionActivityKey[],
+): HeatmapQuery[] {
+  const dates = [
+    ...new Set(
+      activityKeys
+        .filter(
+          (key) =>
+            key.practiceDate >= query.startDate &&
+            key.practiceDate <= query.endDate &&
+            (!query.skillId || key.skillId === query.skillId),
+        )
+        .map((key) => key.practiceDate),
+    ),
+  ];
+  return dates.map((date) => ({
+    startDate: date,
+    endDate: date,
+    ...(query.skillId ? { skillId: query.skillId } : {}),
+  }));
+}
+
+function DashboardHeatmap({
+  context,
+  contract,
+  skills,
+  mutation,
+}: Readonly<{
+  context: DashboardHeatmapContext;
+  contract: HeatmapContract;
+  skills: SkillWithSummary[];
+  mutation: SessionMutation | null;
+}>) {
+  const [query, setQuery] = useState(() => desktopQueryForToday(context.today));
+  const [activity, setActivity] = useState<DailySkillActivity[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const retryRef = useRef<(() => Promise<void>) | null>(null);
+  const queryRef = useRef(query);
+  queryRef.current = query;
+
+  const loadRange = useCallback(
+    async (nextQuery: HeatmapQuery) => {
+      setIsLoading(true);
+      setError(null);
+      const result = await contract.listActivity(nextQuery);
+      if (!result.ok) {
+        setError(result.message);
+        setIsLoading(false);
+        retryRef.current = () => loadRange(nextQuery);
+        return;
+      }
+      setQuery(nextQuery);
+      setActivity(result.value);
+      setError(null);
+      setIsLoading(false);
+      retryRef.current = null;
+    },
+    [contract],
+  );
+
+  useEffect(() => {
+    void loadRange(queryRef.current);
+  }, [loadRange]);
+
+  useEffect(() => {
+    if (!mutation || mutation.status !== "succeeded") return;
+    const currentQuery = queryRef.current;
+    const queries = targetedRefreshQueries(currentQuery, mutation.activityKeys);
+    if (!queries.length) return;
+    const dates = queries.map((item) => item.startDate);
+
+    const refresh = async () => {
+      setError(null);
+      const results = await Promise.all(
+        queries.map((nextQuery) => contract.listActivity(nextQuery)),
+      );
+      const failure = results.find((result) => !result.ok);
+      if (failure && !failure.ok) {
+        setError(failure.message);
+        retryRef.current = refresh;
+        return;
+      }
+      const replacement = results.flatMap((result) => (result.ok ? result.value : []));
+      setActivity((current) => replaceActivityForDates(current, dates, replacement));
+      retryRef.current = null;
+    };
+    void refresh();
+  }, [contract, mutation]);
+
+  const dataset = buildHeatmapDataset(query, activity, new Date(), context.timezone);
+  return (
+    <HeatmapCalendar
+      dataset={dataset}
+      error={error ?? undefined}
+      isLoading={isLoading}
+      onQueryChange={(nextQuery) => void loadRange(nextQuery)}
+      onRetry={() => void retryRef.current?.()}
+      skills={skills.map(({ id, name, color }) => ({ id, name, color }))}
+    />
+  );
+}
 
 export function celebrationTargets(
   previous: DashboardStreakSummary | null,
@@ -39,8 +167,12 @@ export function DashboardClient({
   sessions,
   skills,
   streaks,
+  heatmap,
+  heatmapContext,
 }: Readonly<{
   defaultSessionContext?: SessionDefaultContext;
+  heatmap?: HeatmapContract;
+  heatmapContext?: DashboardHeatmapContext;
   sessions: SessionsContract;
   skills: SkillsContract;
   streaks: StreaksContract;
@@ -52,6 +184,7 @@ export function DashboardClient({
   const [streakError, setStreakError] = useState<string | null>(null);
   const [celebrateOverall, setCelebrateOverall] = useState(false);
   const [celebrateSkillIds, setCelebrateSkillIds] = useState<string[]>([]);
+  const [sessionMutation, setSessionMutation] = useState<SessionMutation | null>(null);
   const streakDataRef = useRef<DashboardStreakSummary | null>(null);
 
   const refreshStreaks = useCallback(
@@ -83,6 +216,7 @@ export function DashboardClient({
   }, [refreshStreaks]);
 
   const handleSessionMutation = (mutation: SessionMutation) => {
+    setSessionMutation(mutation);
     if (mutation.status === "succeeded") {
       const skillIds = [...new Set(mutation.skillIds)];
       setRefreshSkillIds(skillIds);
@@ -140,6 +274,14 @@ export function DashboardClient({
           refreshSkillIds={refreshSkillIds}
           title="Skills"
         />
+        {heatmap && heatmapContext ? (
+          <DashboardHeatmap
+            context={heatmapContext}
+            contract={heatmap}
+            mutation={sessionMutation}
+            skills={skillData}
+          />
+        ) : null}
         <SessionsView
           contract={sessions}
           defaultContext={defaultSessionContext}
