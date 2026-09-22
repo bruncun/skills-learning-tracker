@@ -20,11 +20,13 @@ const dataset = buildHeatmapDataset(
 );
 
 describe("HeatmapCalendar", () => {
-  it("provides a labeled filter, summary, intensity legend, and contextual days", () => {
+  it("provides an accessible compact filter, summary, intensity legend, and contextual days", () => {
     const markup = renderToStaticMarkup(
       <HeatmapCalendar dataset={dataset} skills={[activity[0].skill]} />,
     );
     expect(markup).toContain("All skills");
+    expect(markup).toContain('aria-label="Filter practice activity by skill"');
+    expect(markup).not.toContain('for="heatmap-skill-filter"');
     expect(markup).toContain(dataset.summaryText);
     expect(markup).toContain("120+ minutes");
     expect(markup).toContain("Guitar, 120 minutes");
