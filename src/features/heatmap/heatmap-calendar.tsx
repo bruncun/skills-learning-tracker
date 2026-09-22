@@ -175,8 +175,9 @@ export function HeatmapCalendar({
         </div>
         <div className="min-w-44 sm:w-52">
           <SelectField
+            accessibleName="Filter practice activity by skill"
             id={selectId}
-            label="Skill"
+            labelPresentation="no-label"
             value={dataset?.query.skillId ?? ""}
             onChange={changeSkill}
             disabled={!dataset || isLoading}
@@ -206,7 +207,7 @@ export function HeatmapCalendar({
           ) : null}
         </div>
       ) : null}
-      {dataset && !isLoading && !error ? (
+      {dataset && !isLoading ? (
         <>
           <div className="mt-6 flex items-center justify-between gap-3">
             <button

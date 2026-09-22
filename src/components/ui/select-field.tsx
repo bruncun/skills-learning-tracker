@@ -1,12 +1,22 @@
 import type { SelectHTMLAttributes } from "react";
 
 type SelectFieldProperties = Readonly<
-  Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> & {
+  Omit<SelectHTMLAttributes<HTMLSelectElement>, "aria-label" | "id"> & {
     error?: string;
     hint?: string;
     id: string;
-    label: string;
-  }
+  } & (
+      | {
+          accessibleName?: never;
+          label: string;
+          labelPresentation?: "visible";
+        }
+      | {
+          accessibleName: string;
+          label?: never;
+          labelPresentation: "no-label";
+        }
+    )
 >;
 
 export function SelectField({
@@ -15,6 +25,8 @@ export function SelectField({
   hint,
   id,
   label,
+  labelPresentation = "visible",
+  accessibleName,
   required,
   ...properties
 }: SelectFieldProperties) {
@@ -23,11 +35,13 @@ export function SelectField({
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="grid gap-1.5">
-      <label className="font-medium text-[var(--color-text-primary)]" htmlFor={id}>
-        {label}
-        {required ? <span aria-hidden="true"> *</span> : null}
-      </label>
+    <div className={labelPresentation === "no-label" ? "grid self-end gap-1.5" : "grid gap-1.5"}>
+      {labelPresentation === "visible" ? (
+        <label className="font-medium text-[var(--color-text-primary)]" htmlFor={id}>
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
       {hint ? (
         <p className="text-sm text-[var(--color-text-secondary)]" id={hintId}>
           {hint}
@@ -35,6 +49,7 @@ export function SelectField({
       ) : null}
       <div className="relative">
         <select
+          aria-label={labelPresentation === "no-label" ? accessibleName : undefined}
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
           aria-required={required || undefined}

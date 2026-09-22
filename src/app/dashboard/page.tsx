@@ -10,6 +10,7 @@ import {
   createSession,
   createSkill,
   getDashboardStreakSummary,
+  listHeatmapActivity,
   listSessions,
   listSkills,
   removeSession,
@@ -63,6 +64,8 @@ export default async function DashboardPage() {
           remove: removeSession,
         }}
         streaks={{ getDashboardSummary: getDashboardStreakSummary }}
+        heatmap={{ listActivity: listHeatmapActivity }}
+        heatmapContext={{ today: defaultContext.today, timezone: preferences?.timezone ?? "UTC" }}
       />
     </AppShell>
   );

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createSupabaseSkillsAdapter } from "@/features/skills/supabase-adapter";
 import { createSupabaseSessionsAdapter } from "@/features/sessions/supabase-adapter";
 import { createSupabaseStreaksAdapter } from "@/features/streaks/supabase-adapter";
+import { createSupabaseHeatmapAdapter } from "@/features/heatmap/supabase-adapter";
 import type {
   CreateSkillInput,
   OperationResult,
@@ -14,6 +15,12 @@ import type {
 } from "@/features/skills/domain";
 import type { Session, SessionInput, SessionOperationResult } from "@/features/sessions/domain";
 import type { DashboardStreakSummary } from "@/features/streaks/domain";
+import type {
+  HeatmapContract,
+  HeatmapQuery,
+  HeatmapResult,
+  DailySkillActivity,
+} from "@/features/heatmap/domain";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 async function getDashboardContext() {
@@ -72,6 +79,15 @@ export async function getDashboardStreakSummary(): Promise<
   const { supabase } = await getDashboardContext();
   return createSupabaseStreaksAdapter(supabase).getDashboardSummary();
 }
+
+export async function listHeatmapActivity(
+  query: HeatmapQuery,
+): Promise<HeatmapResult<DailySkillActivity[]>> {
+  const { supabase } = await getDashboardContext();
+  return createSupabaseHeatmapAdapter(supabase).listActivity(query);
+}
+
+export type DashboardHeatmapContract = Pick<HeatmapContract, "listActivity">;
 
 export async function createSession(input: SessionInput): Promise<SessionOperationResult<Session>> {
   const result = await (await getSessionsAdapter()).create(input);
