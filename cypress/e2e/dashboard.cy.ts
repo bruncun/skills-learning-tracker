@@ -81,7 +81,8 @@ describe("authenticated dashboard", () => {
     cy.contains("button", "Save").click();
     cy.contains("h2", privateName).should("be.visible");
 
-    cy.clearCookies();
+    cy.contains("button", "Sign out").click();
+    cy.location("pathname").should("eq", "/sign-in");
     signInByMagicLink(secondEmail);
     cy.contains("Add your first skill to start tracking your practice.").should("be.visible");
     cy.contains("h2", privateName).should("not.exist");
