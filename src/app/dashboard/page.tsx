@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
 import { TopBar } from "@/components/top-bar/top-bar";
 import { AccountControl } from "@/features/auth/account-control";
+import { isoLocalDateAtTimezone } from "@/lib/local-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
@@ -24,6 +25,14 @@ export default async function DashboardPage() {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) redirect("/sign-in");
 
+  const { data: preferences } = await supabase
+    .from("user_preferences")
+    .select("timezone")
+    .maybeSingle();
+  const defaultContext = {
+    today: isoLocalDateAtTimezone(new Date(), preferences?.timezone ?? "UTC"),
+  };
+
   return (
     <AppShell
       header={
@@ -40,6 +49,7 @@ export default async function DashboardPage() {
       mainLabel="Dashboard"
     >
       <DashboardClient
+        defaultSessionContext={defaultContext}
         skills={{
           list: listSkills,
           create: createSkill,

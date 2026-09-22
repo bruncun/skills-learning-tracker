@@ -5,10 +5,36 @@ import { createFixtureSessionsAdapter } from "@/features/sessions/fixture-adapte
 import { createFixtureSkillsAdapter } from "@/features/skills/fixture-adapter";
 import { createFixtureStreaksAdapter } from "@/features/streaks/fixture-adapter";
 
-import { DashboardClient } from "./dashboard-client";
+import { celebrationTargets, DashboardClient } from "./dashboard-client";
 import { createGuestDashboardContracts } from "./guest-dashboard-client";
 
 describe("DashboardClient", () => {
+  it("celebrates only active streaks that increase after a session refresh", () => {
+    const previous = {
+      bySkillId: {
+        "skill-1": { currentDays: 2, longestDays: 2, status: "active" as const },
+        "skill-2": { currentDays: 1, longestDays: 3, status: "at-risk" as const },
+      },
+      overall: { currentDays: 2, longestDays: 2, status: "active" as const },
+    };
+    const next = {
+      bySkillId: {
+        "skill-1": { currentDays: 3, longestDays: 3, status: "active" as const },
+        "skill-2": { currentDays: 2, longestDays: 3, status: "at-risk" as const },
+      },
+      overall: { currentDays: 3, longestDays: 3, status: "active" as const },
+    };
+
+    expect(celebrationTargets(previous, next, ["skill-1", "skill-1", "skill-2"])).toEqual({
+      overall: true,
+      skillIds: ["skill-1"],
+    });
+    expect(celebrationTargets(next, next, ["skill-1"])).toEqual({
+      overall: false,
+      skillIds: [],
+    });
+  });
+
   it("keeps the skills and sessions contracts at the dashboard boundary", () => {
     const markup = renderToStaticMarkup(
       <DashboardClient
