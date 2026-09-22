@@ -1,5 +1,6 @@
 import sampleData from "../../../data/sample-skills.json";
 import { calculateStreakMetrics } from "@/features/streaks/domain";
+import { addIsoLocalDays, isoLocalDateAtTimezone } from "@/lib/local-date";
 import {
   fieldErrorsFor,
   type CreateSkillInput,
@@ -41,6 +42,17 @@ function summaryFor(
   );
   return {
     totalHours: skillSessions.reduce((total, session) => total + session.durationMinutes, 0) / 60,
+    weekHours:
+      skillSessions
+        .filter((session) => {
+          const today = isoLocalDateAtTimezone(now, timezone);
+          const monday = addIsoLocalDays(
+            today,
+            -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7),
+          );
+          return session.date >= monday && session.date <= today;
+        })
+        .reduce((total, session) => total + session.durationMinutes, 0) / 60,
     sessionCount: skillSessions.length,
     currentStreak: streak.currentDays,
     longestStreak: streak.longestDays,

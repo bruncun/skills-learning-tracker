@@ -38,6 +38,7 @@ export type GoalType = z.infer<typeof skillGoalSchema>["type"];
 export type SkillGoal = z.infer<typeof skillGoalSchema>;
 export type SkillSummary = {
   totalHours: number;
+  weekHours: number;
   sessionCount: number;
   currentStreak: number;
   longestStreak: number;
@@ -75,4 +76,24 @@ export function formatHours(hours: number): string {
 export function formatGoal(goal: SkillGoal | null): string {
   if (!goal) return "No goal set";
   return `${formatHours(goal.targetHours)} ${goal.type === "weekly" ? "each week" : "total goal"}`;
+}
+
+export function goalProgress(
+  summary: SkillSummary,
+  goal: SkillGoal | null,
+): {
+  copy: string;
+  value: number | null;
+} {
+  if (!goal) return { copy: "No goal set", value: null };
+  const hours = goal.type === "weekly" ? summary.weekHours : summary.totalHours;
+  if (goal.type === "weekly")
+    return {
+      copy: `${formatHours(hours)} of ${formatHours(goal.targetHours)} this week`,
+      value: hours / goal.targetHours,
+    };
+  return {
+    copy: `${Math.round((hours / goal.targetHours) * 100)}% of ${formatHours(goal.targetHours)}`,
+    value: hours / goal.targetHours,
+  };
 }

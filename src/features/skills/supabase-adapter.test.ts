@@ -48,6 +48,7 @@ describe("Supabase skills adapter", () => {
           createdAt: "2026-09-01T00:00:00.000Z",
           summary: {
             totalHours: 0,
+            weekHours: 0,
             sessionCount: 0,
             currentStreak: 0,
             longestStreak: 0,
