@@ -24,7 +24,7 @@ export default function HomePage() {
                 </Link>
                 <span
                   aria-label="Guest user"
-                  className="grid size-9 place-items-center rounded-full bg-[var(--color-bg-tertiary)] font-semibold text-[var(--color-text-secondary)]"
+                  className="grid size-11 place-items-center rounded-full bg-[var(--color-bg-tertiary)] font-semibold text-[var(--color-text-secondary)]"
                 >
                   ?
                 </span>

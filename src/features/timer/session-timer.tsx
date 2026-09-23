@@ -124,27 +124,29 @@ export function TimerWidget() {
           >
             {formatElapsed(elapsedMs)}
           </output>
-          <Button
-            aria-label={state.status === "running" ? "Pause timer" : "Resume timer"}
-            className="w-11 !px-0 hover:!bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:w-8"
-            onClick={state.status === "running" ? pause : resume}
-            size="compact"
-            variant="ghost"
-          >
-            {state.status === "running" ? (
-              <Pause aria-hidden="true" className="size-4" />
-            ) : (
-              <Play aria-hidden="true" className="size-4" />
-            )}
-          </Button>
-          <Button
-            aria-label="Stop timer and log session"
-            className="w-11 !px-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:w-8"
-            onClick={stop}
-            size="compact"
-          >
-            <Square aria-hidden="true" className="size-3 fill-current" />
-          </Button>
+          <div className="flex items-center gap-1.5 pr-2">
+            <Button
+              aria-label={state.status === "running" ? "Pause timer" : "Resume timer"}
+              className="w-11 !px-0 hover:!bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:w-8"
+              onClick={state.status === "running" ? pause : resume}
+              size="compact"
+              variant="ghost"
+            >
+              {state.status === "running" ? (
+                <Pause aria-hidden="true" className="size-4" />
+              ) : (
+                <Play aria-hidden="true" className="size-4" />
+              )}
+            </Button>
+            <Button
+              aria-label="Stop timer and log session"
+              className="w-11 !px-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:w-8"
+              onClick={stop}
+              size="compact"
+            >
+              <Square aria-hidden="true" className="size-3 fill-current" />
+            </Button>
+          </div>
         </div>
       )}
       <p aria-live="polite" className="sr-only">

@@ -34,12 +34,17 @@ function TimerStoryContent() {
         action={<TimerWidget />}
         brand={<BrandLockup compactOnMobile />}
         endContent={
-          <span
-            aria-label="Guest user"
-            className="grid size-9 place-items-center rounded-full bg-[var(--color-bg-tertiary)] font-semibold text-[var(--color-text-secondary)]"
-          >
-            ?
-          </span>
+          <>
+            <a className="text-sm font-semibold text-[var(--color-text-primary)]" href="/sign-in">
+              Sign in
+            </a>
+            <span
+              aria-label="Guest user"
+              className="grid size-11 place-items-center rounded-full bg-[var(--color-bg-tertiary)] font-semibold text-[var(--color-text-secondary)]"
+            >
+              ?
+            </span>
+          </>
         }
       />
       <div className="mx-auto max-w-3xl p-4">
