@@ -13,7 +13,7 @@ export default function HomePage() {
         header={
           <TopBar
             action={<TimerWidget />}
-            brand={<BrandLockup />}
+            brand={<BrandLockup compactOnMobile />}
             endContent={
               <>
                 <Link

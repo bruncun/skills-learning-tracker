@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play, Square, Timer } from "lucide-react";
 
+import { Button } from "@/components/ui";
+
 import {
   durationMinutes,
   elapsedTime,
@@ -103,54 +105,47 @@ export function TimerWidget() {
   const { state, elapsedMs, start, pause, resume, stop } = useSessionTimer();
 
   return (
-    <div
-      aria-label="Practice timer"
-      className={`flex h-12 w-full items-center rounded-full border p-0.5 text-[var(--color-text-primary)] ${
-        state.status === "running"
-          ? "border-[var(--color-accent)] bg-[var(--color-accent-subtle)]"
-          : "border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)]"
-      }`}
-      role="group"
-    >
+    <div aria-label="Practice timer" className="shrink-0" role="group">
       {state.status === "idle" ? (
-        <button
-          className="flex h-full w-full items-center justify-center gap-2 rounded-full font-semibold hover:bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+        <Button
+          className="gap-2 hover:!bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
           onClick={start}
-          type="button"
+          variant="secondary"
         >
-          <Timer aria-hidden="true" className="size-5" />
+          <Timer aria-hidden="true" className="size-4" />
           Start timer
-        </button>
+        </Button>
       ) : (
-        <>
+        <div className="flex h-11 items-center rounded-[var(--radius-md)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)] ring-1 ring-inset ring-[var(--color-border)]">
           <output
             aria-label={`Elapsed time ${formatElapsed(elapsedMs)}`}
-            className="min-w-0 flex-1 text-center font-semibold tabular-nums"
+            className="px-2 font-[family-name:var(--font-heading)] text-sm font-semibold tabular-nums text-[var(--color-text-primary)]"
             role="timer"
           >
             {formatElapsed(elapsedMs)}
           </output>
-          <button
+          <Button
             aria-label={state.status === "running" ? "Pause timer" : "Resume timer"}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-[var(--color-text-primary)] hover:bg-[var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            className="w-11 !px-0 hover:!bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:w-8"
             onClick={state.status === "running" ? pause : resume}
-            type="button"
+            size="compact"
+            variant="ghost"
           >
             {state.status === "running" ? (
-              <Pause aria-hidden="true" className="size-5" />
+              <Pause aria-hidden="true" className="size-4" />
             ) : (
-              <Play aria-hidden="true" className="size-5" />
+              <Play aria-hidden="true" className="size-4" />
             )}
-          </button>
-          <button
+          </Button>
+          <Button
             aria-label="Stop timer and log session"
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--color-accent)] text-[#001b13] hover:bg-[var(--color-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            className="w-11 !px-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:w-8"
             onClick={stop}
-            type="button"
+            size="compact"
           >
-            <Square aria-hidden="true" className="size-4 fill-current" />
-          </button>
-        </>
+            <Square aria-hidden="true" className="size-3 fill-current" />
+          </Button>
+        </div>
       )}
       <p aria-live="polite" className="sr-only">
         {state.status === "running"

@@ -41,7 +41,7 @@ export default async function DashboardPage() {
         header={
           <TopBar
             action={<TimerWidget />}
-            brand={<BrandLockup />}
+            brand={<BrandLockup compactOnMobile />}
             endContent={
               <AccountControl
                 authenticatedEmail={data.user.email ?? "your account"}
