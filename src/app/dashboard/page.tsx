@@ -5,7 +5,7 @@ import { AccountControl } from "@/features/auth/account-control";
 import { isoLocalDateAtTimezone } from "@/lib/local-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { SessionTimerProvider, TimerIndicator } from "@/features/timer/session-timer";
+import { SessionTimerProvider, TimerWidget } from "@/features/timer/session-timer";
 
 import {
   createSession,
@@ -40,15 +40,13 @@ export default async function DashboardPage() {
       <AppShell
         header={
           <TopBar
+            action={<TimerWidget />}
             brand={<BrandLockup />}
             endContent={
-              <>
-                <TimerIndicator />
-                <AccountControl
-                  authenticatedEmail={data.user.email ?? "your account"}
-                  signOutAction={signOut}
-                />
-              </>
+              <AccountControl
+                authenticatedEmail={data.user.email ?? "your account"}
+                signOutAction={signOut}
+              />
             }
           />
         }

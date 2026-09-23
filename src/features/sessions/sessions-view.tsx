@@ -201,7 +201,7 @@ export function SessionsView({
     handledTimerDraft.current = timerDraft.id;
     beginEditor("new", {
       ...formFor("new", skills, sessions ?? [], context),
-      skillId: timerDraft.skillId,
+      skillId: "",
       duration: timerDraft.duration,
     });
     setNotesExpanded(false);

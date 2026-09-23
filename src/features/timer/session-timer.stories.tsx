@@ -1,16 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 
-import { SessionsView } from "@/features/sessions/sessions-view";
+import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
+import { TopBar } from "@/components/top-bar/top-bar";
 import { createFixtureSessionsAdapter } from "@/features/sessions/fixture-adapter";
+import { SessionsView } from "@/features/sessions/sessions-view";
 import type { Skill } from "@/features/skills/domain";
 
-import {
-  SessionTimer,
-  SessionTimerProvider,
-  TimerIndicator,
-  useSessionTimer,
-} from "./session-timer";
+import { SessionTimerProvider, TimerWidget, useSessionTimer } from "./session-timer";
 
 const skills: Skill[] = [
   {
@@ -32,31 +29,40 @@ const skills: Skill[] = [
 function TimerStoryContent() {
   const { draft } = useSessionTimer();
   return (
-    <div className="mx-auto grid max-w-3xl gap-4 p-4">
-      <div className="flex justify-end">
-        <TimerIndicator />
-      </div>
-      <SessionTimer skills={skills} />
-      <SessionsView
-        contract={createFixtureSessionsAdapter({ initialSessions: [] })}
-        defaultContext={{ today: "2026-09-22" }}
-        skills={skills}
-        timerDraft={draft}
+    <>
+      <TopBar
+        action={<TimerWidget />}
+        brand={<BrandLockup />}
+        endContent={
+          <span
+            aria-label="Guest user"
+            className="grid size-9 place-items-center rounded-full bg-[var(--color-bg-tertiary)] font-semibold text-[var(--color-text-secondary)]"
+          >
+            ?
+          </span>
+        }
       />
-    </div>
+      <div className="mx-auto max-w-3xl p-4">
+        <SessionsView
+          contract={createFixtureSessionsAdapter({ initialSessions: [] })}
+          defaultContext={{ today: "2026-09-22" }}
+          skills={skills}
+          timerDraft={draft}
+        />
+      </div>
+    </>
   );
 }
 
 const meta = {
-  component: SessionTimer,
-  title: "Features/Timer/SessionTimer",
-} satisfies Meta<typeof SessionTimer>;
+  component: TimerWidget,
+  title: "Features/Timer/TopBarWidget",
+} satisfies Meta<typeof TimerWidget>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Idle: Story = {
-  args: { skills },
   render: () => (
     <SessionTimerProvider>
       <TimerStoryContent />
@@ -66,15 +72,9 @@ export const Idle: Story = {
 };
 
 export const Running: Story = {
-  args: { skills },
   render: () => (
     <SessionTimerProvider
-      initialState={{
-        status: "running",
-        skillId: "skill-1",
-        elapsedMs: 61_000,
-        startedAt: performance.now(),
-      }}
+      initialState={{ status: "running", elapsedMs: 61_000, startedAt: performance.now() }}
     >
       <TimerStoryContent />
     </SessionTimerProvider>
@@ -82,11 +82,8 @@ export const Running: Story = {
 };
 
 export const Paused: Story = {
-  args: { skills },
   render: () => (
-    <SessionTimerProvider
-      initialState={{ status: "paused", skillId: "skill-2", elapsedMs: 125_000, startedAt: null }}
-    >
+    <SessionTimerProvider initialState={{ status: "paused", elapsedMs: 125_000, startedAt: null }}>
       <TimerStoryContent />
     </SessionTimerProvider>
   ),
@@ -98,22 +95,22 @@ export const StopToLog: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.selectOptions(canvas.getByLabelText("Skill to practise"), "skill-2");
     await userEvent.click(canvas.getByRole("button", { name: "Start timer" }));
-    await expect(canvas.getByRole("button", { name: "Pause" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: /running timer/ })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Pause timer" })).toBeVisible();
+    await expect(canvas.getByRole("timer")).toBeVisible();
     const closeWhileRunning = new Event("beforeunload", { cancelable: true });
     canvasElement.ownerDocument.defaultView?.dispatchEvent(closeWhileRunning);
     await expect(closeWhileRunning.defaultPrevented).toBe(true);
-    await userEvent.click(canvas.getByRole("button", { name: "Pause" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Pause timer" }));
     await expect(canvas.getByText("Timer paused")).toBeInTheDocument();
     const closeWhilePaused = new Event("beforeunload", { cancelable: true });
     canvasElement.ownerDocument.defaultView?.dispatchEvent(closeWhilePaused);
-    await expect(closeWhilePaused.defaultPrevented).toBe(false);
-    await userEvent.click(canvas.getByRole("button", { name: "Resume" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Stop and log" }));
+    await expect(closeWhilePaused.defaultPrevented).toBe(true);
+    await userEvent.click(canvas.getByRole("button", { name: "Resume timer" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Stop timer and log session" }));
     await expect(page.getByRole("dialog", { name: "Log session" })).toBeVisible();
-    await expect(page.getByLabelText("Skill *")).toHaveValue("skill-2");
+    await expect(page.getByLabelText("Skill *")).toHaveValue("");
+    await userEvent.selectOptions(page.getByLabelText("Skill *"), "skill-2");
     await expect(page.getByLabelText("Duration *")).toHaveValue("1");
     await userEvent.clear(page.getByLabelText("Duration *"));
     await userEvent.type(page.getByLabelText("Duration *"), "15");

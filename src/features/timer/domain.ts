@@ -1,13 +1,12 @@
 export type TimerState =
-  | { status: "idle"; skillId: null; elapsedMs: 0; startedAt: null }
-  | { status: "running"; skillId: string; elapsedMs: number; startedAt: number }
-  | { status: "paused"; skillId: string; elapsedMs: number; startedAt: null };
+  | { status: "idle"; elapsedMs: 0; startedAt: null }
+  | { status: "running"; elapsedMs: number; startedAt: number }
+  | { status: "paused"; elapsedMs: number; startedAt: null };
 
-export type TimerDraft = { id: number; skillId: string; duration: string };
+export type TimerDraft = { id: number; duration: string };
 
 export const idleTimer: TimerState = {
   status: "idle",
-  skillId: null,
   elapsedMs: 0,
   startedAt: null,
 };
@@ -22,7 +21,6 @@ export function pauseTimer(state: TimerState, now: number): TimerState {
   return state.status === "running"
     ? {
         status: "paused",
-        skillId: state.skillId,
         elapsedMs: elapsedTime(state, now),
         startedAt: null,
       }
@@ -42,5 +40,6 @@ export function formatElapsed(elapsedMs: number): string {
   const hours = Math.floor(totalSeconds / 3_600);
   const minutes = Math.floor((totalSeconds % 3_600) / 60);
   const seconds = totalSeconds % 60;
-  return [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+  const parts = hours ? [hours, minutes, seconds] : [minutes, seconds];
+  return parts.map((value) => String(value).padStart(2, "0")).join(":");
 }

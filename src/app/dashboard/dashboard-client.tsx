@@ -21,7 +21,7 @@ import {
   type HeatmapQuery,
 } from "@/features/heatmap/domain";
 import { addIsoLocalMonths } from "@/lib/local-date";
-import { SessionTimer, useSessionTimer } from "@/features/timer/session-timer";
+import { useSessionTimer } from "@/features/timer/session-timer";
 
 export type DashboardHeatmapContext = { today: string; timezone: string };
 
@@ -233,7 +233,6 @@ export function DashboardClient({
         Dashboard
       </h1>
       <div className="grid gap-6">
-        <SessionTimer skills={skillData.map(({ summary: _summary, ...skill }) => skill)} />
         {streakData ? (
           <section aria-label="Streak summary">
             <StreakSummary
