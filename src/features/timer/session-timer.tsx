@@ -108,7 +108,7 @@ export function TimerWidget() {
     <div aria-label="Practice timer" className="shrink-0" role="group">
       {state.status === "idle" ? (
         <Button
-          className="gap-2 hover:!bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          className="!min-h-9 gap-2 !px-3 !text-sm hover:!bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
           onClick={start}
           variant="secondary"
         >
@@ -116,18 +116,18 @@ export function TimerWidget() {
           Start timer
         </Button>
       ) : (
-        <div className="flex h-11 items-center rounded-[var(--radius-md)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)] ring-1 ring-inset ring-[var(--color-border)]">
+        <div className="flex h-9 items-center rounded-[var(--radius-md)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)] ring-1 ring-inset ring-[var(--color-border)]">
           <output
             aria-label={`Elapsed time ${formatElapsed(elapsedMs)}`}
-            className="px-2 font-[family-name:var(--font-heading)] text-sm font-semibold tabular-nums text-[var(--color-text-primary)]"
+            className="px-3 font-[family-name:var(--font-heading)] text-sm font-semibold tabular-nums text-[var(--color-text-primary)]"
             role="timer"
           >
             {formatElapsed(elapsedMs)}
           </output>
-          <div className="flex items-center gap-1.5 pr-2">
+          <div className="flex items-center gap-1.5 pr-3">
             <Button
               aria-label={state.status === "running" ? "Pause timer" : "Resume timer"}
-              className="w-11 !px-0 hover:!bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:w-8"
+              className="!h-7 !min-h-7 !w-7 !px-0 hover:!bg-[var(--color-bg-tertiary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
               onClick={state.status === "running" ? pause : resume}
               size="compact"
               variant="ghost"
@@ -140,7 +140,7 @@ export function TimerWidget() {
             </Button>
             <Button
               aria-label="Stop timer and log session"
-              className="w-11 !px-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:w-8"
+              className="!h-7 !min-h-7 !w-7 !px-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
               onClick={stop}
               size="compact"
             >

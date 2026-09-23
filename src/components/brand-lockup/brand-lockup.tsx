@@ -13,7 +13,7 @@ export function BrandLockup({
     <span className={`inline-flex items-center gap-2 text-lg font-bold ${className}`}>
       <svg
         aria-hidden="true"
-        className={`${compactOnMobile ? "size-11" : "size-8"} rounded-[var(--radius-md)] bg-[var(--color-accent)] p-1.5 text-[#001b13]`}
+        className="size-8 rounded-[var(--radius-md)] bg-[var(--color-accent)] p-1.5 text-[#001b13]"
         fill="none"
         viewBox="0 0 24 24"
       >
