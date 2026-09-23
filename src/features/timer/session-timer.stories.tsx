@@ -32,7 +32,7 @@ function TimerStoryContent() {
     <>
       <TopBar
         action={<TimerWidget />}
-        brand={<BrandLockup compactOnMobile />}
+        brand={<BrandLockup />}
         endContent={
           <span
             aria-label="Guest user"
