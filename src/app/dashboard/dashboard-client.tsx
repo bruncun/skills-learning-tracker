@@ -11,11 +11,8 @@ import {
 import { SkillsOverview } from "@/features/skills/skills-overview";
 import type { SkillsContract, SkillWithSummary } from "@/features/skills/domain";
 import type { SessionsContract } from "@/features/sessions/domain";
-import { StreakSummary } from "@/features/streaks/streak-summary";
 import type { DashboardStreakSummary, StreaksContract } from "@/features/streaks/domain";
-import { HeatmapCalendar } from "@/features/heatmap/heatmap-calendar";
 import {
-  buildHeatmapDataset,
   type DailySkillActivity,
   type HeatmapContract,
   type HeatmapQuery,
@@ -60,87 +57,6 @@ export function targetedRefreshQueries(
   }));
 }
 
-function DashboardHeatmap({
-  context,
-  contract,
-  skills,
-  mutation,
-}: Readonly<{
-  context: DashboardHeatmapContext;
-  contract: HeatmapContract;
-  skills: SkillWithSummary[];
-  mutation: SessionMutation | null;
-}>) {
-  const [query, setQuery] = useState(() => desktopQueryForToday(context.today));
-  const [activity, setActivity] = useState<DailySkillActivity[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const retryRef = useRef<(() => Promise<void>) | null>(null);
-  const queryRef = useRef(query);
-  queryRef.current = query;
-
-  const loadRange = useCallback(
-    async (nextQuery: HeatmapQuery) => {
-      setIsLoading(true);
-      setError(null);
-      const result = await contract.listActivity(nextQuery);
-      if (!result.ok) {
-        setError(result.message);
-        setIsLoading(false);
-        retryRef.current = () => loadRange(nextQuery);
-        return;
-      }
-      setQuery(nextQuery);
-      setActivity(result.value);
-      setError(null);
-      setIsLoading(false);
-      retryRef.current = null;
-    },
-    [contract],
-  );
-
-  useEffect(() => {
-    void loadRange(queryRef.current);
-  }, [loadRange]);
-
-  useEffect(() => {
-    if (!mutation || mutation.status !== "succeeded") return;
-    const currentQuery = queryRef.current;
-    const queries = targetedRefreshQueries(currentQuery, mutation.activityKeys);
-    if (!queries.length) return;
-    const dates = queries.map((item) => item.startDate);
-
-    const refresh = async () => {
-      setError(null);
-      const results = await Promise.all(
-        queries.map((nextQuery) => contract.listActivity(nextQuery)),
-      );
-      const failure = results.find((result) => !result.ok);
-      if (failure && !failure.ok) {
-        setError(failure.message);
-        retryRef.current = refresh;
-        return;
-      }
-      const replacement = results.flatMap((result) => (result.ok ? result.value : []));
-      setActivity((current) => replaceActivityForDates(current, dates, replacement));
-      retryRef.current = null;
-    };
-    void refresh();
-  }, [contract, mutation]);
-
-  const dataset = buildHeatmapDataset(query, activity, new Date(), context.timezone);
-  return (
-    <HeatmapCalendar
-      dataset={dataset}
-      error={error ?? undefined}
-      isLoading={isLoading}
-      onQueryChange={(nextQuery) => void loadRange(nextQuery)}
-      onRetry={() => void retryRef.current?.()}
-      skills={skills.map(({ id, name, color }) => ({ id, name, color }))}
-    />
-  );
-}
-
 export function celebrationTargets(
   previous: DashboardStreakSummary | null,
   next: DashboardStreakSummary,
@@ -167,8 +83,8 @@ export function DashboardClient({
   sessions,
   skills,
   streaks,
-  heatmap,
-  heatmapContext,
+  heatmap: _heatmap,
+  heatmapContext: _heatmapContext,
 }: Readonly<{
   defaultSessionContext?: SessionDefaultContext;
   heatmap?: HeatmapContract;
@@ -180,32 +96,22 @@ export function DashboardClient({
   const [skillData, setSkillData] = useState<SkillWithSummary[]>([]);
   const [refreshSkillIds, setRefreshSkillIds] = useState<string[]>([]);
   const [skillsRefresh, setSkillsRefresh] = useState(0);
-  const [streakData, setStreakData] = useState<DashboardStreakSummary | null>(null);
-  const [streakError, setStreakError] = useState<string | null>(null);
-  const [celebrateOverall, setCelebrateOverall] = useState(false);
   const [celebrateSkillIds, setCelebrateSkillIds] = useState<string[]>([]);
-  const [sessionMutation, setSessionMutation] = useState<SessionMutation | null>(null);
   const streakDataRef = useRef<DashboardStreakSummary | null>(null);
 
   const refreshStreaks = useCallback(
     async (affectedSkillIds?: string[]) => {
       try {
         const result = await streaks.getDashboardSummary();
-        if (!result.ok) {
-          setStreakError(result.message);
-          return;
-        }
+        if (!result.ok) return;
         const previous = streakDataRef.current;
         streakDataRef.current = result.value;
-        setStreakData(result.value);
-        setStreakError(null);
         if (affectedSkillIds) {
           const targets = celebrationTargets(previous, result.value, affectedSkillIds);
-          setCelebrateOverall(targets.overall);
           setCelebrateSkillIds(targets.skillIds);
         }
       } catch {
-        setStreakError("Streaks are unavailable. Try again later.");
+        return;
       }
     },
     [streaks],
@@ -216,7 +122,6 @@ export function DashboardClient({
   }, [refreshStreaks]);
 
   const handleSessionMutation = (mutation: SessionMutation) => {
-    setSessionMutation(mutation);
     if (mutation.status === "succeeded") {
       const skillIds = [...new Set(mutation.skillIds)];
       setRefreshSkillIds(skillIds);
@@ -226,68 +131,29 @@ export function DashboardClient({
   };
 
   return (
-    <div className="mx-auto w-full max-w-page px-4 py-6 sm:px-5 sm:py-10">
+    <div className="w-full px-4 py-6 sm:px-5 sm:py-10">
       <h1 className="mb-8 font-[family-name:var(--font-heading)] text-3xl font-bold leading-[var(--leading-snug)]">
         Dashboard
       </h1>
-      <div className="grid gap-6">
-        {streakData ? (
-          <section aria-label="Streak summary">
-            <StreakSummary
-              celebrate={celebrateOverall}
-              metrics={streakData.overall}
-              name="overall"
-            />
-          </section>
-        ) : (
-          <section aria-busy="true" aria-label="Streak summary">
-            <span className="sr-only">Loading streak summary…</span>
-            <div
-              aria-hidden="true"
-              className="h-36 animate-pulse rounded-[var(--radius-lg)] bg-[var(--color-bg-tertiary)]"
-            />
-          </section>
-        )}
-        {streakError ? (
-          <section
-            aria-label="Streak summary refresh error"
-            className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
-          >
-            <p className="m-0 text-sm">{streakError}</p>
-            <button
-              className="mt-3 font-medium underline"
-              onClick={() => {
-                setStreakError(null);
-                void refreshStreaks();
-              }}
-              type="button"
-            >
-              Try again
-            </button>
-          </section>
-        ) : null}
-        <SkillsOverview
-          adapter={skills}
-          celebrateSkillIds={celebrateSkillIds}
-          onSkillsChange={setSkillData}
-          refreshKey={skillsRefresh}
-          refreshSkillIds={refreshSkillIds}
-          title="Skills"
-        />
-        {heatmap && heatmapContext ? (
-          <DashboardHeatmap
-            context={heatmapContext}
-            contract={heatmap}
-            mutation={sessionMutation}
-            skills={skillData}
+      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+        <div className="min-w-0 lg:col-span-2">
+          <SkillsOverview
+            adapter={skills}
+            celebrateSkillIds={celebrateSkillIds}
+            onSkillsChange={setSkillData}
+            refreshKey={skillsRefresh}
+            refreshSkillIds={refreshSkillIds}
+            title="Skills"
           />
-        ) : null}
-        <SessionsView
-          contract={sessions}
-          defaultContext={defaultSessionContext}
-          onMutation={handleSessionMutation}
-          skills={skillData.map(({ summary: _summary, ...skill }) => skill)}
-        />
+        </div>
+        <div className="min-w-0">
+          <SessionsView
+            contract={sessions}
+            defaultContext={defaultSessionContext}
+            onMutation={handleSessionMutation}
+            skills={skillData.map(({ summary: _summary, ...skill }) => skill)}
+          />
+        </div>
       </div>
     </div>
   );

@@ -112,6 +112,10 @@ describe("DashboardClient", () => {
 
     expect(markup).toContain("Dashboard");
     expect(markup).toContain("Recent sessions");
+    expect(markup).toContain("lg:grid-cols-3");
+    expect(markup).toContain("lg:col-span-2");
+    expect(markup).not.toContain("Streak summary");
+    expect(markup).not.toContain("Practice activity");
   });
 
   it("refreshes guest skill summaries from the same ephemeral session state", async () => {
