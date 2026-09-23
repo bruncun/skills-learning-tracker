@@ -114,6 +114,7 @@ describe("DashboardClient", () => {
     expect(markup).toContain("Recent sessions");
     expect(markup).toContain("lg:grid-cols-3");
     expect(markup).toContain("lg:col-span-2");
+    expect(markup).not.toContain("lg:items-start");
     expect(markup).not.toContain("Streak summary");
     expect(markup).not.toContain("Practice activity");
   });

@@ -135,8 +135,8 @@ export function DashboardClient({
       <h1 className="mb-8 font-[family-name:var(--font-heading)] text-3xl font-bold leading-[var(--leading-snug)]">
         Dashboard
       </h1>
-      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
-        <div className="min-w-0 lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2 [&>section]:h-full">
           <SkillsOverview
             adapter={skills}
             celebrateSkillIds={celebrateSkillIds}
@@ -146,7 +146,7 @@ export function DashboardClient({
             title="Skills"
           />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 [&>section]:h-full">
           <SessionsView
             contract={sessions}
             defaultContext={defaultSessionContext}
