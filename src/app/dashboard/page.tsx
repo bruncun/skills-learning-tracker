@@ -5,6 +5,7 @@ import { AccountControl } from "@/features/auth/account-control";
 import { isoLocalDateAtTimezone } from "@/lib/local-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { SessionTimerProvider, TimerWidget } from "@/features/timer/session-timer";
 
 import {
   createSession,
@@ -35,38 +36,41 @@ export default async function DashboardPage() {
   };
 
   return (
-    <AppShell
-      header={
-        <TopBar
-          brand={<BrandLockup />}
-          endContent={
-            <AccountControl
-              authenticatedEmail={data.user.email ?? "your account"}
-              signOutAction={signOut}
-            />
-          }
+    <SessionTimerProvider>
+      <AppShell
+        header={
+          <TopBar
+            action={<TimerWidget />}
+            brand={<BrandLockup />}
+            endContent={
+              <AccountControl
+                authenticatedEmail={data.user.email ?? "your account"}
+                signOutAction={signOut}
+              />
+            }
+          />
+        }
+        mainLabel="Dashboard"
+      >
+        <DashboardClient
+          defaultSessionContext={defaultContext}
+          skills={{
+            list: listSkills,
+            create: createSkill,
+            update: updateSkill,
+            remove: removeSkill,
+          }}
+          sessions={{
+            list: listSessions,
+            create: createSession,
+            update: updateSession,
+            remove: removeSession,
+          }}
+          streaks={{ getDashboardSummary: getDashboardStreakSummary }}
+          heatmap={{ listActivity: listHeatmapActivity }}
+          heatmapContext={{ today: defaultContext.today, timezone: preferences?.timezone ?? "UTC" }}
         />
-      }
-      mainLabel="Dashboard"
-    >
-      <DashboardClient
-        defaultSessionContext={defaultContext}
-        skills={{
-          list: listSkills,
-          create: createSkill,
-          update: updateSkill,
-          remove: removeSkill,
-        }}
-        sessions={{
-          list: listSessions,
-          create: createSession,
-          update: updateSession,
-          remove: removeSession,
-        }}
-        streaks={{ getDashboardSummary: getDashboardStreakSummary }}
-        heatmap={{ listActivity: listHeatmapActivity }}
-        heatmapContext={{ today: defaultContext.today, timezone: preferences?.timezone ?? "UTC" }}
-      />
-    </AppShell>
+      </AppShell>
+    </SessionTimerProvider>
   );
 }

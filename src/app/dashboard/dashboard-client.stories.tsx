@@ -7,10 +7,18 @@ import { createFixtureHeatmapAdapter } from "@/features/heatmap/fixture-adapter"
 
 import { DashboardClient } from "./dashboard-client";
 import { GuestDashboardClient } from "./guest-dashboard-client";
+import { SessionTimerProvider } from "@/features/timer/session-timer";
 
 const meta = {
   component: DashboardClient,
   title: "Dashboard/Composition",
+  decorators: [
+    (Story) => (
+      <SessionTimerProvider>
+        <Story />
+      </SessionTimerProvider>
+    ),
+  ],
 } satisfies Meta<typeof DashboardClient>;
 
 export default meta;
