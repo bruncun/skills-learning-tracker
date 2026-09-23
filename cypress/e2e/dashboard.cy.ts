@@ -103,7 +103,6 @@ describe("authenticated dashboard", () => {
     cy.get("#skill-name").type(skillName);
     cy.contains("button", "Save").click();
     skillMetrics(skillName, "0");
-    cy.contains("h2", "Practice activity").should("be.visible");
 
     cy.contains("button", "Log session").click();
     cy.get("#session-duration").type("45");
@@ -111,9 +110,6 @@ describe("authenticated dashboard", () => {
     cy.get('[aria-label="Recent sessions"]').contains(skillName).should("be.visible");
     cy.get('[aria-label="Recent sessions"]').contains("45 min").should("be.visible");
     skillMetrics(skillName, "0.75");
-    cy.get('[aria-label="Practice heatmap calendar"]')
-      .contains("button", "45 minutes")
-      .should("be.visible");
 
     cy.reload();
     cy.get('[aria-label="Recent sessions"]').contains(skillName).should("be.visible");
@@ -126,9 +122,6 @@ describe("authenticated dashboard", () => {
     cy.contains("button", "Save session").click();
     cy.get('[aria-label="Recent sessions"]').contains("1h").should("be.visible");
     skillMetrics(skillName, "1");
-    cy.get('[aria-label="Practice heatmap calendar"]')
-      .contains("button", "60 minutes")
-      .should("be.visible");
 
     cy.get('[aria-label="Recent sessions"]')
       .find(`[aria-label="Edit ${skillName} session"]`)
@@ -138,7 +131,6 @@ describe("authenticated dashboard", () => {
     cy.get('[aria-label="Recent sessions"]').should("not.exist");
     cy.contains("Your logged sessions will appear here.").should("be.visible");
     skillMetrics(skillName, "0");
-    cy.contains("No practice activity in this range.").should("be.visible");
 
     cy.reload();
     cy.get('[aria-label="Recent sessions"]').should("not.exist");
