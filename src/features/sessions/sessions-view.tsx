@@ -18,6 +18,7 @@ import {
 import { useFocusInvalidControl } from "@/hooks/use-focus-invalid-control";
 import { useResourceEditorState } from "@/hooks/use-resource-editor-state";
 import type { Skill } from "@/features/skills/domain";
+import type { TimerDraft } from "@/features/timer/domain";
 
 import {
   parseDuration,
@@ -128,12 +129,14 @@ export function SessionsView({
   initialState,
   onMutation,
   skills,
+  timerDraft,
 }: Readonly<{
   contract: SessionsContract;
   defaultContext?: SessionDefaultContext;
   initialState?: InitialState;
   onMutation?: (mutation: SessionMutation) => void;
   skills: Skill[];
+  timerDraft?: TimerDraft | null;
 }>) {
   const context = defaultContext ?? browserDefaultContext();
   const [sessions, setSessions] = useState<VisibleSession[] | null>(null);
@@ -164,6 +167,7 @@ export function SessionsView({
   const [notesExpanded, setNotesExpanded] = useState(initialState?.notesExpanded ?? false);
   const [announcement, setAnnouncement] = useState("");
   const focusTarget = useRef<keyof SessionValidationErrors | null>(null);
+  const handledTimerDraft = useRef<number | null>(null);
 
   const load = async () => {
     setLoadError(null);
@@ -191,6 +195,17 @@ export function SessionsView({
     beginEditor(session, formFor(session, skills, knownSessions, context));
     setNotesExpanded(session !== "new" && Boolean(session.notes));
   };
+
+  useEffect(() => {
+    if (!timerDraft || handledTimerDraft.current === timerDraft.id) return;
+    handledTimerDraft.current = timerDraft.id;
+    beginEditor("new", {
+      ...formFor("new", skills, sessions ?? [], context),
+      skillId: timerDraft.skillId,
+      duration: timerDraft.duration,
+    });
+    setNotesExpanded(false);
+  }, [timerDraft, skills, sessions, context.today, beginEditor]);
 
   const updateField = <Field extends keyof FormState>(field: Field, value: FormState[Field]) => {
     setForm((current) => ({ ...current, [field]: value }));

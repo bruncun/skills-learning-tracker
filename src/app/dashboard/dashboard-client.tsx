@@ -21,6 +21,7 @@ import {
   type HeatmapQuery,
 } from "@/features/heatmap/domain";
 import { addIsoLocalMonths } from "@/lib/local-date";
+import { SessionTimer, useSessionTimer } from "@/features/timer/session-timer";
 
 export type DashboardHeatmapContext = { today: string; timezone: string };
 
@@ -186,6 +187,7 @@ export function DashboardClient({
   const [celebrateSkillIds, setCelebrateSkillIds] = useState<string[]>([]);
   const [sessionMutation, setSessionMutation] = useState<SessionMutation | null>(null);
   const streakDataRef = useRef<DashboardStreakSummary | null>(null);
+  const { draft: timerDraft } = useSessionTimer();
 
   const refreshStreaks = useCallback(
     async (affectedSkillIds?: string[]) => {
@@ -231,6 +233,7 @@ export function DashboardClient({
         Dashboard
       </h1>
       <div className="grid gap-6">
+        <SessionTimer skills={skillData.map(({ summary: _summary, ...skill }) => skill)} />
         {streakData ? (
           <section aria-label="Streak summary">
             <StreakSummary
@@ -287,6 +290,7 @@ export function DashboardClient({
           defaultContext={defaultSessionContext}
           onMutation={handleSessionMutation}
           skills={skillData.map(({ summary: _summary, ...skill }) => skill)}
+          timerDraft={timerDraft}
         />
       </div>
     </div>

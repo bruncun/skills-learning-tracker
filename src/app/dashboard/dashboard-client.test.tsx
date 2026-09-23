@@ -5,6 +5,7 @@ import { createFixtureSessionsAdapter } from "@/features/sessions/fixture-adapte
 import { createFixtureSkillsAdapter } from "@/features/skills/fixture-adapter";
 import { createFixtureStreaksAdapter } from "@/features/streaks/fixture-adapter";
 import type { DailySkillActivity } from "@/features/heatmap/domain";
+import { SessionTimerProvider } from "@/features/timer/session-timer";
 
 import {
   celebrationTargets,
@@ -103,11 +104,13 @@ describe("DashboardClient", () => {
 
   it("keeps the skills and sessions contracts at the dashboard boundary", () => {
     const markup = renderToStaticMarkup(
-      <DashboardClient
-        sessions={createFixtureSessionsAdapter()}
-        skills={createFixtureSkillsAdapter()}
-        streaks={createFixtureStreaksAdapter()}
-      />,
+      <SessionTimerProvider>
+        <DashboardClient
+          sessions={createFixtureSessionsAdapter()}
+          skills={createFixtureSkillsAdapter()}
+          streaks={createFixtureStreaksAdapter()}
+        />
+      </SessionTimerProvider>,
     );
 
     expect(markup).toContain("Dashboard");
