@@ -328,7 +328,7 @@ export function SkillsOverview({
           />
         ) : (
           <ul
-            className="m-0 grid min-h-[143px] list-none grid-cols-1 gap-x-14 gap-y-5 p-0 sm:grid-cols-2 lg:grid-cols-4"
+            className="m-0 grid min-h-[143px] list-none grid-cols-1 gap-x-14 gap-y-5 p-0 sm:grid-cols-2"
             aria-label="Skills"
           >
             {skills.map((skill) => (
