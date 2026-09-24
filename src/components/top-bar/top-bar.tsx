@@ -9,7 +9,7 @@ type TopBarProperties = Readonly<{
 export function TopBar({ action, brand, endContent }: TopBarProperties) {
   return (
     <div className="min-h-[var(--topbar-height)] border-b border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
-      <div className="mx-auto flex min-h-[var(--topbar-height)] max-w-[var(--page-max-width)] items-center gap-2 px-4 sm:gap-4 sm:px-6">
+      <div className="flex min-h-[var(--topbar-height)] items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <div
           className={`min-w-0 shrink-0 font-[family-name:var(--font-heading)] font-semibold ${action ? "max-[539px]:w-8 max-[539px]:overflow-hidden" : ""}`}
         >
