@@ -40,24 +40,6 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
-/** The end of a dialog's form: what went wrong, if anything, then its buttons. */
-export function FormFooter({ label, saving, failed, children }: { label: string; saving: boolean; failed: boolean; children?: React.ReactNode }) {
-  return (
-    <>
-      <p role="alert" className="rounded-xl bg-error/10 px-4 py-3 text-sm text-error empty:hidden">
-        {failed && "Couldn't save. Nothing you entered is lost, so check your connection and try again."}
-      </p>
-      <div className="flex items-center justify-between gap-3">
-        {children}
-        {/* not `disabled`, which would drop keyboard focus */}
-        <button type="submit" aria-disabled={saving} className="btn btn-primary min-h-12 flex-1 aria-disabled:opacity-60">
-          {saving ? "Saving…" : label}
-        </button>
-      </div>
-    </>
-  );
-}
-
 export function ConfirmButton({
   label,
   title,

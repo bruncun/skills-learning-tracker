@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Flame, Plus } from "lucide-react";
+import { CircleCheck, CloudOff, Flame, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
@@ -9,7 +9,7 @@ import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/keep-place";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
-import { pauseTimer, setTimer, startTimer, timerMinutes, useTimer } from "@/lib/timer";
+import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { useMedia } from "@/lib/use-media";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
@@ -51,15 +51,14 @@ export function Dashboard({
   const [toast, setToast] = useState("");
   const [openSkillId, openSkill] = useOpenSkill();
   const opened = skills.find((s) => s.id === openSkillId);
-  const timer = useTimer();
+  const storedTimer = useTimer();
+  const [logged, setLogged] = useState<Timer | null>(null); // finished, and its session is being saved
+  const timer = storedTimer && logged && JSON.stringify(storedTimer) === JSON.stringify(logged) ? null : storedTimer;
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = toDay(new Date());
   const weekStart = mondayOf(today);
   const overall = streakFor(sessions.map((s) => s.practiced_on), today);
-  const close = (saved?: boolean) => {
-    setOpen(null);
-    if (!saved) tracker.clearError(); // the form has already shown it
-  };
+  const close = () => setOpen(null);
 
   useEffect(() => {
     if (!toast) return;
@@ -67,14 +66,12 @@ export function Dashboard({
     return () => clearTimeout(timer);
   }, [toast]);
 
-  async function saveSession(input: SessionInput, id?: string, timed?: boolean) {
-    const saved = await tracker.saveSession(input, id);
-    if (saved) {
-      if (timed) setTimer(null); // only now, so nothing timed is lost to a bad connection
-      const skill = skills.find((s) => s.id === input.skill_id)?.name;
-      setToast(id ? "Session updated" : `Nice work! ${formatDuration(input.duration_minutes)} of ${skill} logged.`);
-    }
-    return saved;
+  async function saveSession(input: SessionInput, id?: string, finished?: Timer | null) {
+    const skill = skills.find((s) => s.id === input.skill_id)?.name;
+    setToast(id ? "Session updated" : `Nice work! ${formatDuration(input.duration_minutes)} of ${skill} logged.`);
+    if (finished) setLogged(finished);
+    await tracker.saveSession(input, id);
+    if (finished) endTimer(finished); // kept until now, so a reload before it is saved brings the timer back
   }
 
   function begin(skillId = skills.length === 1 ? skills[0].id : undefined) {
@@ -163,9 +160,20 @@ export function Dashboard({
   return (
     <>
       {view.timer && <TimerTitle timer={view.timer.timer} skill={view.timer.skill} />}
-      <p role="alert" className="fixed inset-x-4 top-20 z-40 mx-auto max-w-md rounded-xl border border-error bg-surface px-4 py-3 text-sm text-error empty:hidden">
-        {!open && tracker.error}
-      </p>
+      <div role="alert" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 md:bottom-6">
+        {tracker.unsaved && (
+          <div className="card pop pointer-events-auto flex w-full max-w-md flex-col gap-3 p-4">
+            <p className="flex items-start gap-2 text-sm">
+              <CloudOff className="mt-0.5 size-4 shrink-0 text-error" aria-hidden />
+              <span><strong className="font-semibold">{tracker.unsaved.message}</strong> Check your connection and try again.</span>
+            </p>
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn text-text-secondary hover:bg-bg-tertiary" onClick={tracker.unsaved.discard}>Discard</button>
+              <button type="button" className="btn btn-primary" onClick={tracker.unsaved.retry}>Try again</button>
+            </div>
+          </div>
+        )}
+      </div>
 
       {skills.length === 0 ? (
         <main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
@@ -193,7 +201,7 @@ export function Dashboard({
       )}
 
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 md:bottom-6 flex justify-center px-4">
-        {toast && (
+        {toast && !tracker.unsaved && (
           <p className="card pop flex items-center gap-2 px-4 py-3 text-sm font-semibold">
             <CircleCheck className="size-5 text-success" aria-hidden /> {toast}
           </p>
@@ -219,7 +227,7 @@ export function Dashboard({
           defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
           onClose={close}
           timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
-          onSave={(input) => saveSession(input, open.session?.id, Boolean(open.timed))}
+          onSave={(input) => saveSession(input, open.session?.id, open.timed && timer)}
           onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
         />
       )}

@@ -66,6 +66,11 @@ export function setTimer(timer: Timer | null) {
   listeners.forEach((notify) => notify());
 }
 
+/** Ends this timer, unless another one was started since. */
+export function endTimer(timer: Timer) {
+  if (readText() === JSON.stringify(timer)) setTimer(null);
+}
+
 function subscribe(notify: () => void) {
   listeners.add(notify);
   window.addEventListener("storage", notify); // other tabs

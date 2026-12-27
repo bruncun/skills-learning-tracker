@@ -3,48 +3,28 @@
 import { useState } from "react";
 import type { Tracker } from "./data";
 import { toDay } from "./dates";
+import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./edits";
 import { type Practice, readGuest, writeGuest } from "./guest-store";
 import { sampleData } from "./sample";
-import { newestFirst } from "./stats";
 
 /** The same interface as useTracker, kept in this tab instead of the database. */
 export function useGuestTracker(): Tracker {
   const [practice, setPractice] = useState<Practice>(() => readGuest() ?? sampleData(toDay(new Date())));
 
-  async function update(change: (current: Practice) => Practice) {
-    const next = change(practice);
+  function change(edit: Edit) {
+    const next = edit(practice);
     setPractice(next);
     writeGuest(next);
-    return true;
   }
 
   return {
     ...practice,
     status: "ready",
-    error: "",
+    unsaved: null,
     reload: () => {},
-    clearError: () => {},
-    saveSkill: (input, id) =>
-      update(({ skills, sessions }) => ({
-        sessions,
-        skills: id
-          ? skills.map((s) => (s.id === id ? { ...s, ...input } : s))
-          : [...skills, { ...input, id: crypto.randomUUID(), created_at: new Date().toISOString() }],
-      })),
-    deleteSkill: (id) =>
-      update(({ skills, sessions }) => ({
-        skills: skills.filter((s) => s.id !== id),
-        sessions: sessions.filter((s) => s.skill_id !== id),
-      })),
-    saveSession: (input, id) =>
-      update(({ skills, sessions }) => ({
-        skills,
-        sessions: (id
-          ? sessions.map((s) => (s.id === id ? { ...s, ...input } : s))
-          : [{ ...input, id: crypto.randomUUID(), created_at: new Date().toISOString() }, ...sessions]
-        ).sort(newestFirst),
-      })),
-    deleteSession: (id) =>
-      update(({ skills, sessions }) => ({ skills, sessions: sessions.filter((s) => s.id !== id) })),
+    saveSkill: (input, id = crypto.randomUUID()) => change(putSkill(input, id)),
+    deleteSkill: (id) => change(removeSkill(id)),
+    saveSession: async (input, id = crypto.randomUUID()) => change(putSession(input, id)),
+    deleteSession: (id) => change(removeSession(id)),
   };
 }

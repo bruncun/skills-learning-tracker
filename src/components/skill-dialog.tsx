@@ -3,8 +3,7 @@
 import { Check, Minus, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Skill, SkillInput } from "@/lib/data";
-import { ConfirmButton, FormFooter, Modal } from "./ui";
-import { useSave } from "./use-save";
+import { ConfirmButton, Modal } from "./ui";
 
 const COLORS = [
   ["#059669", "Emerald"],
@@ -30,9 +29,9 @@ export function SkillDialog({
   onClose,
 }: {
   skill?: Skill;
-  onSave: (input: SkillInput) => Promise<boolean>;
+  onSave: (input: SkillInput) => void;
   onDelete?: () => void;
-  onClose: (saved?: boolean) => void;
+  onClose: () => void;
 }) {
   const [name, setName] = useState(skill?.name ?? "");
   const [color, setColor] = useState(skill?.color ?? COLORS[0][0]);
@@ -41,7 +40,6 @@ export function SkillDialog({
   const [tried, setTried] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const hoursInput = useRef<HTMLInputElement>(null);
-  const { save, saving, failed } = useSave(onSave, onClose);
   const validHours = Number(hours) >= 0.5 && Number(hours) <= 99999;
   const nameError = tried && !name.trim();
   const hoursError = tried && goal !== "" && !validHours;
@@ -60,12 +58,13 @@ export function SkillDialog({
       (name.trim() ? hoursInput : nameInput).current?.focus();
       return;
     }
-    void save({
+    onSave({
       name: name.trim(),
       color,
       goal_type: goal || null,
       goal_hours: goal ? Math.round(Number(hours) * 10) / 10 : null,
     });
+    onClose();
   }
 
   return (
@@ -146,7 +145,7 @@ export function SkillDialog({
           {hoursError && <p id="goal-hours-error" role="alert" className="mt-2 text-sm text-error">Enter at least 0.5 hours.</p>}
         </fieldset>
 
-        <FormFooter label={skill ? "Save changes" : "Add skill"} saving={saving} failed={failed}>
+        <div className="flex items-center justify-between gap-3">
           {onDelete && (
             <ConfirmButton
               label="Delete skill"
@@ -158,7 +157,10 @@ export function SkillDialog({
               }}
             />
           )}
-        </FormFooter>
+          <button type="submit" className="btn btn-primary min-h-12 flex-1">
+            {skill ? "Save changes" : "Add skill"}
+          </button>
+        </div>
       </form>
     </Modal>
   );
