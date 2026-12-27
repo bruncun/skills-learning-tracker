@@ -59,6 +59,7 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
     rememberShape({
       name,
       headline,
+      streak: streakFor(sessions.map((s) => s.practiced_on), today),
       skills: skills.length,
       sessions: sessions.length,
       todays: sessions.filter((s) => s.practiced_on === today).length,

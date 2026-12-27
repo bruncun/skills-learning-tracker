@@ -16,7 +16,7 @@ export function DesktopDashboard(props: ViewProps) {
   const { name, skills, sessions, today, weekStart, headline } = props;
   const [shown, setShown] = useState(6);
   const days = sessions.map((s) => s.practiced_on);
-  const streak = streakFor(days, today);
+  const streak = props.knownStreak ?? streakFor(days, today);
   const stats = [
     ["This week", formatDuration(total(sessions.filter((s) => s.practiced_on >= weekStart)))],
     ["All time", formatDuration(total(sessions))],

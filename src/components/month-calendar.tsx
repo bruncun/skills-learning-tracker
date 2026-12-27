@@ -60,7 +60,7 @@ export function MonthCalendar({
               aria-pressed={day === selected}
               aria-label={`${longDay(day)}: ${minutes ? formatDuration(minutes) : "no practice"}`}
               onClick={() => onSelect(day)}
-              className={`flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${LEVELS[level(minutes)]} ${
+              className={`flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
                 level(minutes) === 3 ? "text-bg-primary" : level(minutes) === 2 ? "text-black" : ""
               } ${day === selected ? "ring-2 ring-text-primary" : day === today ? "ring-1 ring-accent" : ""}`}
             >

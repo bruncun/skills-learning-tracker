@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Session, Skill } from "@/lib/data";
+import type { Streak } from "@/lib/streaks";
 import { addDays, toDay, weekday } from "@/lib/dates";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
@@ -19,8 +20,10 @@ type Shape = {
   todays: number;
   /** which skills show a streak line, in order */
   streaks: boolean[];
+  /** the overall streak */
+  streak: Streak;
 };
-const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4, todays: 0, streaks: [] };
+const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4, todays: 0, streaks: [], streak: { current: 1, longest: 1, status: "active" } };
 
 export function rememberShape(shape: Shape) {
   try {
@@ -93,6 +96,7 @@ export function DashboardSkeleton() {
     today,
     weekStart: addDays(today, -((weekday(today) + 6) % 7)),
     headline: shape.headline,
+    knownStreak: shape.streak,
     onAddSkill: noop,
     onEditSkill: noop,
     onLog: noop,
