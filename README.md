@@ -2,9 +2,7 @@
 
 A practice journal for any skill. Log a session in seconds, keep a streak going, and see a year of effort on one calendar.
 
-**[Live site](https://skills-learning-tracker.vercel.app)** · Built for the [Frontend Mentor](https://www.frontendmentor.io) Skills Learning Tracker product challenge
-
-<!-- GAP (guest demo): when /guest is released, link it above as "Try the demo, no account needed". -->
+**[Try the demo](https://skills-learning-tracker.vercel.app/guest)** (no account needed) · [Live site](https://skills-learning-tracker.vercel.app) · Built for the [Frontend Mentor](https://www.frontendmentor.io) Skills Learning Tracker product challenge
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-dark.webp">
@@ -24,11 +22,9 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Streaks.** One overall and one per skill, with an "at risk" state when you practiced yesterday but not yet today.
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
 - **Goals.** Weekly or total hours, shown as a progress ring.
+- **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
 - **Light and dark themes** that follow the system setting.
-
-<!-- GAP (guest demo): add a bullet once /guest is released. -->
-<!-- GAP (stretch goals): add a bullet for each stretch goal once it is released. -->
 
 ## Stack
 
@@ -50,12 +46,22 @@ Most of the design work came from using the app and fixing what felt off:
 - **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout.
 - **Things stay put.** Opening a dialog doesn't push the page sideways, calendars keep the same height every month, and refreshing keeps your place.
 
-<!-- GAP (accessibility and speed): add measured results, such as Lighthouse scores, once that pass is done. -->
+## Accessibility and speed
+
+Lighthouse scores for a production build run locally:
+
+| Page | Accessibility | Speed, phone | Speed, desktop |
+| --- | --- | --- | --- |
+| Landing page | 100 | 98 to 99 | 100 |
+| Guest demo | 100 | 94 to 97 | 100 |
+
+Pop-ups, menus and the calendar work with a keyboard, and entrance animations are off if your system asks for reduced motion.
 
 ## Known limits
 
+- The signed-in dashboard is slower than the demo because it waits for the database. On a simulated slow phone it takes about 4 seconds to show your data.
 - Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
-- Tests cover streaks, dates and durations, but not the screens or the database access rules.
+- Tests cover streaks, dates, durations and the guest demo's data, but not the screens or the database access rules.
 
 ## Run it locally
 
@@ -90,15 +96,13 @@ To use your own backend:
 ## Where things are
 
 ```text
-src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard
+src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
-src/lib/         Data access, streaks, dates, durations
+src/lib/         Data access, guest demo, streaks, dates, durations
 db/schema.sql    Tables, access rules and grants
 starter/         Design tokens from the challenge
 data/            Sample data from the challenge
 ```
-
-<!-- GAP (Bruno): optional "What I learned" section, in your own words. -->
 
 ## Credits
 
