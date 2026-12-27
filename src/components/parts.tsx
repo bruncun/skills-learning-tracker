@@ -10,12 +10,10 @@ import { ProgressRing } from "./ui";
 export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; size?: string }) {
   return (
     <p className="flex items-center gap-3">
-      <span data-mask="shape" className="rounded-full">
       <Flame
         className={`size-12 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"} ${streak.status === "at-risk" ? "opacity-60" : ""}`}
         aria-hidden
       />
-      </span>
       <span data-mask="text" className={`font-heading font-bold tabular-nums ${size}`}>{streak.current}</span>
       <span data-mask="text" className="self-end pb-1 text-text-secondary">{streak.current === 1 ? "day" : "days"}</span>
     </p>

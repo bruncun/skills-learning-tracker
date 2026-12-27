@@ -27,7 +27,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   const tab = props.only ?? picked ?? saved;
   const [day, setDay] = useState(today);
   const days = sessions.map((s) => s.practiced_on);
-  const streak = streakFor(days, today);
+  const streak = props.knownStreak ?? streakFor(days, today);
   const onDay = sessions.filter((s) => s.practiced_on === day);
   const todays = sessions.filter((s) => s.practiced_on === today);
 
