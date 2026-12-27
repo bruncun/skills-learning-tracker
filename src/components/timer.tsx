@@ -57,7 +57,7 @@ export function TimerBar({ timer, skill, onOpen, onFinish, className = "" }: Act
         {paused ? <Play className="size-4 fill-current" /> : <Pause className="size-4 fill-current" />}
       </button>
       <DiscardTimer timer={timer} skill={skill} icon={<Trash2 className="size-4" />} />
-      <button type="button" onClick={onFinish} aria-label="Finish and log" className="flex min-h-11 shrink-0 items-center rounded-full pr-4 pl-2.5 text-sm font-semibold text-accent -outline-offset-2 hover:bg-bg-tertiary">
+      <button type="button" onClick={onFinish} aria-label="Finish and log" className="flex min-h-11 shrink-0 items-center rounded-full px-3.5 text-sm font-semibold text-accent -outline-offset-2 hover:bg-bg-tertiary">
         Finish
       </button>
     </div>
