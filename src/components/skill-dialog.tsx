@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Skill, SkillInput } from "@/lib/data";
 import { ConfirmButton, Modal } from "./ui";
 
@@ -38,6 +38,8 @@ export function SkillDialog({
   const [goal, setGoal] = useState<"" | "weekly" | "total">(skill?.goal_type ?? "");
   const [hours, setHours] = useState(String(skill?.goal_hours ?? ""));
   const [tried, setTried] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const hoursInput = useRef<HTMLInputElement>(null);
   const validHours = Number(hours) >= 0.5 && Number(hours) <= 99999;
   const nameError = tried && !name.trim();
   const hoursError = tried && goal !== "" && !validHours;
@@ -51,7 +53,11 @@ export function SkillDialog({
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!name.trim() || (goal && !validHours)) return setTried(true);
+    if (!name.trim() || (goal && !validHours)) {
+      setTried(true);
+      (name.trim() ? hoursInput : nameInput).current?.focus();
+      return;
+    }
     onSave({
       name: name.trim(),
       color,
@@ -67,6 +73,7 @@ export function SkillDialog({
         <div>
           <label htmlFor="skill-name" className="mb-2 block text-sm font-semibold">What are you learning?</label>
           <input
+            ref={nameInput}
             id="skill-name"
             autoFocus
             autoComplete="off"
@@ -75,9 +82,10 @@ export function SkillDialog({
             onChange={(event) => setName(event.target.value)}
             placeholder="Spanish, guitar, TypeScript…"
             aria-invalid={nameError}
+            aria-describedby={nameError ? "skill-name-error" : undefined}
             className="field"
           />
-          {nameError && <p role="alert" className="mt-2 text-sm text-error">Give your skill a name.</p>}
+          {nameError && <p id="skill-name-error" role="alert" className="mt-2 text-sm text-error">Give your skill a name.</p>}
         </div>
 
         <fieldset>
@@ -117,10 +125,12 @@ export function SkillDialog({
               <label className="relative flex-1">
                 <span className="sr-only">Goal in hours</span>
                 <input
+                  ref={hoursInput}
                   inputMode="decimal"
                   value={hours}
                   onChange={(event) => setHours(event.target.value.replace(",", "."))}
                   aria-invalid={hoursError}
+                  aria-describedby={hoursError ? "goal-hours-error" : undefined}
                   className="field font-heading pr-28 text-right text-xl font-bold"
                 />
                 <span className="pointer-events-none absolute top-1/2 right-3 w-22 -translate-y-1/2 text-sm text-text-secondary">
@@ -132,7 +142,7 @@ export function SkillDialog({
               </button>
             </div>
           )}
-          {hoursError && <p role="alert" className="mt-2 text-sm text-error">Enter at least 0.5 hours.</p>}
+          {hoursError && <p id="goal-hours-error" role="alert" className="mt-2 text-sm text-error">Enter at least 0.5 hours.</p>}
         </fieldset>
 
         <div className="flex items-center justify-between gap-3">

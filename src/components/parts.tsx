@@ -126,14 +126,14 @@ export function SkillRow(props: SkillProps) {
   const { own, streak, goal } = details(props);
   return (
     <li className="card flex items-center gap-3 pr-3" style={tint(skill.color)}>
-      <button type="button" onClick={onLog} aria-label={`Log ${skill.name}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-[1.1875rem] p-3 text-left -outline-offset-2 active:opacity-70">
-        <span className="scale-90">
+      <button type="button" onClick={onLog} className="flex min-w-0 flex-1 items-center gap-3 rounded-[1.1875rem] p-3 text-left -outline-offset-2 active:opacity-70">
+        <span aria-hidden className="scale-90">
           <ProgressRing value={goal?.ratio ?? 0} color={skill.color} label={goal ? goal.text : "No goal set"}>
             {goal ? <span data-mask="text">{Math.round(goal.ratio * 100)}%</span> : <Plus className="size-5" aria-hidden />}
           </ProgressRing>
         </span>
         <span className="min-w-0">
-          <span className="block truncate font-semibold"><span data-mask="text">{skill.name}</span></span>
+          <span className="block truncate font-semibold"><span className="sr-only">Log </span><span data-mask="text">{skill.name}</span></span>
           <span className="block text-sm text-text-secondary"><span data-mask="text">{goal?.text ?? `${formatDuration(total(own))} in total`}</span></span>
           {streak.current > 0 && (
             <span data-mask="text" className="flex w-fit items-center gap-1 text-sm">

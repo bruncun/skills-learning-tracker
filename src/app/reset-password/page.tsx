@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
-import { neon } from "@/lib/neon";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -16,6 +15,7 @@ export default function ResetPasswordPage() {
       onSubmit={async ({ password }) => {
         const token = new URLSearchParams(window.location.search).get("token");
         if (!token) return { error: "This reset link is missing or expired. Request a new one." };
+        const { neon } = await import("@/lib/neon");
         const { error } = await neon.auth.resetPassword({ newPassword: password, token });
         if (error) return { error: error.message };
         router.push("/sign-in");

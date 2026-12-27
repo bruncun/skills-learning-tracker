@@ -2,10 +2,13 @@
 
 import { X } from "lucide-react";
 import { AlertDialog, Dialog } from "radix-ui";
+import { useState } from "react";
 
 const overlay = "fade fixed inset-0 z-40 bg-black/60 backdrop-blur-sm";
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  // Read before the form's first field takes focus, so closing can hand it back.
+  const [opener] = useState(() => document.activeElement);
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
@@ -14,6 +17,10 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4">
           <Dialog.Content
             aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (opener instanceof HTMLElement) opener.focus();
+            }}
             className="card sheet max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-b-[1.25rem]"
           >
             <div className="mb-5 flex items-center justify-between gap-4">

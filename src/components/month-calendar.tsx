@@ -61,7 +61,7 @@ export function MonthCalendar({
               aria-label={`${longDay(day)}: ${minutes ? formatDuration(minutes) : "no practice"}`}
               onClick={() => onSelect(day)}
               className={`flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${LEVELS[level(minutes)]} ${
-                level(minutes) === 3 ? "text-bg-primary" : level(minutes) === 2 ? "text-black" : ""
+                level(minutes) >= 2 ? "text-black" : ""
               } ${day === selected ? "ring-2 ring-text-primary" : day === today ? "ring-1 ring-accent" : ""}`}
             >
               <span data-mask={unknown}>{Number(day.slice(8))}</span>

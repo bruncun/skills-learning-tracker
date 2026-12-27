@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleCheck, Flame, Plus } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, useTracker } from "@/lib/data";
 import { addDays, toDay, weekday } from "@/lib/dates";
@@ -11,11 +12,15 @@ import { useMedia } from "@/lib/use-media";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
-import { SessionDialog } from "./session-dialog";
-import { SkillDialog } from "./skill-dialog";
 import { DashboardSkeleton, forgetShape, rememberShape } from "./skeleton";
 import { Logo } from "./ui";
 import type { ViewProps } from "./views";
+
+// Fetched after the dashboard is on screen, so they are ready before anyone opens one.
+const loadSessionDialog = () => import("./session-dialog").then((m) => m.SessionDialog);
+const loadSkillDialog = () => import("./skill-dialog").then((m) => m.SkillDialog);
+const SessionDialog = dynamic(loadSessionDialog);
+const SkillDialog = dynamic(loadSkillDialog);
 
 type Open =
   | { kind: "skill"; skill?: Skill }
@@ -67,7 +72,10 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
   }, [tracker.status, name, headline, skills, sessions, today]);
 
   useEffect(() => {
-    if (tracker.status !== "loading") releaseHeight();
+    if (tracker.status === "loading") return;
+    releaseHeight();
+    void loadSessionDialog();
+    void loadSkillDialog();
   }, [tracker.status]);
 
   if (tracker.status === "loading") return <DashboardSkeleton />;

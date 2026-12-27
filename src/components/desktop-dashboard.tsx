@@ -63,7 +63,7 @@ export function DesktopDashboard(props: ViewProps) {
         </section>
 
         <section aria-label="Practice calendar" className="card px-6 py-5">
-          <Heatmap skills={skills} sessions={sessions} />
+          <Heatmap skills={skills} sessions={sessions} today={today} />
         </section>
 
         <div className="mt-2 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">

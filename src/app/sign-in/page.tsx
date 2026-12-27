@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
 import { VisitorsOnly } from "@/components/visitors-only";
-import { neon } from "@/lib/neon";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -22,6 +21,7 @@ export default function SignInPage() {
           { href: "/sign-up", label: "Create an account" },
         ]}
         onSubmit={async ({ email, password }) => {
+          const { neon } = await import("@/lib/neon");
           const { error } = await neon.auth.signIn.email({ email, password });
           if (error) return { error: error.message };
           router.replace("/dashboard");
