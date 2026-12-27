@@ -1,7 +1,9 @@
 "use client";
 
+import { Eye, EyeOff, Flame } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Logo } from "./ui";
 
 type Field = {
   name: string;
@@ -12,14 +14,38 @@ type Field = {
 
 export type Result = { error?: string | null; message?: string };
 
+function problem(field: Field, value: string) {
+  if (!value.trim()) return `Enter your ${field.name === "password" ? "password" : field.name}.`;
+  if (field.type === "email" && !/^\S+@\S+\.\S+$/.test(value)) return "Enter a valid email address.";
+  if (field.autoComplete === "new-password" && value.length < 8) return "Use at least 8 characters.";
+  return "";
+}
+
+// A decorative sample of the heatmap; the pattern is fixed so server and client match.
+const SHADES = ["bg-heatmap-empty", "bg-heatmap-light", "bg-heatmap-medium", "bg-heatmap-heavy"];
+function Mosaic() {
+  return (
+    <div aria-hidden className="grid grid-flow-col grid-rows-7 gap-1.5">
+      {Array.from({ length: 7 * 16 }, (_, i) => {
+        const noise = (i * 37 + 11) % 17;
+        const recency = Math.floor(i / 7) / 16;
+        const shade = noise / 17 > 0.85 - recency ? 1 + (noise % 3) : 0;
+        return <span key={i} className={`aspect-square rounded-[4px] ${SHADES[shade]}`} />;
+      })}
+    </div>
+  );
+}
+
 export function AuthForm({
   title,
+  intro,
   fields,
   submitLabel,
   onSubmit,
   links = [],
 }: {
   title: string;
+  intro: string;
   fields: Field[];
   submitLabel: string;
   onSubmit: (values: Record<string, string>) => Promise<Result>;
@@ -27,12 +53,20 @@ export function AuthForm({
 }) {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Result>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [reveal, setReveal] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
-    setPending(true);
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const found = Object.fromEntries(fields.map((f) => [f.name, problem(f, values[f.name])]).filter(([, message]) => message));
+    setErrors(found);
     setResult({});
+    const first = Object.keys(found)[0];
+    if (first) return (form.elements.namedItem(first) as HTMLInputElement).focus();
+
+    setPending(true);
     try {
       setResult(await onSubmit(values));
     } catch {
@@ -43,39 +77,75 @@ export function AuthForm({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        {fields.map((field) => (
-          <label key={field.name} className="flex flex-col gap-1 text-sm font-medium">
-            {field.label}
-            <input
-              name={field.name}
-              type={field.type}
-              autoComplete={field.autoComplete}
-              minLength={field.autoComplete === "new-password" ? 8 : undefined}
-              required
-              className="min-h-11 rounded-md border border-border bg-surface px-3 text-base"
-            />
-          </label>
-        ))}
-        <p role="alert" className="text-sm text-error empty:hidden">{result.error}</p>
-        <p role="status" className="text-sm text-text-secondary empty:hidden">{result.message}</p>
-        <button
-          type="submit"
-          disabled={pending}
-          className="min-h-11 rounded-md bg-accent px-4 font-semibold text-bg-primary hover:bg-accent-hover disabled:opacity-60"
-        >
-          {pending ? "Working…" : submitLabel}
-        </button>
-      </form>
-      <nav className="flex flex-col gap-1 text-sm">
-        {links.map((link) => (
-          <Link key={link.href} href={link.href} className="py-2 text-accent underline">
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-    </main>
+    <div className="grid flex-1 lg:grid-cols-2">
+      <aside className="hidden flex-col justify-between border-r border-border-subtle bg-linear-to-br from-accent/15 to-transparent p-12 lg:flex">
+        <Link href="/"><Logo /></Link>
+        <div className="flex max-w-md flex-col gap-8">
+          <p className="font-heading text-3xl font-bold">See every hour you&apos;ve invested in becoming better.</p>
+          <div className="card flex flex-col gap-4 p-5">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Flame className="size-5 fill-streak/30 text-streak" aria-hidden /> Small sessions add up
+            </p>
+            <Mosaic />
+          </div>
+        </div>
+        <p className="text-sm text-text-secondary">Skills, streaks and a calendar of your practice.</p>
+      </aside>
+
+      <main className="flex flex-col items-center justify-center p-6">
+        <div className="rise flex w-full max-w-sm flex-col gap-6">
+          <Link href="/" className="lg:hidden"><Logo /></Link>
+          <div>
+            <h1 className="text-2xl font-bold">{title}</h1>
+            <p className="mt-1 text-text-secondary">{intro}</p>
+          </div>
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+            {fields.map((field) => {
+              const password = field.type === "password";
+              const error = errors[field.name];
+              return (
+                <div key={field.name}>
+                  <label htmlFor={field.name} className="mb-2 block text-sm font-semibold">{field.label}</label>
+                  <div className="relative">
+                    <input
+                      id={field.name}
+                      name={field.name}
+                      type={password && reveal ? "text" : field.type}
+                      autoComplete={field.autoComplete}
+                      aria-invalid={Boolean(error)}
+                      aria-describedby={error ? `${field.name}-error` : undefined}
+                      className={`field ${password ? "pr-12" : ""}`}
+                    />
+                    {password && (
+                      <button
+                        type="button"
+                        aria-label={reveal ? "Hide password" : "Show password"}
+                        onClick={() => setReveal(!reveal)}
+                        className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-lg text-text-secondary"
+                      >
+                        {reveal ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      </button>
+                    )}
+                  </div>
+                  {error && <p id={`${field.name}-error`} className="mt-1.5 text-sm text-error">{error}</p>}
+                </div>
+              );
+            })}
+            <p role="alert" className="rounded-xl bg-error/10 px-4 py-3 text-sm text-error empty:hidden">{result.error}</p>
+            <p role="status" className="rounded-xl bg-accent-subtle px-4 py-3 text-sm empty:hidden">{result.message}</p>
+            <button type="submit" disabled={pending} className="btn btn-primary min-h-12 disabled:opacity-60">
+              {pending ? "Working…" : submitLabel}
+            </button>
+          </form>
+          <nav className="flex flex-col items-center text-sm">
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} className="flex min-h-11 items-center font-semibold text-accent hover:underline">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </main>
+    </div>
   );
 }

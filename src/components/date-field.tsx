@@ -1,0 +1,54 @@
+"use client";
+
+import { CalendarDays } from "lucide-react";
+import { Popover } from "radix-ui";
+import { useState } from "react";
+import { DayPicker } from "react-day-picker";
+import "react-day-picker/style.css";
+import { addDays, toDay } from "@/lib/dates";
+import { friendlyDay } from "@/lib/format";
+
+const toDate = (day: string) => new Date(`${day}T12:00:00`);
+
+export function DateField({ value, today, onChange }: { value: string; today: string; onChange: (day: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const yesterday = addDays(today, -1);
+  const other = value !== today && value !== yesterday;
+
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold">Date</legend>
+      <div className="flex flex-wrap gap-2">
+        {[today, yesterday].map((day) => (
+          <button key={day} type="button" aria-pressed={value === day} className="chip" onClick={() => onChange(day)}>
+            {friendlyDay(day, today)}
+          </button>
+        ))}
+        <Popover.Root open={open} onOpenChange={setOpen}>
+          <Popover.Trigger type="button" aria-pressed={other} className="chip">
+            <CalendarDays className="size-4" aria-hidden />
+            {other ? friendlyDay(value, today) : "Another day"}
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Content sideOffset={8} collisionPadding={12} className="card pop z-[60] p-3">
+              <DayPicker
+                mode="single"
+                required
+                autoFocus
+                weekStartsOn={1}
+                selected={toDate(value)}
+                defaultMonth={toDate(value)}
+                disabled={{ after: toDate(today) }}
+                endMonth={toDate(today)}
+                onSelect={(date) => {
+                  onChange(toDay(date));
+                  setOpen(false);
+                }}
+              />
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
+      </div>
+    </fieldset>
+  );
+}

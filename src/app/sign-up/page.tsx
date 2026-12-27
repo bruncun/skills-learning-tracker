@@ -9,11 +9,12 @@ export default function SignUpPage() {
   return (
     <AuthForm
       title="Create your account"
+      intro="Start your practice journal in under a minute."
       submitLabel="Sign up"
       fields={[
         { name: "name", label: "Name", type: "text", autoComplete: "name" },
         { name: "email", label: "Email", type: "email", autoComplete: "email" },
-        { name: "password", label: "Password (8+ characters)", type: "password", autoComplete: "new-password" },
+        { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
       ]}
       links={[{ href: "/sign-in", label: "Already have an account? Sign in" }]}
       onSubmit={async ({ name, email, password }) => {

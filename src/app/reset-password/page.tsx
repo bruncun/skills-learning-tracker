@@ -9,8 +9,9 @@ export default function ResetPasswordPage() {
   return (
     <AuthForm
       title="Choose a new password"
+      intro="Pick something you have not used elsewhere."
       submitLabel="Save password"
-      fields={[{ name: "password", label: "New password (8+ characters)", type: "password", autoComplete: "new-password" }]}
+      fields={[{ name: "password", label: "New password", type: "password", autoComplete: "new-password" }]}
       links={[{ href: "/forgot-password", label: "Request a new link" }]}
       onSubmit={async ({ password }) => {
         const token = new URLSearchParams(window.location.search).get("token");

@@ -9,6 +9,7 @@ export default function SignInPage() {
   return (
     <AuthForm
       title="Sign in"
+      intro="Welcome back. Your streak is waiting."
       submitLabel="Sign in"
       fields={[
         { name: "email", label: "Email", type: "email", autoComplete: "email" },

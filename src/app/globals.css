@@ -76,3 +76,118 @@ body {
 h1, h2, h3 {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
 }
+
+:root { color-scheme: light dark; }
+
+body {
+  background-image: radial-gradient(60rem 30rem at 50% -10rem, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent);
+  background-repeat: no-repeat;
+}
+
+h1, h2, h3, .font-heading { letter-spacing: -0.015em; }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+button, [role="option"] { cursor: pointer; }
+button:disabled { cursor: default; }
+
+@utility card {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-primary);
+  padding-inline: 0.875rem;
+  font-size: 1rem;
+  transition: border-color 150ms, box-shadow 150ms;
+  &:focus, &:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+  &[aria-invalid="true"] { border-color: var(--color-error); }
+}
+
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding-inline: 1.125rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: background-color 150ms, transform 150ms, border-color 150ms;
+  &:active { transform: scale(0.97); }
+}
+
+@utility btn-primary {
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-accent) 70%, transparent);
+  &:hover { background: var(--color-accent-hover); }
+}
+
+@utility btn-quiet {
+  border: 1px solid var(--color-border);
+  &:hover { background: var(--color-bg-tertiary); }
+}
+
+/* a selectable pill wrapping a visually hidden radio or checkbox */
+@utility chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  &:hover { background: var(--color-bg-tertiary); }
+  &:has(:checked), &[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-subtle);
+  }
+  &:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.96); } }
+@keyframes fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 400ms ease-out both; }
+  .pop { animation: pop 180ms ease-out; }
+  .fade { animation: fade 180ms ease-out; }
+}
+
+.rdp-root.rdp-root {
+  --rdp-accent-color: var(--color-accent);
+  --rdp-accent-background-color: var(--color-accent-subtle);
+  --rdp-today-color: var(--color-accent);
+  --rdp-day-width: 2.5rem;
+  --rdp-day-height: 2.5rem;
+  --rdp-day_button-width: 2.375rem;
+  --rdp-day_button-height: 2.375rem;
+}
+.rdp-selected .rdp-day_button {
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+}
+.rdp-selected { font-size: inherit; }
+.rdp-chevron.rdp-chevron { fill: var(--color-accent); }

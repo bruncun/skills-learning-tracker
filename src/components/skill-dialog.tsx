@@ -1,7 +1,9 @@
 "use client";
 
+import { Check, Minus, Plus } from "lucide-react";
+import { useState } from "react";
 import type { Skill, SkillInput } from "@/lib/data";
-import { Dialog, fieldClass, primaryButton } from "./dialog";
+import { ConfirmButton, Modal } from "./ui";
 
 const COLORS = [
   ["#059669", "Emerald"],
@@ -14,6 +16,12 @@ const COLORS = [
   ["#4F46E5", "Indigo"],
 ];
 
+const GOALS = [
+  ["", "No goal"],
+  ["weekly", "Weekly"],
+  ["total", "Total"],
+] as const;
+
 export function SkillDialog({
   skill,
   onSave,
@@ -25,93 +33,125 @@ export function SkillDialog({
   onDelete?: () => void;
   onClose: () => void;
 }) {
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  const [name, setName] = useState(skill?.name ?? "");
+  const [color, setColor] = useState(skill?.color ?? COLORS[0][0]);
+  const [goal, setGoal] = useState<"" | "weekly" | "total">(skill?.goal_type ?? "");
+  const [hours, setHours] = useState(String(skill?.goal_hours ?? ""));
+  const [tried, setTried] = useState(false);
+  const validHours = Number(hours) >= 0.5 && Number(hours) <= 99999;
+  const nameError = tried && !name.trim();
+  const hoursError = tried && goal !== "" && !validHours;
+  const step = goal === "weekly" ? 1 : 10;
+  const nudge = (by: number) => setHours(String(Math.min(99999, Math.max(0.5, (Number(hours) || 0) + by))));
+
+  function chooseGoal(next: "" | "weekly" | "total") {
+    setGoal(next);
+    if (next && !hours) setHours(next === "weekly" ? "5" : "100");
+  }
+
+  function submit(event: React.FormEvent) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name")).trim();
-    if (!name) return;
-    const type = String(data.get("goalType")) as "" | "weekly" | "total";
-    const hours = Number(data.get("goalHours"));
-    const hasGoal = type !== "" && hours > 0;
+    if (!name.trim() || (goal && !validHours)) return setTried(true);
     onSave({
-      name,
-      color: String(data.get("color")),
-      goal_type: hasGoal ? type : null,
-      goal_hours: hasGoal ? hours : null,
+      name: name.trim(),
+      color,
+      goal_type: goal || null,
+      goal_hours: goal ? Math.round(Number(hours) * 10) / 10 : null,
     });
     onClose();
   }
 
   return (
-    <Dialog title={skill ? "Edit skill" : "Add a skill"} onClose={onClose}>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Name
-          <input name="name" required maxLength={60} autoFocus defaultValue={skill?.name} className={fieldClass} />
-        </label>
-        <fieldset className="flex flex-wrap gap-1">
-          <legend className="mb-1 text-sm font-medium">Color</legend>
-          {COLORS.map(([value, label]) => (
-            <label key={value} className="flex size-11 cursor-pointer items-center justify-center">
-              <input
-                type="radio"
-                name="color"
-                value={value}
-                defaultChecked={value === (skill?.color ?? COLORS[0][0])}
-                className="peer sr-only"
-              />
-              <span className="sr-only">{label}</span>
-              <span
-                aria-hidden
-                style={{ background: value }}
-                className="size-8 rounded-full ring-text-primary ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-focus-visible:outline-2"
-              />
-            </label>
-          ))}
-        </fieldset>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            Goal
-            <select name="goalType" defaultValue={skill?.goal_type ?? ""} className={fieldClass}>
-              <option value="">No goal</option>
-              <option value="weekly">Hours per week</option>
-              <option value="total">Total hours</option>
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            Hours
-            <input
-              name="goalHours"
-              type="number"
-              min="0.5"
-              max="99999"
-              step="0.5"
-              defaultValue={skill?.goal_hours ?? ""}
-              className={fieldClass}
-            />
-          </label>
+    <Modal title={skill ? "Edit skill" : "New skill"} onClose={onClose}>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+        <div>
+          <label htmlFor="skill-name" className="mb-2 block text-sm font-semibold">What are you learning?</label>
+          <input
+            id="skill-name"
+            autoFocus
+            autoComplete="off"
+            maxLength={60}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Spanish, guitar, TypeScript…"
+            aria-invalid={nameError}
+            className="field"
+          />
+          {nameError && <p role="alert" className="mt-2 text-sm text-error">Give your skill a name.</p>}
         </div>
-        <div className="flex items-center justify-between gap-2">
-          {onDelete ? (
-            <button
-              type="button"
-              className="min-h-11 text-error underline"
-              onClick={() => {
-                if (!window.confirm(`Delete "${skill?.name}" and all of its sessions? This can't be undone.`)) return;
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Color</legend>
+          <div className="flex flex-wrap justify-between gap-1">
+            {COLORS.map(([value, label]) => (
+              <label key={value} className="flex size-11 cursor-pointer items-center justify-center">
+                <input type="radio" name="color" className="peer sr-only" checked={color === value} onChange={() => setColor(value)} />
+                <span className="sr-only">{label}</span>
+                <span
+                  aria-hidden
+                  style={{ background: value }}
+                  className="flex size-8 items-center justify-center rounded-full ring-text-primary ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+                >
+                  {color === value && <Check className="size-4 text-white" strokeWidth={3} />}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Goal</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {GOALS.map(([value, label]) => (
+              <label key={value} className="chip">
+                <input type="radio" name="goal" className="sr-only" checked={goal === value} onChange={() => chooseGoal(value)} />
+                {label}
+              </label>
+            ))}
+          </div>
+          {goal && (
+            <div className="rise mt-3 flex items-center gap-2">
+              <button type="button" aria-label="Fewer hours" className="btn btn-quiet size-12 px-0" onClick={() => nudge(-step)}>
+                <Minus className="size-4" />
+              </button>
+              <label className="relative flex-1">
+                <span className="sr-only">Goal in hours</span>
+                <input
+                  inputMode="decimal"
+                  value={hours}
+                  onChange={(event) => setHours(event.target.value.replace(",", "."))}
+                  aria-invalid={hoursError}
+                  className="field font-heading pr-28 text-right text-xl font-bold"
+                />
+                <span className="pointer-events-none absolute top-1/2 right-3 w-22 -translate-y-1/2 text-sm text-text-secondary">
+                  {goal === "weekly" ? "hours a week" : "hours total"}
+                </span>
+              </label>
+              <button type="button" aria-label="More hours" className="btn btn-quiet size-12 px-0" onClick={() => nudge(step)}>
+                <Plus className="size-4" />
+              </button>
+            </div>
+          )}
+          {hoursError && <p role="alert" className="mt-2 text-sm text-error">Enter at least 0.5 hours.</p>}
+        </fieldset>
+
+        <div className="flex items-center justify-between gap-3">
+          {onDelete && (
+            <ConfirmButton
+              label="Delete skill"
+              title={`Delete ${skill?.name}?`}
+              body="This also deletes all of its sessions. It can't be undone."
+              onConfirm={() => {
                 onDelete();
                 onClose();
               }}
-            >
-              Delete skill
-            </button>
-          ) : (
-            <span />
+            />
           )}
-          <button type="submit" className={primaryButton}>
+          <button type="submit" className="btn btn-primary min-h-12 flex-1">
             {skill ? "Save changes" : "Add skill"}
           </button>
         </div>
       </form>
-    </Dialog>
+    </Modal>
   );
 }

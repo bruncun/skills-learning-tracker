@@ -7,6 +7,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthForm
       title="Reset your password"
+      intro="We'll email you a link to choose a new one."
       submitLabel="Email me a reset link"
       fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]}
       links={[{ href: "/sign-in", label: "Back to sign in" }]}
