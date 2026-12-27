@@ -126,7 +126,7 @@ export function SkillRow(props: SkillProps) {
   const { own, streak, goal } = details(props);
   return (
     <li className="card flex items-center gap-3 pr-3" style={tint(skill.color)}>
-      <button type="button" onClick={onLog} aria-label={`Log ${skill.name}`} className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left active:opacity-70">
+      <button type="button" onClick={onLog} aria-label={`Log ${skill.name}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-[1.1875rem] p-3 text-left -outline-offset-2 active:opacity-70">
         <span className="scale-90">
           <ProgressRing value={goal?.ratio ?? 0} color={skill.color} label={goal ? goal.text : "No goal set"}>
             {goal ? <span data-mask="text">{Math.round(goal.ratio * 100)}%</span> : <Plus className="size-5" aria-hidden />}
@@ -167,7 +167,7 @@ export function SessionList({
         const skill = skills.find((s) => s.id === session.skill_id);
         return (
           <li key={session.id}>
-            <button type="button" onClick={() => onOpen(session)} className="flex min-h-19 w-full items-center gap-3 p-3.5 text-left hover:bg-bg-tertiary/50">
+            <button type="button" onClick={() => onOpen(session)} className="flex min-h-19 w-full items-center gap-3 p-3.5 text-left -outline-offset-2 hover:bg-bg-tertiary/50 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]">
               <span
                 aria-hidden
                 data-mask="shape"

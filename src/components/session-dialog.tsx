@@ -108,7 +108,7 @@ export function SessionDialog({
             />
           </label>
         ) : (
-          <button type="button" className="min-h-11 self-start text-sm font-semibold text-accent" onClick={() => setShowNotes(true)}>
+          <button type="button" className="-ml-3 min-h-11 self-start px-3 text-sm font-semibold text-accent hover:bg-bg-tertiary" onClick={() => setShowNotes(true)}>
             + Add a note
           </button>
         )}

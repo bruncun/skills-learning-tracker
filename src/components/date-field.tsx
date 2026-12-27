@@ -36,6 +36,7 @@ export function DateField({ value, today, onChange }: { value: string; today: st
                 required
                 autoFocus
                 weekStartsOn={1}
+                fixedWeeks // six rows every month, so the arrows never move
                 selected={toDate(value)}
                 defaultMonth={toDate(value)}
                 disabled={{ after: toDate(today) }}

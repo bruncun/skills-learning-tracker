@@ -91,6 +91,11 @@ h1, h2, h3, .font-heading { letter-spacing: -0.015em; }
   outline-offset: 2px;
 }
 
+/* the focus ring follows each control's corners, so none is left square; utilities still override */
+@layer base {
+  button, a, [role="button"] { border-radius: 0.75rem; }
+}
+
 button, [role="option"] { cursor: pointer; }
 button:disabled { cursor: default; }
 

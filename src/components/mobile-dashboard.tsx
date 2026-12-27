@@ -115,7 +115,7 @@ export function MobileDashboard(props: ViewProps) {
               type="button"
               aria-current={tab === id ? "page" : undefined}
               onClick={() => go(id)}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${tab === id ? "text-accent" : "text-text-secondary"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold -outline-offset-4 ${tab === id ? "text-accent" : "text-text-secondary"}`}
             >
               <Icon className="size-6" aria-hidden />
               {label}

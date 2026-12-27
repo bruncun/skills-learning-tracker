@@ -29,7 +29,8 @@ export function MonthCalendar({
     setMonth(date.toISOString().slice(0, 7));
   };
   const title = new Date(`${first}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
-  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i)).filter((_, i) => addDays(start, i - (i % 7)).slice(0, 7) <= month);
+  // always six rows, so switching months never changes the height
+  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
 
   return (
     <div className="card p-3">
@@ -47,7 +48,7 @@ export function MonthCalendar({
           <span key={i} aria-hidden className="pb-1 text-center text-xs text-text-secondary">{letter}</span>
         ))}
         {days.map((day) => {
-          if (!day.startsWith(month)) return <span key={day} />;
+          if (!day.startsWith(month)) return <span key={day} className="aspect-square" />;
           const minutes = total(sessions.filter((s) => s.practiced_on === day));
           return (
             <button
