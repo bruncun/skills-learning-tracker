@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import type { Session } from "@/lib/data";
-import { addDays, weekday } from "@/lib/dates";
+import { addDays, weekday, UNKNOWN_DAY } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay } from "@/lib/format";
 import { LEVELS, level, total } from "@/lib/stats";
@@ -29,7 +29,7 @@ export function MonthCalendar({
     setMonth(date.toISOString().slice(0, 7));
   };
   // the placeholder is first drawn before the date is known
-  const unknown = today === "2000-01-02" ? "shape" : undefined;
+  const unknown = today === UNKNOWN_DAY ? "shape" : undefined;
   const title = new Date(`${first}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
   // always six rows, so switching months never changes the height
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { clearClaim, readClaim } from "./guest-store";
 import { neon } from "./neon";
 import { newestFirst } from "./stats";
@@ -75,7 +75,11 @@ export function useTracker(): Tracker {
   const [status, setStatus] = useState<Tracker["status"]>("loading");
   const [error, setError] = useState("");
 
+  const latestLoad = useRef(0);
+
+  /** Resolves to false when the data couldn't be fetched. */
   const load = useCallback(async () => {
+    const thisLoad = ++latestLoad.current;
     try {
       await importGuestPractice();
       const [skillResult, sessionRows] = await Promise.all([
@@ -83,12 +87,16 @@ export function useTracker(): Tracker {
         fetchSessions(),
       ]);
       if (skillResult.error) throw skillResult.error;
+      if (thisLoad !== latestLoad.current) return true; // a newer load or a write has started since
       setSkills(skillResult.data as Skill[]);
       setSessions(sessionRows);
       setStatus("ready");
+      return true;
     } catch (cause) {
       report(cause, "load practice");
-      setStatus("failed");
+      // once there is something on screen, a failed refresh keeps it (and any open form)
+      if (thisLoad === latestLoad.current) setStatus((current) => (current === "ready" ? "ready" : "failed"));
+      return false;
     }
   }, []);
 
@@ -101,7 +109,8 @@ export function useTracker(): Tracker {
   }, [load]);
 
   /** Runs a write, reports failures, then reloads so the screen matches the database. */
-  async function write(request: PromiseLike<{ error: unknown }>, failure: string) {
+  async function write(request: PromiseLike<{ error: unknown }>, failure: string, undo?: () => void) {
+    latestLoad.current++; // a load already on its way would bring back the data from before this write
     setError("");
     let ok = false;
     try {
@@ -111,8 +120,11 @@ export function useTracker(): Tracker {
     } catch (cause) {
       report(cause, failure.replace(/^Couldn't |\.$/g, ""));
     }
-    if (!ok) setError(`${failure} Check your connection and try again.`);
-    await load();
+    if (!ok) {
+      setError(`${failure} Check your connection and try again.`);
+      undo?.();
+    }
+    if (!(await load()) && ok) setError("Your change was saved, but this page couldn't update. Reload to see it.");
     return ok;
   }
 
@@ -129,7 +141,7 @@ export function useTracker(): Tracker {
       ),
     deleteSkill: (id: string) => write(neon.from("skills").delete().eq("id", id), "Couldn't delete the skill."),
     saveSession: (input: SessionInput, id?: string) => {
-      // Optimistic: show it now; the reload after the write confirms or rolls back.
+      // Optimistic: show it now, and take it back if the write fails.
       setSessions((current) => {
         const previous = current.find((s) => s.id === id);
         const next: Session = {
@@ -144,6 +156,7 @@ export function useTracker(): Tracker {
           ? neon.from("sessions").update({ ...input, updated_at: new Date().toISOString() }).eq("id", id)
           : neon.from("sessions").insert(input),
         "Couldn't save your session.",
+        () => setSessions(sessions),
       );
     },
     deleteSession: (id: string) => write(neon.from("sessions").delete().eq("id", id), "Couldn't delete the session."),
