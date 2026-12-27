@@ -1,0 +1,27 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { AuthForm } from "@/components/auth-form";
+import { neon } from "@/lib/neon";
+
+export default function SignUpPage() {
+  const router = useRouter();
+  return (
+    <AuthForm
+      title="Create your account"
+      submitLabel="Sign up"
+      fields={[
+        { name: "name", label: "Name", type: "text", autoComplete: "name" },
+        { name: "email", label: "Email", type: "email", autoComplete: "email" },
+        { name: "password", label: "Password (8+ characters)", type: "password", autoComplete: "new-password" },
+      ]}
+      links={[{ href: "/sign-in", label: "Already have an account? Sign in" }]}
+      onSubmit={async ({ name, email, password }) => {
+        const { error } = await neon.auth.signUp.email({ name, email, password });
+        if (error) return { error: error.message };
+        router.push("/dashboard");
+        return {};
+      }}
+    />
+  );
+}

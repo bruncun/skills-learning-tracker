@@ -1,18 +1,29 @@
-import { getSafeReturnPath } from "@/features/auth/return-path";
-import { SignInForm } from "@/features/auth/sign-in-form";
-import { SignInScreen } from "@/features/auth/sign-in-screen";
+"use client";
 
-import { requestMagicLink } from "./actions";
+import { useRouter } from "next/navigation";
+import { AuthForm } from "@/components/auth-form";
+import { neon } from "@/lib/neon";
 
-type SignInPageProperties = Readonly<{ searchParams: Promise<{ error?: string; next?: string }> }>;
-
-export default async function SignInPage({ searchParams }: SignInPageProperties) {
-  const { error, next } = await searchParams;
-  const safeNext = getSafeReturnPath(next);
-
+export default function SignInPage() {
+  const router = useRouter();
   return (
-    <SignInScreen callbackError={error === "callback"}>
-      <SignInForm next={safeNext} requestMagicLink={requestMagicLink} />
-    </SignInScreen>
+    <AuthForm
+      title="Sign in"
+      submitLabel="Sign in"
+      fields={[
+        { name: "email", label: "Email", type: "email", autoComplete: "email" },
+        { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
+      ]}
+      links={[
+        { href: "/forgot-password", label: "Forgot your password?" },
+        { href: "/sign-up", label: "Create an account" },
+      ]}
+      onSubmit={async ({ email, password }) => {
+        const { error } = await neon.auth.signIn.email({ email, password });
+        if (error) return { error: error.message };
+        router.push("/dashboard");
+        return {};
+      }}
+    />
   );
 }

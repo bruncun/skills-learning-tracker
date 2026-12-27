@@ -1,32 +1,22 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
-
 import "./globals.css";
 
-const inter = Inter({
-  display: "swap",
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const spaceGrotesk = Space_Grotesk({
-  display: "swap",
-  subsets: ["latin"],
   variable: "--font-space-grotesk",
+  subsets: ["latin"],
 });
-
-type RootLayoutProperties = Readonly<{ children: ReactNode }>;
 
 export const metadata: Metadata = {
-  title: "SkillTrack",
-  description: "Track the skills you practise and the progress you make.",
+  title: "Skills Learning Tracker",
+  description: "See every hour you've invested in becoming better.",
 };
 
-export default function RootLayout({ children }: RootLayoutProperties) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${spaceGrotesk.variable}`}>{children}</body>
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

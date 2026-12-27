@@ -1,73 +1,33 @@
-import { AppShell } from "@/components/app-shell/app-shell";
-import { BrandLockup } from "@/components/brand-lockup/brand-lockup";
-import { TopBar } from "@/components/top-bar/top-bar";
-import { AccountControl } from "@/features/auth/account-control";
-import { isoLocalDateAtTimezone } from "@/lib/local-date";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
-import { SessionTimerProvider, TimerWidget } from "@/features/timer/session-timer";
+"use client";
 
-import {
-  createSession,
-  createSkill,
-  getDashboardStreakSummary,
-  listSessions,
-  listSkills,
-  removeSession,
-  removeSkill,
-  signOut,
-  updateSession,
-  updateSkill,
-} from "./actions";
-import { DashboardClient } from "./dashboard-client";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { neon } from "@/lib/neon";
 
-export default async function DashboardPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) redirect("/sign-in");
+export default function DashboardPage() {
+  const router = useRouter();
+  const { data: session, isPending } = neon.auth.useSession();
 
-  const { data: preferences } = await supabase
-    .from("user_preferences")
-    .select("timezone")
-    .maybeSingle();
-  const defaultContext = {
-    today: isoLocalDateAtTimezone(new Date(), preferences?.timezone ?? "UTC"),
-  };
+  useEffect(() => {
+    if (!isPending && !session) router.replace("/sign-in");
+  }, [isPending, session, router]);
+
+  if (!session) return <main className="p-8 text-text-secondary">Loading…</main>;
 
   return (
-    <SessionTimerProvider>
-      <AppShell
-        header={
-          <TopBar
-            action={<TimerWidget />}
-            brand={<BrandLockup />}
-            endContent={
-              <AccountControl
-                authenticatedEmail={data.user.email ?? "your account"}
-                signOutAction={signOut}
-              />
-            }
-          />
-        }
-        mainLabel="Dashboard"
+    <main className="mx-auto flex w-full max-w-content flex-col gap-4 p-8">
+      <h1 className="text-2xl font-bold">Hello, {session.user.name}</h1>
+      <p className="text-text-secondary">Your skills will appear here in the next step.</p>
+      <button
+        type="button"
+        className="min-h-11 self-start rounded-md border border-border px-4"
+        onClick={async () => {
+          await neon.auth.signOut();
+          router.push("/sign-in");
+        }}
       >
-        <DashboardClient
-          defaultSessionContext={defaultContext}
-          skills={{
-            list: listSkills,
-            create: createSkill,
-            update: updateSkill,
-            remove: removeSkill,
-          }}
-          sessions={{
-            list: listSessions,
-            create: createSession,
-            update: updateSession,
-            remove: removeSession,
-          }}
-          streaks={{ getDashboardSummary: getDashboardStreakSummary }}
-        />
-      </AppShell>
-    </SessionTimerProvider>
+        Sign out
+      </button>
+    </main>
   );
 }

@@ -1,6 +1,5 @@
 @import "tailwindcss";
-@import "./tokens.css";
-
+@import "../../starter/tokens.css";
 @theme inline {
   --color-bg-primary: var(--color-bg-primary);
   --color-bg-secondary: var(--color-bg-secondary);
@@ -23,15 +22,17 @@
   --color-heatmap-light: var(--color-heatmap-light);
   --color-heatmap-medium: var(--color-heatmap-medium);
   --color-heatmap-heavy: var(--color-heatmap-heavy);
-  --font-heading: var(--font-heading);
-  --font-body: var(--font-body);
-  --font-mono: var(--font-mono);
+
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
 }
 
 @theme {
+  --font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.45;
   --text-sm: 0.8125rem;
@@ -46,103 +47,32 @@
   --text-2xl--line-height: 1.25;
   --text-3xl: 2.4375rem;
   --text-3xl--line-height: 1.2;
+
   --font-weight-regular: var(--font-regular);
   --font-weight-medium: var(--font-medium);
   --font-weight-semibold: var(--font-semibold);
   --font-weight-bold: var(--font-bold);
+
   --spacing: 0.25rem;
+
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
   --radius-full: 9999rem;
+
   --spacing-topbar: 3.5rem;
   --container-content: 72rem;
   --container-detail: 48rem;
   --container-page: 80rem;
 }
 
-@layer base {
-  :root {
-    color-scheme: light dark;
-    background: var(--color-bg-primary);
-    color: var(--color-text-primary);
-  }
-
-  body {
-    min-height: 100dvh;
-    margin: 0;
-    background: var(--color-bg-primary);
-    color: var(--color-text-primary);
-    font-family: var(--font-body);
-    font-size: var(--text-base);
-    line-height: var(--leading-prose);
-  }
-
-  button,
-  input,
-  select,
-  textarea {
-    font: inherit;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: var(--font-heading);
-    letter-spacing: -0.02em;
-  }
-
-  ::selection {
-    background: var(--color-accent);
-    color: var(--color-surface);
-  }
-
-  a {
-    color: var(--color-text-primary);
-    text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 0.125em;
-    text-underline-offset: 0.15em;
-  }
-
-  a:hover {
-    text-decoration-color: var(--color-accent-hover);
-  }
-
-  :focus-visible {
-    outline: 0.1875rem solid var(--color-accent);
-    outline-offset: 0.1875rem;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+body {
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
-@layer components {
-  .inline-feedback--info {
-    background: var(--color-bg-tertiary);
-  }
-
-  .inline-feedback--success {
-    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
-  }
-
-  .inline-feedback--warning {
-    background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
-  }
-
-  .inline-feedback--error {
-    background: color-mix(in srgb, var(--color-error) 12%, var(--color-surface));
-  }
+h1, h2, h3 {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
 }

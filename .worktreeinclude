@@ -1,7 +1,0 @@
-# Ignored project references needed in new Codex-managed local worktrees.
-AGENTS.md
-README-template.md
-spec/
-guidance/
-data/README.md
-preview.jpg

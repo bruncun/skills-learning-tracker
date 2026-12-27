@@ -1,3 +1,0 @@
-{
-  "*.{cjs,css,cts,js,json,jsonc,mjs,mts,ts,tsx,yaml,yml}": ["oxfmt"]
-}
