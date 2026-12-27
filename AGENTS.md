@@ -1,0 +1,44 @@
+# Skills Learning Tracker
+
+A practice journal: Next.js on Vercel, with Neon for the database and accounts. Live at https://skills-learning-tracker.vercel.app. `README.md` describes the app and where things are.
+
+## Commands
+
+| Command | Use it to |
+| --- | --- |
+| `npm run check` | Lint, check types and run unit tests together. Prints only what fails. |
+| `npm run check -- --all` | The same, plus the build and the browser tests. |
+| `npx vitest related --run <files>` | Run only the tests your change touches. |
+| `npm run dev:fake` | Run the app signed in, on http://localhost:3100, with made-up data. Sign in as `demo@example.com` / `practice`. |
+| `npm run shots -- /dashboard` | Save pictures of a page on phone and desktop, light and dark, to `shots/`. Look at all four after a visual change. |
+| `npm run e2e` | Browser tests against the made-up data. |
+| `npm run release` | Merge main in and run every check. `-- --go` also publishes. |
+
+Browser commands need Chromium once: `npx playwright install chromium`.
+
+## Rules
+
+- **Pushing to `main` updates the live site.** Work on a branch, and publish only when the owner has said yes to that release. Ask first about security settings too, such as Neon's trusted domains.
+- **Every change shows at once.** Forms close immediately and nothing waits for the database; a failed change is taken back and offered for another try. Add new kinds of change through `src/lib/edits.ts` and `run` in `src/lib/data.ts`. Only signing in, signing up and passwords wait for the server.
+- **The guest demo and the signed-in app share the `Tracker` type.** A change to one needs the other (`src/lib/guest.ts`).
+- **The loading placeholder is the real layout with masked data.** After a layout change, check that nothing moves when the data arrives. Mask only what the user entered.
+- **Phone and desktop are separate designs** (`mobile-dashboard.tsx`, `desktop-dashboard.tsx`), not one page that shrinks.
+- **A practice date is the person's own calendar day**, a `YYYY-MM-DD` string. Use `src/lib/dates.ts`.
+- **When you catch an error,** call `report(cause, "what the person was doing")`. Never include what they typed.
+- **Access rules live in `db/schema.sql`.** Changing the file does not change the live database: that needs its own step and the owner's yes. Add a case to `db/schema.test.ts`.
+- **`scripts/fake-neon.mjs` imitates Neon.** Extend it when the app makes a new kind of request, and try sign-in changes against the real service as well.
+- **Copy is plain and short.** No slogans.
+
+## Branches
+
+Keep branch names to 14 characters, or Vercel's preview address gets cut off. Sign-in fails on a new preview until its domain is trusted in Neon; use `npm run dev:fake` instead.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

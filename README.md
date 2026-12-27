@@ -63,7 +63,7 @@ Pop-ups, menus and the calendar work with a keyboard, and entrance animations ar
 
 - The signed-in dashboard is slower than the demo because it waits for the database. On a simulated slow phone it takes about 4 seconds to show your data.
 - Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
-- Tests cover the calculations, the timer, saving and loading, the forms, and the database access rules. Nothing yet tests a whole visit in a real browser, such as signing up and logging a session.
+- Tests cover the calculations, the timer, saving and loading, the forms, the database access rules, and whole visits in a real browser. The browser tests use a stand-in for Neon, so sign-in against the real service is checked by hand.
 
 ## Run it locally
 
@@ -94,6 +94,9 @@ To use your own backend:
 | `npm test` | Runs the tests |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck` | Checks the types |
+| `npm run check` | Runs those three together |
+| `npm run e2e` | Runs the browser tests |
+| `npm run dev:fake` | Runs the app signed in, with made-up data and no account |
 | `npm run build` | Type-checks and builds for production |
 
 ## Where things are
