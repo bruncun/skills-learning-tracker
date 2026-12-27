@@ -37,58 +37,25 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 | App | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS 4 on top of the challenge's design tokens |
 | Behavior | Radix UI for dialogs, menus and selects; React DayPicker for the date picker |
-| Backend | Neon: Postgres, Auth and Data API |
+| Backend | Neon: Postgres, Auth and Data API, with [row-level security](db/schema.sql) |
 | Hosting | Vercel |
 | Tests | Vitest |
 
-## Design decisions
+## Design notes
 
-### Phone and desktop are two layouts
+Most of the design work came from using the app and fixing what felt off:
 
-The first version was one responsive page, and it felt like a desktop dashboard squeezed onto a phone. The two now have separate components that share the same data and actions.
-
-- **Phone** answers "did I practice today?". It has Today, Skills and History tabs, a log button within thumb reach, and a form that slides up from the bottom. Tapping a skill logs it.
-- **Desktop** answers "how am I doing?". The streak, the year, every skill and recent sessions are on one page.
-
-The cost is two views to maintain. Sharing the smaller parts and one [props type](src/components/views.ts) keeps them in step.
-
-### Logging is a pop-up
-
-Logging is what people do most, so it should not cost a page change. The dialog opens on the last skill you practiced, and only the duration has to be filled in. The new session appears on the dashboard immediately. The app then reloads from the database, which confirms the session or removes it and shows an error.
-
-### The streak and the year come first
-
-The dashboard leads with consistency and puts individual skills below it. Someone opening the app mostly wants to know whether the run is still alive, and the heatmap shows that a missed day is small against a whole year.
-
-### The loading state is the real layout
-
-A hand-drawn skeleton kept drifting from the page it stood in for, so content jumped when it arrived. The [placeholder](src/components/skeleton.tsx) now renders the actual dashboard with stand-in data and masks only the parts that depend on yours. It also remembers how many skills you had last time, so its shape is close from the first frame.
-
-### A practice day is a date, not a timestamp
-
-Sessions are stored as calendar days such as `2026-03-19`. "Did I practice on Tuesday?" should not change because you flew somewhere or the clocks went back. [Date arithmetic](src/lib/dates.ts) runs in UTC for the same reason, so daylight saving can't skip a day.
-
-### Access rules live in the database
-
-There is no custom API server. The browser talks to Neon's Data API, and [row-level security](db/schema.sql) limits every query to the signed-in user's rows. A composite foreign key also stops a session from pointing at someone else's skill. Only public URLs are in the client, and there is no secret key to leak.
-
-The plan was Supabase, but its free project limit was already used up. Neon offered the same shape: Postgres, auth, and an API over row-level security.
-
-### Accessibility is part of the components
-
-- The heatmap is a single tab stop. Arrow keys move between days, and each day has a full spoken label with its date, time and skills.
-- Color is never the only signal for a day: the same details appear in a tooltip and in the label.
-- Radix handles focus trapping and return in dialogs and menus. Deleting asks for confirmation first.
-- Entrance and loading animations are off when the system asks for reduced motion.
+- **Phone and desktop have their own layouts.** One responsive page felt like the same design squeezed to fit, so the phone version got tabs, a month calendar and a log button within thumb reach.
+- **Logging is a quick pop-up,** so you never leave the dashboard.
+- **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout.
+- **Things stay put.** Opening a dialog doesn't push the page sideways, calendars keep the same height every month, and refreshing keeps your place.
 
 <!-- GAP (accessibility and speed): add measured results, such as Lighthouse scores, once that pass is done. -->
-<!-- GAP (stretch goals): add a decision here only if one involved a real trade-off. -->
 
 ## Known limits
 
-- The dashboard loads all of your sessions and works out streaks and totals in the browser. That is simple and quick for a personal journal, but years of heavy use would call for doing the sums in the database.
-- Automated tests cover streaks, dates and durations. The screens and the database access rules have no automated tests yet.
-- The Neon client libraries are still in beta.
+- Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
+- Tests cover streaks, dates and durations, but not the screens or the database access rules.
 
 ## Run it locally
 
