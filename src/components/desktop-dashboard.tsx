@@ -33,7 +33,7 @@ export function DesktopDashboard(props: ViewProps) {
             <button type="button" className="btn btn-primary" onClick={() => props.onLog()}>
               <Plus className="size-4" strokeWidth={3} aria-hidden /> Log session
             </button>
-            <AccountMenu name={name} onSignOut={props.onSignOut} />
+            <AccountMenu name={name} guest={props.guest} onSignOut={props.onSignOut} />
           </div>
         </div>
       </header>

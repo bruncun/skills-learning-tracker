@@ -4,9 +4,17 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Dashboard } from "@/components/dashboard";
 import { DashboardSkeleton } from "@/components/skeleton";
+import { useTracker } from "@/lib/data";
 import { releaseHeight } from "@/lib/keep-place";
 import { neon } from "@/lib/neon";
 import { setSignedInHint } from "@/lib/signed-in";
+
+type AccountProps = { name: string; onSignOut: () => void };
+
+/** Mounted only once there is a session, so nothing is fetched without one. */
+function AccountDashboard(props: AccountProps) {
+  return <Dashboard {...props} tracker={useTracker()} />;
+}
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -24,7 +32,7 @@ export default function DashboardPage() {
   if (!session) return <DashboardSkeleton />;
 
   return (
-    <Dashboard
+    <AccountDashboard
       name={session.user.name}
       onSignOut={async () => {
         setSignedInHint(false);
