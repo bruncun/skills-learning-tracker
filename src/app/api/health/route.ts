@@ -1,7 +1,8 @@
 import { NEON_AUTH_URL, NEON_DATA_API_URL } from "@/lib/neon-urls";
 
 // The uptime check calls this. Reaching it shows the site is up; it then asks
-// whether sign-in and the database answer. Being turned away counts as an answer.
+// whether Neon's sign-in and data services answer. Being turned away (401) counts.
+// It can't see a database that fails behind them; people's own errors show that.
 async function check(url: string) {
   try {
     const { status } = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
