@@ -4,6 +4,8 @@ import type { ActiveTimer } from "./timer";
 /** What both the phone and desktop dashboards receive. */
 export type ViewProps = {
   name: string;
+  /** Exploring sample data without an account. */
+  guest?: boolean;
   skills: Skill[];
   sessions: Session[];
   today: string;

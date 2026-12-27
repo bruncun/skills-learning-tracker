@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { clearClaim, readClaim } from "./guest-store";
 import { neon } from "./neon";
 
 export type Skill = {
@@ -43,17 +44,41 @@ async function fetchSessions(): Promise<Session[]> {
   }
 }
 
-const newestFirst = (a: Session, b: Session) =>
+/** After signing up, saves what the guest had logged. The rows have fixed ids, so a retry adds nothing twice. */
+async function importGuestPractice() {
+  const claim = readClaim();
+  if (!claim) return;
+  const skills = await neon.from("skills").upsert(claim.skills, { onConflict: "id", ignoreDuplicates: true });
+  if (skills.error) throw skills.error;
+  const sessions = await neon.from("sessions").upsert(claim.sessions, { onConflict: "id", ignoreDuplicates: true });
+  if (sessions.error) throw sessions.error;
+  clearClaim();
+}
+
+export const newestFirst = (a: Session, b: Session) =>
   b.practiced_on.localeCompare(a.practiced_on) || b.created_at.localeCompare(a.created_at);
 
-export function useTracker() {
+export type Tracker = {
+  skills: Skill[];
+  sessions: Session[];
+  status: "loading" | "ready" | "failed";
+  error: string;
+  reload: () => void;
+  saveSkill: (input: SkillInput, id?: string) => Promise<boolean>;
+  deleteSkill: (id: string) => Promise<boolean>;
+  saveSession: (input: SessionInput, id?: string) => Promise<boolean>;
+  deleteSession: (id: string) => Promise<boolean>;
+};
+
+export function useTracker(): Tracker {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const [status, setStatus] = useState<Tracker["status"]>("loading");
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     try {
+      await importGuestPractice();
       const [skillResult, sessionRows] = await Promise.all([
         neon.from("skills").select("id, name, color, goal_type, goal_hours, created_at").order("created_at"),
         fetchSessions(),

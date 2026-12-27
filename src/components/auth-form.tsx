@@ -69,8 +69,11 @@ export function AuthForm({
     setPending(true);
     try {
       setResult(await onSubmit(values));
-    } catch {
-      setResult({ error: "Couldn't reach the server. Check your connection and try again." });
+    } catch (error) {
+      // the auth client throws when the server says no (a wrong password, say), with the reason
+      const { status, message } = error as { status?: number; message?: string };
+      const refused = status && status >= 400 && status < 500 && message;
+      setResult({ error: refused ? message : "Couldn't reach the server. Check your connection and try again." });
     } finally {
       setPending(false);
     }
