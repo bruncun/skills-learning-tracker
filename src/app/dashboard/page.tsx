@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Dashboard } from "@/components/dashboard";
 import { neon } from "@/lib/neon";
 
 export default function DashboardPage() {
@@ -15,19 +16,12 @@ export default function DashboardPage() {
   if (!session) return <main className="p-8 text-text-secondary">Loading…</main>;
 
   return (
-    <main className="mx-auto flex w-full max-w-content flex-col gap-4 p-8">
-      <h1 className="text-2xl font-bold">Hello, {session.user.name}</h1>
-      <p className="text-text-secondary">Your skills will appear here in the next step.</p>
-      <button
-        type="button"
-        className="min-h-11 self-start rounded-md border border-border px-4"
-        onClick={async () => {
-          await neon.auth.signOut();
-          router.push("/sign-in");
-        }}
-      >
-        Sign out
-      </button>
-    </main>
+    <Dashboard
+      name={session.user.name}
+      onSignOut={async () => {
+        await neon.auth.signOut();
+        router.push("/sign-in");
+      }}
+    />
   );
 }
