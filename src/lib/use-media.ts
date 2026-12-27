@@ -11,3 +11,6 @@ export function useMedia(query: string) {
   );
   return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
 }
+
+/** For useSyncExternalStore, when a value only the browser knows is read once and stays put. */
+export const neverChanges = () => () => {};

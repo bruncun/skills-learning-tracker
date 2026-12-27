@@ -4,12 +4,12 @@ import { CircleCheck, Flame, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
-import { addDays, toDay, weekday } from "@/lib/dates";
+import { mondayOf, toDay } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/keep-place";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
-import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
+import { pauseTimer, setTimer, startTimer, timerMinutes, useTimer } from "@/lib/timer";
 import { useMedia } from "@/lib/use-media";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
@@ -54,9 +54,12 @@ export function Dashboard({
   const timer = useTimer();
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = toDay(new Date());
-  const weekStart = addDays(today, -((weekday(today) + 6) % 7)); // Monday
+  const weekStart = mondayOf(today);
   const overall = streakFor(sessions.map((s) => s.practiced_on), today);
-  const close = () => setOpen(null);
+  const close = (saved?: boolean) => {
+    setOpen(null);
+    if (!saved) tracker.clearError(); // the form has already shown it
+  };
 
   useEffect(() => {
     if (!toast) return;
@@ -64,14 +67,14 @@ export function Dashboard({
     return () => clearTimeout(timer);
   }, [toast]);
 
-  async function saveSession(input: SessionInput, id?: string, finished?: Timer | null) {
-    if (finished) setTimer(null);
+  async function saveSession(input: SessionInput, id?: string, timed?: boolean) {
     const saved = await tracker.saveSession(input, id);
-    if (!saved && finished) setTimer(finished); // nothing timed is lost to a bad connection
     if (saved) {
+      if (timed) setTimer(null); // only now, so nothing timed is lost to a bad connection
       const skill = skills.find((s) => s.id === input.skill_id)?.name;
       setToast(id ? "Session updated" : `Nice work! ${formatDuration(input.duration_minutes)} of ${skill} logged.`);
     }
+    return saved;
   }
 
   function begin(skillId = skills.length === 1 ? skills[0].id : undefined) {
@@ -161,7 +164,7 @@ export function Dashboard({
     <>
       {view.timer && <TimerTitle timer={view.timer.timer} skill={view.timer.skill} />}
       <p role="alert" className="fixed inset-x-4 top-20 z-40 mx-auto max-w-md rounded-xl border border-error bg-surface px-4 py-3 text-sm text-error empty:hidden">
-        {tracker.error}
+        {!open && tracker.error}
       </p>
 
       {skills.length === 0 ? (
@@ -216,7 +219,7 @@ export function Dashboard({
           defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
           onClose={close}
           timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
-          onSave={(input) => saveSession(input, open.session?.id, open.timed && timer)}
+          onSave={(input) => saveSession(input, open.session?.id, Boolean(open.timed))}
           onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
         />
       )}

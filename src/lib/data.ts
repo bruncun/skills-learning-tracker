@@ -62,6 +62,7 @@ export type Tracker = {
   status: "loading" | "ready" | "failed";
   error: string;
   reload: () => void;
+  clearError: () => void;
   saveSkill: (input: SkillInput, id?: string) => Promise<boolean>;
   deleteSkill: (id: string) => Promise<boolean>;
   saveSession: (input: SessionInput, id?: string) => Promise<boolean>;
@@ -120,7 +121,10 @@ export function useTracker(): Tracker {
       setError(`${failure} Check your connection and try again.`);
       undo?.();
     }
-    if (!(await load()) && ok) setError("Your change was saved, but this page couldn't update. Reload to see it.");
+    const refreshed = load().then((loaded) => {
+      if (!loaded && ok) setError("Your change was saved, but this page couldn't update. Reload to see it.");
+    });
+    if (!undo) await refreshed; // with undo, the change is already on screen
     return ok;
   }
 
@@ -130,6 +134,7 @@ export function useTracker(): Tracker {
     status,
     error,
     reload: load,
+    clearError: () => setError(""),
     saveSkill: (input: SkillInput, id?: string) =>
       write(
         id ? neon.from("skills").update(input).eq("id", id) : neon.from("skills").insert(input),

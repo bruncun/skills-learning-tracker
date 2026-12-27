@@ -7,6 +7,7 @@ import { friendlyDay, plural } from "@/lib/format";
 import { total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
 import { savedTab, saveTab, type Tab } from "@/lib/tab";
+import { neverChanges } from "@/lib/use-media";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { NewSession } from "./new-session";
@@ -19,12 +20,11 @@ const TABS = [
   { id: "skills", label: "Skills", icon: Layers },
   { id: "history", label: "History", icon: CalendarDays },
 ] as const satisfies readonly { id: Tab; label: string; icon: typeof Sun }[];
-const never = () => () => {};
 
 /** `only` pins a tab, for the placeholder, which renders all three. */
 export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   const { name, skills, sessions, today, weekStart, headline } = props;
-  const saved = useSyncExternalStore(never, savedTab, () => "today" as const);
+  const saved = useSyncExternalStore(neverChanges, savedTab, () => "today" as const);
   const [picked, setTab] = useState<Tab | null>(null);
   const tab = props.only ?? picked ?? saved;
   const [day, setDay] = useState(today);

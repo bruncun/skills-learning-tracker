@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Skill } from "@/lib/data";
@@ -22,7 +22,7 @@ afterEach(cleanup);
 
 describe("logging a session", () => {
   function open(props: Partial<React.ComponentProps<typeof SessionDialog>> = {}) {
-    const onSave = vi.fn();
+    const onSave = vi.fn(async () => true);
     const onClose = vi.fn();
     render(<SessionDialog skills={skills} onSave={onSave} onClose={onClose} {...props} />);
     return { onSave, onClose, user: userEvent.setup() };
@@ -53,6 +53,35 @@ describe("logging a session", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("keeps what was typed when saving fails, and can try again", async () => {
+    let answer: (saved: boolean) => void = () => {};
+    const onSave = vi.fn(() => new Promise<boolean>((resolve) => (answer = resolve)));
+    const { onClose, user } = open({ onSave });
+    await user.type(screen.getByLabelText("How long?"), "45{Enter}");
+    await user.keyboard("{Enter}"); // a second press while saving must not log it twice
+    expect(screen.getByRole("button", { name: "Saving…" })).toBeTruthy();
+    expect(onSave).toHaveBeenCalledOnce();
+
+    await act(async () => answer(false));
+    expect(screen.getByRole("alert").textContent).toMatch(/^Couldn't save/);
+    expect(screen.getByLabelText<HTMLInputElement>("How long?").value).toBe("45");
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Log 45m" }));
+    expect(screen.getByRole("alert").textContent).toBe("");
+    await act(async () => answer(true));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("leaves other dialogs alone when it was closed while saving", async () => {
+    let answer: (saved: boolean) => void = () => {};
+    const { onClose, user } = open({ onSave: () => new Promise<boolean>((resolve) => (answer = resolve)) });
+    await user.type(screen.getByLabelText("How long?"), "45{Enter}");
+    cleanup();
+    await act(async () => answer(true));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("asks before deleting", async () => {
     const onDelete = vi.fn();
     const session = { id: "1", skill_id: "guitar", duration_minutes: 45, practiced_on: "2026-03-18", notes: null, created_at: "" };
@@ -66,11 +95,11 @@ describe("logging a session", () => {
 
 describe("adding a skill", () => {
   it("needs a name, then saves it with its goal", async () => {
-    const onSave = vi.fn();
+    const onSave = vi.fn(async () => true);
     const user = userEvent.setup();
     render(<SkillDialog onSave={onSave} onClose={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Add skill" }));
-    expect(screen.getByRole("alert").textContent).toBe("Give your skill a name.");
+    expect(screen.getByText("Give your skill a name.")).toBeTruthy();
     expect(onSave).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText("What are you learning?"), " Piano ");

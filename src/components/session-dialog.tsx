@@ -5,7 +5,8 @@ import type { Session, SessionInput, Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
 import { formatDuration, parseDuration } from "@/lib/duration";
 import { DateField } from "./date-field";
-import { ConfirmButton, Modal } from "./ui";
+import { ConfirmButton, FormFooter, Modal } from "./ui";
+import { useSave } from "./use-save";
 
 const PRESETS = [15, 30, 45, 60, 90];
 
@@ -23,9 +24,9 @@ export function SessionDialog({
   defaultSkillId?: string;
   /** Practice from the timer, to check before saving. Closing keeps the timer; discarding ends it. */
   timed?: { minutes: number; day: string; onDiscard: () => void };
-  onSave: (input: SessionInput) => void;
+  onSave: (input: SessionInput) => Promise<boolean>;
   onDelete?: () => void;
-  onClose: () => void;
+  onClose: (saved?: boolean) => void;
 }) {
   const today = toDay(new Date());
   const [skillId, setSkillId] = useState(session?.skill_id ?? defaultSkillId ?? skills[0]?.id);
@@ -35,6 +36,7 @@ export function SessionDialog({
   const [showNotes, setShowNotes] = useState(Boolean(session?.notes));
   const [tried, setTried] = useState(false);
   const durationInput = useRef<HTMLInputElement>(null);
+  const { save, saving, failed } = useSave(onSave, onClose);
   const minutes = parseDuration(duration);
   const invalid = tried && !minutes;
 
@@ -45,8 +47,7 @@ export function SessionDialog({
       durationInput.current?.focus();
       return;
     }
-    onSave({ skill_id: skillId, duration_minutes: minutes, practiced_on: day, notes: notes.trim() || null });
-    onClose();
+    void save({ skill_id: skillId, duration_minutes: minutes, practiced_on: day, notes: notes.trim() || null });
   }
 
   return (
@@ -122,7 +123,7 @@ export function SessionDialog({
           </button>
         )}
 
-        <div className="flex items-center justify-between gap-3">
+        <FormFooter label={session ? "Save changes" : minutes ? `Log ${formatDuration(minutes)}` : "Log session"} saving={saving} failed={failed}>
           {onDelete && (
             <ConfirmButton
               label="Delete"
@@ -145,10 +146,7 @@ export function SessionDialog({
               }}
             />
           )}
-          <button type="submit" className="btn btn-primary min-h-12 flex-1">
-            {session ? "Save changes" : minutes ? `Log ${formatDuration(minutes)}` : "Log session"}
-          </button>
-        </div>
+        </FormFooter>
       </form>
     </Modal>
   );

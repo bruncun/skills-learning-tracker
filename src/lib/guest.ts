@@ -23,6 +23,7 @@ export function useGuestTracker(): Tracker {
     status: "ready",
     error: "",
     reload: () => {},
+    clearError: () => {},
     saveSkill: (input, id) =>
       update(({ skills, sessions }) => ({
         sessions,
