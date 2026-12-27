@@ -10,6 +10,7 @@ import { releaseHeight } from "@/lib/keep-place";
 import { neon } from "@/lib/neon";
 import { report } from "@/lib/report";
 import { setSignedInHint } from "@/lib/signed-in";
+import { loadTheme } from "@/lib/theme";
 
 type AccountProps = { name: string; onSignOut: () => void };
 
@@ -37,6 +38,11 @@ export default function DashboardPage() {
       router.replace("/sign-in");
     }
   }, [isPending, unreachable, session, router]);
+
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (userId) void loadTheme();
+  }, [userId]);
 
   if (unreachable) {
     return (

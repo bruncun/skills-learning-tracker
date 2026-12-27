@@ -7,12 +7,17 @@ import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib
 import { addDays, toDay, weekday } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/keep-place";
+import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
+import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { useMedia } from "@/lib/use-media";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
-import { DashboardSkeleton, forgetShape, rememberShape } from "./skeleton";
+import { StartTimerDialog } from "./new-session";
+import { DashboardSkeleton, forgetShape, rememberOpened, rememberShape } from "./skeleton";
+import { SkillPage } from "./skill-page";
+import { TimerDialog, TimerTitle } from "./timer";
 import { Logo } from "./ui";
 import type { ViewProps } from "./views";
 
@@ -24,7 +29,9 @@ const SkillDialog = dynamic(loadSkillDialog);
 
 type Open =
   | { kind: "skill"; skill?: Skill }
-  | { kind: "session"; session?: Session; skillId?: string }
+  | { kind: "session"; session?: Session; skillId?: string; timed?: { minutes: number; day: string } }
+  | { kind: "timer" }
+  | { kind: "start" }
   | null;
 
 export function Dashboard({
@@ -42,6 +49,10 @@ export function Dashboard({
   const phone = useMedia("(max-width: 767px)");
   const [open, setOpen] = useState<Open>(null);
   const [toast, setToast] = useState("");
+  const [openSkillId, openSkill] = useOpenSkill();
+  const opened = skills.find((s) => s.id === openSkillId);
+  const timer = useTimer();
+  const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = toDay(new Date());
   const weekStart = addDays(today, -((weekday(today) + 6) % 7)); // Monday
   const overall = streakFor(sessions.map((s) => s.practiced_on), today);
@@ -53,11 +64,27 @@ export function Dashboard({
     return () => clearTimeout(timer);
   }, [toast]);
 
-  async function saveSession(input: SessionInput, id?: string) {
-    if (await tracker.saveSession(input, id)) {
+  async function saveSession(input: SessionInput, id?: string, finished?: Timer | null) {
+    if (finished) setTimer(null);
+    const saved = await tracker.saveSession(input, id);
+    if (!saved && finished) setTimer(finished); // nothing timed is lost to a bad connection
+    if (saved) {
       const skill = skills.find((s) => s.id === input.skill_id)?.name;
       setToast(id ? "Session updated" : `Nice work! ${formatDuration(input.duration_minutes)} of ${skill} logged.`);
     }
+  }
+
+  function begin(skillId = skills.length === 1 ? skills[0].id : undefined) {
+    if (timer && timedSkill) return setOpen({ kind: "timer" }); // one at a time: finish or discard this one first
+    if (!skillId) return setOpen({ kind: "start" });
+    setTimer(startTimer(skillId));
+    close();
+  }
+
+  function finish() {
+    if (!timer) return;
+    setTimer(pauseTimer(timer));
+    setOpen({ kind: "session", skillId: timer.skillId, timed: { minutes: timerMinutes(timer), day: timer.day } });
   }
 
   const headline = sessions.length === 0
@@ -88,6 +115,16 @@ export function Dashboard({
     void loadSkillDialog();
   }, [tracker.status]);
 
+  useEffect(() => {
+    if (opened && !guest) rememberOpened(opened, sessions.filter((s) => s.skill_id === opened.id));
+  }, [opened, guest, sessions]);
+
+  // the skill was deleted, or the address is wrong
+  const lost = tracker.status === "ready" && openSkillId !== null && !opened;
+  useEffect(() => {
+    if (lost) window.history.replaceState(null, "", window.location.pathname);
+  }, [lost]);
+
   if (tracker.status === "loading") return <DashboardSkeleton />;
 
   if (tracker.status === "failed") {
@@ -107,6 +144,7 @@ export function Dashboard({
     today,
     weekStart,
     headline,
+    timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
     onSignOut: () => {
       if (!guest) forgetShape();
       onSignOut();
@@ -114,11 +152,14 @@ export function Dashboard({
     onAddSkill: () => setOpen({ kind: "skill" }),
     onEditSkill: (skill) => setOpen({ kind: "skill", skill }),
     onLog: (skillId) => setOpen({ kind: "session", skillId }),
+    onOpenSkill: openSkill,
+    onStartTimer: begin,
     onOpenSession: (session) => setOpen({ kind: "session", session }),
   };
 
   return (
     <>
+      {view.timer && <TimerTitle timer={view.timer.timer} skill={view.timer.skill} />}
       <p role="alert" className="fixed inset-x-4 top-20 z-40 mx-auto max-w-md rounded-xl border border-error bg-surface px-4 py-3 text-sm text-error empty:hidden">
         {tracker.error}
       </p>
@@ -140,6 +181,8 @@ export function Dashboard({
             </button>
           </section>
         </main>
+      ) : opened ? (
+        <SkillPage key={opened.id} {...view} skill={opened} />
       ) : phone ? (
         <MobileDashboard {...view} />
       ) : (
@@ -162,13 +205,18 @@ export function Dashboard({
           onDelete={open.skill && (() => tracker.deleteSkill(open.skill!.id))}
         />
       )}
+      {open?.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
+      {open?.kind === "timer" && view.timer && (
+        <TimerDialog timer={view.timer.timer} skill={view.timer.skill} today={today} onFinish={finish} onClose={close} />
+      )}
       {open?.kind === "session" && (
         <SessionDialog
           skills={skills}
           session={open.session}
           defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
           onClose={close}
-          onSave={(input) => saveSession(input, open.session?.id)}
+          timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
+          onSave={(input) => saveSession(input, open.session?.id, open.timed && timer)}
           onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
         />
       )}

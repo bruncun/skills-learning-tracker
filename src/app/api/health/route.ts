@@ -5,7 +5,7 @@ import { NEON_AUTH_URL, NEON_DATA_API_URL } from "@/lib/neon-urls";
 // It can't see a database that fails behind them; people's own errors show that.
 async function check(url: string) {
   try {
-    const { status } = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    const { status } = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(4000) });
     return { up: status < 500, status };
   } catch (error) {
     return { up: false, status: (error as Error).name };

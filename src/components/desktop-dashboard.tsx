@@ -6,10 +6,9 @@ import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
 import { total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
-import { AccountMenu } from "./account-menu";
 import { Heatmap } from "./heatmap";
 import { SessionList, SkillCard, StreakCount, WeekDots } from "./parts";
-import { Logo } from "./ui";
+import { TopBar } from "./top-bar";
 import type { ViewProps } from "./views";
 
 export function DesktopDashboard(props: ViewProps) {
@@ -26,17 +25,7 @@ export function DesktopDashboard(props: ViewProps) {
 
   return (
     <div>
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-bg-primary/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-content items-center justify-between px-8">
-          <Logo />
-          <div className="flex items-center gap-3">
-            <button type="button" className="btn btn-primary" onClick={() => props.onLog()}>
-              <Plus className="size-4" strokeWidth={3} aria-hidden /> Log session
-            </button>
-            <AccountMenu name={name} guest={props.guest} onSignOut={props.onSignOut} />
-          </div>
-        </div>
-      </header>
+      <TopBar {...props} onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
 
       <main className="mx-auto flex w-full max-w-content flex-col gap-5 px-8 py-8">
         <div>
@@ -76,7 +65,7 @@ export function DesktopDashboard(props: ViewProps) {
             </div>
             <ul className="grid grid-cols-2 gap-4">
               {skills.map((skill) => (
-                <SkillCard key={skill.id} skill={skill} sessions={sessions} weekStart={weekStart} today={today} onEdit={() => props.onEditSkill(skill)} onLog={() => props.onLog(skill.id)} />
+                <SkillCard key={skill.id} skill={skill} sessions={sessions} weekStart={weekStart} today={today} onOpen={() => props.onOpenSkill(skill.id)} onTimer={() => props.onStartTimer(skill.id)} onLog={() => props.onLog(skill.id)} />
               ))}
             </ul>
           </section>
