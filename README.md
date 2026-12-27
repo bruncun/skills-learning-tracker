@@ -11,7 +11,12 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp">
-  <img src="docs/images/phone-light.webp" alt="Three phone screens: the Today tab with the streak, the History tab with a month calendar, and the Log a session sheet">
+  <img src="docs/images/phone-light.webp" alt="Three phone screens: the Today tab with the streak, the History tab with a month calendar, and the Log past session sheet">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-dark.webp">
+  <img src="docs/images/skill-light.webp" alt="A skill page for Spanish with total practice, streaks, a weekly trend chart, goal progress, and its own heatmap">
 </picture>
 
 <sub>Screenshots use sample data.</sub>
@@ -54,8 +59,8 @@ Lighthouse scores for a production build run locally:
 
 | Page | Accessibility | Speed, phone | Speed, desktop |
 | --- | --- | --- | --- |
-| Landing page | 100 | 98 to 99 | 100 |
-| Guest demo | 100 | 94 to 97 | 100 |
+| Landing page | 100 | 99 to 100 | 100 |
+| Guest demo | 100 | 94 to 96 | 100 |
 
 Pop-ups, menus and the calendar work with a keyboard, and entrance animations are off if your system asks for reduced motion.
 
