@@ -12,8 +12,8 @@ export type ViewProps = {
   today: string;
   weekStart: string;
   headline: string;
-  /** set by the placeholder: last known streak, so the masked count takes the same width */
-  knownStreak?: Streak;
+  /** Over all skills. */
+  streak: Streak;
   timer?: ActiveTimer;
   onAddSkill: () => void;
   onEditSkill: (skill: Skill) => void;

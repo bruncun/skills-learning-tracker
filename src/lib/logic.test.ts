@@ -13,18 +13,19 @@ describe("addDays", () => {
 });
 
 describe("streakFor", () => {
+  const streakOn = (days: string[]) => streakFor(days.map((practiced_on) => ({ practiced_on })), today);
   const today = "2026-03-19";
   it("counts a day once, however many sessions it has", () => {
-    expect(streakFor([today, today, "2026-03-18"], today)).toEqual({ current: 2, longest: 2, status: "active" });
+    expect(streakOn([today, today, "2026-03-18"])).toEqual({ current: 2, longest: 2, status: "active" });
   });
   it("is at risk when yesterday was the last practice", () => {
-    expect(streakFor(["2026-03-17", "2026-03-18"], today)).toEqual({ current: 2, longest: 2, status: "at-risk" });
+    expect(streakOn(["2026-03-17", "2026-03-18"])).toEqual({ current: 2, longest: 2, status: "at-risk" });
   });
   it("breaks after a missed day but keeps the longest run", () => {
-    expect(streakFor(["2026-03-15", "2026-03-16", "2026-03-17"], today)).toEqual({ current: 0, longest: 3, status: "broken" });
+    expect(streakOn(["2026-03-15", "2026-03-16", "2026-03-17"])).toEqual({ current: 0, longest: 3, status: "broken" });
   });
   it("handles no sessions", () => {
-    expect(streakFor([], today)).toEqual({ current: 0, longest: 0, status: "broken" });
+    expect(streakOn([])).toEqual({ current: 0, longest: 0, status: "broken" });
   });
 });
 
@@ -46,7 +47,7 @@ describe("sampleData", () => {
   const days = sessions.map((s) => s.practiced_on);
   it("keeps every skill and session, with the streak ending today", () => {
     expect([skills.length, sessions.length]).toEqual([6, 47]);
-    expect(streakFor(days, today)).toEqual({ current: 8, longest: 8, status: "active" });
+    expect(streakFor(sessions, today)).toEqual({ current: 8, longest: 8, status: "active" });
   });
   it("covers three to four months, never the future", () => {
     expect(days[0]).toBe(today);

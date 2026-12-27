@@ -29,7 +29,8 @@ export function SessionDialog({
 }) {
   const today = toDay(new Date());
   const [skillId, setSkillId] = useState(session?.skill_id ?? defaultSkillId ?? skills[0]?.id);
-  const [duration, setDuration] = useState(session ? formatDuration(session.duration_minutes) : timed ? formatDuration(timed.minutes) : "");
+  const known = session?.duration_minutes ?? timed?.minutes;
+  const [duration, setDuration] = useState(known ? formatDuration(known) : "");
   const [day, setDay] = useState(session?.practiced_on ?? timed?.day ?? today);
   const [notes, setNotes] = useState(session?.notes ?? "");
   const [showNotes, setShowNotes] = useState(Boolean(session?.notes));

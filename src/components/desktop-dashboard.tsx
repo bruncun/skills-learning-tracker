@@ -5,23 +5,14 @@ import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
 import { total } from "@/lib/stats";
-import { streakFor } from "@/lib/streaks";
 import { Heatmap } from "./heatmap";
-import { SessionList, SkillCard, StreakCount, WeekDots } from "./parts";
+import { SessionList, SkillCard, Stat, StreakCount, WeekDots } from "./parts";
 import { TopBar } from "./top-bar";
 import type { ViewProps } from "./views";
 
 export function DesktopDashboard(props: ViewProps) {
-  const { name, skills, sessions, today, weekStart, headline } = props;
+  const { name, skills, sessions, today, weekStart, headline, streak } = props;
   const [shown, setShown] = useState(6);
-  const days = sessions.map((s) => s.practiced_on);
-  const streak = props.knownStreak ?? streakFor(days, today);
-  const stats = [
-    ["This week", formatDuration(total(sessions.filter((s) => s.practiced_on >= weekStart)))],
-    ["All time", formatDuration(total(sessions))],
-    ["Best streak", plural(streak.longest, "day")],
-    ["Sessions", String(sessions.length)],
-  ];
 
   return (
     <div>
@@ -38,16 +29,12 @@ export function DesktopDashboard(props: ViewProps) {
             <p className="text-sm font-semibold text-text-secondary">Current streak</p>
             <StreakCount streak={streak} size="text-5xl" />
           </div>
-          <div>
-            <WeekDots days={days} weekStart={weekStart} today={today} />
-          </div>
+          <WeekDots sessions={sessions} weekStart={weekStart} today={today} />
           <dl className="col-span-2 grid grid-cols-4 gap-4 xl:col-span-1">
-            {stats.map(([term, value]) => (
-              <div key={term}>
-                <dt className="text-xs text-text-secondary">{term}</dt>
-                <dd className="font-heading text-xl font-bold whitespace-nowrap tabular-nums"><span data-mask="text">{value}</span></dd>
-              </div>
-            ))}
+            <Stat term="This week">{formatDuration(total(sessions.filter((s) => s.practiced_on >= weekStart)))}</Stat>
+            <Stat term="All time">{formatDuration(total(sessions))}</Stat>
+            <Stat term="Best streak">{plural(streak.longest, "day")}</Stat>
+            <Stat term="Sessions">{sessions.length}</Stat>
           </dl>
         </section>
 
@@ -65,7 +52,7 @@ export function DesktopDashboard(props: ViewProps) {
             </div>
             <ul className="grid grid-cols-2 gap-4">
               {skills.map((skill) => (
-                <SkillCard key={skill.id} skill={skill} sessions={sessions} weekStart={weekStart} today={today} onOpen={() => props.onOpenSkill(skill.id)} onTimer={() => props.onStartTimer(skill.id)} onLog={() => props.onLog(skill.id)} />
+                <SkillCard key={skill.id} {...props} skill={skill} />
               ))}
             </ul>
           </section>

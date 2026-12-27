@@ -28,8 +28,10 @@ export type Session = {
 export type SkillInput = Omit<Skill, "id" | "created_at">;
 export type SessionInput = Omit<Session, "id" | "created_at">;
 
+export type Data = { skills: Skill[]; sessions: Session[] };
+
 /** What /api/practice answers for a signed-in person. */
-export type Practice = { name: string; skills: Skill[]; sessions: Session[]; theme: Theme | null };
+export type Practice = Data & { name: string; theme: Theme | null };
 
 /** Null when nobody is signed in. */
 async function fetchPractice(first: boolean): Promise<Practice | null> {
@@ -57,11 +59,9 @@ async function importGuestPractice() {
 }
 
 /** Changes that didn't reach the database, kept until the person decides. */
-export type Unsaved = { message: string; retry: () => void; discard: () => void };
+type Unsaved = { message: string; retry: () => void; discard: () => void };
 
-export type Tracker = {
-  skills: Skill[];
-  sessions: Session[];
+export type Tracker = Data & {
   status: "loading" | "ready" | "failed" | "signed-out";
   unsaved: Unsaved | null;
   reload: () => void;
@@ -87,7 +87,7 @@ type Change = {
  */
 export function useTracker(): Tracker & { name: string } {
   const [name, setName] = useState("");
-  const [stored, setStored] = useState<{ skills: Skill[]; sessions: Session[] }>({ skills: [], sessions: [] });
+  const [stored, setStored] = useState<Data>({ skills: [], sessions: [] });
   const [pending, setPending] = useState<Change[]>([]);
   const [failed, setFailed] = useState<Change[]>([]);
   const [status, setStatus] = useState<Tracker["status"]>("loading");
@@ -135,18 +135,13 @@ export function useTracker(): Tracker & { name: string } {
   }, [load]);
 
   async function send(change: Change) {
-    let ok = false;
     try {
       const { error: cause } = await change.send(await client());
       if (cause) throw cause;
-      ok = true;
-    } catch (cause) {
-      report(cause, change.what);
-    }
-    if (ok) {
       saved.current.add(change);
       change.done?.();
-    } else {
+    } catch (cause) {
+      report(cause, change.what);
       setPending((changes) => changes.filter((c) => c !== change));
       setFailed((changes) => [...changes, change]);
     }
@@ -159,15 +154,14 @@ export function useTracker(): Tracker & { name: string } {
     queue.current = queue.current.then(() => send(change));
   }
 
-  const unsent = pending.length > 0 || failed.length > 0;
   useEffect(() => {
-    if (!unsent) return;
+    if (pending.length === 0 && failed.length === 0) return;
     const warn = (event: BeforeUnloadEvent) => {
       if (failed.length > 0 || pending.some((change) => !saved.current.has(change))) event.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [unsent, pending, failed]);
+  }, [pending, failed]);
 
   const unsaved = failed.length > 0
     ? {

@@ -1,9 +1,8 @@
-import type { Session, SessionInput, Skill, SkillInput } from "./data";
+import type { Data, SessionInput, SkillInput } from "./data";
 import { newestFirst } from "./stats";
 
 // What each change does to the data on screen. Applying one twice is the same as once,
 // so it doesn't matter whether freshly loaded data already includes it.
-type Data = { skills: Skill[]; sessions: Session[] };
 export type Edit = (data: Data) => Data;
 
 /** Puts the row in place of the one with its id, which keeps its creation date, or adds it at the end. */

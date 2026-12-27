@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { releaseHeight } from "@/lib/keep-place";
+import { releaseHeight } from "@/lib/before-paint";
+import { report } from "@/lib/report";
 
 /** A whole-page message for when there is nothing else to show. */
 export function Problem({ title, children, action }: { title: string; children: React.ReactNode; action: React.ReactNode }) {
@@ -22,7 +23,8 @@ export function Problem({ title, children, action }: { title: string; children: 
  * Reloads rather than re-rendering: after a release, an open tab can ask for
  * files that are gone, and only a reload gets the new ones.
  */
-export function CrashProblem() {
+export function CrashProblem({ error }: { error: unknown }) {
+  useEffect(() => report(error, "show the page"), [error]);
   return (
     <Problem
       title="Something went wrong"

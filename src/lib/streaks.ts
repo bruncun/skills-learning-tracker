@@ -7,8 +7,8 @@ export type Streak = {
   status: "active" | "at-risk" | "broken";
 };
 
-export function streakFor(days: Iterable<string>, today: string): Streak {
-  const practiced = new Set(days);
+export function streakFor(sessions: { practiced_on: string }[], today: string): Streak {
+  const practiced = new Set(sessions.map((s) => s.practiced_on));
 
   let longest = 0;
   for (const day of practiced) {

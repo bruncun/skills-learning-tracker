@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { Tracker } from "./data";
+import type { Data, Tracker } from "./data";
 import { toDay } from "./dates";
 import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./edits";
-import { type Practice, readGuest, writeGuest } from "./guest-store";
+import { readGuest, writeGuest } from "./guest-store";
 import { sampleData } from "./sample";
 
 /** The same interface as useTracker, kept in this tab instead of the database. */
 export function useGuestTracker(): Tracker {
-  const [practice, setPractice] = useState<Practice>(() => readGuest() ?? sampleData(toDay(new Date())));
+  const [practice, setPractice] = useState<Data>(() => readGuest() ?? sampleData(toDay(new Date())));
 
   function change(edit: Edit) {
     const next = edit(practice);

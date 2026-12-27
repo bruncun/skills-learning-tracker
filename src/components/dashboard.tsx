@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { mondayOf, toDay } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
-import { releaseHeight } from "@/lib/keep-place";
+import { releaseHeight } from "@/lib/before-paint";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
@@ -58,7 +58,7 @@ export function Dashboard({
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = toDay(new Date());
   const weekStart = mondayOf(today);
-  const overall = streakFor(sessions.map((s) => s.practiced_on), today);
+  const streak = streakFor(sessions, today);
   const close = () => setOpen(null);
 
   useEffect(() => {
@@ -90,9 +90,9 @@ export function Dashboard({
 
   const headline = sessions.length === 0
     ? "Log your first session to start a streak."
-    : overall.status === "active"
+    : streak.status === "active"
       ? "You've already practiced today."
-      : overall.status === "at-risk"
+      : streak.status === "at-risk"
         ? "Nothing logged yet today. Your streak's still safe."
         : "Log a session to start a new streak.";
 
@@ -101,11 +101,11 @@ export function Dashboard({
     rememberShape({
       name,
       headline,
-      streak: streakFor(sessions.map((s) => s.practiced_on), today),
+      streak: streakFor(sessions, today),
       skills: skills.length,
       sessions: sessions.length,
       todays: sessions.filter((s) => s.practiced_on === today).length,
-      streaks: skills.map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id).map((s) => s.practiced_on), today).current > 0),
+      streaks: skills.map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id), today).current > 0),
     });
   }, [tracker.status, guest, name, headline, skills, sessions, today]);
 
@@ -147,6 +147,7 @@ export function Dashboard({
     today,
     weekStart,
     headline,
+    streak,
     timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
     onSignOut: () => {
       if (!guest) forgetShape();
@@ -162,7 +163,7 @@ export function Dashboard({
 
   return (
     <>
-      {view.timer && <TimerTitle timer={view.timer.timer} skill={view.timer.skill} />}
+      {view.timer && <TimerTitle {...view.timer} />}
       <div role="alert" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 md:bottom-6">
         {tracker.unsaved && (
           <div className="card pop pointer-events-auto flex w-full max-w-md flex-col gap-3 p-4">
@@ -220,9 +221,7 @@ export function Dashboard({
         />
       )}
       {open?.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
-      {open?.kind === "timer" && view.timer && (
-        <TimerDialog timer={view.timer.timer} skill={view.timer.skill} today={today} onFinish={finish} onClose={close} />
-      )}
+      {open?.kind === "timer" && view.timer && <TimerDialog {...view.timer} today={today} onClose={close} />}
       {open?.kind === "session" && (
         <SessionDialog
           skills={skills}

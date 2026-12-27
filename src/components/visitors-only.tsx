@@ -11,7 +11,6 @@ import { neverChanges } from "@/lib/use-media";
 // database client, so neither is part of these pages' first download.
 const DashboardSkeleton = dynamic(() => import("./skeleton").then((m) => m.DashboardSkeleton));
 
-
 /** For pages a signed-in person has no use for: they never see them, not even briefly. */
 export function VisitorsOnly({ children }: { children: React.ReactNode }) {
   const router = useRouter();

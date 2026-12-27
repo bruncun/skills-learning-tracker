@@ -1,6 +1,6 @@
 import sample from "../../data/sample-skills.json";
-import type { Session, Skill } from "./data";
-import { addDays } from "./dates";
+import type { Data, Skill } from "./data";
+import { addDays, daysBetween } from "./dates";
 
 const LAST_DAY = "2026-03-19"; // the newest practice day in the file
 const STREAK_DAYS = 8; // the run that ends on LAST_DAY
@@ -14,15 +14,13 @@ const COLORS: Record<string, string> = {
   "#EC4899": "#DB2777",
 };
 
-const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-
 /**
  * The challenge's 6 skills and 47 sessions, ending on the given day. The final
  * streak keeps its exact days. The file covers one month and the demo should show
  * about four, so earlier days are spread out, more the older they are: the
  * calendar then reads as a habit building up.
  */
-export function sampleData(today: string): { skills: Skill[]; sessions: Session[] } {
+export function sampleData(today: string): Data {
   return {
     skills: sample.skills.map((skill) => ({
       id: skill.id,

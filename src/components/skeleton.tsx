@@ -53,6 +53,14 @@ function parseShape(text: string): Shape {
 }
 
 const noop = () => {};
+const placeholderSession = (i: number, skill_id: string, practiced_on: string, notes: string | null = "Placeholder notes"): Session => ({
+  id: `placeholder-${i}`,
+  skill_id,
+  duration_minutes: 45,
+  practiced_on,
+  notes,
+  created_at: "",
+});
 
 /**
  * The real phone and desktop layouts with stand-in data, masked by CSS. CSS also
@@ -78,14 +86,10 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
     ...Array.from({ length: shape.todays }, (_, i) => ({ skill: streaking[i % streaking.length] ?? skills[0], day: today })),
     ...streaking.slice(shape.todays).map((skill) => ({ skill, day: addDays(today, -1) })),
   ];
-  const sessions: Session[] = Array.from({ length: Math.max(shape.sessions, recent.length) }, (_, i) => ({
-    id: `placeholder-${i}`,
-    skill_id: recent[i]?.skill.id ?? skills[0].id,
-    duration_minutes: 45,
-    practiced_on: recent[i]?.day ?? addDays(today, -400),
-    notes: "Placeholder notes",
-    created_at: "",
-  }));
+  const longAgo = addDays(today, -400);
+  const sessions = Array.from({ length: Math.max(shape.sessions, recent.length) }, (_, i) =>
+    placeholderSession(i, recent[i]?.skill.id ?? skills[0].id, recent[i]?.day ?? longAgo),
+  );
   const opened = shape.opened ?? { goal: "weekly", sessions: 4, notes: true };
   const view: ViewProps = {
     name: shape.name,
@@ -95,7 +99,7 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
     today,
     weekStart: mondayOf(today),
     headline: shape.headline,
-    knownStreak: shape.streak,
+    streak: shape.streak,
     onAddSkill: noop,
     onEditSkill: noop,
     onLog: noop,
@@ -124,14 +128,9 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
           <SkillPage
             {...view}
             skill={{ ...skills[0], goal_type: opened.goal, goal_hours: opened.goal && 5 }}
-            sessions={Array.from({ length: opened.sessions }, (_, i) => ({
-              id: `placeholder-${i}`,
-              skill_id: skills[0].id,
-              duration_minutes: 45,
-              practiced_on: addDays(today, -400),
-              notes: opened.notes ? "Placeholder notes" : null,
-              created_at: "",
-            }))}
+            sessions={Array.from({ length: opened.sessions }, (_, i) =>
+              placeholderSession(i, skills[0].id, longAgo, opened.notes ? undefined : null),
+            )}
           />
         </div>
       </div>
