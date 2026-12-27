@@ -10,7 +10,7 @@ export default function SignInPage() {
     <VisitorsOnly>
       <AuthForm
         title="Sign in"
-        intro="Welcome back. Your streak is waiting."
+        intro="Good to see you again."
         submitLabel="Sign in"
         fields={[
           { name: "email", label: "Email", type: "email", autoComplete: "email" },

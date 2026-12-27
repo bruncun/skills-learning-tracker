@@ -12,7 +12,7 @@ import type { ViewProps } from "./views";
 // What was on screen last time, so the placeholder has the same shape.
 const KEY = "skilltrack:shape";
 
-type Shape = {
+export type Shape = {
   name: string;
   headline: string;
   skills: number;
@@ -27,7 +27,7 @@ type Shape = {
 };
 /** The skill page seen last. */
 type Opened = { goal: Skill["goal_type"]; sessions: number; notes: boolean };
-const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4, todays: 0, streaks: [], streak: { current: 1, longest: 1, status: "active" } };
+const FIRST_VISIT: Shape = { name: "", headline: "You've already practiced today.", skills: 2, sessions: 4, todays: 0, streaks: [], streak: { current: 1, longest: 1, status: "active" } };
 
 export function rememberShape(shape: Shape) {
   try {
@@ -74,8 +74,9 @@ const noop = () => {};
  * The real phone and desktop layouts with stand-in data, masked by CSS. CSS also
  * picks the layout, so it is right from the first paint.
  */
-export function DashboardSkeleton() {
-  const shape = parseShape(useSyncExternalStore(never, readShape, () => ""));
+export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; guest?: boolean }) {
+  const remembered = useSyncExternalStore(never, readShape, () => "");
+  const shape = known ?? parseShape(remembered);
   // the server has no local date; a fixed one keeps the first client render identical
   const today = useSyncExternalStore(never, () => toDay(new Date()), () => "2000-01-02");
 
@@ -104,6 +105,7 @@ export function DashboardSkeleton() {
   const opened = shape.opened ?? { goal: "weekly", sessions: 4, notes: true };
   const view: ViewProps = {
     name: shape.name,
+    guest,
     skills,
     sessions,
     today,

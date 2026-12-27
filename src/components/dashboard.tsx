@@ -3,7 +3,7 @@
 import { CircleCheck, Flame, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { type Session, type SessionInput, type Skill, useTracker } from "@/lib/data";
+import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { addDays, toDay, weekday } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/keep-place";
@@ -32,8 +32,17 @@ type Open =
   | { kind: "timer" }
   | null;
 
-export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => void }) {
-  const tracker = useTracker();
+export function Dashboard({
+  name,
+  tracker,
+  guest,
+  onSignOut,
+}: {
+  name: string;
+  tracker: Tracker;
+  guest?: boolean;
+  onSignOut: () => void;
+}) {
   const { skills, sessions } = tracker;
   const phone = useMedia("(max-width: 767px)");
   const [open, setOpen] = useState<Open>(null);
@@ -76,15 +85,15 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
   }
 
   const headline = sessions.length === 0
-    ? "Your first session starts your streak."
+    ? "Log your first session to start a streak."
     : overall.status === "active"
-      ? "You've practiced today. Keep it going."
+      ? "You've already practiced today."
       : overall.status === "at-risk"
-        ? "Practice today to keep your streak alive."
-        : "A fresh streak starts with one session.";
+        ? "Nothing logged yet today. Your streak's still safe."
+        : "Log a session to start a new streak.";
 
   useEffect(() => {
-    if (tracker.status !== "ready") return;
+    if (tracker.status !== "ready" || guest) return;
     rememberShape({
       name,
       headline,
@@ -94,7 +103,7 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
       todays: sessions.filter((s) => s.practiced_on === today).length,
       streaks: skills.map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id).map((s) => s.practiced_on), today).current > 0),
     });
-  }, [tracker.status, name, headline, skills, sessions, today]);
+  }, [tracker.status, guest, name, headline, skills, sessions, today]);
 
   useEffect(() => {
     if (tracker.status === "loading") return;
@@ -104,8 +113,8 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
   }, [tracker.status]);
 
   useEffect(() => {
-    if (opened) rememberOpened(opened, sessions.filter((s) => s.skill_id === opened.id));
-  }, [opened, sessions]);
+    if (opened && !guest) rememberOpened(opened, sessions.filter((s) => s.skill_id === opened.id));
+  }, [opened, guest, sessions]);
 
   // the skill was deleted, or the address is wrong
   const lost = tracker.status === "ready" && openSkillId !== null && !opened;
@@ -126,6 +135,7 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
 
   const view: ViewProps = {
     name,
+    guest,
     skills,
     sessions,
     today,
@@ -133,7 +143,7 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
     headline,
     timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
     onSignOut: () => {
-      forgetShape();
+      if (!guest) forgetShape();
       onSignOut();
     },
     onAddSkill: () => setOpen({ kind: "skill" }),
@@ -155,14 +165,14 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
         <main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
           <header className="flex items-center justify-between">
             <Logo />
-            <AccountMenu name={name} onSignOut={view.onSignOut} />
+            <AccountMenu name={name} guest={guest} onSignOut={view.onSignOut} />
           </header>
           <section className="my-auto flex flex-col items-center gap-4 py-12 text-center">
             <span className="flex size-16 items-center justify-center rounded-full bg-accent-subtle text-accent">
               <Flame className="size-8" aria-hidden />
             </span>
             <h1 className="text-2xl font-bold">What are you learning, {name.split(" ")[0]}?</h1>
-            <p className="max-w-sm text-text-secondary">Add your first skill to start tracking. Each session you log builds your streak and fills your calendar.</p>
+            <p className="max-w-sm text-text-secondary">Start with one skill. You can always add more later.</p>
             <button type="button" className="btn btn-primary" onClick={view.onAddSkill}>
               <Plus className="size-4" strokeWidth={3} aria-hidden /> Add your first skill
             </button>

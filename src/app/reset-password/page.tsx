@@ -8,7 +8,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthForm
       title="Choose a new password"
-      intro="Pick something you have not used elsewhere."
+      intro="Pick one you don't use anywhere else."
       submitLabel="Save password"
       fields={[{ name: "password", label: "New password", type: "password", autoComplete: "new-password" }]}
       links={[{ href: "/forgot-password", label: "Request a new link" }]}

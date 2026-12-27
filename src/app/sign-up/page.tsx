@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
 import { VisitorsOnly } from "@/components/visitors-only";
+import { claimGuestPractice, clearClaim } from "@/lib/guest-store";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -10,7 +11,7 @@ export default function SignUpPage() {
     <VisitorsOnly>
       <AuthForm
         title="Create your account"
-        intro="Start your practice journal in under a minute."
+        intro="All we need is a name, an email and a password."
         submitLabel="Sign up"
         fields={[
           { name: "name", label: "Name", type: "text", autoComplete: "name" },
@@ -19,9 +20,16 @@ export default function SignUpPage() {
         ]}
         links={[{ href: "/sign-in", label: "Already have an account? Sign in" }]}
         onSubmit={async ({ name, email, password }) => {
-          const { neon } = await import("@/lib/neon");
-          const { error } = await neon.auth.signUp.email({ name, email, password });
-          if (error) return { error: error.message };
+          // before the request: the dashboard can open as soon as the session exists
+          claimGuestPractice();
+          try {
+            const { neon } = await import("@/lib/neon");
+            const { error } = await neon.auth.signUp.email({ name, email, password });
+            if (error) throw error;
+          } catch (error) {
+            clearClaim();
+            throw error;
+          }
           router.replace("/dashboard");
           return {};
         }}

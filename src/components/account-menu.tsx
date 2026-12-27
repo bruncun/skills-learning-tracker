@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { setTheme, type Theme, useTheme } from "@/lib/theme";
 
@@ -10,7 +11,9 @@ const THEMES = [
   ["dark", "Dark", Moon],
 ] as const;
 
-export function AccountMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+const ITEM = "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm outline-none data-highlighted:bg-bg-tertiary";
+
+export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: boolean; onSignOut: () => void }) {
   const theme = useTheme();
   return (
     <DropdownMenu.Root modal={false}>
@@ -32,8 +35,13 @@ export function AccountMenu({ name, onSignOut }: { name: string; onSignOut: () =
               </DropdownMenu.RadioItem>
             ))}
           </DropdownMenu.RadioGroup>
-          <DropdownMenu.Item onSelect={onSignOut} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm outline-none data-highlighted:bg-bg-tertiary">
-            <LogOut className="size-4" aria-hidden /> Sign out
+          {guest && (
+            <DropdownMenu.Item asChild className={ITEM}>
+              <Link href="/sign-up"><UserPlus className="size-4" aria-hidden /> Create an account</Link>
+            </DropdownMenu.Item>
+          )}
+          <DropdownMenu.Item onSelect={onSignOut} className={ITEM}>
+            <LogOut className="size-4" aria-hidden /> {guest ? "Leave the demo" : "Sign out"}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

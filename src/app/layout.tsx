@@ -15,7 +15,7 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: "Skills Learning Tracker",
-  description: "See every hour you've invested in becoming better.",
+  description: "See every hour you've put into getting better.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
