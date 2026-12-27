@@ -4,7 +4,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Select } from "radix-ui";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Session, Skill } from "@/lib/data";
-import { addDays, weekday } from "@/lib/dates";
+import { addDays, weekday, UNKNOWN_DAY } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthName, plural } from "@/lib/format";
 import { LEVELS, level } from "@/lib/stats";
@@ -56,6 +56,9 @@ export function Heatmap({ skills, sessions, today }: { skills: Skill[]; sessions
     scroller.current?.querySelector<HTMLButtonElement>(`[data-day="${next}"]`)?.focus();
   }
 
+  // until the date is known, month names would be in the wrong places, so hold them back
+  const unknown = today === UNKNOWN_DAY;
+
   const weeks = Array.from({ length: WEEKS }, (_, i) => addDays(start, i * 7));
 
   return (
@@ -89,7 +92,7 @@ export function Heatmap({ skills, sessions, today }: { skills: Skill[]; sessions
 
       <div ref={scroller} className="overflow-x-auto p-1">
         <div className="min-w-[38rem]">
-          <div aria-hidden className="mb-1.5 grid grid-cols-[repeat(53,minmax(0,1fr))] gap-[3px] text-xs text-text-secondary">
+          <div aria-hidden className={`mb-1.5 grid grid-cols-[repeat(53,minmax(0,1fr))] gap-[3px] text-xs text-text-secondary ${unknown ? "invisible" : ""}`}>
             {weeks.map((week, i) => (
               <span key={week} className="whitespace-nowrap">
                 {i > 0 && monthName(week) !== monthName(weeks[i - 1]) && i < WEEKS - 2 ? monthName(week) : ""}
@@ -99,6 +102,8 @@ export function Heatmap({ skills, sessions, today }: { skills: Skill[]; sessions
           <div onKeyDown={move} className="grid grid-flow-col grid-cols-[repeat(53,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-[3px]">
             {Array.from({ length: WEEKS * 7 }, (_, index) => {
               const day = addDays(start, index);
+              // this week's length depends on the date, so it is only filled in once known
+              if (unknown && index >= (WEEKS - 1) * 7) return <span key={index} className="aspect-square" />;
               if (day > today) return <span key={index} className="aspect-square" />;
               return (
                 <button
