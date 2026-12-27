@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { clearClaim, readClaim } from "./guest-store";
 import { neon } from "./neon";
 import { newestFirst } from "./stats";
+import { report } from "./report";
 
 export type Skill = {
   id: string;
@@ -85,7 +86,8 @@ export function useTracker(): Tracker {
       setSkills(skillResult.data as Skill[]);
       setSessions(sessionRows);
       setStatus("ready");
-    } catch {
+    } catch (cause) {
+      report(cause, "load practice");
       setStatus("failed");
     }
   }, []);
@@ -103,9 +105,11 @@ export function useTracker(): Tracker {
     setError("");
     let ok = false;
     try {
-      ok = !(await request).error;
-    } catch {
-      ok = false;
+      const { error: cause } = await request;
+      if (cause) throw cause;
+      ok = true;
+    } catch (cause) {
+      report(cause, failure.replace(/^Couldn't |\.$/g, ""));
     }
     if (!ok) setError(`${failure} Check your connection and try again.`);
     await load();

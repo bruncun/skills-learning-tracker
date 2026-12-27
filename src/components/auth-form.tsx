@@ -3,6 +3,7 @@
 import { Eye, EyeOff, Flame } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { report } from "@/lib/report";
 import { Logo } from "./ui";
 
 type Field = {
@@ -73,6 +74,7 @@ export function AuthForm({
       // the auth client throws when the server says no (a wrong password, say), with the reason
       const { status, message } = error as { status?: number; message?: string };
       const refused = status && status >= 400 && status < 500 && message;
+      if (!refused) report(error, submitLabel.toLowerCase());
       setResult({ error: refused ? message : "Couldn't reach the server. Check your connection and try again." });
     } finally {
       setPending(false);
