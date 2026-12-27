@@ -40,7 +40,7 @@ export function MobileDashboard(props: ViewProps) {
   }
 
   return (
-    <div className="fade">
+    <div>
       <main className="flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{tab === "today" ? `Hi, ${name.split(" ")[0]}` : tab === "skills" ? "Skills" : "History"}</h1>

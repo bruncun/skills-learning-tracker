@@ -12,7 +12,7 @@ import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { SessionDialog } from "./session-dialog";
 import { SkillDialog } from "./skill-dialog";
-import { DashboardSkeleton } from "./skeleton";
+import { DashboardSkeleton, rememberShape } from "./skeleton";
 import { Logo } from "./ui";
 import type { ViewProps } from "./views";
 
@@ -31,6 +31,10 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
   const weekStart = addDays(today, -((weekday(today) + 6) % 7)); // Monday
   const overall = streakFor(sessions.map((s) => s.practiced_on), today);
   const close = () => setOpen(null);
+
+  useEffect(() => {
+    if (tracker.status === "ready") rememberShape(skills.length, sessions.length);
+  }, [tracker.status, skills.length, sessions.length]);
 
   useEffect(() => {
     if (!toast) return;

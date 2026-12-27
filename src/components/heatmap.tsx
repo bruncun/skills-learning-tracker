@@ -110,7 +110,7 @@ export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Sessi
                   onMouseEnter={(event) => show(day, event.currentTarget)}
                   onMouseLeave={() => setTip(null)}
                   onBlur={() => setTip(null)}
-                  className={`aspect-square rounded-[3px] transition-transform hover:scale-125 ${LEVELS[level(minutesOn(day))]} ${
+                  className={`aspect-square rounded-[3px] hover:ring-2 hover:ring-text-primary/40 ${LEVELS[level(minutesOn(day))]} ${
                     day === today ? "ring-2 ring-text-primary/70" : ""
                   }`}
                 />

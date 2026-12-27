@@ -25,7 +25,7 @@ export function DesktopDashboard(props: ViewProps) {
   ];
 
   return (
-    <div className="fade">
+    <div>
       <header className="sticky top-0 z-30 border-b border-border-subtle bg-bg-primary/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-content items-center justify-between px-8">
           <Logo />

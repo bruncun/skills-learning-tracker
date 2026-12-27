@@ -5,7 +5,7 @@ import { DropdownMenu } from "radix-ui";
 
 export function AccountMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger aria-label="Account menu" className="font-heading flex size-11 items-center justify-center rounded-full bg-bg-tertiary font-bold uppercase">
         {name.trim().charAt(0) || "?"}
       </DropdownMenu.Trigger>

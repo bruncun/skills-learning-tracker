@@ -29,7 +29,7 @@ export function WeekDots({ days, weekStart, today }: { days: string[]; weekStart
           <li key={day} className="flex flex-col items-center gap-1">
             <span aria-hidden>{weekdayLetter(day)}</span>
             <span
-              className={`flex aspect-square w-full max-w-9 items-center justify-center rounded-full border ${
+              className={`skeleton-dot flex aspect-square w-full max-w-9 items-center justify-center rounded-full border ${
                 done ? "border-streak bg-streak text-bg-primary" : day === today ? "border-dashed border-streak" : "border-border"
               }`}
             >

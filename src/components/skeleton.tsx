@@ -1,39 +1,84 @@
-import { Logo } from "./ui";
+"use client";
 
-const Block = ({ className }: { className: string }) => <div className={`rounded-[1.25rem] bg-bg-tertiary/60 motion-safe:animate-pulse ${className}`} />;
+import { useSyncExternalStore } from "react";
+import type { Session, Skill } from "@/lib/data";
+import { addDays, toDay, weekday } from "@/lib/dates";
+import { DesktopDashboard } from "./desktop-dashboard";
+import { MobileDashboard } from "./mobile-dashboard";
+import type { ViewProps } from "./views";
+
+// How much was on screen last time, so the placeholder has the same number of cards and rows.
+const KEY = "skilltrack:shape";
+
+export function rememberShape(skills: number, sessions: number) {
+  try {
+    localStorage.setItem(KEY, `${skills},${Math.min(sessions, 6)}`);
+  } catch {
+    // storage can be unavailable; the placeholder then uses its default shape
+  }
+}
+
+function readShape() {
+  try {
+    return localStorage.getItem(KEY) ?? "2,4";
+  } catch {
+    return "2,4";
+  }
+}
+
+const never = () => () => {};
+const noop = () => {};
 
 /**
- * Holds the page's shape while the session and data load. CSS picks the layout,
- * so it is right from the first paint, before any JavaScript runs.
+ * The real phone and desktop layouts with stand-in data, masked by CSS. CSS also
+ * picks the layout, so it is right from the first paint.
  */
 export function DashboardSkeleton() {
+  const [skillCount, sessionCount] = useSyncExternalStore(never, readShape, () => "2,4").split(",").map(Number);
+  // the server has no local date; a fixed one keeps the first client render identical
+  const today = useSyncExternalStore(never, () => toDay(new Date()), () => "2000-01-02");
+
+  const skills: Skill[] = Array.from({ length: Math.max(1, skillCount || 0) }, (_, i) => ({
+    id: `placeholder-${i}`,
+    name: "Placeholder",
+    color: "#808080",
+    goal_type: "weekly",
+    goal_hours: 5,
+    created_at: "",
+  }));
+  const sessions: Session[] = Array.from({ length: sessionCount || 0 }, (_, i) => ({
+    id: `placeholder-${i}`,
+    skill_id: skills[0].id,
+    duration_minutes: 45,
+    practiced_on: addDays(today, -400),
+    notes: "Placeholder notes",
+    created_at: "",
+  }));
+  const view: ViewProps = {
+    name: "Placeholder",
+    skills,
+    sessions,
+    today,
+    weekStart: addDays(today, -((weekday(today) + 6) % 7)),
+    headline: "You've practiced today. Keep it going.",
+    onAddSkill: noop,
+    onEditSkill: noop,
+    onLog: noop,
+    onOpenSession: noop,
+    onSignOut: noop,
+  };
+
   return (
-    <div aria-busy="true">
+    <>
       <p className="sr-only" role="status">Loading your practice…</p>
-      <div className="hidden md:block">
-        <div className="border-b border-border-subtle">
-          <div className="mx-auto flex h-16 max-w-content items-center justify-between px-8">
-            <Logo />
-            <Block className="h-11 w-48" />
-          </div>
+      <div className="skeleton" inert aria-hidden>
+        <div className="hidden md:block">
+          <DesktopDashboard {...view} />
         </div>
-        <div className="mx-auto flex max-w-content flex-col gap-5 px-8 py-8">
-          <Block className="h-14 w-64" />
-          <Block className="h-28" />
-          <Block className="h-60" />
-          <div className="mt-2 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="grid grid-cols-2 gap-4"><Block className="h-60" /><Block className="h-60" /></div>
-            <Block className="h-60" />
-          </div>
+        <div className="md:hidden">
+          <MobileDashboard {...view} />
         </div>
       </div>
-      <div className="flex flex-col gap-4 p-4 md:hidden">
-        <Block className="h-11 w-40" />
-        <Block className="h-64" />
-        <div className="grid grid-cols-2 gap-3"><Block className="h-24" /><Block className="h-24" /></div>
-        <Block className="h-24" />
-        <Block className="h-24" />
-      </div>
-    </div>
+    </>
   );
 }

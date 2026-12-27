@@ -194,7 +194,6 @@ button:disabled { cursor: default; }
 
 html {
   background: var(--color-bg-primary);
-  scrollbar-gutter: stable;
 }
 
 @keyframes sheet { from { transform: translateY(100%); } }
@@ -207,3 +206,37 @@ html {
 
 /* no single words stranded on a last line */
 h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
+
+/* quiet scrollbars; phones get none, like a native app */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-text-primary) 25%, transparent) transparent;
+}
+@media (max-width: 767px) {
+  * { scrollbar-width: none; }
+}
+
+/* the starter token is almost invisible on dark cards */
+@media (prefers-color-scheme: dark) {
+  :root { --color-heatmap-empty: #2b322b; }
+}
+
+/* Loading: the real layout with its content masked, so nothing moves when data arrives. */
+.skeleton { pointer-events: none; user-select: none; }
+.skeleton * {
+  color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+.skeleton :is(h1, h2, h3, p, dt, dd) { width: fit-content; max-width: 100%; }
+.skeleton :is(h1, h2, h3, p, dt, dd, button, .skeleton-dot) {
+  border-radius: 0.5rem;
+  background-color: var(--color-bg-tertiary) !important;
+}
+.skeleton .skeleton-dot { border-radius: 9999px; }
+.skeleton svg { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: breathe 1.6s ease-in-out infinite; }
+}
+@keyframes breathe { 50% { opacity: 0.55; } }
