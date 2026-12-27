@@ -35,7 +35,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
   return (
     <div>
       <div className="hidden md:block">
-        <TopBar {...props} onLog={log} />
+        <TopBar {...props} onStart={start} onLog={log} />
       </div>
       <main className={`mx-auto flex w-full max-w-content flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:gap-5 md:px-8 md:py-8 ${timer ? "pb-44" : "pb-28"}`}>
         <div className="flex items-center justify-between md:hidden">

@@ -14,6 +14,7 @@ import { useMedia } from "@/lib/use-media";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
+import { StartTimerDialog } from "./new-session";
 import { DashboardSkeleton, forgetShape, rememberOpened, rememberShape } from "./skeleton";
 import { SkillPage } from "./skill-page";
 import { TimerDialog, TimerTitle } from "./timer";
@@ -30,6 +31,7 @@ type Open =
   | { kind: "skill"; skill?: Skill }
   | { kind: "session"; session?: Session; skillId?: string; timed?: { minutes: number; day: string } }
   | { kind: "timer" }
+  | { kind: "start" }
   | null;
 
 export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => void }) {
@@ -63,8 +65,9 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
     }
   }
 
-  function begin(skillId: string) {
+  function begin(skillId = skills.length === 1 ? skills[0].id : undefined) {
     if (timer && timedSkill) return setOpen({ kind: "timer" }); // one at a time: finish or discard this one first
+    if (!skillId) return setOpen({ kind: "start" });
     setTimer(startTimer(skillId));
     close();
   }
@@ -192,6 +195,7 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
           onDelete={open.skill && (() => tracker.deleteSkill(open.skill!.id))}
         />
       )}
+      {open?.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
       {open?.kind === "timer" && view.timer && (
         <TimerDialog timer={view.timer.timer} skill={view.timer.skill} today={today} onFinish={finish} onClose={close} />
       )}
@@ -201,8 +205,7 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
           session={open.session}
           defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
           onClose={close}
-          timed={open.timed}
-          onStartTimer={open.session || open.timed || view.timer ? undefined : begin}
+          timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
           onSave={(input) => saveSession(input, open.session?.id, open.timed && timer)}
           onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
         />

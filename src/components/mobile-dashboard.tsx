@@ -9,6 +9,7 @@ import { streakFor } from "@/lib/streaks";
 import { savedTab, saveTab, type Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
+import { NewSession } from "./new-session";
 import { SessionList, SkillRow, StreakCount, WeekDots } from "./parts";
 import { TimerBar } from "./timer";
 import type { ViewProps } from "./views";
@@ -107,15 +108,11 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
 
       {/* thumb-reach navigation, with logging as the main action */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
-        <button
-          type="button"
-          aria-label="Log session"
-          className="btn btn-primary absolute -top-18 right-4 size-14 rounded-full px-0"
-          onClick={() => props.onLog()}
-        >
-          <Plus className="size-7" strokeWidth={2.5} />
-        </button>
-        {props.timer && <TimerBar {...props.timer} className="absolute -top-18 right-21 left-4 h-14" />}
+        {props.timer ? (
+          <TimerBar {...props.timer} className="absolute inset-x-4 -top-18 h-14 pr-1.5" />
+        ) : (
+          <NewSession floating onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
+        )}
         <nav aria-label="Sections" className="grid grid-cols-3">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
