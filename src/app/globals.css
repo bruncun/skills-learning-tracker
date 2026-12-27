@@ -134,8 +134,8 @@ button:disabled { cursor: default; }
   font-weight: 600;
   font-size: 0.9375rem;
   transition: background-color 150ms, transform 150ms, border-color 150ms;
-  /* not when it opens a menu: the menu is anchored to the button and would move with it */
-  &:active:not([aria-haspopup="menu"], [role="combobox"]) { transform: scale(0.97); }
+  /* a button that opens a menu puts this on a span inside: the menu is anchored to the button, so only the face may move */
+  &:active { transform: scale(0.97); }
 }
 
 @utility btn-primary {
