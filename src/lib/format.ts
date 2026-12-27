@@ -8,7 +8,7 @@ const formatter = (options: Intl.DateTimeFormatOptions) => {
   return (day: string) => format(new Date(`${day}T00:00:00Z`));
 };
 
-const shortDay = formatter({ month: "short", day: "numeric" });
+export const shortDay = formatter({ month: "short", day: "numeric" });
 const shortDayAndYear = formatter({ month: "short", day: "numeric", year: "numeric" });
 
 export function friendlyDay(day: string, today: string) {

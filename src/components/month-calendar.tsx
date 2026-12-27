@@ -17,10 +17,10 @@ export function MonthCalendar({
 }: {
   sessions: Session[];
   today: string;
-  selected: string;
+  selected: string | null;
   onSelect: (day: string) => void;
 }) {
-  const [month, setMonth] = useState(selected.slice(0, 7));
+  const [month, setMonth] = useState((selected ?? today).slice(0, 7));
   const first = `${month}-01`;
   const start = addDays(first, -((weekday(first) + 6) % 7));
   const shift = (by: number) => {

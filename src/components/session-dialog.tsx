@@ -1,5 +1,6 @@
 "use client";
 
+import { Timer } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Session, SessionInput, Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
@@ -13,6 +14,8 @@ export function SessionDialog({
   skills,
   session,
   defaultSkillId,
+  timed,
+  onStartTimer,
   onSave,
   onDelete,
   onClose,
@@ -20,14 +23,17 @@ export function SessionDialog({
   skills: Skill[];
   session?: Session;
   defaultSkillId?: string;
+  /** Practice from the timer, to check before saving. */
+  timed?: { minutes: number; day: string };
+  onStartTimer?: (skillId: string) => void;
   onSave: (input: SessionInput) => void;
   onDelete?: () => void;
   onClose: () => void;
 }) {
   const today = toDay(new Date());
   const [skillId, setSkillId] = useState(session?.skill_id ?? defaultSkillId ?? skills[0]?.id);
-  const [duration, setDuration] = useState(session ? formatDuration(session.duration_minutes) : "");
-  const [day, setDay] = useState(session?.practiced_on ?? today);
+  const [duration, setDuration] = useState(session ? formatDuration(session.duration_minutes) : timed ? formatDuration(timed.minutes) : "");
+  const [day, setDay] = useState(session?.practiced_on ?? timed?.day ?? today);
   const [notes, setNotes] = useState(session?.notes ?? "");
   const [showNotes, setShowNotes] = useState(Boolean(session?.notes));
   const [tried, setTried] = useState(false);
@@ -63,7 +69,18 @@ export function SessionDialog({
         </fieldset>
 
         <div>
-          <label htmlFor="duration" className="mb-2 block text-sm font-semibold">How long?</label>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <label htmlFor="duration" className="text-sm font-semibold">How long?</label>
+            {onStartTimer && (
+              <button
+                type="button"
+                className="-my-3 -mr-2 flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-accent hover:bg-bg-tertiary"
+                onClick={() => onStartTimer(skillId)}
+              >
+                <Timer className="size-4" aria-hidden /> Time it instead
+              </button>
+            )}
+          </div>
           <input
             ref={durationInput}
             id="duration"

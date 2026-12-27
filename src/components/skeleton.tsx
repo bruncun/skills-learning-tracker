@@ -6,6 +6,7 @@ import type { Streak } from "@/lib/streaks";
 import { addDays, toDay, weekday } from "@/lib/dates";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
+import { SkillPage } from "./skill-page";
 import type { ViewProps } from "./views";
 
 // What was on screen last time, so the placeholder has the same shape.
@@ -22,15 +23,26 @@ type Shape = {
   streaks: boolean[];
   /** the overall streak */
   streak: Streak;
+  opened?: Opened;
 };
+/** The skill page seen last. */
+type Opened = { goal: Skill["goal_type"]; sessions: number; notes: boolean };
 const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4, todays: 0, streaks: [], streak: { current: 1, longest: 1, status: "active" } };
 
 export function rememberShape(shape: Shape) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...shape, sessions: Math.min(shape.sessions, 7) }));
+    const { opened } = JSON.parse(readShape() || "{}");
+    localStorage.setItem(KEY, JSON.stringify({ opened, ...shape, sessions: Math.min(shape.sessions, 7) }));
   } catch {
     // storage can be unavailable; the placeholder then uses its default shape
   }
+}
+
+export function rememberOpened(skill: Skill, own: Session[]) {
+  const opened: Opened = { goal: skill.goal_type, sessions: Math.min(own.length, 11), notes: own.slice(0, 10).some((s) => s.notes) };
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(readShape() || "{}"), opened }));
+  } catch {}
 }
 
 export function forgetShape() {
@@ -89,6 +101,7 @@ export function DashboardSkeleton() {
     notes: "Placeholder notes",
     created_at: "",
   }));
+  const opened = shape.opened ?? { goal: "weekly", sessions: 4, notes: true };
   const view: ViewProps = {
     name: shape.name,
     skills,
@@ -100,6 +113,8 @@ export function DashboardSkeleton() {
     onAddSkill: noop,
     onEditSkill: noop,
     onLog: noop,
+    onOpenSkill: noop,
+    onStartTimer: noop,
     onOpenSession: noop,
     onSignOut: noop,
   };
@@ -108,16 +123,30 @@ export function DashboardSkeleton() {
     <>
       <p className="sr-only" role="status">Loading your practice…</p>
       <div className="skeleton" inert aria-hidden>
-        <div className="hidden md:block">
+        <div className="skeleton-dashboard hidden md:block">
           <DesktopDashboard {...view} />
         </div>
-        <div className="md:hidden">
+        <div className="skeleton-dashboard md:hidden">
           {(["today", "skills", "history"] as const).map((tab) => (
             <div key={tab} data-panel={tab}>
               {/* keyed by date so the calendar restarts on the real month once it is known */}
               <MobileDashboard key={today} {...view} only={tab} />
             </div>
           ))}
+        </div>
+        <div className="skeleton-skill">
+          <SkillPage
+            {...view}
+            skill={{ ...skills[0], goal_type: opened.goal, goal_hours: opened.goal && 5 }}
+            sessions={Array.from({ length: opened.sessions }, (_, i) => ({
+              id: `placeholder-${i}`,
+              skill_id: skills[0].id,
+              duration_minutes: 45,
+              practiced_on: addDays(today, -400),
+              notes: opened.notes ? "Placeholder notes" : null,
+              created_at: "",
+            }))}
+          />
         </div>
       </div>
     </>
