@@ -102,4 +102,6 @@ data/            Sample data from the challenge
 
 ## Credits
 
+Built with [Claude](https://claude.com/claude-code), which wrote the code. Bruno directed the work, tested each version and gave the design feedback.
+
 The brief, design tokens and sample data come from Frontend Mentor.
