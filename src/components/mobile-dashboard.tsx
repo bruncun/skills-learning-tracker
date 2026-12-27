@@ -6,6 +6,7 @@ import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
 import { total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
+import { savedTab, saveTab, type Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { SessionList, SkillRow, StreakCount, WeekDots } from "./parts";
@@ -15,28 +16,18 @@ const TABS = [
   { id: "today", label: "Today", icon: Sun },
   { id: "skills", label: "Skills", icon: Layers },
   { id: "history", label: "History", icon: CalendarDays },
-] as const;
-type Tab = (typeof TABS)[number]["id"];
-
-// the open tab survives a reload
-const TAB_KEY = "skilltrack:tab";
+] as const satisfies readonly { id: Tab; label: string; icon: typeof Sun }[];
 const never = () => () => {};
-function savedTab(): Tab {
-  try {
-    return TABS.find(({ id }) => id === sessionStorage.getItem(TAB_KEY))?.id ?? "today";
-  } catch {
-    return "today";
-  }
-}
 
-export function MobileDashboard(props: ViewProps) {
+/** `only` pins a tab, for the placeholder, which renders all three. */
+export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   const { name, skills, sessions, today, weekStart, headline } = props;
   const saved = useSyncExternalStore(never, savedTab, () => "today" as const);
   const [picked, setTab] = useState<Tab | null>(null);
-  const tab = picked ?? saved;
+  const tab = props.only ?? picked ?? saved;
   const [day, setDay] = useState(today);
   const days = sessions.map((s) => s.practiced_on);
-  const streak = streakFor(days, today);
+  const streak = props.knownStreak ?? streakFor(days, today);
   const onDay = sessions.filter((s) => s.practiced_on === day);
   const todays = sessions.filter((s) => s.practiced_on === today);
 
@@ -50,9 +41,7 @@ export function MobileDashboard(props: ViewProps) {
 
   function go(next: Tab) {
     setTab(next);
-    try {
-      sessionStorage.setItem(TAB_KEY, next);
-    } catch {}
+    saveTab(next);
     window.scrollTo(0, 0);
   }
 
@@ -61,7 +50,7 @@ export function MobileDashboard(props: ViewProps) {
       <main className="flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{tab === "today" ? <>Hi, <span data-mask={name ? undefined : "text"}>{name.split(" ")[0] || "there"}</span></> : tab === "skills" ? "Skills" : "History"}</h1>
-          <AccountMenu name={name} onSignOut={props.onSignOut} />
+          <AccountMenu name={name} guest={props.guest} onSignOut={props.onSignOut} />
         </div>
 
         {tab === "today" && (
@@ -90,7 +79,7 @@ export function MobileDashboard(props: ViewProps) {
         {tab === "skills" && (
           <>
             <p className="text-text-secondary">
-              {plural(skills.length, "skill")} · {formatDuration(total(sessions))} practiced · best streak {plural(streak.longest, "day")}
+              {plural(skills.length, "skill")} · <span data-mask="text">{formatDuration(total(sessions))}</span> practiced · best streak <span data-mask="text">{plural(streak.longest, "day")}</span>
             </p>
             {skillRows}
             <button type="button" className="btn btn-quiet min-h-12" onClick={props.onAddSkill}>
@@ -104,7 +93,7 @@ export function MobileDashboard(props: ViewProps) {
             <MonthCalendar sessions={sessions} today={today} selected={day} onSelect={setDay} />
             <h2 className="mt-2 flex items-baseline justify-between text-lg font-bold">
               {friendlyDay(day, today)}
-              <span className="text-sm font-medium text-text-secondary">{onDay.length ? formatDuration(total(onDay)) : ""}</span>
+              <span data-mask="text" className="text-sm font-medium text-text-secondary">{onDay.length ? formatDuration(total(onDay)) : ""}</span>
             </h2>
             {onDay.length ? (
               <SessionList sessions={onDay} skills={skills} today={today} onOpen={props.onOpenSession} />

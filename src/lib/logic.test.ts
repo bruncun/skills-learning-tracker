@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "./dates";
 import { formatDuration, parseDuration } from "./duration";
+import { ownPractice } from "./guest-store";
+import { sampleData } from "./sample";
 import { streakFor } from "./streaks";
 
 describe("addDays", () => {
@@ -35,5 +37,33 @@ describe("durations", () => {
   });
   it("formats", () => {
     expect([formatDuration(45), formatDuration(60), formatDuration(95)]).toEqual(["45m", "1h", "1h 35m"]);
+  });
+});
+
+describe("sampleData", () => {
+  const today = "2027-03-02";
+  const { skills, sessions } = sampleData(today);
+  const days = sessions.map((s) => s.practiced_on);
+  it("keeps every skill and session, with the streak ending today", () => {
+    expect([skills.length, sessions.length]).toEqual([6, 47]);
+    expect(streakFor(days, today)).toEqual({ current: 8, longest: 8, status: "active" });
+  });
+  it("covers three to four months, never the future", () => {
+    expect(days[0]).toBe(today);
+    expect(days.at(-1)! < addDays(today, -90) && days.at(-1)! > addDays(today, -125)).toBe(true);
+  });
+});
+
+describe("ownPractice", () => {
+  const sample = sampleData("2027-03-02");
+  it("leaves an untouched demo behind", () => {
+    expect(ownPractice(sample)).toEqual({ skills: [], sessions: [] });
+  });
+  it("keeps added sessions with their skill, under new ids", () => {
+    const added = { ...sample.sessions[0], id: "new", skill_id: "skill-2" };
+    const own = ownPractice({ ...sample, sessions: [added, ...sample.sessions] });
+    expect(own.skills.map((s) => s.name)).toEqual(["Guitar"]);
+    expect(own.skills[0].id).not.toBe("skill-2");
+    expect(own.sessions).toEqual([{ ...added, skill_id: own.skills[0].id }]);
   });
 });

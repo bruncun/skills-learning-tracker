@@ -1,13 +1,18 @@
 import type { Session, Skill } from "@/lib/data";
+import type { Streak } from "@/lib/streaks";
 
 /** What both the phone and desktop dashboards receive. */
 export type ViewProps = {
   name: string;
+  /** Exploring sample data without an account. */
+  guest?: boolean;
   skills: Skill[];
   sessions: Session[];
   today: string;
   weekStart: string;
   headline: string;
+  /** set by the placeholder: last known streak, so the masked count takes the same width */
+  knownStreak?: Streak;
   onAddSkill: () => void;
   onEditSkill: (skill: Skill) => void;
   onLog: (skillId?: string) => void;

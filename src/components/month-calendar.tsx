@@ -28,6 +28,8 @@ export function MonthCalendar({
     date.setUTCMonth(date.getUTCMonth() + by);
     setMonth(date.toISOString().slice(0, 7));
   };
+  // the placeholder is first drawn before the date is known
+  const unknown = today === "2000-01-02" ? "shape" : undefined;
   const title = new Date(`${first}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
   // always six rows, so switching months never changes the height
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
@@ -38,7 +40,7 @@ export function MonthCalendar({
         <button type="button" aria-label="Previous month" className="btn w-11 px-0" onClick={() => shift(-1)}>
           <ChevronLeft className="size-5" />
         </button>
-        <h2 className="text-base font-bold" aria-live="polite">{title}</h2>
+        <h2 className="text-base font-bold" aria-live="polite" data-mask={unknown}>{title}</h2>
         <button type="button" aria-label="Next month" className="btn w-11 px-0 disabled:opacity-30" disabled={month >= today.slice(0, 7)} onClick={() => shift(1)}>
           <ChevronRight className="size-5" />
         </button>
@@ -58,11 +60,11 @@ export function MonthCalendar({
               aria-pressed={day === selected}
               aria-label={`${longDay(day)}: ${minutes ? formatDuration(minutes) : "no practice"}`}
               onClick={() => onSelect(day)}
-              className={`flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${LEVELS[level(minutes)]} ${
-                level(minutes) === 3 ? "text-bg-primary" : level(minutes) === 2 ? "text-black" : ""
+              className={`flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
+                level(minutes) >= 2 ? "text-black" : ""
               } ${day === selected ? "ring-2 ring-text-primary" : day === today ? "ring-1 ring-accent" : ""}`}
             >
-              {Number(day.slice(8))}
+              <span data-mask={unknown}>{Number(day.slice(8))}</span>
             </button>
           );
         })}

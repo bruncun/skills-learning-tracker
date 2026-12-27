@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Session, SessionInput, Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
 import { formatDuration, parseDuration } from "@/lib/duration";
@@ -31,12 +31,17 @@ export function SessionDialog({
   const [notes, setNotes] = useState(session?.notes ?? "");
   const [showNotes, setShowNotes] = useState(Boolean(session?.notes));
   const [tried, setTried] = useState(false);
+  const durationInput = useRef<HTMLInputElement>(null);
   const minutes = parseDuration(duration);
   const invalid = tried && !minutes;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!minutes) return setTried(true);
+    if (!minutes) {
+      setTried(true);
+      durationInput.current?.focus();
+      return;
+    }
     onSave({ skill_id: skillId, duration_minutes: minutes, practiced_on: day, notes: notes.trim() || null });
     onClose();
   }
@@ -60,6 +65,7 @@ export function SessionDialog({
         <div>
           <label htmlFor="duration" className="mb-2 block text-sm font-semibold">How long?</label>
           <input
+            ref={durationInput}
             id="duration"
             autoFocus
             autoComplete="off"
@@ -100,7 +106,7 @@ export function SessionDialog({
             <textarea
               rows={3}
               maxLength={5000}
-              autoFocus={!session}
+              autoFocus={!session?.notes}
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder="What clicked? What needs work?"

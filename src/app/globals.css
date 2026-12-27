@@ -221,6 +221,17 @@ h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
   * { scrollbar-width: none; }
 }
 
+/* the starter's green, amber and red are too light for small text on a light page (WCAG AA) */
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-accent: #047857;
+    --color-accent-hover: #065f46;
+    --color-warning: #a34a08;
+    --color-error: #b91c1c;
+  }
+}
+::placeholder { color: var(--color-text-secondary); }
+
 /* the starter token is almost invisible on dark cards */
 @media (prefers-color-scheme: dark) {
   :root { --color-heatmap-empty: #2b322b; }
@@ -231,6 +242,12 @@ h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
  * calendar grid) render exactly as they will; only what depends on your data is masked.
  */
 .skeleton { pointer-events: none; user-select: none; }
+/* the phone placeholder holds all three tabs; <html data-tab> picks one before the first paint */
+.skeleton [data-panel] { display: none; }
+html:not([data-tab]) .skeleton [data-panel="today"],
+html[data-tab="today"] .skeleton [data-panel="today"],
+html[data-tab="skills"] .skeleton [data-panel="skills"],
+html[data-tab="history"] .skeleton [data-panel="history"] { display: block; }
 .skeleton [data-mask] {
   color: transparent !important;
   background: var(--color-bg-tertiary) !important;

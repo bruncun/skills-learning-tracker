@@ -16,7 +16,7 @@ export function DesktopDashboard(props: ViewProps) {
   const { name, skills, sessions, today, weekStart, headline } = props;
   const [shown, setShown] = useState(6);
   const days = sessions.map((s) => s.practiced_on);
-  const streak = streakFor(days, today);
+  const streak = props.knownStreak ?? streakFor(days, today);
   const stats = [
     ["This week", formatDuration(total(sessions.filter((s) => s.practiced_on >= weekStart)))],
     ["All time", formatDuration(total(sessions))],
@@ -33,7 +33,7 @@ export function DesktopDashboard(props: ViewProps) {
             <button type="button" className="btn btn-primary" onClick={() => props.onLog()}>
               <Plus className="size-4" strokeWidth={3} aria-hidden /> Log session
             </button>
-            <AccountMenu name={name} onSignOut={props.onSignOut} />
+            <AccountMenu name={name} guest={props.guest} onSignOut={props.onSignOut} />
           </div>
         </div>
       </header>
@@ -63,7 +63,7 @@ export function DesktopDashboard(props: ViewProps) {
         </section>
 
         <section aria-label="Practice calendar" className="card px-6 py-5">
-          <Heatmap skills={skills} sessions={sessions} />
+          <Heatmap skills={skills} sessions={sessions} today={today} />
         </section>
 
         <div className="mt-2 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">

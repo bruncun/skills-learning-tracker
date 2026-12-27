@@ -1,7 +1,6 @@
 "use client";
 
 import { AuthForm } from "@/components/auth-form";
-import { neon } from "@/lib/neon";
 
 export default function ForgotPasswordPage() {
   return (
@@ -12,6 +11,7 @@ export default function ForgotPasswordPage() {
       fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]}
       links={[{ href: "/sign-in", label: "Back to sign in" }]}
       onSubmit={async ({ email }) => {
+        const { neon } = await import("@/lib/neon");
         const { error } = await neon.auth.requestPasswordReset({
           email,
           redirectTo: `${window.location.origin}/reset-password`,

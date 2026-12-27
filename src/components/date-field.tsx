@@ -6,7 +6,7 @@ import { useState } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
 import { addDays, toDay } from "@/lib/dates";
-import { friendlyDay } from "@/lib/format";
+import { friendlyDay, longDay } from "@/lib/format";
 
 const toDate = (day: string) => new Date(`${day}T12:00:00`);
 
@@ -30,7 +30,7 @@ export function DateField({ value, today, onChange }: { value: string; today: st
             {other ? friendlyDay(value, today) : "Another day"}
           </Popover.Trigger>
           <Popover.Portal>
-            <Popover.Content sideOffset={8} collisionPadding={12} className="card pop z-[60] p-3">
+            <Popover.Content aria-label="Choose a date" sideOffset={8} collisionPadding={12} className="card pop z-[60] p-3">
               <DayPicker
                 mode="single"
                 required
@@ -39,6 +39,10 @@ export function DateField({ value, today, onChange }: { value: string; today: st
                 fixedWeeks // six rows every month, so the arrows never move
                 selected={toDate(value)}
                 defaultMonth={toDate(value)}
+                labels={{
+                  labelDayButton: (date, { today, selected }) =>
+                    `${longDay(toDay(date))}${today ? ", today" : ""}${selected ? ", selected" : ""}`,
+                }}
                 disabled={{ after: toDate(today) }}
                 endMonth={toDate(today)}
                 onSelect={(date) => {

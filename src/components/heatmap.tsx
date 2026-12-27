@@ -4,7 +4,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Select } from "radix-ui";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Session, Skill } from "@/lib/data";
-import { addDays, toDay, weekday } from "@/lib/dates";
+import { addDays, weekday } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthName, plural } from "@/lib/format";
 import { LEVELS, level } from "@/lib/stats";
@@ -12,9 +12,8 @@ import { LEVELS, level } from "@/lib/stats";
 const WEEKS = 53;
 const ALL = "all";
 
-export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Session[] }) {
+export function Heatmap({ skills, sessions, today }: { skills: Skill[]; sessions: Session[]; today: string }) {
   const [filter, setFilter] = useState(ALL);
-  const today = toDay(new Date());
   const start = addDays(today, -((weekday(today) + 6) % 7) - (WEEKS - 1) * 7); // a Monday
   const [focused, setFocused] = useState(today);
   const [tip, setTip] = useState<{ day: string; x: number; y: number } | null>(null);
@@ -47,6 +46,7 @@ export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Sessi
 
   // one tab stop for the grid; arrow keys move between days
   function move(event: React.KeyboardEvent) {
+    if (event.key === "Escape") setTip(null);
     const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[event.key];
     if (!step) return;
     event.preventDefault();
@@ -99,10 +99,10 @@ export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Sessi
           <div onKeyDown={move} className="grid grid-flow-col grid-cols-[repeat(53,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-[3px]">
             {Array.from({ length: WEEKS * 7 }, (_, index) => {
               const day = addDays(start, index);
-              if (day > today) return <span key={day} className="aspect-square" />;
+              if (day > today) return <span key={index} className="aspect-square" />;
               return (
                 <button
-                  key={day}
+                  key={index} // not the date: when the placeholder learns today's date the cells update in place
                   type="button"
                   data-day={day}
                   tabIndex={day === focused ? 0 : -1}
