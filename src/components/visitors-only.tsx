@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { report } from "@/lib/report";
 import { setSignedInHint, signedInHint } from "@/lib/signed-in";
 import { neverChanges } from "@/lib/use-media";
 
@@ -31,7 +32,8 @@ export function VisitorsOnly({ children }: { children: React.ReactNode }) {
       setSignedIn(Boolean(data));
       if (data) router.replace("/dashboard");
     }
-    check().catch(() => {
+    check().catch((cause) => {
+      report(cause, "check session");
       if (current) setSignedIn(false);
     });
     return () => {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./edits";
 import { clearClaim, readClaim } from "./guest-store";
 import { neon } from "./neon";
+import { report } from "./report";
 
 export type Skill = {
   id: string;
@@ -111,7 +112,8 @@ export function useTracker(): Tracker {
       setPending((changes) => changes.filter((change) => !included.has(change)));
       included.forEach((change) => saved.current.delete(change));
       setStatus("ready");
-    } catch {
+    } catch (cause) {
+      report(cause, "load practice");
       // once there is something on screen, a failed refresh keeps it
       if (thisLoad === latestLoad.current) setStatus((current) => (current === "ready" ? "ready" : "failed"));
     }
@@ -128,9 +130,11 @@ export function useTracker(): Tracker {
   async function send(change: Change) {
     let ok = false;
     try {
-      ok = !(await change.send()).error;
-    } catch {
-      // the connection failed; handled like a refusal
+      const { error: cause } = await change.send();
+      if (cause) throw cause;
+      ok = true;
+    } catch (cause) {
+      report(cause, change.what);
     }
     if (ok) {
       saved.current.add(change);
