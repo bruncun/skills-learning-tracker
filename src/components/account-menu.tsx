@@ -7,7 +7,7 @@ export function AccountMenu({ name, onSignOut }: { name: string; onSignOut: () =
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger aria-label="Account menu" className="font-heading flex size-11 items-center justify-center rounded-full bg-bg-tertiary font-bold uppercase">
-        {name.trim().charAt(0) || "?"}
+        {name.trim().charAt(0)}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align="end" sideOffset={8} className="card pop z-50 min-w-48 p-1.5">

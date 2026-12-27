@@ -43,7 +43,7 @@ export function MobileDashboard(props: ViewProps) {
     <div>
       <main className="flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">{tab === "today" ? `Hi, ${name.split(" ")[0]}` : tab === "skills" ? "Skills" : "History"}</h1>
+          <h1 className="text-2xl font-bold">{tab === "today" ? <>Hi, <span data-mask={name ? undefined : "text"}>{name.split(" ")[0] || "there"}</span></> : tab === "skills" ? "Skills" : "History"}</h1>
           <AccountMenu name={name} onSignOut={props.onSignOut} />
         </div>
 
@@ -61,7 +61,7 @@ export function MobileDashboard(props: ViewProps) {
               ].map(([term, value]) => (
                 <div key={term} className="card p-4">
                   <dt className="text-sm text-text-secondary">{term}</dt>
-                  <dd className="font-heading text-2xl font-bold tabular-nums">{value}</dd>
+                  <dd className="font-heading text-2xl font-bold tabular-nums"><span data-mask="text">{value}</span></dd>
                 </div>
               ))}
             </dl>

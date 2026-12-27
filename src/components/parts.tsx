@@ -10,12 +10,14 @@ import { ProgressRing } from "./ui";
 export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; size?: string }) {
   return (
     <p className="flex items-center gap-3">
+      <span data-mask="shape" className="rounded-full">
       <Flame
         className={`size-12 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"} ${streak.status === "at-risk" ? "opacity-60" : ""}`}
         aria-hidden
       />
-      <span className={`font-heading font-bold tabular-nums ${size}`}>{streak.current}</span>
-      <span className="self-end pb-1 text-text-secondary">{streak.current === 1 ? "day" : "days"}</span>
+      </span>
+      <span data-mask="text" className={`font-heading font-bold tabular-nums ${size}`}>{streak.current}</span>
+      <span data-mask="text" className="self-end pb-1 text-text-secondary">{streak.current === 1 ? "day" : "days"}</span>
     </p>
   );
 }
@@ -29,7 +31,8 @@ export function WeekDots({ days, weekStart, today }: { days: string[]; weekStart
           <li key={day} className="flex flex-col items-center gap-1">
             <span aria-hidden>{weekdayLetter(day)}</span>
             <span
-              className={`skeleton-dot flex aspect-square w-full max-w-9 items-center justify-center rounded-full border ${
+              data-mask="shape"
+              className={`flex aspect-square w-full max-w-9 items-center justify-center rounded-full border ${
                 done ? "border-streak bg-streak text-bg-primary" : day === today ? "border-dashed border-streak" : "border-border"
               }`}
             >
@@ -85,26 +88,26 @@ export function SkillCard(props: SkillProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-lg font-bold">
-            <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: skill.color }} />
-            <span className="truncate">{skill.name}</span>
+            <span aria-hidden data-mask="shape" className="size-3 shrink-0 rounded-full" style={{ background: skill.color }} />
+            <span data-mask="text" className="truncate">{skill.name}</span>
           </h3>
-          <p className="font-heading mt-2 text-3xl font-bold tabular-nums">{formatDuration(total(own))}</p>
-          <p className="text-sm text-text-secondary">{plural(own.length, "session")}</p>
+          <p className="font-heading mt-2 text-3xl font-bold tabular-nums"><span data-mask="text">{formatDuration(total(own))}</span></p>
+          <p className="text-sm text-text-secondary"><span data-mask="text">{plural(own.length, "session")}</span></p>
         </div>
         {goal && (
           <ProgressRing value={goal.ratio} color={skill.color} label={`${Math.round(goal.ratio * 100)}% of goal`}>
-            {Math.round(goal.ratio * 100)}%
+            <span data-mask="text">{Math.round(goal.ratio * 100)}%</span>
           </ProgressRing>
         )}
       </div>
-      <p className="text-sm text-text-secondary">{goal?.text ?? "No goal set"}</p>
+      <p className="text-sm text-text-secondary"><span data-mask="text">{goal?.text ?? "No goal set"}</span></p>
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-subtle pt-3">
-        <p className="flex items-center gap-1.5 text-sm font-medium">
+        <p data-mask="text" className="flex items-center gap-1.5 text-sm font-medium">
           <Flame className={`size-4 ${streak.current ? "fill-streak/30 text-streak" : "text-text-tertiary"}`} aria-hidden />
           {streak.current ? `${streak.current}-day streak` : "No streak yet"}
           {streak.status === "at-risk" && <span className="text-warning">at risk</span>}
         </p>
-        <div className="flex gap-1">
+        <div className="flex gap-3">
           <button type="button" aria-label={`Edit ${skill.name}`} className="btn w-11 px-0 text-text-secondary hover:bg-bg-tertiary" onClick={onEdit}>
             <Pencil className="size-4" />
           </button>
@@ -122,18 +125,18 @@ export function SkillRow(props: SkillProps) {
   const { skill, onEdit, onLog } = props;
   const { own, streak, goal } = details(props);
   return (
-    <li className="card flex items-center gap-1 pr-2" style={tint(skill.color)}>
+    <li className="card flex items-center gap-3 pr-3" style={tint(skill.color)}>
       <button type="button" onClick={onLog} aria-label={`Log ${skill.name}`} className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left active:opacity-70">
         <span className="scale-90">
           <ProgressRing value={goal?.ratio ?? 0} color={skill.color} label={goal ? goal.text : "No goal set"}>
-            {goal ? `${Math.round(goal.ratio * 100)}%` : <Plus className="size-5" aria-hidden />}
+            {goal ? <span data-mask="text">{Math.round(goal.ratio * 100)}%</span> : <Plus className="size-5" aria-hidden />}
           </ProgressRing>
         </span>
         <span className="min-w-0">
-          <span className="block truncate font-semibold">{skill.name}</span>
-          <span className="block text-sm text-text-secondary">{goal?.text ?? `${formatDuration(total(own))} in total`}</span>
+          <span className="block truncate font-semibold"><span data-mask="text">{skill.name}</span></span>
+          <span className="block text-sm text-text-secondary"><span data-mask="text">{goal?.text ?? `${formatDuration(total(own))} in total`}</span></span>
           {streak.current > 0 && (
-            <span className="flex items-center gap-1 text-sm">
+            <span data-mask="text" className="flex w-fit items-center gap-1 text-sm">
               <Flame className="size-3.5 fill-streak/30 text-streak" aria-hidden /> {plural(streak.current, "day")}
               {streak.status === "at-risk" && <span className="text-warning">· at risk</span>}
             </span>
@@ -164,21 +167,22 @@ export function SessionList({
         const skill = skills.find((s) => s.id === session.skill_id);
         return (
           <li key={session.id}>
-            <button type="button" onClick={() => onOpen(session)} className="flex w-full items-center gap-3 p-3.5 text-left hover:bg-bg-tertiary/50">
+            <button type="button" onClick={() => onOpen(session)} className="flex min-h-19 w-full items-center gap-3 p-3.5 text-left hover:bg-bg-tertiary/50">
               <span
                 aria-hidden
+                data-mask="shape"
                 className="font-heading flex size-10 shrink-0 items-center justify-center rounded-xl font-bold uppercase"
                 style={{ background: `color-mix(in srgb, ${skill?.color} 20%, transparent)` }}
               >
                 {skill?.name.charAt(0)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold">{skill?.name}</span>
-                {session.notes && <span className="block truncate text-sm text-text-secondary">{session.notes}</span>}
+                <span className="block truncate font-semibold"><span data-mask="text">{skill?.name}</span></span>
+                {session.notes && <span className="block truncate text-sm text-text-secondary"><span data-mask="text">{session.notes}</span></span>}
               </span>
               <span className="shrink-0 text-right">
-                <span className="font-heading block font-bold tabular-nums">{formatDuration(session.duration_minutes)}</span>
-                <span className="block text-sm text-text-secondary">{friendlyDay(session.practiced_on, today)}</span>
+                <span className="font-heading block font-bold tabular-nums"><span data-mask="text">{formatDuration(session.duration_minutes)}</span></span>
+                <span className="block text-sm text-text-secondary"><span data-mask="text">{friendlyDay(session.practiced_on, today)}</span></span>
               </span>
             </button>
           </li>

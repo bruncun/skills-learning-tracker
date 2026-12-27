@@ -87,7 +87,7 @@ export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Sessi
       </div>
 
       <div ref={scroller} className="overflow-x-auto p-1">
-        <div className="min-w-[46rem]">
+        <div className="min-w-[38rem]">
           <div aria-hidden className="mb-1.5 grid grid-cols-[repeat(53,minmax(0,1fr))] gap-[3px] text-xs text-text-secondary">
             {weeks.map((week, i) => (
               <span key={week} className="whitespace-nowrap">

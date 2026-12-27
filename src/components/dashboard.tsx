@@ -12,7 +12,7 @@ import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { SessionDialog } from "./session-dialog";
 import { SkillDialog } from "./skill-dialog";
-import { DashboardSkeleton, rememberShape } from "./skeleton";
+import { DashboardSkeleton, forgetShape, rememberShape } from "./skeleton";
 import { Logo } from "./ui";
 import type { ViewProps } from "./views";
 
@@ -31,10 +31,6 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
   const weekStart = addDays(today, -((weekday(today) + 6) % 7)); // Monday
   const overall = streakFor(sessions.map((s) => s.practiced_on), today);
   const close = () => setOpen(null);
-
-  useEffect(() => {
-    if (tracker.status === "ready") rememberShape(skills.length, sessions.length);
-  }, [tracker.status, skills.length, sessions.length]);
 
   useEffect(() => {
     if (!toast) return;
@@ -57,6 +53,10 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
         ? "Practice today to keep your streak alive."
         : "A fresh streak starts with one session.";
 
+  useEffect(() => {
+    if (tracker.status === "ready") rememberShape({ name, headline, skills: skills.length, sessions: sessions.length });
+  }, [tracker.status, name, headline, skills.length, sessions.length]);
+
   if (tracker.status === "loading") return <DashboardSkeleton />;
 
   if (tracker.status === "failed") {
@@ -75,7 +75,10 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
     today,
     weekStart,
     headline,
-    onSignOut,
+    onSignOut: () => {
+      forgetShape();
+      onSignOut();
+    },
     onAddSkill: () => setOpen({ kind: "skill" }),
     onEditSkill: (skill) => setOpen({ kind: "skill", skill }),
     onLog: (skillId) => setOpen({ kind: "session", skillId }),
@@ -92,7 +95,7 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
         <main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
           <header className="flex items-center justify-between">
             <Logo />
-            <AccountMenu name={name} onSignOut={onSignOut} />
+            <AccountMenu name={name} onSignOut={view.onSignOut} />
           </header>
           <section className="my-auto flex flex-col items-center gap-4 py-12 text-center">
             <span className="flex size-16 items-center justify-center rounded-full bg-accent-subtle text-accent">

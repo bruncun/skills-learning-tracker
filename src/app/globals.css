@@ -221,22 +221,20 @@ h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
   :root { --color-heatmap-empty: #2b322b; }
 }
 
-/* Loading: the real layout with its content masked, so nothing moves when data arrives. */
+/*
+ * Loading: the real layout with stand-in data. Fixed parts (bars, labels, buttons,
+ * calendar grid) render exactly as they will; only what depends on your data is masked.
+ */
 .skeleton { pointer-events: none; user-select: none; }
-.skeleton * {
+.skeleton [data-mask] {
   color: transparent !important;
+  background: var(--color-bg-tertiary) !important;
   border-color: transparent !important;
-  box-shadow: none !important;
-  background-image: none !important;
 }
-.skeleton :is(h1, h2, h3, p, dt, dd) { width: fit-content; max-width: 100%; }
-.skeleton :is(h1, h2, h3, p, dt, dd, button, .skeleton-dot) {
-  border-radius: 0.5rem;
-  background-color: var(--color-bg-tertiary) !important;
-}
-.skeleton .skeleton-dot { border-radius: 9999px; }
-.skeleton svg { visibility: hidden; }
+.skeleton [data-mask="text"] { border-radius: 0.375rem; }
+.skeleton [data-mask] * { visibility: hidden; }
+.skeleton .card[style] { background-image: none !important; }
 @media (prefers-reduced-motion: no-preference) {
-  .skeleton { animation: breathe 1.6s ease-in-out infinite; }
+  .skeleton [data-mask] { animation: breathe 1.6s ease-in-out infinite; }
 }
-@keyframes breathe { 50% { opacity: 0.55; } }
+@keyframes breathe { 50% { opacity: 0.5; } }

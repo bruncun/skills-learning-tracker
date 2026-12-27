@@ -7,22 +7,39 @@ import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import type { ViewProps } from "./views";
 
-// How much was on screen last time, so the placeholder has the same number of cards and rows.
+// What was on screen last time, so the placeholder has the same shape.
 const KEY = "skilltrack:shape";
 
-export function rememberShape(skills: number, sessions: number) {
+type Shape = { name: string; headline: string; skills: number; sessions: number };
+const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4 };
+
+export function rememberShape(shape: Shape) {
   try {
-    localStorage.setItem(KEY, `${skills},${Math.min(sessions, 6)}`);
+    localStorage.setItem(KEY, JSON.stringify({ ...shape, sessions: Math.min(shape.sessions, 7) }));
   } catch {
     // storage can be unavailable; the placeholder then uses its default shape
   }
 }
 
+export function forgetShape() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+}
+
 function readShape() {
   try {
-    return localStorage.getItem(KEY) ?? "2,4";
+    return localStorage.getItem(KEY) ?? "";
   } catch {
-    return "2,4";
+    return "";
+  }
+}
+
+function parseShape(text: string): Shape {
+  try {
+    return { ...FIRST_VISIT, ...JSON.parse(text) };
+  } catch {
+    return FIRST_VISIT;
   }
 }
 
@@ -34,11 +51,11 @@ const noop = () => {};
  * picks the layout, so it is right from the first paint.
  */
 export function DashboardSkeleton() {
-  const [skillCount, sessionCount] = useSyncExternalStore(never, readShape, () => "2,4").split(",").map(Number);
+  const shape = parseShape(useSyncExternalStore(never, readShape, () => ""));
   // the server has no local date; a fixed one keeps the first client render identical
   const today = useSyncExternalStore(never, () => toDay(new Date()), () => "2000-01-02");
 
-  const skills: Skill[] = Array.from({ length: Math.max(1, skillCount || 0) }, (_, i) => ({
+  const skills: Skill[] = Array.from({ length: Math.max(1, shape.skills) }, (_, i) => ({
     id: `placeholder-${i}`,
     name: "Placeholder",
     color: "#808080",
@@ -46,7 +63,7 @@ export function DashboardSkeleton() {
     goal_hours: 5,
     created_at: "",
   }));
-  const sessions: Session[] = Array.from({ length: sessionCount || 0 }, (_, i) => ({
+  const sessions: Session[] = Array.from({ length: shape.sessions }, (_, i) => ({
     id: `placeholder-${i}`,
     skill_id: skills[0].id,
     duration_minutes: 45,
@@ -55,12 +72,12 @@ export function DashboardSkeleton() {
     created_at: "",
   }));
   const view: ViewProps = {
-    name: "Placeholder",
+    name: shape.name,
     skills,
     sessions,
     today,
     weekStart: addDays(today, -((weekday(today) + 6) % 7)),
-    headline: "You've practiced today. Keep it going.",
+    headline: shape.headline,
     onAddSkill: noop,
     onEditSkill: noop,
     onLog: noop,
