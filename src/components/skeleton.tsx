@@ -10,8 +10,17 @@ import type { ViewProps } from "./views";
 // What was on screen last time, so the placeholder has the same shape.
 const KEY = "skilltrack:shape";
 
-type Shape = { name: string; headline: string; skills: number; sessions: number };
-const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4 };
+type Shape = {
+  name: string;
+  headline: string;
+  skills: number;
+  sessions: number;
+  /** sessions logged today, which the phone's history tab lists */
+  todays: number;
+  /** which skills show a streak line, in order */
+  streaks: boolean[];
+};
+const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4, todays: 0, streaks: [] };
 
 export function rememberShape(shape: Shape) {
   try {
@@ -63,11 +72,17 @@ export function DashboardSkeleton() {
     goal_hours: 5,
     created_at: "",
   }));
-  const sessions: Session[] = Array.from({ length: shape.sessions }, (_, i) => ({
+  // today's sessions fill the history list; a streaking skill needs a recent one
+  const streaking = skills.filter((_, i) => shape.streaks[i]);
+  const recent = [
+    ...Array.from({ length: shape.todays }, (_, i) => ({ skill: streaking[i % streaking.length] ?? skills[0], day: today })),
+    ...streaking.slice(shape.todays).map((skill) => ({ skill, day: addDays(today, -1) })),
+  ];
+  const sessions: Session[] = Array.from({ length: Math.max(shape.sessions, recent.length) }, (_, i) => ({
     id: `placeholder-${i}`,
-    skill_id: skills[0].id,
+    skill_id: recent[i]?.skill.id ?? skills[0].id,
     duration_minutes: 45,
-    practiced_on: addDays(today, -400),
+    practiced_on: recent[i]?.day ?? addDays(today, -400),
     notes: "Placeholder notes",
     created_at: "",
   }));
@@ -93,7 +108,12 @@ export function DashboardSkeleton() {
           <DesktopDashboard {...view} />
         </div>
         <div className="md:hidden">
-          <MobileDashboard {...view} />
+          {(["today", "skills", "history"] as const).map((tab) => (
+            <div key={tab} data-panel={tab}>
+              {/* keyed by date so the calendar restarts on the real month once it is known */}
+              <MobileDashboard key={today} {...view} only={tab} />
+            </div>
+          ))}
         </div>
       </div>
     </>

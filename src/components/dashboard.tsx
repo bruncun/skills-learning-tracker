@@ -55,8 +55,16 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
         : "A fresh streak starts with one session.";
 
   useEffect(() => {
-    if (tracker.status === "ready") rememberShape({ name, headline, skills: skills.length, sessions: sessions.length });
-  }, [tracker.status, name, headline, skills.length, sessions.length]);
+    if (tracker.status !== "ready") return;
+    rememberShape({
+      name,
+      headline,
+      skills: skills.length,
+      sessions: sessions.length,
+      todays: sessions.filter((s) => s.practiced_on === today).length,
+      streaks: skills.map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id).map((s) => s.practiced_on), today).current > 0),
+    });
+  }, [tracker.status, name, headline, skills, sessions, today]);
 
   useEffect(() => {
     if (tracker.status !== "loading") releaseHeight();

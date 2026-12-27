@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { holdPlaceScript, restorePlaceScript } from "@/lib/keep-place";
 import { redirectScript } from "@/lib/signed-in";
+import { tabScript } from "@/lib/tab";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: redirectScript }} />
         <script dangerouslySetInnerHTML={{ __html: holdPlaceScript }} />
+        <script dangerouslySetInnerHTML={{ __html: tabScript }} />
       </head>
       <body className="min-h-full flex flex-col">
         {children}
