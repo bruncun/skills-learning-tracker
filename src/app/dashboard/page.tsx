@@ -5,13 +5,16 @@ import { useEffect } from "react";
 import { Dashboard } from "@/components/dashboard";
 import { DashboardSkeleton } from "@/components/skeleton";
 import { neon } from "@/lib/neon";
+import { setSignedInHint } from "@/lib/signed-in";
 
 export default function DashboardPage() {
   const router = useRouter();
   const { data: session, isPending } = neon.auth.useSession();
 
   useEffect(() => {
-    if (!isPending && !session) router.replace("/sign-in");
+    if (isPending) return;
+    setSignedInHint(Boolean(session));
+    if (!session) router.replace("/sign-in");
   }, [isPending, session, router]);
 
   if (!session) return <DashboardSkeleton />;
@@ -20,6 +23,7 @@ export default function DashboardPage() {
     <Dashboard
       name={session.user.name}
       onSignOut={async () => {
+        setSignedInHint(false);
         await neon.auth.signOut();
         router.push("/sign-in");
       }}

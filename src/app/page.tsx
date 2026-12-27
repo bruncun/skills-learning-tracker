@@ -1,6 +1,7 @@
 import { CalendarDays, Flame, Target } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/ui";
+import { VisitorsOnly } from "@/components/visitors-only";
 
 const FEATURES = [
   { icon: Flame, title: "Streaks", text: "Keep your daily run alive." },
@@ -10,6 +11,7 @@ const FEATURES = [
 
 export default function Home() {
   return (
+    <VisitorsOnly>
     <main className="mx-auto flex w-full max-w-content flex-1 flex-col gap-16 px-4 py-6 sm:px-8">
       <header className="flex items-center justify-between">
         <Logo />
@@ -32,5 +34,6 @@ export default function Home() {
         ))}
       </ul>
     </main>
+    </VisitorsOnly>
   );
 }
