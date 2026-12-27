@@ -3,7 +3,7 @@ import { GuestDashboard } from "@/components/guest-dashboard";
 
 export const metadata: Metadata = {
   title: "Demo · Skills Learning Tracker",
-  description: "Explore a practice journal with six skills and four months of sessions. No account needed.",
+  description: "Have a look around with made-up data. You don't need an account.",
 };
 
 export default function GuestPage() {

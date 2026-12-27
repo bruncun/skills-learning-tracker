@@ -84,7 +84,7 @@ export function AuthForm({
       <aside className="hidden flex-col justify-between border-r border-border-subtle bg-linear-to-br from-accent/15 to-transparent p-12 lg:flex">
         <Link href="/"><Logo /></Link>
         <div className="flex max-w-md flex-col gap-8">
-          <p className="font-heading text-3xl font-bold">See every hour you&apos;ve invested in becoming better.</p>
+          <p className="font-heading text-3xl font-bold">See every hour you&apos;ve put into getting better.</p>
           <div className="card flex flex-col gap-4 p-5">
             <p className="flex items-center gap-2 text-sm font-semibold">
               <Flame className="size-5 fill-streak/30 text-streak" aria-hidden /> Small sessions add up
@@ -92,7 +92,7 @@ export function AuthForm({
             <Mosaic />
           </div>
         </div>
-        <p className="text-sm text-text-secondary">Skills, streaks and a calendar of your practice.</p>
+        <p className="text-sm text-text-secondary">Even ten minutes counts.</p>
       </aside>
 
       <main className="flex flex-col items-center justify-center p-6">

@@ -23,7 +23,7 @@ export type Shape = {
   /** the overall streak */
   streak: Streak;
 };
-const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4, todays: 0, streaks: [], streak: { current: 1, longest: 1, status: "active" } };
+const FIRST_VISIT: Shape = { name: "", headline: "You've already practiced today.", skills: 2, sessions: 4, todays: 0, streaks: [], streak: { current: 1, longest: 1, status: "active" } };
 
 export function rememberShape(shape: Shape) {
   try {

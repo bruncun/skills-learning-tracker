@@ -36,14 +36,14 @@ function Tile({ title, text, className, children }: { title: string; text: strin
 export function Showcase() {
   return (
     <ul className="grid gap-4 md:grid-cols-12 md:gap-5">
-      <Tile title="Keep your streak alive" text="One session a day does it." className="bg-linear-to-b from-streak/15 to-transparent to-70% md:col-span-5">
+      <Tile title="Keep a streak going" text="Even ten minutes counts." className="bg-linear-to-b from-streak/15 to-transparent to-70% md:col-span-5">
         <div className="mx-auto flex max-w-xs flex-col items-center gap-5">
           <StreakCount streak={streakFor(days, TODAY)} size="text-7xl" />
           <WeekDots days={days} weekStart={WEEK_START} today={TODAY} />
         </div>
       </Tile>
 
-      <Tile title="Watch your year fill in" text="More practice, deeper color." className="md:col-span-7">
+      <Tile title="See the days add up" text="Busy days stand out." className="md:col-span-7">
         <div className="grid grid-flow-col grid-cols-[repeat(18,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-1 md:gap-1.5">
           {Array.from({ length: WEEKS * 7 }, (_, i) => {
             const day = addDays(TODAY, i - WEEKS * 7 + 1);
@@ -53,7 +53,7 @@ export function Showcase() {
         </div>
       </Tile>
 
-      <Tile title="Give every skill a goal" text="Weekly hours or a big total." className="md:col-span-7">
+      <Tile title="Set a goal, or don't" text="Weekly, total or none at all." className="md:col-span-7">
         <div className="grid grid-cols-3 gap-1 text-center whitespace-nowrap sm:gap-3">
           {goals.map(({ skill, goal }) => (
             <div key={skill.id} className="flex min-w-0 flex-col items-center gap-3">
@@ -67,7 +67,7 @@ export function Showcase() {
         </div>
       </Tile>
 
-      <Tile title="Log it in seconds" text="Add a note on what clicked." className="md:col-span-5">
+      <Tile title="Log it and move on" text="Add a note if you like." className="md:col-span-5">
         <SessionList sessions={sessions.slice(0, 2)} skills={skills} today={TODAY} onOpen={() => {}} />
       </Tile>
     </ul>

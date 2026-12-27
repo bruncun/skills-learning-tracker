@@ -11,7 +11,7 @@ export default function SignUpPage() {
     <VisitorsOnly>
       <AuthForm
         title="Create your account"
-        intro="Start your practice journal in under a minute."
+        intro="All we need is a name, an email and a password."
         submitLabel="Sign up"
         fields={[
           { name: "name", label: "Name", type: "text", autoComplete: "name" },

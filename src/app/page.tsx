@@ -21,30 +21,26 @@ export default function Home() {
           <Link href="/sign-in" className="btn btn-quiet">Sign in</Link>
         </header>
 
-        <main className="flex flex-col gap-12 pt-8 sm:gap-16 sm:pt-12">
+        <main className="flex flex-col gap-12 pt-8 pb-12 sm:gap-16 sm:pt-12 sm:pb-16">
           <section className="rise flex flex-col items-center gap-6 text-center">
             <h1 className="max-w-3xl text-4xl font-bold sm:text-6xl">
-              See every hour you&apos;ve invested in <span className="text-accent">becoming better</span>.
+              See every hour you&apos;ve put into <span className="text-accent">getting better</span>.
             </h1>
-            <p className="max-w-xl text-lg text-text-secondary">A simple practice journal for any skill: log a session in seconds and watch your consistency build.</p>
+            <p className="max-w-xl text-lg text-text-secondary">Learning guitar? Spanish? Jot down each time you practice and watch the hours add up.</p>
             <Actions />
-            <p className="-mt-2 text-sm text-text-secondary">The guest demo opens instantly, no account needed.</p>
+            <p className="-mt-2 text-sm text-text-secondary">You don&apos;t need an account to look around.</p>
           </section>
 
           <Showcase />
 
           <section className="flex flex-col items-center gap-6 py-4 text-center sm:py-8">
             <div>
-              <h2 className="text-2xl font-bold sm:text-3xl">What will you practice today?</h2>
-              <p className="mt-2 text-text-secondary">Your first session starts your streak.</p>
+              <h2 className="text-2xl font-bold sm:text-3xl">What are you working on?</h2>
+              <p className="mt-2 text-text-secondary">Sign up and log your first session, or have a look around first.</p>
             </div>
             <Actions />
           </section>
         </main>
-
-        <footer className="mt-12 border-t border-border-subtle py-6 text-center text-sm text-text-secondary">
-          <p>Built for the Frontend Mentor product challenge.</p>
-        </footer>
       </div>
     </VisitorsOnly>
   );

@@ -61,12 +61,12 @@ export function Dashboard({
   }
 
   const headline = sessions.length === 0
-    ? "Your first session starts your streak."
+    ? "Log your first session to start a streak."
     : overall.status === "active"
-      ? "You've practiced today. Keep it going."
+      ? "You've already practiced today."
       : overall.status === "at-risk"
-        ? "Practice today to keep your streak alive."
-        : "A fresh streak starts with one session.";
+        ? "Nothing logged yet today. Your streak's still safe."
+        : "Log a session to start a new streak.";
 
   useEffect(() => {
     if (tracker.status !== "ready" || guest) return;
@@ -134,7 +134,7 @@ export function Dashboard({
               <Flame className="size-8" aria-hidden />
             </span>
             <h1 className="text-2xl font-bold">What are you learning, {name.split(" ")[0]}?</h1>
-            <p className="max-w-sm text-text-secondary">Add your first skill to start tracking. Each session you log builds your streak and fills your calendar.</p>
+            <p className="max-w-sm text-text-secondary">Start with one skill. You can always add more later.</p>
             <button type="button" className="btn btn-primary" onClick={view.onAddSkill}>
               <Plus className="size-4" strokeWidth={3} aria-hidden /> Add your first skill
             </button>
