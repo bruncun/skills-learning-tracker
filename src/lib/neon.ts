@@ -1,15 +1,12 @@
 import { createClient } from "@neondatabase/neon-js";
 import { BetterAuthReactAdapter } from "@neondatabase/neon-js/auth/react/adapters";
+import { AUTH_PATH, NEON_AUTH_URL, NEON_DATA_API_URL } from "./neon-urls";
 
-// Both URLs are public: data is protected by row-level security (db/schema.sql).
-const authUrl =
-  process.env.NEXT_PUBLIC_NEON_AUTH_URL ??
-  "https://ep-still-waterfall-blqgyq3n.neonauth.c-17.us-east-1.aws.neon.tech/neondb/auth";
-const dataApiUrl =
-  process.env.NEXT_PUBLIC_NEON_DATA_API_URL ??
-  "https://ep-still-waterfall-blqgyq3n.apirest.c-17.us-east-1.aws.neon.tech/neondb/rest/v1";
+// Through our own domain, so the session cookie is first-party: browsers that block
+// third-party cookies would otherwise not keep anyone signed in.
+const authUrl = typeof window === "undefined" ? NEON_AUTH_URL : `${window.location.origin}${AUTH_PATH}`;
 
 export const neon = createClient({
   auth: { url: authUrl, adapter: BetterAuthReactAdapter() },
-  dataApi: { url: dataApiUrl },
+  dataApi: { url: NEON_DATA_API_URL },
 });

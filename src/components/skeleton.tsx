@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Session, Skill } from "@/lib/data";
 import type { Streak } from "@/lib/streaks";
-import { addDays, toDay, weekday } from "@/lib/dates";
+import { addDays, toDay, weekday, UNKNOWN_DAY } from "@/lib/dates";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { SkillPage } from "./skill-page";
@@ -78,7 +78,7 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
   const remembered = useSyncExternalStore(never, readShape, () => "");
   const shape = known ?? parseShape(remembered);
   // the server has no local date; a fixed one keeps the first client render identical
-  const today = useSyncExternalStore(never, () => toDay(new Date()), () => "2000-01-02");
+  const today = useSyncExternalStore(never, () => toDay(new Date()), () => UNKNOWN_DAY);
 
   const skills: Skill[] = Array.from({ length: Math.max(1, shape.skills) }, (_, i) => ({
     id: `placeholder-${i}`,

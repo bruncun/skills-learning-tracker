@@ -15,3 +15,6 @@ export function addDays(day: string, amount: number): string {
 export function weekday(day: string): number {
   return new Date(`${day}T00:00:00Z`).getUTCDay();
 }
+
+/** Stands in for today while a page is prerendered, when the visitor's date isn't known. */
+export const UNKNOWN_DAY = "2000-01-02";
