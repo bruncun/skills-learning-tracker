@@ -222,7 +222,7 @@ function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen
                 <button
                   type="button"
                   onClick={() => onOpen(session)}
-                  className="grid min-h-15 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 px-5 py-3.5 text-left -outline-offset-2 hover:bg-bg-tertiary/50 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:px-6 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]"
+                  className="grid min-h-15 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 rounded-none px-5 py-3.5 text-left -outline-offset-2 hover:bg-bg-tertiary/50 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:px-6 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]"
                 >
                   <span className="font-semibold"><span data-mask="text" title={longDay(session.practiced_on)}>{friendlyDay(session.practiced_on, today)}</span></span>
                   <span className="font-heading text-right font-bold tabular-nums md:order-last"><span data-mask="text">{formatDuration(session.duration_minutes)}</span></span>
