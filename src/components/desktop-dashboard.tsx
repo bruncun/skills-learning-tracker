@@ -44,7 +44,7 @@ export function DesktopDashboard(props: ViewProps) {
           <p className="text-text-secondary">{headline}</p>
         </div>
 
-        <section aria-label="Streak" className="card grid grid-cols-[12rem_16rem] items-center justify-between gap-x-10 gap-y-5 xl:grid-cols-[12rem_16rem_28rem] bg-linear-to-r from-streak/15 to-transparent to-40% px-6 py-5">
+        <section aria-label="Streak" className="card grid grid-cols-[12rem_16rem] items-center justify-between gap-x-10 gap-y-5 xl:grid-cols-[12rem_16rem_32rem] xl:gap-x-8 bg-linear-to-r from-streak/15 to-transparent to-40% px-6 py-5">
           <div>
             <p className="text-sm font-semibold text-text-secondary">Current streak</p>
             <StreakCount streak={streak} size="text-5xl" />
