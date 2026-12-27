@@ -3,6 +3,8 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import { holdPlaceScript, restorePlaceScript } from "@/lib/keep-place";
 import { redirectScript } from "@/lib/signed-in";
 import { tabScript } from "@/lib/tab";
+import { viewScript } from "@/lib/skill-url-script";
+import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -20,6 +22,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: viewScript }} />
         <script dangerouslySetInnerHTML={{ __html: redirectScript }} />
         <script dangerouslySetInnerHTML={{ __html: holdPlaceScript }} />
         <script dangerouslySetInnerHTML={{ __html: tabScript }} />

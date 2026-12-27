@@ -10,6 +10,7 @@ import { savedTab, saveTab, type Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { SessionList, SkillRow, StreakCount, WeekDots } from "./parts";
+import { TimerBar } from "./timer";
 import type { ViewProps } from "./views";
 
 const TABS = [
@@ -34,7 +35,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   const skillRows = (
     <ul className="flex flex-col gap-3">
       {skills.map((skill) => (
-        <SkillRow key={skill.id} skill={skill} sessions={sessions} weekStart={weekStart} today={today} onEdit={() => props.onEditSkill(skill)} onLog={() => props.onLog(skill.id)} />
+        <SkillRow key={skill.id} skill={skill} sessions={sessions} weekStart={weekStart} today={today} onOpen={() => props.onOpenSkill(skill.id)} onTimer={() => props.onStartTimer(skill.id)} onLog={() => props.onLog(skill.id)} />
       ))}
     </ul>
   );
@@ -114,6 +115,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
         >
           <Plus className="size-7" strokeWidth={2.5} />
         </button>
+        {props.timer && <TimerBar {...props.timer} className="absolute -top-18 right-21 left-4 h-14" />}
         <nav aria-label="Sections" className="grid grid-cols-3">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button

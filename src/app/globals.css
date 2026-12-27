@@ -77,7 +77,8 @@ h1, h2, h3 {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
 }
 
-:root { color-scheme: light dark; }
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 body {
   background-image: radial-gradient(60rem 30rem at 50% -10rem, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent);
@@ -105,6 +106,9 @@ button:disabled { cursor: default; }
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
 }
+
+/* the chosen part of a segmented control stands above its track in both themes */
+@utility bg-raised { background: light-dark(var(--color-surface), var(--color-border)); }
 
 @utility field {
   width: 100%;
@@ -222,9 +226,10 @@ h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
 }
 
 /* the starter token is almost invisible on dark cards */
-@media (prefers-color-scheme: dark) {
-  :root { --color-heatmap-empty: #2b322b; }
-}
+:root[data-theme="dark"] { --color-heatmap-empty: #2b322b; }
+
+/* switching theme cross-fades the whole page */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
 
 /*
  * Loading: the real layout with stand-in data. Fixed parts (bars, labels, buttons,
@@ -237,6 +242,7 @@ html:not([data-tab]) .skeleton [data-panel="today"],
 html[data-tab="today"] .skeleton [data-panel="today"],
 html[data-tab="skills"] .skeleton [data-panel="skills"],
 html[data-tab="history"] .skeleton [data-panel="history"] { display: block; }
+:root:not([data-view="skill"]) .skeleton-skill, :root[data-view="skill"] .skeleton-dashboard { display: none; }
 .skeleton [data-mask] {
   color: transparent !important;
   background: var(--color-bg-tertiary) !important;

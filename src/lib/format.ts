@@ -12,6 +12,7 @@ export function friendlyDay(day: string, today: string) {
   return format(day, { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
 }
 
+export const shortDay = (day: string) => format(day, { month: "short", day: "numeric" });
 export const longDay = (day: string) => format(day, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 export const monthName = (day: string) => format(day, { month: "short" });
 export const weekdayLetter = (day: string) => format(day, { weekday: "narrow" });

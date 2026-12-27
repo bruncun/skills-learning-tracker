@@ -1,9 +1,10 @@
-import { Flame, Pencil, Plus } from "lucide-react";
+import { ChevronRight, Flame, Plus, Timer } from "lucide-react";
 import type { Session, Skill } from "@/lib/data";
 import { addDays } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural, weekdayLetter } from "@/lib/format";
 import { total } from "@/lib/stats";
+import { skillUrl } from "@/lib/skill-url-script";
 import { type Streak, streakFor } from "@/lib/streaks";
 import { ProgressRing } from "./ui";
 
@@ -64,7 +65,8 @@ type SkillProps = {
   sessions: Session[];
   weekStart: string;
   today: string;
-  onEdit: () => void;
+  onOpen: () => void;
+  onTimer: () => void;
   onLog: () => void;
 };
 
@@ -77,19 +79,33 @@ function details({ skill, sessions, weekStart, today }: SkillProps) {
   };
 }
 
-const tint = (color: string) => ({ backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${color} 14%, transparent), transparent 55%)` });
+export const tint = (color: string) => ({ backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${color} 14%, transparent), transparent 55%)` });
 
-/** Desktop: a roomy card. */
+/** A real link, so it can open in a new tab; a plain click switches without loading anything. */
+function openLink(skill: Skill, onOpen: () => void) {
+  return {
+    href: skillUrl(skill.id),
+    onClick: (event: React.MouseEvent) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      onOpen();
+    },
+  };
+}
+
+/** Desktop: a roomy card. Click it to see the skill's page. */
 export function SkillCard(props: SkillProps) {
-  const { skill, onEdit, onLog } = props;
+  const { skill, onOpen, onTimer, onLog } = props;
   const { own, streak, goal } = details(props);
   return (
-    <li className="card flex flex-col gap-4 p-5 transition-transform hover:-translate-y-0.5" style={tint(skill.color)}>
+    <li className="card relative flex flex-col gap-4 p-5 transition-transform hover:-translate-y-0.5" style={tint(skill.color)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-lg font-bold">
             <span aria-hidden data-mask="shape" className="size-3 shrink-0 rounded-full" style={{ background: skill.color }} />
-            <span data-mask="text" className="truncate">{skill.name}</span>
+            <a {...openLink(skill, onOpen)} className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-[1.1875rem] focus-visible:after:outline-2 focus-visible:after:outline-accent">
+              <span data-mask="text">{skill.name}</span>
+            </a>
           </h3>
           <p className="font-heading mt-2 text-3xl font-bold tabular-nums"><span data-mask="text">{formatDuration(total(own))}</span></p>
           <p className="text-sm text-text-secondary"><span data-mask="text">{plural(own.length, "session")}</span></p>
@@ -107,9 +123,9 @@ export function SkillCard(props: SkillProps) {
           {streak.current ? `${streak.current}-day streak` : "No streak yet"}
           {streak.status === "at-risk" && <span className="text-warning">at risk</span>}
         </p>
-        <div className="flex gap-3">
-          <button type="button" aria-label={`Edit ${skill.name}`} className="btn w-11 px-0 text-text-secondary hover:bg-bg-tertiary" onClick={onEdit}>
-            <Pencil className="size-4" />
+        <div className="relative flex gap-3">
+          <button type="button" aria-label={`Start a ${skill.name} timer`} className="btn w-11 px-0 text-text-secondary hover:bg-bg-tertiary" onClick={onTimer}>
+            <Timer className="size-5" />
           </button>
           <button type="button" aria-label={`Log ${skill.name}`} className="btn btn-quiet w-11 px-0" onClick={onLog}>
             <Plus className="size-5" />
@@ -120,9 +136,9 @@ export function SkillCard(props: SkillProps) {
   );
 }
 
-/** Phone: a row. Tap it to log; the pencil edits. */
+/** Phone: a row. Tap it to log; the arrow opens the skill's page. */
 export function SkillRow(props: SkillProps) {
-  const { skill, onEdit, onLog } = props;
+  const { skill, onOpen, onLog } = props;
   const { own, streak, goal } = details(props);
   return (
     <li className="card flex items-center gap-3 pr-3" style={tint(skill.color)}>
@@ -143,9 +159,9 @@ export function SkillRow(props: SkillProps) {
           )}
         </span>
       </button>
-      <button type="button" aria-label={`Edit ${skill.name}`} className="btn w-11 px-0 text-text-secondary" onClick={onEdit}>
-        <Pencil className="size-4" />
-      </button>
+      <a {...openLink(skill, onOpen)} aria-label={`${skill.name} details`} className="btn w-11 px-0 text-text-secondary">
+        <ChevronRight className="size-5" />
+      </a>
     </li>
   );
 }
