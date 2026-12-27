@@ -28,6 +28,7 @@ Browser commands need Chromium once: `npx playwright install chromium`.
 - **Access rules live in `db/schema.sql`.** Changing the file does not change the live database: that needs its own step and the owner's yes. Add a case to `db/schema.test.ts`.
 - **`scripts/fake-neon.mjs` imitates Neon.** Extend it when the app makes a new kind of request, and try sign-in changes against the real service as well.
 - **Copy is plain and short.** No slogans.
+- **Keep `README.md` true.** When a change affects a feature, a limitation or a command, update it on the same branch, in short plain words. It is written as the owner, so never present a choice they didn't make as theirs.
 
 ## Branches
 
