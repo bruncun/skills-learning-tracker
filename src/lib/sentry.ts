@@ -22,7 +22,7 @@ export function send(dsn: string, error: Error, action: string, handled: boolean
   if (!getClient()) {
     init({
       dsn,
-      environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? "development",
+      environment: process.env.NEXT_PUBLIC_VERCEL_ENV,
       release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
       // Named one by one to leave out the default that records clicks and requests:
       // buttons are labelled with people's skill names.

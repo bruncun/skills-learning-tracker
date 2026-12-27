@@ -1,6 +1,10 @@
 // Tells Sentry about errors people run into. Sentry's code is only downloaded when
 // there is something to report, so it costs nothing on a normal visit.
-const DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
+// The address is public: it can only be used to send reports.
+const DSN =
+  process.env.NEXT_PUBLIC_SENTRY_DSN ??
+  "https://cdaa0d23689b4e09d3ce9e8b97eef785@o4512675534536704.ingest.us.sentry.io/4512675545350144";
+const DEPLOYED = Boolean(process.env.NEXT_PUBLIC_VERCEL_ENV);
 
 const reported = new Set<string>();
 
@@ -20,7 +24,7 @@ export function toError(cause: unknown): Error {
 export function report(cause: unknown, action: string, handled = true) {
   const error = toError(cause);
   if (handled) console.error(`Couldn't ${action}:`, error);
-  if (!DSN || !navigator.onLine) return;
+  if (!DEPLOYED || !navigator.onLine) return;
 
   // once per page load: a dashboard left open during an outage retries on every focus
   const key = `${action} ${error.name} ${error.message}`;
