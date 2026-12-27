@@ -44,7 +44,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 | Authentication | Neon Auth |
 | Hosting | Vercel |
 | Styling | Tailwind CSS 4 on top of the challenge's design tokens |
-| Other | Radix UI, React DayPicker, Vitest, Testing Library, PGlite for testing the access rules, GitHub Actions, Sentry for error reports |
+| Other | Radix UI, React DayPicker, Vitest, Testing Library, PGlite for testing the access rules, Playwright, GitHub Actions, Sentry for error reports |
 
 ## Design decisions
 
@@ -147,7 +147,7 @@ None of the challenge's four differentiators is finished yet. The time went into
 | **Performance** | 4/5 | Fast on desktop, slower on a slow phone |
 | **Accessibility** | 4/5 | 100 in Lighthouse, but no skip link, and the desktop heatmap squares are small |
 | **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes don't survive a reload |
-| **Code quality** | 4/5 | Checked and tested on every push, with no full browser tests yet |
+| **Code quality** | 4/5 | Checked and tested on every push, including full visits in a browser |
 | **Landing page** | 4/5 | Shows the app and links straight to the demo |
 | **Guest experience** | 5/5 | The real dashboard with sample data, one click away |
 
@@ -179,7 +179,7 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 - On a simulated slow phone, the signed-in dashboard takes about 3.6 seconds to show your data.
 - Changes that haven't saved yet are lost if you reload, though the browser warns you first.
 - Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
-- Nothing yet tests a whole visit in a real browser, such as signing up and logging a session.
+- The browser tests use a stand-in for Neon, so signing in against the real service is checked by hand.
 
 ## Running locally
 
@@ -218,6 +218,9 @@ None of these are secrets. The database's own rules protect the data.
 | `npm test` | Runs the tests |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck` | Checks the types |
+| `npm run check` | Runs those three together |
+| `npm run e2e` | Runs the browser tests |
+| `npm run dev:fake` | Runs the app signed in, with made-up data and no account |
 | `npm run build` | Type-checks and builds for production |
 
 ### Where things are

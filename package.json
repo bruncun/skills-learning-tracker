@@ -8,7 +8,12 @@
     "start": "next start",
     "lint": "eslint --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check": "node scripts/check.mjs",
+    "dev:fake": "node scripts/fake.mjs",
+    "e2e": "playwright test",
+    "shots": "node scripts/shots.mjs",
+    "release": "node scripts/release.mjs"
   },
   "dependencies": {
     "@neondatabase/auth": "^0.7.0-beta",
@@ -24,6 +29,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
