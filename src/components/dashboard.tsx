@@ -2,7 +2,7 @@
 
 import { CircleCheck, Flame, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-import { type Session, type SessionInput, type Skill, useTracker } from "@/lib/data";
+import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { addDays, toDay, weekday } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/keep-place";
@@ -22,8 +22,17 @@ type Open =
   | { kind: "session"; session?: Session; skillId?: string }
   | null;
 
-export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => void }) {
-  const tracker = useTracker();
+export function Dashboard({
+  name,
+  tracker,
+  guest,
+  onSignOut,
+}: {
+  name: string;
+  tracker: Tracker;
+  guest?: boolean;
+  onSignOut: () => void;
+}) {
   const { skills, sessions } = tracker;
   const phone = useMedia("(max-width: 767px)");
   const [open, setOpen] = useState<Open>(null);
@@ -55,8 +64,8 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
         : "A fresh streak starts with one session.";
 
   useEffect(() => {
-    if (tracker.status === "ready") rememberShape({ name, headline, skills: skills.length, sessions: sessions.length });
-  }, [tracker.status, name, headline, skills.length, sessions.length]);
+    if (tracker.status === "ready" && !guest) rememberShape({ name, headline, skills: skills.length, sessions: sessions.length });
+  }, [tracker.status, guest, name, headline, skills.length, sessions.length]);
 
   useEffect(() => {
     if (tracker.status !== "loading") releaseHeight();
@@ -75,13 +84,14 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
 
   const view: ViewProps = {
     name,
+    guest,
     skills,
     sessions,
     today,
     weekStart,
     headline,
     onSignOut: () => {
-      forgetShape();
+      if (!guest) forgetShape();
       onSignOut();
     },
     onAddSkill: () => setOpen({ kind: "skill" }),
@@ -100,7 +110,7 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
         <main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
           <header className="flex items-center justify-between">
             <Logo />
-            <AccountMenu name={name} onSignOut={view.onSignOut} />
+            <AccountMenu name={name} guest={guest} onSignOut={view.onSignOut} />
           </header>
           <section className="my-auto flex flex-col items-center gap-4 py-12 text-center">
             <span className="flex size-16 items-center justify-center rounded-full bg-accent-subtle text-accent">

@@ -10,7 +10,7 @@ import type { ViewProps } from "./views";
 // What was on screen last time, so the placeholder has the same shape.
 const KEY = "skilltrack:shape";
 
-type Shape = { name: string; headline: string; skills: number; sessions: number };
+export type Shape = { name: string; headline: string; skills: number; sessions: number };
 const FIRST_VISIT: Shape = { name: "", headline: "You've practiced today. Keep it going.", skills: 2, sessions: 4 };
 
 export function rememberShape(shape: Shape) {
@@ -50,8 +50,9 @@ const noop = () => {};
  * The real phone and desktop layouts with stand-in data, masked by CSS. CSS also
  * picks the layout, so it is right from the first paint.
  */
-export function DashboardSkeleton() {
-  const shape = parseShape(useSyncExternalStore(never, readShape, () => ""));
+export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; guest?: boolean }) {
+  const remembered = useSyncExternalStore(never, readShape, () => "");
+  const shape = known ?? parseShape(remembered);
   // the server has no local date; a fixed one keeps the first client render identical
   const today = useSyncExternalStore(never, () => toDay(new Date()), () => "2000-01-02");
 
@@ -73,6 +74,7 @@ export function DashboardSkeleton() {
   }));
   const view: ViewProps = {
     name: shape.name,
+    guest,
     skills,
     sessions,
     today,
