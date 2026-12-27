@@ -4,7 +4,7 @@ import { CircleCheck, CloudOff, Flame, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
-import { mondayOf, toDay } from "@/lib/dates";
+import { toDay } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/before-paint";
 import { useOpenSkill } from "@/lib/skill-url";
@@ -57,7 +57,6 @@ export function Dashboard({
   const timer = storedTimer && logged && JSON.stringify(storedTimer) === JSON.stringify(logged) ? null : storedTimer;
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = toDay(new Date());
-  const weekStart = mondayOf(today);
   const streak = streakFor(sessions, today);
   const close = () => setOpen(null);
 
@@ -145,7 +144,6 @@ export function Dashboard({
     skills,
     sessions,
     today,
-    weekStart,
     headline,
     streak,
     timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,

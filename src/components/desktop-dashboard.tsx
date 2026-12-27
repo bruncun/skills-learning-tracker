@@ -4,14 +4,14 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
-import { total } from "@/lib/stats";
+import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
 import { SessionList, SkillCard, Stat, StreakCount, WeekDots } from "./parts";
 import { TopBar } from "./top-bar";
 import type { ViewProps } from "./views";
 
 export function DesktopDashboard(props: ViewProps) {
-  const { name, skills, sessions, today, weekStart, headline, streak } = props;
+  const { name, skills, sessions, today, headline, streak } = props;
   const [shown, setShown] = useState(6);
 
   return (
@@ -29,9 +29,9 @@ export function DesktopDashboard(props: ViewProps) {
             <p className="text-sm font-semibold text-text-secondary">Current streak</p>
             <StreakCount streak={streak} size="text-5xl" />
           </div>
-          <WeekDots sessions={sessions} weekStart={weekStart} today={today} />
+          <WeekDots sessions={sessions} today={today} />
           <dl className="col-span-2 grid grid-cols-4 gap-4 xl:col-span-1">
-            <Stat term="This week">{formatDuration(total(sessions.filter((s) => s.practiced_on >= weekStart)))}</Stat>
+            <Stat term="This week">{formatDuration(total(thisWeek(sessions, today)))}</Stat>
             <Stat term="All time">{formatDuration(total(sessions))}</Stat>
             <Stat term="Best streak">{plural(streak.longest, "day")}</Stat>
             <Stat term="Sessions">{sessions.length}</Stat>

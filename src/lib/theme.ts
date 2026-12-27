@@ -1,23 +1,15 @@
-import { useSyncExternalStore } from "react";
 import { THEME_KEY } from "./before-paint";
 import { signedInHint } from "./signed-in";
-import { readStored, store } from "./storage";
+import { readStored, store, useStored } from "./storage";
 
 export type Theme = "system" | "light" | "dark";
 
-function read(): Theme {
-  const saved = readStored("local", THEME_KEY);
-  return saved === "light" || saved === "dark" ? saved : "system";
-}
+const parse = (saved: string | null): Theme => (saved === "light" || saved === "dark" ? saved : "system");
 
 /** Switches this browser only, such as to the choice made on another device. */
 export function showTheme(theme: Theme) {
-  if (theme === read()) return;
-  const change = () => {
-    store("local", THEME_KEY, theme);
-    // the script in before-paint.ts and useTheme both listen for this
-    window.dispatchEvent(new StorageEvent("storage", { key: THEME_KEY }));
-  };
+  if (theme === parse(readStored("local", THEME_KEY))) return;
+  const change = () => store("local", THEME_KEY, theme); // the script in before-paint.ts hears this and switches
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (still || !document.startViewTransition) change();
   else document.startViewTransition(change);
@@ -35,9 +27,4 @@ async function saveTheme(theme: Theme) {
   await neon.from("preferences").upsert({ theme }, { onConflict: "user_id" });
 }
 
-function subscribe(notify: () => void) {
-  window.addEventListener("storage", notify);
-  return () => window.removeEventListener("storage", notify);
-}
-
-export const useTheme = () => useSyncExternalStore(subscribe, read, () => "system" as const);
+export const useTheme = () => parse(useStored("local", THEME_KEY));

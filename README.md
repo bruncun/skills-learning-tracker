@@ -230,7 +230,6 @@ src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, gu
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
 src/lib/         Data access, guest demo, streaks, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants
-starter/         Design tokens from the challenge
 data/            Sample data from the challenge
 ```
 

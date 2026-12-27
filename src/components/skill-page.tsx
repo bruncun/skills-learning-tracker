@@ -20,7 +20,7 @@ import type { ViewProps } from "./views";
 
 /** Everything about one skill. The same page on phones and desktop, with a layout for each. */
 export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
-  const { today, weekStart, timer } = props;
+  const { today, timer } = props;
   const own = props.sessions.filter((s) => s.skill_id === skill.id);
   const log = () => props.onLog(skill.id);
   const start = () => props.onStartTimer(skill.id);
@@ -80,7 +80,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
           <>
             <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
               <Trend skill={skill} own={own} today={today} />
-              <Goal skill={skill} own={own} today={today} weekStart={weekStart} onEdit={() => props.onEditSkill(skill)} />
+              <Goal skill={skill} own={own} today={today} onEdit={() => props.onEditSkill(skill)} />
             </div>
             <section aria-label="Practice calendar" className="card hidden px-6 py-5 md:block">
               <Heatmap skills={[skill]} sessions={own} today={today} filterable={false} />
@@ -157,8 +157,8 @@ function Trend({ skill, own, today }: { skill: Skill; own: Session[]; today: str
   );
 }
 
-function Goal({ skill, own, today, weekStart, onEdit }: { skill: Skill; own: Session[]; today: string; weekStart: string; onEdit: () => void }) {
-  const goal = goalFor(skill, own, weekStart);
+function Goal({ skill, own, today, onEdit }: { skill: Skill; own: Session[]; today: string; onEdit: () => void }) {
+  const goal = goalFor(skill, own, today);
   const pace = paceFor(skill, own, today);
   return (
     <section aria-labelledby="goal-title" className="card flex flex-col gap-4 p-5 md:px-6">

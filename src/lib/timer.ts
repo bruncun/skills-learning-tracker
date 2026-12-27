@@ -1,5 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { toDay } from "./dates";
+import { readStored, store, useStored } from "./storage";
 
 // One practice timer per browser. It is stored as timestamps rather than a running
 // count, so it survives a reload, a closed browser and a sleeping laptop.
@@ -46,42 +47,15 @@ export function parseTimer(text: string | null): Timer | null {
   }
 }
 
-const listeners = new Set<() => void>();
-let memory: string | null = null; // keeps the timer going when storage is unavailable
-
-function readText() {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return memory;
-  }
-}
-
-export function setTimer(timer: Timer | null) {
-  memory = timer && JSON.stringify(timer);
-  try {
-    if (memory) localStorage.setItem(KEY, memory);
-    else localStorage.removeItem(KEY);
-  } catch {}
-  listeners.forEach((notify) => notify());
-}
+export const setTimer = (timer: Timer | null) => store("local", KEY, timer && JSON.stringify(timer));
 
 /** Ends this timer, unless another one was started since. */
 export function endTimer(timer: Timer) {
-  if (readText() === JSON.stringify(timer)) setTimer(null);
-}
-
-function subscribe(notify: () => void) {
-  listeners.add(notify);
-  window.addEventListener("storage", notify); // other tabs
-  return () => {
-    listeners.delete(notify);
-    window.removeEventListener("storage", notify);
-  };
+  if (readStored("local", KEY) === JSON.stringify(timer)) setTimer(null);
 }
 
 export function useTimer() {
-  const text = useSyncExternalStore(subscribe, readText, () => null);
+  const text = useStored("local", KEY);
   return useMemo(() => parseTimer(text), [text]);
 }
 
