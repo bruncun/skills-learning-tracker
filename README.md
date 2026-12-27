@@ -44,7 +44,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 | Authentication | Neon Auth |
 | Hosting | Vercel |
 | Styling | Tailwind CSS 4 on top of the challenge's design tokens |
-| Other | Radix UI, React DayPicker, Vitest, Testing Library, PGlite for testing the access rules, GitHub Actions |
+| Other | Radix UI, React DayPicker, Vitest, Testing Library, PGlite for testing the access rules, GitHub Actions, Sentry for error reports |
 
 ## Design decisions
 
@@ -70,6 +70,7 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 - **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout, including the tab you were on.
 - **Things stay put.** Opening a dialog doesn't push the page sideways, calendars keep the same height every month, and refreshing keeps your place.
+- **Nothing waits on the database.** Every change shows right away. If one doesn't save, it's taken back and you can try again. An earlier version held the form open with "Saving…", and that felt worse.
 - **Quiet empty days.** Days without practice are plain numbers on the phone calendar, so the days you practiced stand out.
 - **Plain words.** The first landing page copy sounded generic, so it was rewritten to sound like a person.
 
@@ -87,9 +88,13 @@ This also replaced an earlier version of the app, which is kept on the [`archive
 - **One responsive layout:** Replaced by separate phone and desktop layouts.
 - **"Log session" as the main button:** Replaced by "New session" once the timer existed.
 
+### What surprised me
+
+How fast it went, and that the codebase still came out clean. I was also surprised by how little testing it took to keep iterating when only agents were writing the code.
+
 ### Session breakdown
 
-Everything so far was built in one afternoon, with several pieces going at the same time towards the end.
+The initial app took about 4 hours, with several pieces going at the same time towards the end.
 
 | Stage | Focus | What got done |
 | --- | --- | --- |
@@ -98,19 +103,25 @@ Everything so far was built in one afternoon, with several pieces going at the s
 | 3 | Redesign | New look, phone layout, loading states and many small fixes |
 | 4 | Demo and landing page | Guest demo with sample data, and a landing page that links to it |
 | 5 | Extras | Practice timer, skill pages and a theme switch |
-| 6 | Quality | Accessibility, speed, wider tests and automatic checks |
+| 6 | Quality | Accessibility, speed, wider tests, automatic checks and error monitoring |
 
 ## AI collaboration reflection
 
 ### How I used AI
 
-[Claude](https://claude.com/claude-code) wrote all of the code. I set the direction, used each version on desktop and phone, and decided what went live.
+This project was a chance to try out Claude projects, where one Claude coordinates the work and hands pieces to others that run at the same time. It made multitasking dramatically easier and improved my productivity immensely.
+
+I took an outside-in approach and stayed out of the loop as much as possible. Claude wrote all of the code. I worked with the coordinating agent on what to build, then verified and QAed the app in the browser before anything went live.
 
 ### What worked well
 
-- **Trying a real preview every time.** Most of my notes came from clicking around, not from reading code.
+- **Working in parallel.** Once the basics were live, the demo, extras and accessibility work ran side by side on separate branches.
+- **Trying a real preview every time.** My notes came from using the app, not from reading code.
 - **Screenshots with a few words.** "Touching" or "widows" next to a picture was enough to get a fix.
-- **Working in parallel.** Once the basics were live, the demo, extras and accessibility work ran side by side on separate branches, and nothing was released until I said yes.
+
+### What I learned
+
+To be more trusting of the implementation.
 
 ### Where I pushed back
 
@@ -118,6 +129,7 @@ Everything so far was built in one afternoon, with several pieces going at the s
 - The loading placeholder took several rounds of naming exactly what still moved.
 - The landing page copy and the first draft of this README both sounded like AI.
 - The timer was in the wrong place.
+- A form that waits while it saves was a step backwards.
 
 ## Differentiators
 
@@ -134,21 +146,27 @@ None of the challenge's four differentiators is finished yet. The time went into
 | **Responsive design** | 4/5 | Separate phone and desktop layouts |
 | **Performance** | 4/5 | Fast on desktop, slower on a slow phone |
 | **Accessibility** | 4/5 | 100 in Lighthouse, but no skip link, and the desktop heatmap squares are small |
-| **Edge case handling** | 3/5 | Empty, loading and error states are there, but a failed save loses what you typed |
+| **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes don't survive a reload |
 | **Code quality** | 4/5 | Checked and tested on every push, with no full browser tests yet |
 | **Landing page** | 4/5 | Shows the app and links straight to the demo |
 | **Guest experience** | 5/5 | The real dashboard with sample data, one click away |
 
 ### Lighthouse scores
 
-The live, signed-in dashboard, measured on December 27, 2026:
+Desktop scores, measured on December 27, 2026:
 
-| Category | Score |
-| --- | --- |
-| Performance | 95 |
-| Accessibility | 100 |
-| Best practices | 100 |
-| SEO | 100 |
+| Category | Landing page | Guest demo |
+| --- | --- | --- |
+| Performance | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Best practices | 100 | 100 |
+| SEO | 100 | 100 |
+
+The landing page was measured on the live site and the demo on a local production build. On a simulated phone, the demo scores 94 to 96 for performance.
+
+### Strengths
+
+I'm most proud of how much more productive my AI collaboration workflow has become. I'm also happy with how the core features turned out and wouldn't change them.
 
 ### Areas for improvement
 
@@ -158,8 +176,8 @@ The live, signed-in dashboard, measured on December 27, 2026:
 
 ## Known limitations
 
-- On a simulated slow phone, the signed-in dashboard takes about 4 seconds to show your data.
-- If saving fails, the form closes and you have to type it again.
+- On a simulated slow phone, the signed-in dashboard takes about 3.6 seconds to show your data.
+- Changes that haven't saved yet are lost if you reload, though the browser warns you first.
 - Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
 - Nothing yet tests a whole visit in a real browser, such as signing up and logging a session.
 
@@ -189,8 +207,9 @@ To use your own backend:
 | --- | --- |
 | `NEXT_PUBLIC_NEON_AUTH_URL` | Your Neon Auth address. Optional: defaults to this project's. |
 | `NEXT_PUBLIC_NEON_DATA_API_URL` | Your Neon Data API address. Optional: defaults to this project's. |
+| `NEXT_PUBLIC_SENTRY_DSN` | Where error reports go. Only used on Vercel. Optional: defaults to this project's. |
 
-Both are public addresses, not secrets. The database's own rules protect the data.
+None of these are secrets. The database's own rules protect the data.
 
 ### Commands
 
@@ -204,7 +223,7 @@ Both are public addresses, not secrets. The database's own rules protect the dat
 ### Where things are
 
 ```text
-src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo
+src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo. Also the server routes
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
 src/lib/         Data access, guest demo, streaks, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants
