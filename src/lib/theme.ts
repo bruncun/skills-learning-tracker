@@ -1,25 +1,20 @@
 import { useSyncExternalStore } from "react";
 import { signedInHint } from "./signed-in";
+import { readStored, store } from "./storage";
 import { THEME_KEY } from "./theme-script";
 
 export type Theme = "system" | "light" | "dark";
 
 function read(): Theme {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved === "light" || saved === "dark" ? saved : "system";
-  } catch {
-    return "system";
-  }
+  const saved = readStored("local", THEME_KEY);
+  return saved === "light" || saved === "dark" ? saved : "system";
 }
 
 /** Switches this browser only, such as to the choice made on another device. */
 export function showTheme(theme: Theme) {
   if (theme === read()) return;
   const change = () => {
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {}
+    store("local", THEME_KEY, theme);
     // the script above and useTheme both listen for this
     window.dispatchEvent(new StorageEvent("storage", { key: THEME_KEY }));
   };

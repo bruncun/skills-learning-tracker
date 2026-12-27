@@ -88,6 +88,28 @@ describe("each person's data is private", () => {
   });
 });
 
+describe("saving a new row again after a lost answer", () => {
+  const save = (user: string, name: string) =>
+    as(
+      user,
+      `insert into skills (id, name) values ('00000000-0000-4000-8000-000000000001', $1)
+       on conflict (id) do update set name = excluded.name`,
+      [name],
+    );
+
+  it("doesn't add it twice", async () => {
+    await save("ana", "Guitar");
+    await save("ana", "Guitar");
+    expect((await as("ana", "select name from skills")).rows).toEqual([{ name: "Guitar" }]);
+  });
+
+  it("can't be used to overwrite someone else's row", async () => {
+    await save("ana", "Guitar");
+    await expect(save("ben", "Taken")).rejects.toThrow(/row-level security/);
+    expect((await as("ana", "select name from skills")).rows).toEqual([{ name: "Guitar" }]);
+  });
+});
+
 describe("the database rejects bad data", () => {
   it.each([0, -5, 1441])("a session of %i minutes", async (minutes) => {
     const skill = await addSkill("ana");

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { useGuestTracker } from "@/lib/guest";
+import { neverChanges } from "@/lib/use-media";
 import { Dashboard } from "./dashboard";
 import { DashboardSkeleton, type Shape } from "./skeleton";
 
@@ -17,7 +18,6 @@ const SHAPE: Shape = {
   streaks: [true, true, true, false, true, true],
   streak: { current: 8, longest: 8, status: "active" },
 };
-const never = () => () => {};
 
 function Demo() {
   const router = useRouter();
@@ -26,7 +26,7 @@ function Demo() {
 
 export function GuestDashboard() {
   // the server doesn't know the visitor's date, so it sends the placeholder
-  const inBrowser = useSyncExternalStore(never, () => true, () => false);
+  const inBrowser = useSyncExternalStore(neverChanges, () => true, () => false);
   return (
     <>
       <aside aria-label="Demo" className="border-b border-border-subtle bg-accent-subtle">

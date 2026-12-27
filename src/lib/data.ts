@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./edits";
 import { clearClaim, readClaim } from "./guest-store";
 import { PRACTICE_PATH } from "./neon-urls";
-import { newestFirst } from "./stats";
 import { report } from "./report";
 import { showTheme, type Theme } from "./theme";
 
@@ -56,49 +56,65 @@ async function importGuestPractice() {
   return true;
 }
 
+/** Changes that didn't reach the database, kept until the person decides. */
+export type Unsaved = { message: string; retry: () => void; discard: () => void };
+
 export type Tracker = {
   skills: Skill[];
   sessions: Session[];
   status: "loading" | "ready" | "failed" | "signed-out";
-  error: string;
+  unsaved: Unsaved | null;
   reload: () => void;
-  saveSkill: (input: SkillInput, id?: string) => Promise<boolean>;
-  deleteSkill: (id: string) => Promise<boolean>;
-  saveSession: (input: SessionInput, id?: string) => Promise<boolean>;
-  deleteSession: (id: string) => Promise<boolean>;
+  // Each shows its result right away.
+  saveSkill: (input: SkillInput, id?: string) => void;
+  deleteSkill: (id: string) => void;
+  /** Resolves once the session is in the database, or its failure has been discarded. */
+  saveSession: (input: SessionInput, id?: string) => Promise<void>;
+  deleteSession: (id: string) => void;
 };
 
+type Change = {
+  edit: Edit;
+  send: (neon: Client) => PromiseLike<{ error: unknown }>;
+  /** "save your session", for the message if it fails */
+  what: string;
+  done?: () => void;
+};
+
+/**
+ * The screen shows what the database last returned, plus the changes still on their way.
+ * A change that fails is taken off the screen and offered for another try.
+ */
 export function useTracker(): Tracker & { name: string } {
   const [name, setName] = useState("");
-  const [skills, setSkills] = useState<Skill[]>([]);
-  const [sessions, setSessions] = useState<Session[]>([]);
+  const [stored, setStored] = useState<{ skills: Skill[]; sessions: Session[] }>({ skills: [], sessions: [] });
+  const [pending, setPending] = useState<Change[]>([]);
+  const [failed, setFailed] = useState<Change[]>([]);
   const [status, setStatus] = useState<Tracker["status"]>("loading");
-  const [error, setError] = useState("");
-
   const latestLoad = useRef(0);
+  const saved = useRef(new Set<Change>()); // in the database, but not yet in `stored`
+  const queue = useRef(Promise.resolve());
 
-  /** Resolves to false when the data couldn't be fetched. */
+  const { skills, sessions } = useMemo(() => pending.reduce((data, { edit }) => edit(data), stored), [stored, pending]);
+
   const load = useCallback(async () => {
     const thisLoad = ++latestLoad.current;
+    const included = new Set(saved.current);
     try {
       let practice = await fetchPractice(thisLoad === 1);
       if (practice && (await importGuestPractice())) practice = await fetchPractice(false);
-      if (thisLoad !== latestLoad.current) return true; // a newer load or a write has started since
-      if (!practice) {
-        setStatus("signed-out");
-        return false;
-      }
+      if (thisLoad !== latestLoad.current) return; // a newer one is on its way
+      if (!practice) return setStatus("signed-out");
       setName(practice.name);
-      setSkills(practice.skills);
-      setSessions(practice.sessions);
+      setStored({ skills: practice.skills, sessions: practice.sessions });
+      setPending((changes) => changes.filter((change) => !included.has(change)));
+      included.forEach((change) => saved.current.delete(change));
       setStatus("ready");
       if (thisLoad === 1 && practice.theme) showTheme(practice.theme);
-      return true;
     } catch (cause) {
       report(cause, "load practice");
-      // once there is something on screen, a failed refresh keeps it (and any open form)
+      // once there is something on screen, a failed refresh keeps it
       if (thisLoad === latestLoad.current) setStatus((current) => (current === "ready" ? "ready" : "failed"));
-      return false;
     }
   }, []);
 
@@ -118,58 +134,91 @@ export function useTracker(): Tracker & { name: string } {
     };
   }, [load]);
 
-  /** Runs a write, reports failures, then reloads so the screen matches the database. */
-  async function write(request: (neon: Client) => PromiseLike<{ error: unknown }>, failure: string, undo?: () => void) {
-    latestLoad.current++; // a load already on its way would bring back the data from before this write
-    setError("");
+  async function send(change: Change) {
     let ok = false;
     try {
-      const { error: cause } = await request(await client());
+      const { error: cause } = await change.send(await client());
       if (cause) throw cause;
       ok = true;
     } catch (cause) {
-      report(cause, failure.replace(/^Couldn't |\.$/g, ""));
+      report(cause, change.what);
     }
-    if (!ok) {
-      setError(`${failure} Check your connection and try again.`);
-      undo?.();
+    if (ok) {
+      saved.current.add(change);
+      change.done?.();
+    } else {
+      setPending((changes) => changes.filter((c) => c !== change));
+      setFailed((changes) => [...changes, change]);
     }
-    if (!(await load()) && ok) setError("Your change was saved, but this page couldn't update. Reload to see it.");
-    return ok;
+    void load();
   }
 
+  function run(change: Change) {
+    setPending((changes) => [...changes, change]);
+    // one at a time and in order: a session may belong to a skill that is still being added
+    queue.current = queue.current.then(() => send(change));
+  }
+
+  const unsent = pending.length > 0 || failed.length > 0;
+  useEffect(() => {
+    if (!unsent) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      if (failed.length > 0 || pending.some((change) => !saved.current.has(change))) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsent, pending, failed]);
+
+  const unsaved = failed.length > 0
+    ? {
+        message: `Couldn't ${failed.length === 1 ? failed[0].what : `save ${failed.length} changes`}.`,
+        retry: () => {
+          setFailed([]);
+          failed.forEach(run);
+        },
+        discard: () => {
+          setFailed([]);
+          failed.forEach((change) => change.done?.());
+        },
+      }
+    : null;
+
+  // New rows get their id here, so they can be used before they are saved, and a second
+  // try after a lost answer overwrites the row instead of adding it twice.
   return {
     name,
     skills,
     sessions,
     status,
-    error,
+    unsaved,
     reload: load,
-    saveSkill: (input: SkillInput, id?: string) =>
-      write(
-        (neon) => (id ? neon.from("skills").update(input).eq("id", id) : neon.from("skills").insert(input)),
-        "Couldn't save your skill.",
-      ),
-    deleteSkill: (id: string) => write((neon) => neon.from("skills").delete().eq("id", id), "Couldn't delete the skill."),
-    saveSession: (input: SessionInput, id?: string) => {
-      // Optimistic: show it now, and take it back if the write fails.
-      setSessions((current) => {
-        const previous = current.find((s) => s.id === id);
-        const next: Session = {
-          ...input,
-          id: id ?? crypto.randomUUID(),
-          created_at: previous?.created_at ?? new Date().toISOString(),
-        };
-        return [...current.filter((s) => s.id !== id), next].sort(newestFirst);
+    saveSkill: (input, existing) => {
+      const id = existing ?? crypto.randomUUID();
+      run({
+        what: "save your skill",
+        edit: putSkill(input, id),
+        send: (neon) =>
+          existing
+            ? neon.from("skills").update(input).eq("id", id)
+            : neon.from("skills").upsert({ ...input, id }, { onConflict: "id" }),
       });
-      return write(
-        (neon) => id
-          ? neon.from("sessions").update({ ...input, updated_at: new Date().toISOString() }).eq("id", id)
-          : neon.from("sessions").insert(input),
-        "Couldn't save your session.",
-        () => setSessions(sessions),
-      );
     },
-    deleteSession: (id: string) => write((neon) => neon.from("sessions").delete().eq("id", id), "Couldn't delete the session."),
+    deleteSkill: (id) =>
+      run({ what: "delete the skill", edit: removeSkill(id), send: (neon) => neon.from("skills").delete().eq("id", id) }),
+    saveSession: (input, existing) =>
+      new Promise((done) => {
+        const id = existing ?? crypto.randomUUID();
+        run({
+          what: "save your session",
+          edit: putSession(input, id),
+          send: (neon) =>
+            existing
+              ? neon.from("sessions").update({ ...input, updated_at: new Date().toISOString() }).eq("id", id)
+              : neon.from("sessions").upsert({ ...input, id }, { onConflict: "id" }),
+          done,
+        });
+      }),
+    deleteSession: (id) =>
+      run({ what: "delete the session", edit: removeSession(id), send: (neon) => neon.from("sessions").delete().eq("id", id) }),
   };
 }

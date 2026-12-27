@@ -5,18 +5,18 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { report } from "@/lib/report";
 import { setSignedInHint, signedInHint } from "@/lib/signed-in";
+import { neverChanges } from "@/lib/use-media";
 
 // Visitors never need the dashboard's code or, until they submit a form, the
 // database client, so neither is part of these pages' first download.
 const DashboardSkeleton = dynamic(() => import("./skeleton").then((m) => m.DashboardSkeleton));
 
-const never = () => () => {};
 
 /** For pages a signed-in person has no use for: they never see them, not even briefly. */
 export function VisitorsOnly({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const landing = usePathname() === "/";
-  const hint = useSyncExternalStore(never, signedInHint, () => false);
+  const hint = useSyncExternalStore(neverChanges, signedInHint, () => false);
   const [signedIn, setSignedIn] = useState<boolean>(); // undefined until checked
 
   useEffect(() => {

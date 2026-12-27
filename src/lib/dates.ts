@@ -16,5 +16,8 @@ export function weekday(day: string): number {
   return new Date(`${day}T00:00:00Z`).getUTCDay();
 }
 
+/** The Monday that starts the day's week. */
+export const mondayOf = (day: string) => addDays(day, -((weekday(day) + 6) % 7));
+
 /** Stands in for today while a page is prerendered, when the visitor's date isn't known. */
 export const UNKNOWN_DAY = "2000-01-02";
