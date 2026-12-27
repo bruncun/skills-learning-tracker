@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Dashboard } from "@/components/dashboard";
+import { DashboardSkeleton } from "@/components/skeleton";
 import { neon } from "@/lib/neon";
 
 export default function DashboardPage() {
@@ -13,7 +14,7 @@ export default function DashboardPage() {
     if (!isPending && !session) router.replace("/sign-in");
   }, [isPending, session, router]);
 
-  if (!session) return <main className="p-8 text-text-secondary">Loading…</main>;
+  if (!session) return <DashboardSkeleton />;
 
   return (
     <Dashboard

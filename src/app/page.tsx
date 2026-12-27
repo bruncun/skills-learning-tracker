@@ -24,7 +24,7 @@ export default function Home() {
       </div>
       <ul className="grid gap-4 sm:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="card rise flex flex-col gap-3 p-6">
+          <li key={title} className="card flex flex-col gap-3 p-6">
             <Icon className="size-6 text-accent" aria-hidden />
             <h2 className="text-lg font-bold">{title}</h2>
             <p className="text-text-secondary">{text}</p>

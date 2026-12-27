@@ -191,3 +191,19 @@ button:disabled { cursor: default; }
 }
 .rdp-selected { font-size: inherit; }
 .rdp-chevron.rdp-chevron { fill: var(--color-accent); }
+
+html {
+  background: var(--color-bg-primary);
+  scrollbar-gutter: stable;
+}
+
+@keyframes sheet { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 767px) { .sheet { animation: sheet 260ms cubic-bezier(0.32, 0.72, 0, 1); } }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .sheet { animation: pop 180ms ease-out; }
+}
+
+/* no single words stranded on a last line */
+h1, h2, h3, p, legend, figcaption { text-wrap: balance; }

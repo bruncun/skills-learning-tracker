@@ -2,15 +2,14 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { Select } from "radix-ui";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Session, Skill } from "@/lib/data";
 import { addDays, toDay, weekday } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthName, plural } from "@/lib/format";
+import { LEVELS, level } from "@/lib/stats";
 
 const WEEKS = 53;
-const LEVELS = ["bg-heatmap-empty", "bg-heatmap-light", "bg-heatmap-medium", "bg-heatmap-heavy"];
-const level = (minutes: number) => (minutes === 0 ? 0 : minutes < 30 ? 1 : minutes < 60 ? 2 : 3);
 const ALL = "all";
 
 export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Session[] }) {
@@ -18,12 +17,17 @@ export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Sessi
   const today = toDay(new Date());
   const start = addDays(today, -((weekday(today) + 6) % 7) - (WEEKS - 1) * 7); // a Monday
   const [focused, setFocused] = useState(today);
-  const [detail, setDetail] = useState(today);
+  const [tip, setTip] = useState<{ day: string; x: number; y: number } | null>(null);
+  const show = (day: string, cell: HTMLElement) => {
+    const box = cell.getBoundingClientRect();
+    const x = Math.min(window.innerWidth - 150, Math.max(150, box.left + box.width / 2));
+    setTip({ day, x, y: box.top });
+  };
   const scroller = useRef<HTMLDivElement>(null);
   const active = skills.some((s) => s.id === filter) ? filter : ALL;
 
   // newest weeks first in view on narrow screens
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
   }, []);
 
@@ -56,10 +60,10 @@ export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Sessi
 
   return (
     <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Your past year</h2>
         <Select.Root value={active} onValueChange={setFilter}>
-          <Select.Trigger aria-label="Filter heatmap by skill" className="btn btn-quiet text-sm font-medium">
+          <Select.Trigger aria-label="Filter heatmap by skill" className="btn btn-quiet min-h-9 rounded-lg px-3 text-sm font-medium">
             <Select.Value />
             <Select.Icon><ChevronDown className="size-4" /></Select.Icon>
           </Select.Trigger>
@@ -101,11 +105,11 @@ export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Sessi
                   type="button"
                   data-day={day}
                   tabIndex={day === focused ? 0 : -1}
-                  title={describe(day)}
                   aria-label={describe(day)}
-                  onClick={() => setDetail(day)}
-                  onFocus={() => setDetail(day)}
-                  onMouseEnter={() => setDetail(day)}
+                  onFocus={(event) => show(day, event.currentTarget)}
+                  onMouseEnter={(event) => show(day, event.currentTarget)}
+                  onMouseLeave={() => setTip(null)}
+                  onBlur={() => setTip(null)}
                   className={`aspect-square rounded-[3px] transition-transform hover:scale-125 ${LEVELS[level(minutesOn(day))]} ${
                     day === today ? "ring-2 ring-text-primary/70" : ""
                   }`}
@@ -116,14 +120,20 @@ export function Heatmap({ skills, sessions }: { skills: Skill[]; sessions: Sessi
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-        <p role="status">{describe(detail)}</p>
-        <p aria-hidden className="flex items-center gap-1">
-          Less
-          {LEVELS.map((color) => <span key={color} className={`size-3 rounded-[3px] ${color}`} />)}
-          More
+      <p aria-hidden className="mt-2 flex items-center justify-end gap-1 text-xs text-text-secondary">
+        Less
+        {LEVELS.map((color) => <span key={color} className={`size-3 rounded-[3px] ${color}`} />)}
+        More
+      </p>
+      {tip && (
+        <p
+          aria-hidden
+          className="fade pointer-events-none fixed z-50 w-max max-w-72 -translate-x-1/2 -translate-y-[calc(100%+8px)] rounded-lg bg-text-primary px-3 py-2 text-xs text-bg-primary shadow-lg"
+          style={{ left: tip.x, top: tip.y }}
+        >
+          {describe(tip.day)}
         </p>
-      </div>
+      )}
     </div>
   );
 }

@@ -11,10 +11,10 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       <Dialog.Portal>
         <Dialog.Overlay className={overlay} />
         {/* a bottom sheet on phones, a centered card on larger screens */}
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4">
           <Dialog.Content
             aria-describedby={undefined}
-            className="card pop max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-b-none p-6 sm:rounded-b-[1.25rem]"
+            className="card sheet max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-b-[1.25rem]"
           >
             <div className="mb-5 flex items-center justify-between gap-4">
               <Dialog.Title className="font-heading text-xl font-bold">{title}</Dialog.Title>

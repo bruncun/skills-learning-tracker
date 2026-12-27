@@ -1,11 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { neon } from "@/lib/neon";
 
 export default function SignInPage() {
   const router = useRouter();
+  const { data: session } = neon.auth.useSession();
+
+  useEffect(() => {
+    if (session) router.replace("/dashboard");
+  }, [session, router]);
+
   return (
     <AuthForm
       title="Sign in"
@@ -22,7 +29,7 @@ export default function SignInPage() {
       onSubmit={async ({ email, password }) => {
         const { error } = await neon.auth.signIn.email({ email, password });
         if (error) return { error: error.message };
-        router.push("/dashboard");
+        router.replace("/dashboard");
         return {};
       }}
     />

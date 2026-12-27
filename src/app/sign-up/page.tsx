@@ -1,11 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { neon } from "@/lib/neon";
 
 export default function SignUpPage() {
   const router = useRouter();
+  const { data: session } = neon.auth.useSession();
+
+  useEffect(() => {
+    if (session) router.replace("/dashboard");
+  }, [session, router]);
+
   return (
     <AuthForm
       title="Create your account"
@@ -20,7 +27,7 @@ export default function SignUpPage() {
       onSubmit={async ({ name, email, password }) => {
         const { error } = await neon.auth.signUp.email({ name, email, password });
         if (error) return { error: error.message };
-        router.push("/dashboard");
+        router.replace("/dashboard");
         return {};
       }}
     />
