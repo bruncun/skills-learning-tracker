@@ -83,7 +83,7 @@ export function SessionDialog({
                 type="button"
                 aria-pressed={minutes === preset}
                 onClick={() => setDuration(formatDuration(preset))}
-                className="chip px-0"
+                className="chip px-0 whitespace-nowrap max-[22.5rem]:text-xs"
               >
                 {formatDuration(preset)}
               </button>
