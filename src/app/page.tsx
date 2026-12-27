@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Logo } from "@/components/ui";
 
 const FEATURES = [
-  { icon: Flame, title: "Streaks", text: "Show up daily and watch the count grow." },
-  { icon: CalendarDays, title: "A year at a glance", text: "Every session fills in your practice calendar." },
-  { icon: Target, title: "Goals", text: "Set weekly or total hours for each skill." },
+  { icon: Flame, title: "Streaks", text: "Keep your daily run alive." },
+  { icon: CalendarDays, title: "Your year", text: "Watch your calendar fill." },
+  { icon: Target, title: "Goals", text: "Set weekly or total hours." },
 ];
 
 export default function Home() {
@@ -22,7 +22,7 @@ export default function Home() {
         <p className="max-w-xl text-lg text-text-secondary">A simple practice journal for any skill: log a session in seconds and watch your consistency build.</p>
         <Link href="/sign-up" className="btn btn-primary min-h-12 px-8">Start tracking</Link>
       </div>
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <ul className="grid gap-4 lg:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, text }) => (
           <li key={title} className="card flex flex-col gap-3 p-6">
             <Icon className="size-6 text-accent" aria-hidden />
