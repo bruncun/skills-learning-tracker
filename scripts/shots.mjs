@@ -34,7 +34,7 @@ try {
       await page.locator(".skeleton").waitFor({ state: "detached" });
       await page.evaluate(() => document.fonts.ready);
       const file = `shots/${path.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home"}-${device}-${theme}.png`;
-      await page.screenshot({ path: file });
+      await page.screenshot({ path: file, style: "nextjs-portal { display: none }" }); // without the dev badge
       console.log(file);
     }
     await context.close();

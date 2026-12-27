@@ -20,7 +20,10 @@ const before = git("rev-parse", "HEAD");
 if (!run("git", "merge", "--no-edit", "origin/main")) stop("Resolve the conflicts, commit, and run this again.");
 if (git("diff", "--name-only", before, "HEAD", "--", "package-lock.json") && !run("npm", "ci", "--no-audit", "--no-fund")) stop("npm ci failed.");
 if (!run("npm", "run", "--silent", "check", "--", "--all")) stop("Fix the checks and run this again.");
-if (!process.argv.includes("--go")) stop(`${branch} is ready. Nothing was published. With the owner's yes: npm run release -- --go`);
+if (!process.argv.includes("--go")) {
+  console.log(`${branch} is ready. Nothing was published. With the owner's yes: npm run release -- --go`);
+  process.exit(0);
+}
 
 git("fetch", "origin", "main");
 if (spawnSync("git", ["merge-base", "--is-ancestor", "origin/main", "HEAD"]).status !== 0) stop("main moved during the checks. Run this again.");
