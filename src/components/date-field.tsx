@@ -18,15 +18,16 @@ export function DateField({ value, today, onChange }: { value: string; today: st
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-semibold">Date</legend>
-      <div className="flex flex-wrap gap-2">
+      {/* one row on every phone: the chips share the width, and the icon gives way on the narrowest */}
+      <div className="flex gap-2">
         {[today, yesterday].map((day) => (
-          <button key={day} type="button" aria-pressed={value === day} className="chip" onClick={() => onChange(day)}>
+          <button key={day} type="button" aria-pressed={value === day} className="chip flex-auto px-2.5 whitespace-nowrap min-[22.5rem]:px-4" onClick={() => onChange(day)}>
             {friendlyDay(day, today)}
           </button>
         ))}
         <Popover.Root open={open} onOpenChange={setOpen}>
-          <Popover.Trigger type="button" aria-pressed={other} className="chip">
-            <CalendarDays className="size-4" aria-hidden />
+          <Popover.Trigger type="button" aria-pressed={other} className="chip flex-auto px-2.5 whitespace-nowrap min-[22.5rem]:px-4">
+            <CalendarDays className="size-4 shrink-0 max-[22.5rem]:hidden" aria-hidden />
             {other ? friendlyDay(value, today) : "Another day"}
           </Popover.Trigger>
           <Popover.Portal>

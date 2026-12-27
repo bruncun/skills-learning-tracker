@@ -181,7 +181,7 @@ export function SessionList({
         const skill = skills.find((s) => s.id === session.skill_id);
         return (
           <li key={session.id}>
-            <button type="button" onClick={() => onOpen(session)} className="flex min-h-19 w-full items-center gap-3 p-3.5 text-left -outline-offset-2 hover:bg-bg-tertiary/50 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]">
+            <button type="button" onClick={() => onOpen(session)} className="flex min-h-19 w-full items-center gap-3 rounded-none p-3.5 text-left -outline-offset-2 hover:bg-bg-tertiary/50 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]">
               <span
                 aria-hidden
                 data-mask="shape"
