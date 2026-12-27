@@ -25,7 +25,7 @@ export function DesktopDashboard(props: ViewProps) {
 
   return (
     <div>
-      <TopBar {...props} onLog={() => props.onLog()} />
+      <TopBar {...props} onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
 
       <main className="mx-auto flex w-full max-w-content flex-col gap-5 px-8 py-8">
         <div>

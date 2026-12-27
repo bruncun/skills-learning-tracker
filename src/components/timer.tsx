@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play, Square } from "lucide-react";
+import { Pause, Play, Trash2 } from "lucide-react";
 import { useEffect } from "react";
 import type { Skill } from "@/lib/data";
 import { friendlyDay } from "@/lib/format";
@@ -26,12 +26,28 @@ export function TimerTitle({ timer, skill }: { timer: Timer; skill: Skill }) {
   return null;
 }
 
+function DiscardTimer({ timer, skill, icon, onDiscard }: { timer: Timer; skill: Skill; icon?: React.ReactNode; onDiscard?: () => void }) {
+  const seconds = useSeconds(timer);
+  return (
+    <ConfirmButton
+      icon={icon}
+      label="Discard"
+      title="Discard this timer?"
+      body={`${clock(seconds)} of ${skill.name} won't be logged.`}
+      onConfirm={() => {
+        setTimer(null);
+        onDiscard?.();
+      }}
+    />
+  );
+}
+
 /** The running timer, always in view: in the top bar on desktop, above the navigation on phones. */
 export function TimerBar({ timer, skill, onOpen, onFinish, className = "" }: ActiveTimer & { className?: string }) {
   const seconds = useSeconds(timer);
   const paused = timer.since === null;
   return (
-    <div role="group" aria-label={`${skill.name} timer, ${paused ? "paused" : "running"}`} className={`fade flex items-center rounded-full border border-border bg-surface shadow-md ${className}`}>
+    <div role="group" aria-label={`${skill.name} timer, ${paused ? "paused" : "running"}`} className={`fade flex min-w-0 items-center rounded-full border border-border bg-surface shadow-md ${className}`}>
       <button type="button" onClick={onOpen} aria-label={`Open the ${skill.name} timer`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-2 pl-4 text-left -outline-offset-2">
         <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${paused ? "opacity-40" : "motion-safe:animate-pulse"}`} style={{ background: skill.color }} />
         <span className="max-w-32 truncate text-sm font-medium">{skill.name}</span>
@@ -40,8 +56,9 @@ export function TimerBar({ timer, skill, onOpen, onFinish, className = "" }: Act
       <button type="button" onClick={() => toggle(timer)} aria-label={paused ? "Resume timer" : "Pause timer"} className="flex size-11 shrink-0 items-center justify-center rounded-full text-text-secondary -outline-offset-2 hover:bg-bg-tertiary">
         {paused ? <Play className="size-4 fill-current" /> : <Pause className="size-4 fill-current" />}
       </button>
-      <button type="button" onClick={onFinish} aria-label="Finish and log" className="flex size-11 shrink-0 items-center justify-center rounded-full text-accent -outline-offset-2 hover:bg-bg-tertiary">
-        <Square className="size-4 fill-current" />
+      <DiscardTimer timer={timer} skill={skill} icon={<Trash2 className="size-4" />} />
+      <button type="button" onClick={onFinish} aria-label="Finish and log" className="flex min-h-11 shrink-0 items-center rounded-full pr-4 pl-2.5 text-sm font-semibold text-accent -outline-offset-2 hover:bg-bg-tertiary">
+        Finish
       </button>
     </div>
   );
@@ -71,15 +88,7 @@ export function TimerDialog({ timer, skill, today, onFinish, onClose }: { timer:
         <button type="button" className="btn btn-primary min-h-12" onClick={onFinish}>Finish and log</button>
       </div>
       <div className="mt-3 flex justify-center">
-        <ConfirmButton
-          label="Discard"
-          title="Discard this timer?"
-          body={`${clock(seconds)} of ${skill.name} won't be logged.`}
-          onConfirm={() => {
-            setTimer(null);
-            onClose();
-          }}
-        />
+        <DiscardTimer timer={timer} skill={skill} onDiscard={onClose} />
       </div>
     </Modal>
   );

@@ -1,6 +1,5 @@
 "use client";
 
-import { Timer } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Session, SessionInput, Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
@@ -15,7 +14,6 @@ export function SessionDialog({
   session,
   defaultSkillId,
   timed,
-  onStartTimer,
   onSave,
   onDelete,
   onClose,
@@ -23,9 +21,8 @@ export function SessionDialog({
   skills: Skill[];
   session?: Session;
   defaultSkillId?: string;
-  /** Practice from the timer, to check before saving. */
-  timed?: { minutes: number; day: string };
-  onStartTimer?: (skillId: string) => void;
+  /** Practice from the timer, to check before saving. Closing keeps the timer; discarding ends it. */
+  timed?: { minutes: number; day: string; onDiscard: () => void };
   onSave: (input: SessionInput) => void;
   onDelete?: () => void;
   onClose: () => void;
@@ -53,7 +50,7 @@ export function SessionDialog({
   }
 
   return (
-    <Modal title={session ? "Edit session" : "Log a session"} onClose={onClose}>
+    <Modal title={session ? "Edit session" : timed ? "Log this session" : "Log past session"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Skill</legend>
@@ -69,18 +66,7 @@ export function SessionDialog({
         </fieldset>
 
         <div>
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <label htmlFor="duration" className="text-sm font-semibold">How long?</label>
-            {onStartTimer && (
-              <button
-                type="button"
-                className="-my-3 -mr-2 flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-accent hover:bg-bg-tertiary"
-                onClick={() => onStartTimer(skillId)}
-              >
-                <Timer className="size-4" aria-hidden /> Time it instead
-              </button>
-            )}
-          </div>
+          <label htmlFor="duration" className="mb-2 block text-sm font-semibold">How long?</label>
           <input
             ref={durationInput}
             id="duration"
@@ -144,6 +130,17 @@ export function SessionDialog({
               body="It will be removed from your history, streaks and heatmap."
               onConfirm={() => {
                 onDelete();
+                onClose();
+              }}
+            />
+          )}
+          {timed && (
+            <ConfirmButton
+              label="Discard"
+              title="Discard this session?"
+              body={`The ${formatDuration(timed.minutes)} you timed won't be logged.`}
+              onConfirm={() => {
+                timed.onDiscard();
                 onClose();
               }}
             />

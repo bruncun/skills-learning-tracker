@@ -20,7 +20,8 @@ export type ViewProps = {
   onLog: (skillId?: string) => void;
   /** Null goes back to the dashboard. */
   onOpenSkill: (skillId: string | null) => void;
-  onStartTimer: (skillId: string) => void;
+  /** Without a skill, asks which one. */
+  onStartTimer: (skillId?: string) => void;
   onOpenSession: (session: Session) => void;
   onSignOut: () => void;
 };

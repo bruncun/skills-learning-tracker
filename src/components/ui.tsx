@@ -45,16 +45,23 @@ export function ConfirmButton({
   title,
   body,
   onConfirm,
+  icon,
 }: {
   label: string;
   title: string;
   body: string;
   onConfirm: () => void;
+  /** Shown in place of the label, for tight spots. */
+  icon?: React.ReactNode;
 }) {
   return (
     <AlertDialog.Root>
-      <AlertDialog.Trigger type="button" className="btn text-error hover:bg-error/10">
-        {label}
+      <AlertDialog.Trigger
+        type="button"
+        aria-label={icon ? label : undefined}
+        className={icon ? "flex size-11 shrink-0 items-center justify-center rounded-full text-text-secondary -outline-offset-2 hover:bg-error/10 hover:text-error" : "btn text-error hover:bg-error/10"}
+      >
+        {icon ?? label}
       </AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={`${overlay} z-[60]`} />
