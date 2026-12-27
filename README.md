@@ -35,7 +35,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 | Behavior | Radix UI for dialogs, menus and selects; React DayPicker for the date picker |
 | Backend | Neon: Postgres, Auth and Data API, with [row-level security](db/schema.sql) |
 | Hosting | Vercel |
-| Tests | Vitest |
+| Tests | Vitest and Testing Library, with PGlite (Postgres in memory) for the access rules; GitHub Actions runs them on every push |
 
 ## Design notes
 
@@ -61,7 +61,7 @@ Pop-ups, menus and the calendar work with a keyboard, and entrance animations ar
 
 - The signed-in dashboard is slower than the demo because it waits for the database. On a simulated slow phone it takes about 4 seconds to show your data.
 - Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
-- Tests cover streaks, dates, durations and the guest demo's data, but not the screens or the database access rules.
+- Tests cover the calculations, saving and loading, the forms, and the database access rules. Nothing yet tests a whole visit in a real browser, such as signing up and logging a session.
 
 ## Run it locally
 
@@ -89,8 +89,9 @@ To use your own backend:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs the unit tests |
+| `npm test` | Runs the tests |
 | `npm run lint` | Runs ESLint |
+| `npm run typecheck` | Checks the types |
 | `npm run build` | Type-checks and builds for production |
 
 ## Where things are
