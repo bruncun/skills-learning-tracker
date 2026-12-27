@@ -8,3 +8,6 @@ export const NEON_DATA_API_URL =
 
 /** Our own address for the auth service; app/api/auth forwards it. */
 export const AUTH_PATH = "/api/auth";
+
+/** Everything the dashboard shows (app/api/practice). */
+export const PRACTICE_PATH = "/api/practice";

@@ -1,5 +1,6 @@
 import type { Session, Skill } from "./data";
 import { toDay } from "./dates";
+import { readStored, store } from "./storage";
 
 // The demo lives in sessionStorage: it survives a reload and ends with the tab.
 const DATA_KEY = "skilltrack:guest";
@@ -9,19 +10,13 @@ export type Practice = { skills: Skill[]; sessions: Session[]; savedOn?: string 
 
 function read(key: string): Practice | null {
   try {
-    return JSON.parse(sessionStorage.getItem(key) ?? "null");
+    return JSON.parse(readStored("session", key) ?? "null");
   } catch {
     return null;
   }
 }
 
-function write(key: string, value: Practice) {
-  try {
-    sessionStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // without storage the demo still works until the page reloads
-  }
-}
+const write = (key: string, value: Practice) => store("session", key, JSON.stringify(value));
 
 export const writeGuest = (practice: Practice) => write(DATA_KEY, { ...practice, savedOn: toDay(new Date()) });
 
@@ -58,8 +53,4 @@ export function claimGuestPractice() {
 
 export const readClaim = () => read(CLAIM_KEY);
 
-export function clearClaim() {
-  try {
-    sessionStorage.removeItem(CLAIM_KEY);
-  } catch {}
-}
+export const clearClaim = () => store("session", CLAIM_KEY, null);

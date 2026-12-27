@@ -3,7 +3,9 @@
 import { useSyncExternalStore } from "react";
 import type { Session, Skill } from "@/lib/data";
 import type { Streak } from "@/lib/streaks";
-import { addDays, toDay, weekday, UNKNOWN_DAY } from "@/lib/dates";
+import { addDays, toDay, mondayOf, UNKNOWN_DAY } from "@/lib/dates";
+import { readStored, store } from "@/lib/storage";
+import { neverChanges } from "@/lib/use-media";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { SkillPage } from "./skill-page";
@@ -30,34 +32,17 @@ type Opened = { goal: Skill["goal_type"]; sessions: number; notes: boolean };
 const FIRST_VISIT: Shape = { name: "", headline: "You've already practiced today.", skills: 2, sessions: 4, todays: 0, streaks: [], streak: { current: 1, longest: 1, status: "active" } };
 
 export function rememberShape(shape: Shape) {
-  try {
-    const { opened } = JSON.parse(readShape() || "{}");
-    localStorage.setItem(KEY, JSON.stringify({ opened, ...shape, sessions: Math.min(shape.sessions, 7) }));
-  } catch {
-    // storage can be unavailable; the placeholder then uses its default shape
-  }
+  const { opened } = parseShape(readShape());
+  store("local", KEY, JSON.stringify({ opened, ...shape, sessions: Math.min(shape.sessions, 7) }));
 }
 
 export function rememberOpened(skill: Skill, own: Session[]) {
   const opened: Opened = { goal: skill.goal_type, sessions: Math.min(own.length, 11), notes: own.slice(0, 10).some((s) => s.notes) };
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(readShape() || "{}"), opened }));
-  } catch {}
+  store("local", KEY, JSON.stringify({ ...parseShape(readShape()), opened }));
 }
 
-export function forgetShape() {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {}
-}
-
-function readShape() {
-  try {
-    return localStorage.getItem(KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
+export const forgetShape = () => store("local", KEY, null);
+const readShape = () => readStored("local", KEY) ?? "";
 
 function parseShape(text: string): Shape {
   try {
@@ -67,7 +52,6 @@ function parseShape(text: string): Shape {
   }
 }
 
-const never = () => () => {};
 const noop = () => {};
 
 /**
@@ -75,10 +59,10 @@ const noop = () => {};
  * picks the layout, so it is right from the first paint.
  */
 export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; guest?: boolean }) {
-  const remembered = useSyncExternalStore(never, readShape, () => "");
+  const remembered = useSyncExternalStore(neverChanges, readShape, () => "");
   const shape = known ?? parseShape(remembered);
   // the server has no local date; a fixed one keeps the first client render identical
-  const today = useSyncExternalStore(never, () => toDay(new Date()), () => UNKNOWN_DAY);
+  const today = useSyncExternalStore(neverChanges, () => toDay(new Date()), () => UNKNOWN_DAY);
 
   const skills: Skill[] = Array.from({ length: Math.max(1, shape.skills) }, (_, i) => ({
     id: `placeholder-${i}`,
@@ -109,7 +93,7 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
     skills,
     sessions,
     today,
-    weekStart: addDays(today, -((weekday(today) + 6) % 7)),
+    weekStart: mondayOf(today),
     headline: shape.headline,
     knownStreak: shape.streak,
     onAddSkill: noop,

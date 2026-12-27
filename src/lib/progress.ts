@@ -1,11 +1,9 @@
 import type { Session, Skill } from "./data";
-import { addDays, weekday } from "./dates";
+import { addDays, mondayOf, weekday } from "./dates";
 import { formatDuration } from "./duration";
 import { total } from "./stats";
 
 export type Bucket = { start: string; minutes: number };
-
-export const mondayOf = (day: string) => addDays(day, -((weekday(day) + 6) % 7));
 
 function sum(sessions: Session[], starts: string[], bucketOf: (day: string) => string): Bucket[] {
   const minutes = new Map(starts.map((start) => [start, 0]));

@@ -3,6 +3,8 @@
 import { Eye, EyeOff, Flame } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { report } from "@/lib/report";
+import { LEVELS } from "@/lib/stats";
 import { Logo } from "./ui";
 
 type Field = {
@@ -22,7 +24,6 @@ function problem(field: Field, value: string) {
 }
 
 // A decorative sample of the heatmap; the pattern is fixed so server and client match.
-const SHADES = ["bg-heatmap-empty", "bg-heatmap-light", "bg-heatmap-medium", "bg-heatmap-heavy"];
 function Mosaic() {
   return (
     <div aria-hidden className="grid grid-flow-col grid-rows-7 gap-1.5">
@@ -30,7 +31,7 @@ function Mosaic() {
         const noise = (i * 37 + 11) % 17;
         const recency = Math.floor(i / 7) / 16;
         const shade = noise / 17 > 0.85 - recency ? 1 + (noise % 3) : 0;
-        return <span key={i} className={`aspect-square rounded-[4px] ${SHADES[shade]}`} />;
+        return <span key={i} className={`aspect-square rounded-[4px] ${LEVELS[shade]}`} />;
       })}
     </div>
   );
@@ -73,6 +74,7 @@ export function AuthForm({
       // the auth client throws when the server says no (a wrong password, say), with the reason
       const { status, message } = error as { status?: number; message?: string };
       const refused = status && status >= 400 && status < 500 && message;
+      if (!refused) report(error, submitLabel.toLowerCase());
       setResult({ error: refused ? message : "Couldn't reach the server. Check your connection and try again." });
     } finally {
       setPending(false);

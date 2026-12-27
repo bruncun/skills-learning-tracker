@@ -4,7 +4,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Select } from "radix-ui";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Session, Skill } from "@/lib/data";
-import { addDays, weekday, UNKNOWN_DAY } from "@/lib/dates";
+import { addDays, mondayOf, UNKNOWN_DAY } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthName, plural } from "@/lib/format";
 import { LEVELS, level } from "@/lib/stats";
@@ -14,7 +14,7 @@ const ALL = "all";
 
 export function Heatmap({ skills, sessions, today, filterable = true }: { skills: Skill[]; sessions: Session[]; today: string; filterable?: boolean }) {
   const [filter, setFilter] = useState(ALL);
-  const start = addDays(today, -((weekday(today) + 6) % 7) - (WEEKS - 1) * 7); // a Monday
+  const start = addDays(mondayOf(today), (1 - WEEKS) * 7);
   const [focused, setFocused] = useState(today);
   const [tip, setTip] = useState<{ day: string; x: number; y: number } | null>(null);
   const show = (day: string, cell: HTMLElement) => {

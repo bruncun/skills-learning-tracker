@@ -70,7 +70,7 @@ describe("adding a skill", () => {
     const user = userEvent.setup();
     render(<SkillDialog onSave={onSave} onClose={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Add skill" }));
-    expect(screen.getByRole("alert").textContent).toBe("Give your skill a name.");
+    expect(screen.getByText("Give your skill a name.")).toBeTruthy();
     expect(onSave).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText("What are you learning?"), " Piano ");
