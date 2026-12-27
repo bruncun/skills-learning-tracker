@@ -15,6 +15,7 @@ import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { StartTimerDialog } from "./new-session";
+import { Problem } from "./problem";
 import { DashboardSkeleton, forgetShape, rememberOpened, rememberShape } from "./skeleton";
 import { SkillPage } from "./skill-page";
 import { TimerDialog, TimerTitle } from "./timer";
@@ -129,10 +130,12 @@ export function Dashboard({
 
   if (tracker.status === "failed") {
     return (
-      <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-        <p role="alert">Couldn&apos;t load your data. Check your connection and try again.</p>
-        <button type="button" className="btn btn-quiet" onClick={tracker.reload}>Try again</button>
-      </main>
+      <Problem
+        title="Couldn't load your practice"
+        action={<button type="button" className="btn btn-primary" onClick={tracker.reload}>Try again</button>}
+      >
+        Everything you&apos;ve logged is safe. Check your connection and try again.
+      </Problem>
     );
   }
 

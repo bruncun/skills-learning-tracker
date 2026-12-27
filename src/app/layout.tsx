@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { Speed } from "@/components/speed";
 import { holdPlaceScript, restorePlaceScript } from "@/lib/keep-place";
 import { redirectScript } from "@/lib/signed-in";
 import { tabScript } from "@/lib/tab";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {children}
         <script dangerouslySetInnerHTML={{ __html: restorePlaceScript }} />
+        <Speed />
       </body>
     </html>
   );

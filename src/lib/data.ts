@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { clearClaim, readClaim } from "./guest-store";
 import { PRACTICE_PATH } from "./neon-urls";
 import { newestFirst } from "./stats";
+import { report } from "./report";
 import { showTheme, type Theme } from "./theme";
 
 export type Skill = {
@@ -93,7 +94,8 @@ export function useTracker(): Tracker & { name: string } {
       setStatus("ready");
       if (thisLoad === 1 && practice.theme) showTheme(practice.theme);
       return true;
-    } catch {
+    } catch (cause) {
+      report(cause, "load practice");
       // once there is something on screen, a failed refresh keeps it (and any open form)
       if (thisLoad === latestLoad.current) setStatus((current) => (current === "ready" ? "ready" : "failed"));
       return false;
@@ -122,9 +124,11 @@ export function useTracker(): Tracker & { name: string } {
     setError("");
     let ok = false;
     try {
-      ok = !(await request(await client())).error;
-    } catch {
-      ok = false;
+      const { error: cause } = await request(await client());
+      if (cause) throw cause;
+      ok = true;
+    } catch (cause) {
+      report(cause, failure.replace(/^Couldn't |\.$/g, ""));
     }
     if (!ok) {
       setError(`${failure} Check your connection and try again.`);
