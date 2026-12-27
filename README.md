@@ -1,8 +1,8 @@
-# Skills Learning Tracker
+# Skills Learning Tracker, by [Bruno](https://github.com/bruncun)
 
 A practice journal for any skill. Log a session in seconds, keep a streak going, and see a year of effort on one calendar.
 
-**[Try the demo](https://skills-learning-tracker.vercel.app/guest)** (no account needed) · [Live site](https://skills-learning-tracker.vercel.app) · Built for the [Frontend Mentor](https://www.frontendmentor.io) Skills Learning Tracker product challenge
+**[Try the demo](https://skills-learning-tracker.vercel.app/guest)** (no account needed) · [Live site](https://skills-learning-tracker.vercel.app)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-dark.webp">
@@ -11,12 +11,19 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp">
-  <img src="docs/images/phone-light.webp" alt="Three phone screens: the Today tab with the streak, the History tab with a month calendar, and the Log a session sheet">
+  <img src="docs/images/phone-light.webp" alt="Three phone screens: the Today tab with the streak, the History tab with a month calendar, and the Log past session sheet">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-dark.webp">
+  <img src="docs/images/skill-light.webp" alt="A skill page for Spanish with total practice, streaks, a weekly trend chart, goal progress, and its own heatmap">
 </picture>
 
 <sub>Screenshots use sample data.</sub>
 
-## What it does
+## Overview
+
+### What it does
 
 - **Fast logging.** Pick a skill, tap a preset or type `45`, `1h 30m` or `1.5`, and save. Date and notes are there when you need them.
 - **Practice timer.** Start it for a skill and practice. It keeps going if you close the browser, and fills in the log when you finish.
@@ -28,48 +35,159 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
 - **Light and dark themes.** Follow the system setting, or pick one.
 
-## Stack
+### Tech stack
 
-| Layer | Choice |
+| Layer | Technology |
 | --- | --- |
-| App | Next.js 16 (App Router), React 19, TypeScript |
-| Styling | Tailwind CSS 4 on top of the challenge's design tokens |
-| Behavior | Radix UI for dialogs, menus and selects; React DayPicker for the date picker |
-| Backend | Neon: Postgres, Auth and Data API, with [row-level security](db/schema.sql) |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Database | Neon Postgres through its Data API, with [row-level security](db/schema.sql) |
+| Authentication | Neon Auth |
 | Hosting | Vercel |
-| Tests | Vitest and Testing Library, with PGlite (Postgres in memory) for the access rules; GitHub Actions runs them on every push |
+| Styling | Tailwind CSS 4 on top of the challenge's design tokens |
+| Other | Radix UI, React DayPicker, Vitest, Testing Library, PGlite for testing the access rules, GitHub Actions, Sentry for error reports |
 
-## Design notes
+## Design decisions
 
-Most of the design work came from using the app and fixing what felt off:
+Claude wrote the code and suggested many of the starting points. These are the calls I made or agreed to while using the app.
 
-- **Phone and desktop have their own layouts.** One responsive page felt like the same design squeezed to fit, so the phone version got tabs, a month calendar and a log button within thumb reach.
-- **Logging is a quick pop-up,** so you never leave the dashboard.
-- **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout.
+### Dashboard and progress visualization
+
+**The problem:** Show at a glance whether I'm keeping up, without digging through skills one by one.
+
+**The approach:** The overall streak and a year-long heatmap sit at the top, with skill cards and recent sessions below. Skills with a goal get a progress ring.
+
+**Why:** Claude suggested leading with the streak instead of one featured skill, and I agreed. My bigger push was on layout. The first redesign felt like one responsive page, not something designed for each device. Phones now have their own version with tabs and a month calendar.
+
+### Session logging
+
+**The problem:** Sometimes I practice first and log it afterwards. Other times I want to time it as I go.
+
+**The approach:** One "New session" button offers "Start timer" or "Log past session". Logging is a quick pop-up, so you never leave the dashboard.
+
+**Why:** The timer first sat behind a "Time it instead" link inside the log form. That was a strange way in, because opening the form already meant I'd finished. There was also no way to discard a timer, so that was added too.
+
+### Other design choices
+
+- **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout, including the tab you were on.
 - **Things stay put.** Opening a dialog doesn't push the page sideways, calendars keep the same height every month, and refreshing keeps your place.
+- **Nothing waits on the database.** Every change shows right away. If one doesn't save, it's taken back and you can try again. An earlier version held the form open with "Saving…", and that felt worse.
+- **Quiet empty days.** Days without practice are plain numbers on the phone calendar, so the days you practiced stand out.
+- **Plain words.** The first landing page copy sounded generic, so it was rewritten to sound like a person.
 
-## Accessibility and speed
+## Development journey
 
-Lighthouse scores for a production build run locally:
+### Initial approach vs. final
 
-| Page | Accessibility | Speed, phone | Speed, desktop |
-| --- | --- | --- | --- |
-| Landing page | 100 | 98 to 99 | 100 |
-| Guest demo | 100 | 94 to 97 | 100 |
+The plan had four steps: accounts and a first deploy, core tracking, the demo and landing page, then finishing touches. That order held, but design took far more rounds than planned. The first working version did everything it should and didn't look good, so the whole interface was redesigned.
 
-Pop-ups, menus and the calendar work with a keyboard, and entrance animations are off if your system asks for reduced motion.
+This also replaced an earlier version of the app, which is kept on the [`archive/v1`](https://github.com/bruncun/skills-learning-tracker/tree/archive/v1) branch.
 
-## Known limits
+### Decisions reconsidered
 
-- The signed-in dashboard is slower than the demo because it waits for the database. On a simulated slow phone it takes about 4 seconds to show your data.
+- **Database:** The plan was Supabase, but my free projects there were used up, so the app runs on Neon. I considered paying for Supabase and stayed with Neon.
+- **One responsive layout:** Replaced by separate phone and desktop layouts.
+- **"Log session" as the main button:** Replaced by "New session" once the timer existed.
+
+### What surprised me
+
+How fast it went, and that the codebase still came out clean. I was also surprised by how little testing it took to keep iterating when only agents were writing the code.
+
+### Session breakdown
+
+The initial app took about 4 hours, with several pieces going at the same time towards the end.
+
+| Stage | Focus | What got done |
+| --- | --- | --- |
+| 1 | Foundation | Database, accounts and the first live version |
+| 2 | Core tracking | Skills, goals, logging, streaks and the heatmap |
+| 3 | Redesign | New look, phone layout, loading states and many small fixes |
+| 4 | Demo and landing page | Guest demo with sample data, and a landing page that links to it |
+| 5 | Extras | Practice timer, skill pages and a theme switch |
+| 6 | Quality | Accessibility, speed, wider tests, automatic checks and error monitoring |
+
+## AI collaboration reflection
+
+### How I used AI
+
+This project was a chance to try out Claude projects, where one Claude coordinates the work and hands pieces to others that run at the same time. It made multitasking dramatically easier and improved my productivity immensely.
+
+I took an outside-in approach and stayed out of the loop as much as possible. Claude wrote all of the code. I worked with the coordinating agent on what to build, then verified and QAed the app in the browser before anything went live.
+
+### What worked well
+
+- **Working in parallel.** Once the basics were live, the demo, extras and accessibility work ran side by side on separate branches.
+- **Trying a real preview every time.** My notes came from using the app, not from reading code.
+- **Screenshots with a few words.** "Touching" or "widows" next to a picture was enough to get a fix.
+
+### What I learned
+
+To be more trusting of the implementation.
+
+### Where I pushed back
+
+- The first interface worked, but I said it left a lot to be desired.
+- The loading placeholder took several rounds of naming exactly what still moved.
+- The landing page copy and the first draft of this README both sounded like AI.
+- The timer was in the wrong place.
+- A form that waits while it saves was a step backwards.
+
+## Differentiators
+
+None of the challenge's four differentiators is finished yet. The time went into three of its stretch goals: the practice timer, skill pages and the theme switch.
+
+## Self-assessment
+
+| Category | Rating | Notes |
+| --- | --- | --- |
+| **Works for real users** | 5/5 | Live, with sign-up, sign-in and password reset all tried on real accounts |
+| **Data visualization quality** | 4/5 | Heatmap, goal rings, streaks and trend charts |
+| **Design-it-yourself features** | 4/5 | Both changed after real use. Nothing yet suggests what to practice next |
+| **Design quality** | 4/5 | Redesigned once, then polished over many rounds |
+| **Responsive design** | 4/5 | Separate phone and desktop layouts |
+| **Performance** | 4/5 | Fast on desktop, slower on a slow phone |
+| **Accessibility** | 4/5 | 100 in Lighthouse, but no skip link, and the desktop heatmap squares are small |
+| **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes don't survive a reload |
+| **Code quality** | 4/5 | Checked and tested on every push, with no full browser tests yet |
+| **Landing page** | 4/5 | Shows the app and links straight to the demo |
+| **Guest experience** | 5/5 | The real dashboard with sample data, one click away |
+
+### Lighthouse scores
+
+Desktop scores, measured on December 27, 2026:
+
+| Category | Landing page | Guest demo |
+| --- | --- | --- |
+| Performance | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Best practices | 100 | 100 |
+| SEO | 100 | 100 |
+
+The landing page was measured on the live site and the demo on a local production build. On a simulated phone, the demo scores 94 to 96 for performance.
+
+### Strengths
+
+I'm most proud of how much more productive my AI collaboration workflow has become. I'm also happy with how the core features turned out and wouldn't change them.
+
+### Areas for improvement
+
+- Suggest what to practice next, such as a skill whose streak is at risk.
+- Add a skip link, a text summary of the heatmap, and bigger heatmap squares on desktop.
+- Finish at least one differentiator.
+
+## Known limitations
+
+- On a simulated slow phone, the signed-in dashboard takes about 3.6 seconds to show your data.
+- Changes that haven't saved yet are lost if you reload, though the browser warns you first.
 - Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
-- Tests cover the calculations, the timer, saving and loading, the forms, and the database access rules. Nothing yet tests a whole visit in a real browser, such as signing up and logging a session.
+- Nothing yet tests a whole visit in a real browser, such as signing up and logging a session.
 
-## Run it locally
+## Running locally
 
 You need Node.js 22.13 or later in the 22 line, or Node.js 24.
 
 ```bash
+git clone https://github.com/bruncun/skills-learning-tracker
+cd skills-learning-tracker
 npm install
 npm run dev
 ```
@@ -80,14 +198,20 @@ To use your own backend:
 
 1. Create a [Neon](https://neon.com) project, then enable Neon Auth and the Data API.
 2. Run [`db/schema.sql`](db/schema.sql) once in the Neon SQL editor, then refresh the Data API schema cache.
-3. Put both URLs in `.env.local`:
-
-   ```bash
-   NEXT_PUBLIC_NEON_AUTH_URL=https://...
-   NEXT_PUBLIC_NEON_DATA_API_URL=https://...
-   ```
-
+3. Put both URLs from the table below in `.env.local`.
 4. When you deploy, add your site's domain to the trusted domains in Neon Auth.
+
+### Environment variables
+
+| Variable | Description |
+| --- | --- |
+| `NEXT_PUBLIC_NEON_AUTH_URL` | Your Neon Auth address. Optional: defaults to this project's. |
+| `NEXT_PUBLIC_NEON_DATA_API_URL` | Your Neon Data API address. Optional: defaults to this project's. |
+| `NEXT_PUBLIC_SENTRY_DSN` | Where error reports go. Only used on Vercel. Optional: defaults to this project's. |
+
+None of these are secrets. The database's own rules protect the data.
+
+### Commands
 
 | Command | What it does |
 | --- | --- |
@@ -96,10 +220,10 @@ To use your own backend:
 | `npm run typecheck` | Checks the types |
 | `npm run build` | Type-checks and builds for production |
 
-## Where things are
+### Where things are
 
 ```text
-src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo
+src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo. Also the server routes
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
 src/lib/         Data access, guest demo, streaks, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants
@@ -107,8 +231,6 @@ starter/         Design tokens from the challenge
 data/            Sample data from the challenge
 ```
 
-## Credits
+## Acknowledgments
 
-Built with [Claude](https://claude.com/claude-code), which wrote the code. Bruno directed the work, tested each version and gave the design feedback.
-
-The brief, design tokens and sample data come from Frontend Mentor.
+Built as a [Frontend Mentor Product Challenge](https://www.frontendmentor.io). The brief, design tokens and sample data come from Frontend Mentor.
