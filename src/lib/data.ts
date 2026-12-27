@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearClaim, readClaim } from "./guest-store";
-import { neon } from "./neon";
+import { PRACTICE_PATH } from "./neon-urls";
 import { newestFirst } from "./stats";
+import { showTheme, type Theme } from "./theme";
 
 export type Skill = {
   id: string;
@@ -26,40 +27,38 @@ export type Session = {
 export type SkillInput = Omit<Skill, "id" | "created_at">;
 export type SessionInput = Omit<Session, "id" | "created_at">;
 
-const PAGE = 1000;
+/** What /api/practice answers for a signed-in person. */
+export type Practice = { name: string; skills: Skill[]; sessions: Session[]; theme: Theme | null };
 
-// Read in pages so streaks and totals stay right past the API's row limit.
-async function fetchSessions(): Promise<Session[]> {
-  const rows: Session[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await neon
-      .from("sessions")
-      .select("id, skill_id, duration_minutes, practiced_on, notes, created_at")
-      .order("practiced_on", { ascending: false })
-      .order("created_at", { ascending: false })
-      .order("id")
-      .range(from, from + PAGE - 1);
-    if (error) throw error;
-    rows.push(...(data as Session[]));
-    if (data.length < PAGE) return rows;
-  }
+/** Null when nobody is signed in. */
+async function fetchPractice(first: boolean): Promise<Practice | null> {
+  // the page starts the plain address before this code arrives; later reads must not reuse that answer
+  const response = await fetch(first ? PRACTICE_PATH : `${PRACTICE_PATH}?again`, { credentials: "include" });
+  if (!response.ok) throw new Error(`practice answered ${response.status}`);
+  return response.json();
 }
+
+// Only saving needs the database client, so it stays out of the dashboard's first download.
+type Client = (typeof import("./neon"))["neon"];
+const client = async () => (await import("./neon")).neon;
 
 /** After signing up, saves what the guest had logged. The rows have fixed ids, so a retry adds nothing twice. */
 async function importGuestPractice() {
   const claim = readClaim();
-  if (!claim) return;
+  if (!claim) return false;
+  const neon = await client();
   const skills = await neon.from("skills").upsert(claim.skills, { onConflict: "id", ignoreDuplicates: true });
   if (skills.error) throw skills.error;
   const sessions = await neon.from("sessions").upsert(claim.sessions, { onConflict: "id", ignoreDuplicates: true });
   if (sessions.error) throw sessions.error;
   clearClaim();
+  return true;
 }
 
 export type Tracker = {
   skills: Skill[];
   sessions: Session[];
-  status: "loading" | "ready" | "failed";
+  status: "loading" | "ready" | "failed" | "signed-out";
   error: string;
   reload: () => void;
   saveSkill: (input: SkillInput, id?: string) => Promise<boolean>;
@@ -68,7 +67,8 @@ export type Tracker = {
   deleteSession: (id: string) => Promise<boolean>;
 };
 
-export function useTracker(): Tracker {
+export function useTracker(): Tracker & { name: string } {
+  const [name, setName] = useState("");
   const [skills, setSkills] = useState<Skill[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [status, setStatus] = useState<Tracker["status"]>("loading");
@@ -80,16 +80,18 @@ export function useTracker(): Tracker {
   const load = useCallback(async () => {
     const thisLoad = ++latestLoad.current;
     try {
-      await importGuestPractice();
-      const [skillResult, sessionRows] = await Promise.all([
-        neon.from("skills").select("id, name, color, goal_type, goal_hours, created_at").order("created_at"),
-        fetchSessions(),
-      ]);
-      if (skillResult.error) throw skillResult.error;
+      let practice = await fetchPractice(thisLoad === 1);
+      if (practice && (await importGuestPractice())) practice = await fetchPractice(false);
       if (thisLoad !== latestLoad.current) return true; // a newer load or a write has started since
-      setSkills(skillResult.data as Skill[]);
-      setSessions(sessionRows);
+      if (!practice) {
+        setStatus("signed-out");
+        return false;
+      }
+      setName(practice.name);
+      setSkills(practice.skills);
+      setSessions(practice.sessions);
       setStatus("ready");
+      if (thisLoad === 1 && practice.theme) showTheme(practice.theme);
       return true;
     } catch {
       // once there is something on screen, a failed refresh keeps it (and any open form)
@@ -103,16 +105,24 @@ export function useTracker(): Tracker {
     void load();
     // pick up changes made in other tabs
     window.addEventListener("focus", load);
-    return () => window.removeEventListener("focus", load);
+    // someone is about to do something: have the client ready for the first save
+    const prepare = () => void client().catch(() => {});
+    window.addEventListener("pointerdown", prepare, { once: true });
+    window.addEventListener("keydown", prepare, { once: true });
+    return () => {
+      window.removeEventListener("focus", load);
+      window.removeEventListener("pointerdown", prepare);
+      window.removeEventListener("keydown", prepare);
+    };
   }, [load]);
 
   /** Runs a write, reports failures, then reloads so the screen matches the database. */
-  async function write(request: PromiseLike<{ error: unknown }>, failure: string, undo?: () => void) {
+  async function write(request: (neon: Client) => PromiseLike<{ error: unknown }>, failure: string, undo?: () => void) {
     latestLoad.current++; // a load already on its way would bring back the data from before this write
     setError("");
     let ok = false;
     try {
-      ok = !(await request).error;
+      ok = !(await request(await client())).error;
     } catch {
       ok = false;
     }
@@ -125,6 +135,7 @@ export function useTracker(): Tracker {
   }
 
   return {
+    name,
     skills,
     sessions,
     status,
@@ -132,10 +143,10 @@ export function useTracker(): Tracker {
     reload: load,
     saveSkill: (input: SkillInput, id?: string) =>
       write(
-        id ? neon.from("skills").update(input).eq("id", id) : neon.from("skills").insert(input),
+        (neon) => (id ? neon.from("skills").update(input).eq("id", id) : neon.from("skills").insert(input)),
         "Couldn't save your skill.",
       ),
-    deleteSkill: (id: string) => write(neon.from("skills").delete().eq("id", id), "Couldn't delete the skill."),
+    deleteSkill: (id: string) => write((neon) => neon.from("skills").delete().eq("id", id), "Couldn't delete the skill."),
     saveSession: (input: SessionInput, id?: string) => {
       // Optimistic: show it now, and take it back if the write fails.
       setSessions((current) => {
@@ -148,13 +159,13 @@ export function useTracker(): Tracker {
         return [...current.filter((s) => s.id !== id), next].sort(newestFirst);
       });
       return write(
-        id
+        (neon) => id
           ? neon.from("sessions").update({ ...input, updated_at: new Date().toISOString() }).eq("id", id)
           : neon.from("sessions").insert(input),
         "Couldn't save your session.",
         () => setSessions(sessions),
       );
     },
-    deleteSession: (id: string) => write(neon.from("sessions").delete().eq("id", id), "Couldn't delete the session."),
+    deleteSession: (id: string) => write((neon) => neon.from("sessions").delete().eq("id", id), "Couldn't delete the session."),
   };
 }

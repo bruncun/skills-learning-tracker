@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { GET } from "@/app/api/practice/route";
 import { type Session, useTracker } from "./data";
 
 type Result = { data: unknown[] | null; error: unknown };
-type Request = { table: string; action: string; range?: [number, number] };
+type Request = { table: string; action: string };
 
 // Stands in for the database client: every request ends up in `respond`.
 const { respond } = vi.hoisted(() => ({ respond: vi.fn<(request: Request) => Promise<Result>>() }));
@@ -14,10 +16,7 @@ vi.mock("./neon", () => ({
     from(table: string) {
       const request: Request = { table, action: "select" };
       const query = {
-        select: () => query,
-        order: () => query,
         eq: () => query,
-        range: (from: number, to: number) => ((request.range = [from, to]), query),
         insert: () => ((request.action = "insert"), query),
         update: () => ((request.action = "update"), query),
         delete: () => ((request.action = "delete"), query),
@@ -42,18 +41,39 @@ const input = { skill_id: "guitar", duration_minutes: 45, practiced_on: "2026-03
 
 let stored: Session[];
 let offline: boolean;
+let signedIn: boolean;
 
-const answer = async ({ table, action, range }: Request): Promise<Result> => {
+const answer = async ({ action }: Request): Promise<Result> => {
   if (offline) throw new TypeError("Failed to fetch");
   if (action === "insert") stored = [{ ...input, id: "new", created_at: "2026-03-19T10:00:00Z" }, ...stored];
-  if (action !== "select") return { data: null, error: null };
-  return { data: table === "skills" ? [guitar] : stored.slice(range![0], range![1] + 1), error: null };
+  return { data: null, error: null };
 };
+
+// Neon, as the server's route sees it.
+const neon = async (url: string) => {
+  if (offline) throw new TypeError("fetch failed");
+  const { pathname, searchParams: query } = new URL(url);
+  if (pathname.endsWith("/get-session")) {
+    return Response.json(signedIn ? { user: { name: "Ada" }, session: { token: "opaque" } } : null, { headers: { "set-auth-jwt": "jwt" } });
+  }
+  if (pathname.endsWith("/skills")) return Response.json([guitar]);
+  if (pathname.endsWith("/preferences")) return new Response("missing", { status: 404 });
+  const from = Number(query.get("offset"));
+  return Response.json(stored.slice(from, from + Number(query.get("limit"))));
+};
+// The browser's own requests go through the real route.
+const read = vi.fn(async () => {
+  if (offline) throw new TypeError("Failed to fetch");
+  return GET(new NextRequest("https://app.test/api/practice"));
+});
 
 beforeEach(() => {
   stored = [session("old")];
   offline = false;
+  signedIn = true;
   respond.mockReset().mockImplementation(answer);
+  read.mockClear();
+  vi.stubGlobal("fetch", (url: string) => (url.startsWith("/") ? read() : neon(url)));
 });
 afterEach(cleanup);
 
@@ -69,6 +89,12 @@ describe("useTracker", () => {
   it("reads every page of a long history", async () => {
     stored = Array.from({ length: 2500 }, (_, i) => session(`s${i}`));
     expect((await loaded()).current.sessions).toHaveLength(2500);
+  });
+
+  it("reports being signed out, which is not a failure", async () => {
+    signedIn = false;
+    const { result } = renderHook(() => useTracker());
+    await waitFor(() => expect(result.current.status).toBe("signed-out"));
   });
 
   it("says so when the first load fails, and recovers on retry", async () => {
@@ -133,13 +159,10 @@ describe("useTracker", () => {
     const tracker = await loaded();
     const before = [...stored];
     let finish = () => {};
-    respond.mockImplementation((request) =>
-      request.table === "sessions" && request.action === "select"
-        ? new Promise((resolve) => (finish = () => resolve({ data: before, error: null })))
-        : answer(request),
+    read.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve(Response.json({ name: "Ada", skills: [guitar], sessions: before, theme: null })))),
     );
     await refocus();
-    respond.mockImplementation(answer);
     await act(async () => void (await tracker.current.saveSession(input)));
     await act(async () => finish());
     expect(ids(tracker.current.sessions)).toEqual(["new", "old"]);

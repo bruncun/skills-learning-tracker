@@ -6,42 +6,31 @@ import { Dashboard } from "@/components/dashboard";
 import { DashboardSkeleton } from "@/components/skeleton";
 import { useTracker } from "@/lib/data";
 import { releaseHeight } from "@/lib/keep-place";
-import { neon } from "@/lib/neon";
 import { setSignedInHint } from "@/lib/signed-in";
-import { loadTheme } from "@/lib/theme";
-
-type AccountProps = { name: string; onSignOut: () => void };
-
-/** Mounted only once there is a session, so nothing is fetched without one. */
-function AccountDashboard(props: AccountProps) {
-  return <Dashboard {...props} tracker={useTracker()} />;
-}
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { data: session, isPending } = neon.auth.useSession();
+  const tracker = useTracker();
+  const { status } = tracker;
 
   useEffect(() => {
-    if (isPending) return;
-    setSignedInHint(Boolean(session));
-    if (!session) {
+    if (status === "ready") setSignedInHint(true);
+    if (status === "signed-out") {
+      setSignedInHint(false);
       releaseHeight();
       router.replace("/sign-in");
     }
-  }, [isPending, session, router]);
+  }, [status, router]);
 
-  const userId = session?.user.id;
-  useEffect(() => {
-    if (userId) void loadTheme();
-  }, [userId]);
-
-  if (!session) return <DashboardSkeleton />;
+  if (status === "loading" || status === "signed-out") return <DashboardSkeleton />;
 
   return (
-    <AccountDashboard
-      name={session.user.name}
+    <Dashboard
+      name={tracker.name}
+      tracker={tracker}
       onSignOut={async () => {
         setSignedInHint(false);
+        const { neon } = await import("@/lib/neon");
         await neon.auth.signOut();
         router.push("/sign-in");
       }}
