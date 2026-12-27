@@ -1,6 +1,7 @@
 import type { Session, Skill } from "./data";
-import { addDays, mondayOf, weekday } from "./dates";
+import { addDays, daysBetween, mondayOf, weekday } from "./dates";
 import { formatDuration } from "./duration";
+import { monthAndYear } from "./format";
 import { total } from "./stats";
 
 export type Bucket = { start: string; minutes: number };
@@ -62,12 +63,11 @@ export function paceFor(skill: Skill, own: Session[], today: string): Pace | nul
   if (!recent) return { status: "idle", label: "Paused", text: `${formatDuration(left)} to go. Log a session to see when you'll get there.` };
   // a skill started two weeks ago is judged on two weeks, not four
   const first = own.reduce((day, s) => (s.practiced_on < day ? s.practiced_on : day), today);
-  const weeks = first > since ? Math.max(1, (Date.parse(today) - Date.parse(first)) / 86400000 / 7) : 4;
+  const weeks = first > since ? Math.max(1, daysBetween(first, today) / 7) : 4;
   const weekly = recent / weeks;
   const weeksLeft = left / weekly;
   const label = `${formatDuration(Math.round(weekly))} a week`;
   if (weeksLeft > 520) return { status: "steady", label, text: "At this pace it's more than ten years away. A little more each week goes far." };
-  const date = new Date(`${addDays(today, Math.ceil(weeksLeft * 7))}T00:00:00Z`);
-  const when = date.toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  const when = monthAndYear(addDays(today, Math.ceil(weeksLeft * 7)));
   return { status: "steady", label, text: `At your recent pace, you'll get there around ${when}.` };
 }

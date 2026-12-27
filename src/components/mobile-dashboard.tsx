@@ -5,7 +5,6 @@ import { useState, useSyncExternalStore } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
 import { total } from "@/lib/stats";
-import { streakFor } from "@/lib/streaks";
 import { savedTab, saveTab, type Tab } from "@/lib/tab";
 import { neverChanges } from "@/lib/use-media";
 import { AccountMenu } from "./account-menu";
@@ -23,20 +22,18 @@ const TABS = [
 
 /** `only` pins a tab, for the placeholder, which renders all three. */
 export function MobileDashboard(props: ViewProps & { only?: Tab }) {
-  const { name, skills, sessions, today, weekStart, headline } = props;
+  const { name, skills, sessions, today, weekStart, headline, streak } = props;
   const saved = useSyncExternalStore(neverChanges, savedTab, () => "today" as const);
   const [picked, setTab] = useState<Tab | null>(null);
   const tab = props.only ?? picked ?? saved;
   const [day, setDay] = useState(today);
-  const days = sessions.map((s) => s.practiced_on);
-  const streak = props.knownStreak ?? streakFor(days, today);
   const onDay = sessions.filter((s) => s.practiced_on === day);
   const todays = sessions.filter((s) => s.practiced_on === today);
 
   const skillRows = (
     <ul className="flex flex-col gap-3">
       {skills.map((skill) => (
-        <SkillRow key={skill.id} skill={skill} sessions={sessions} weekStart={weekStart} today={today} onOpen={() => props.onOpenSkill(skill.id)} onTimer={() => props.onStartTimer(skill.id)} onLog={() => props.onLog(skill.id)} />
+        <SkillRow key={skill.id} {...props} skill={skill} />
       ))}
     </ul>
   );
@@ -60,7 +57,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
             <section aria-label="Streak" className="card flex flex-col items-center gap-4 bg-linear-to-b from-streak/20 to-transparent to-70% p-6 text-center">
               <StreakCount streak={streak} size="text-7xl" />
               <p className="text-text-secondary">{headline}</p>
-              <WeekDots days={days} weekStart={weekStart} today={today} />
+              <WeekDots sessions={sessions} weekStart={weekStart} today={today} />
             </section>
             <dl className="grid grid-cols-2 gap-3">
               {[

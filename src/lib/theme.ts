@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
+import { THEME_KEY } from "./before-paint";
 import { signedInHint } from "./signed-in";
 import { readStored, store } from "./storage";
-import { THEME_KEY } from "./theme-script";
 
 export type Theme = "system" | "light" | "dark";
 
@@ -15,7 +15,7 @@ export function showTheme(theme: Theme) {
   if (theme === read()) return;
   const change = () => {
     store("local", THEME_KEY, theme);
-    // the script above and useTheme both listen for this
+    // the script in before-paint.ts and useTheme both listen for this
     window.dispatchEvent(new StorageEvent("storage", { key: THEME_KEY }));
   };
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -30,11 +30,9 @@ export function setTheme(theme: Theme) {
   if (signedInHint()) void saveTheme(theme).catch(() => {});
 }
 
-// the database client is loaded only when used, so the guest demo never downloads it
-const client = async () => (await import("./neon")).neon;
-
 async function saveTheme(theme: Theme) {
-  await (await client()).from("preferences").upsert({ theme }, { onConflict: "user_id" });
+  const { neon } = await import("./neon");
+  await neon.from("preferences").upsert({ theme }, { onConflict: "user_id" });
 }
 
 function subscribe(notify: () => void) {

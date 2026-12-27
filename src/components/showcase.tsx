@@ -5,15 +5,13 @@ import { formatDuration } from "@/lib/duration";
 import { sampleData } from "@/lib/sample";
 import { LEVELS, level, total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
-import { goalFor, SessionList, StreakCount, WeekDots } from "./parts";
-import { ProgressRing } from "./ui";
+import { goalFor, GoalRing, SessionList, StreakCount, WeekDots } from "./parts";
 
 // The demo's own data on a fixed Sunday, so the server and the browser draw the same thing.
 const TODAY = "2026-12-27";
 const WEEK_START = addDays(TODAY, -6);
 const WEEKS = 18;
 const { skills, sessions } = sampleData(TODAY);
-const days = sessions.map((s) => s.practiced_on);
 const goals = ["skill-1", "skill-6", "skill-4"].map((id) => {
   const skill = skills.find((s) => s.id === id)!;
   return { skill, goal: goalFor(skill, sessions.filter((s) => s.skill_id === id), WEEK_START)! };
@@ -38,8 +36,8 @@ export function Showcase() {
     <ul className="grid gap-4 md:grid-cols-12 md:gap-5">
       <Tile title="Keep a streak going" text="Even ten minutes counts." className="bg-linear-to-b from-streak/15 to-transparent to-70% md:col-span-5">
         <div className="mx-auto flex max-w-xs flex-col items-center gap-5">
-          <StreakCount streak={streakFor(days, TODAY)} size="text-7xl" />
-          <WeekDots days={days} weekStart={WEEK_START} today={TODAY} />
+          <StreakCount streak={streakFor(sessions, TODAY)} size="text-7xl" />
+          <WeekDots sessions={sessions} weekStart={WEEK_START} today={TODAY} />
         </div>
       </Tile>
 
@@ -57,7 +55,7 @@ export function Showcase() {
         <div className="grid grid-cols-3 gap-1 text-center whitespace-nowrap sm:gap-3">
           {goals.map(({ skill, goal }) => (
             <div key={skill.id} className="flex min-w-0 flex-col items-center gap-3">
-              <ProgressRing value={goal.ratio} color={skill.color} label="">{Math.round(goal.ratio * 100)}%</ProgressRing>
+              <GoalRing goal={goal} color={skill.color} label="" />
               <div className="min-w-0">
                 <p className="font-semibold">{skill.name}</p>
                 <p className="text-xs text-text-secondary sm:text-sm">{formatDuration(goal.done)} of {skill.goal_hours}h</p>

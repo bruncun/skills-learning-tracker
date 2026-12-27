@@ -7,7 +7,7 @@ import type { Session, Skill } from "@/lib/data";
 import { addDays, mondayOf, UNKNOWN_DAY } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthName, plural } from "@/lib/format";
-import { LEVELS, level } from "@/lib/stats";
+import { LEVELS, level, total } from "@/lib/stats";
 
 const WEEKS = 53;
 const ALL = "all";
@@ -35,7 +35,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
     if (active !== ALL && session.skill_id !== active) continue;
     byDay.set(session.practiced_on, [...(byDay.get(session.practiced_on) ?? []), session]);
   }
-  const minutesOn = (day: string) => (byDay.get(day) ?? []).reduce((sum, s) => sum + s.duration_minutes, 0);
+  const minutesOn = (day: string) => total(byDay.get(day) ?? []);
 
   function describe(day: string) {
     const list = byDay.get(day);
@@ -105,8 +105,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
             {Array.from({ length: WEEKS * 7 }, (_, index) => {
               const day = addDays(start, index);
               // this week's length depends on the date, so it is only filled in once known
-              if (unknown && index >= (WEEKS - 1) * 7) return <span key={index} className="aspect-square" />;
-              if (day > today) return <span key={index} className="aspect-square" />;
+              if (day > today || (unknown && index >= (WEEKS - 1) * 7)) return <span key={index} className="aspect-square" />;
               return (
                 <button
                   key={index} // not the date: when the placeholder learns today's date the cells update in place

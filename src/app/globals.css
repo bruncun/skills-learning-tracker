@@ -2,7 +2,6 @@
 @import "../../starter/tokens.css";
 @theme inline {
   --color-bg-primary: var(--color-bg-primary);
-  --color-bg-secondary: var(--color-bg-secondary);
   --color-bg-tertiary: var(--color-bg-tertiary);
   --color-surface: var(--color-surface);
   --color-border: var(--color-border);
@@ -17,7 +16,6 @@
   --color-warning: var(--color-warning);
   --color-error: var(--color-error);
   --color-streak: var(--color-streak);
-  --color-progress: var(--color-progress);
   --color-heatmap-empty: var(--color-heatmap-empty);
   --color-heatmap-light: var(--color-heatmap-light);
   --color-heatmap-medium: var(--color-heatmap-medium);
@@ -30,8 +28,6 @@
 
 @theme {
   --font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.45;
@@ -48,44 +44,37 @@
   --text-3xl: 2.4375rem;
   --text-3xl--line-height: 1.2;
 
-  --font-weight-regular: var(--font-regular);
-  --font-weight-medium: var(--font-medium);
-  --font-weight-semibold: var(--font-semibold);
-  --font-weight-bold: var(--font-bold);
-
-  --spacing: 0.25rem;
-
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
-  --radius-full: 9999rem;
 
-  --spacing-topbar: 3.5rem;
   --container-content: 72rem;
-  --container-detail: 48rem;
-  --container-page: 80rem;
-}
-
-body {
-  background: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  font-family: var(--font-inter), system-ui, sans-serif;
-}
-
-h1, h2, h3 {
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
 }
 
 :root { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-
-body {
-  background-image: radial-gradient(60rem 30rem at 50% -10rem, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent);
-  background-repeat: no-repeat;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* the starter token is almost invisible on dark cards */
+  --color-heatmap-empty: #2b322b;
+}
+/* the starter's green, amber and red are too light for small text on a light page (WCAG AA) */
+:root:not([data-theme="dark"]) {
+  --color-accent: #047857;
+  --color-accent-hover: #065f46;
+  --color-warning: #a34a08;
+  --color-error: #b91c1c;
 }
 
+html { background: var(--color-bg-primary); }
+body {
+  background: var(--color-bg-primary) radial-gradient(60rem 30rem at 50% -10rem, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent) no-repeat;
+  color: var(--color-text-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+h1, h2, h3 { font-family: var(--font-space-grotesk), system-ui, sans-serif; }
 h1, h2, h3, .font-heading { letter-spacing: -0.015em; }
+/* no single words stranded on a last line */
+h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
+::placeholder { color: var(--color-text-secondary); }
 
 /* the focus ring follows each control's corners, so none is left square; utilities still override */
 @layer base {
@@ -174,6 +163,7 @@ button:disabled { cursor: default; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.96); } }
 @keyframes fade { from { opacity: 0; } }
+@keyframes sheet { from { transform: translateY(100%); } }
 
 @media (prefers-reduced-motion: no-preference) {
   .rise { animation: rise 400ms ease-out both; }
@@ -183,6 +173,8 @@ button:disabled { cursor: default; }
     transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-select-content-transform-origin, center));
   }
   .fade { animation: fade 180ms ease-out; }
+  .sheet { animation: pop 180ms ease-out; }
+  @media (max-width: 767px) { .sheet { animation: sheet 260ms cubic-bezier(0.32, 0.72, 0, 1); } }
 }
 
 .rdp-root.rdp-root {
@@ -202,21 +194,6 @@ button:disabled { cursor: default; }
 .rdp-selected { font-size: inherit; }
 .rdp-chevron.rdp-chevron { fill: var(--color-accent); }
 
-html {
-  background: var(--color-bg-primary);
-}
-
-@keyframes sheet { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: no-preference) {
-  @media (max-width: 767px) { .sheet { animation: sheet 260ms cubic-bezier(0.32, 0.72, 0, 1); } }
-}
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .sheet { animation: pop 180ms ease-out; }
-}
-
-/* no single words stranded on a last line */
-h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
-
 /* quiet scrollbars; phones get none, like a native app */
 * {
   scrollbar-width: thin;
@@ -225,18 +202,6 @@ h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
 @media (max-width: 767px) {
   * { scrollbar-width: none; }
 }
-
-/* the starter's green, amber and red are too light for small text on a light page (WCAG AA) */
-:root:not([data-theme="dark"]) {
-  --color-accent: #047857;
-  --color-accent-hover: #065f46;
-  --color-warning: #a34a08;
-  --color-error: #b91c1c;
-}
-::placeholder { color: var(--color-text-secondary); }
-
-/* the starter token is almost invisible on dark cards */
-:root[data-theme="dark"] { --color-heatmap-empty: #2b322b; }
 
 /* switching theme cross-fades the whole page */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }

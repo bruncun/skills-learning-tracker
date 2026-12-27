@@ -1,4 +1,4 @@
-import type { Session, Skill } from "./data";
+import type { Data } from "./data";
 import { toDay } from "./dates";
 import { readStored, store } from "./storage";
 
@@ -6,9 +6,9 @@ import { readStored, store } from "./storage";
 const DATA_KEY = "skilltrack:guest";
 const CLAIM_KEY = "skilltrack:guest-claim";
 
-export type Practice = { skills: Skill[]; sessions: Session[]; savedOn?: string };
+type Saved = Data & { savedOn?: string };
 
-function read(key: string): Practice | null {
+function read(key: string): Saved | null {
   try {
     return JSON.parse(readStored("session", key) ?? "null");
   } catch {
@@ -16,12 +16,12 @@ function read(key: string): Practice | null {
   }
 }
 
-const write = (key: string, value: Practice) => store("session", key, JSON.stringify(value));
+const write = (key: string, value: Saved) => store("session", key, JSON.stringify(value));
 
-export const writeGuest = (practice: Practice) => write(DATA_KEY, { ...practice, savedOn: toDay(new Date()) });
+export const writeGuest = (practice: Data) => write(DATA_KEY, { ...practice, savedOn: toDay(new Date()) });
 
 /** Yesterday's demo starts over, so a phone tab left open never shows a broken streak. */
-export function readGuest(): Practice | null {
+export function readGuest(): Data | null {
   const saved = read(DATA_KEY);
   return saved?.savedOn === toDay(new Date()) ? saved : null;
 }
@@ -30,7 +30,7 @@ export function readGuest(): Practice | null {
  * What a guest added themselves, ready for a new account: their skills and
  * sessions, plus any sample skill they logged against. Sample sessions stay behind.
  */
-export function ownPractice({ skills, sessions }: Practice): Practice {
+export function ownPractice({ skills, sessions }: Data): Data {
   const added = sessions.filter((s) => !s.id.startsWith("s-"));
   const ids = new Map<string, string>();
   for (const { id } of skills) {

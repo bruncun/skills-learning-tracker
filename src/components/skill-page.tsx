@@ -6,16 +6,16 @@ import type { Session, Skill } from "@/lib/data";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, longDay, plural } from "@/lib/format";
 import { byMonth, byWeek, paceFor } from "@/lib/progress";
+import { onPlainClick } from "@/lib/skill-url";
 import { total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
 import { AccountMenu } from "./account-menu";
 import { Heatmap } from "./heatmap";
 import { MonthCalendar } from "./month-calendar";
-import { goalFor, tint } from "./parts";
+import { goalFor, GoalRing, ROW, Stat, tint } from "./parts";
 import { TimerBar } from "./timer";
 import { TopBar } from "./top-bar";
 import { TrendChart } from "./trend-chart";
-import { ProgressRing } from "./ui";
 import type { ViewProps } from "./views";
 
 /** Everything about one skill. The same page on phones and desktop, with a layout for each. */
@@ -24,13 +24,17 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
   const own = props.sessions.filter((s) => s.skill_id === skill.id);
   const log = () => props.onLog(skill.id);
   const start = () => props.onStartTimer(skill.id);
-  const timing = timer?.skill.id === skill.id;
-  const back = (event: React.MouseEvent) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    props.onOpenSkill(null);
-  };
-  const timerLabel = timing ? "Open timer" : "Start timer";
+  const back = onPlainClick(() => props.onOpenSkill(null));
+  const timerButton = (className = "") => (
+    <button type="button" className={`btn btn-quiet ${className}`} onClick={start}>
+      <TimerIcon className="size-4" aria-hidden /> {timer?.skill.id === skill.id ? "Open timer" : "Start timer"}
+    </button>
+  );
+  const logButton = (className = "") => (
+    <button type="button" className={`btn btn-primary ${className}`} onClick={log}>
+      <Plus className="size-4" strokeWidth={3} aria-hidden /> Log session
+    </button>
+  );
 
   return (
     <div>
@@ -53,9 +57,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
               <span data-mask="text" className="min-w-0 break-words">{skill.name}</span>
             </h1>
             <div className="flex shrink-0 gap-3">
-              <button type="button" className="btn btn-quiet hidden md:inline-flex" onClick={start}>
-                <TimerIcon className="size-4" aria-hidden /> {timerLabel}
-              </button>
+              {timerButton("hidden md:inline-flex")}
               <button type="button" aria-label={`Edit ${skill.name}`} className="btn btn-quiet w-11 px-0" onClick={() => props.onEditSkill(skill)}>
                 <Pencil className="size-4" />
               </button>
@@ -70,8 +72,8 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
             <p className="font-heading text-lg font-bold">No sessions logged yet</p>
             <p className="max-w-sm text-text-secondary">Start the timer and practice, or log something you&apos;ve already done. Your trend, calendar and history will build up here.</p>
             <div className="hidden gap-3 md:flex">
-              <button type="button" className="btn btn-quiet" onClick={start}><TimerIcon className="size-4" aria-hidden /> {timerLabel}</button>
-              <button type="button" className="btn btn-primary" onClick={log}><Plus className="size-4" strokeWidth={3} aria-hidden /> Log session</button>
+              {timerButton()}
+              {logButton()}
             </div>
           </section>
         ) : (
@@ -91,8 +93,8 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
         {timer && <TimerBar {...timer} className="absolute inset-x-4 -top-14" />}
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" className="btn btn-quiet min-h-12" onClick={start}><TimerIcon className="size-4" aria-hidden /> {timerLabel}</button>
-          <button type="button" className="btn btn-primary min-h-12" onClick={log}><Plus className="size-4" strokeWidth={3} aria-hidden /> Log session</button>
+          {timerButton("min-h-12")}
+          {logButton("min-h-12")}
         </div>
       </div>
     </div>
@@ -100,16 +102,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
 }
 
 function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: string }) {
-  const streak = streakFor(own.map((s) => s.practiced_on), today);
-  const stats: [string, React.ReactNode][] = [
-    ["Current streak", <span key="streak" className="inline-flex items-center gap-1.5">
-      <Flame className={`size-5 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"}`} aria-hidden />
-      {plural(streak.current, "day")}
-    </span>],
-    ["Best streak", plural(streak.longest, "day")],
-    ["Sessions", String(own.length)],
-    ["Average session", own.length ? formatDuration(Math.round(total(own) / own.length)) : "–"],
-  ];
+  const streak = streakFor(own, today);
   return (
     <section aria-label="Totals" className="card grid grid-cols-1 items-center gap-x-10 gap-y-5 p-5 md:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]" style={tint(skill.color)}>
       <div>
@@ -117,15 +110,15 @@ function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: str
         <p className="font-heading text-5xl font-bold tabular-nums"><span data-mask="text" className="inline-block">{formatDuration(total(own))}</span></p>
       </div>
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {stats.map(([term, value]) => (
-          <div key={term}>
-            <dt className="text-xs text-text-secondary">
-              {term}
-              {term === "Current streak" && streak.status === "at-risk" && <span className="font-semibold text-warning"> · at risk</span>}
-            </dt>
-            <dd className="font-heading text-xl font-bold whitespace-nowrap tabular-nums"><span data-mask="text">{value}</span></dd>
-          </div>
-        ))}
+        <Stat term="Current streak" note={streak.status === "at-risk" && <span className="font-semibold text-warning"> · at risk</span>}>
+          <span className="inline-flex items-center gap-1.5">
+            <Flame className={`size-5 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"}`} aria-hidden />
+            {plural(streak.current, "day")}
+          </span>
+        </Stat>
+        <Stat term="Best streak">{plural(streak.longest, "day")}</Stat>
+        <Stat term="Sessions">{own.length}</Stat>
+        <Stat term="Average session">{own.length ? formatDuration(Math.round(total(own) / own.length)) : "–"}</Stat>
       </dl>
     </section>
   );
@@ -173,9 +166,7 @@ function Goal({ skill, own, today, weekStart, onEdit }: { skill: Skill; own: Ses
       {goal && pace ? (
         <div className="my-auto flex items-center gap-5 lg:flex-col lg:text-center">
           <div className="lg:my-2 lg:scale-125">
-            <ProgressRing value={goal.ratio} color={skill.color} label={`${Math.round(goal.ratio * 100)}% of goal`}>
-              <span data-mask="text">{Math.round(goal.ratio * 100)}%</span>
-            </ProgressRing>
+            <GoalRing goal={goal} color={skill.color} />
           </div>
           <div className="min-w-0">
             <p className="font-semibold"><span data-mask="text">{goal.text}</span></p>
@@ -222,7 +213,7 @@ function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen
                 <button
                   type="button"
                   onClick={() => onOpen(session)}
-                  className="grid min-h-15 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 rounded-none px-5 py-3.5 text-left -outline-offset-2 hover:bg-bg-tertiary/50 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:px-6 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]"
+                  className={`${ROW} grid min-h-15 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 px-5 py-3.5 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:px-6`}
                 >
                   <span className="font-semibold"><span data-mask="text" title={longDay(session.practiced_on)}>{friendlyDay(session.practiced_on, today)}</span></span>
                   <span className="font-heading text-right font-bold tabular-nums md:order-last"><span data-mask="text">{formatDuration(session.duration_minutes)}</span></span>

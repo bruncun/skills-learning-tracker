@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { Dashboard } from "@/components/dashboard";
 import { DashboardSkeleton } from "@/components/skeleton";
 import { useTracker } from "@/lib/data";
-import { releaseHeight } from "@/lib/keep-place";
+import { releaseHeight } from "@/lib/before-paint";
 import { setSignedInHint } from "@/lib/signed-in";
 
 export default function DashboardPage() {

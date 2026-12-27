@@ -57,7 +57,7 @@ export default defineConfig([
       ],
     },
   },
-  { files: ["src/lib/theme-script.ts"], rules: { "no-restricted-syntax": "off" } },
+  { files: ["src/lib/before-paint.ts"], rules: { "no-restricted-syntax": "off" } },
   { files: ["src/lib/storage.ts", "src/lib/timer.ts"], rules: { "no-restricted-globals": "off" } },
   globalIgnores([".next/**", ".next-e2e/**", "out/**", "build/**", "playwright-report/**", "test-results/**", "next-env.d.ts"]),
 ]);

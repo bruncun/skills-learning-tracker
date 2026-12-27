@@ -4,9 +4,10 @@ import { addDays } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural, weekdayLetter } from "@/lib/format";
 import { total } from "@/lib/stats";
-import { skillUrl } from "@/lib/skill-url-script";
+import { onPlainClick, skillUrl } from "@/lib/skill-url";
 import { type Streak, streakFor } from "@/lib/streaks";
 import { ProgressRing } from "./ui";
+import type { ViewProps } from "./views";
 
 export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; size?: string }) {
   return (
@@ -21,11 +22,11 @@ export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; siz
   );
 }
 
-export function WeekDots({ days, weekStart, today }: { days: string[]; weekStart: string; today: string }) {
+export function WeekDots({ sessions, weekStart, today }: { sessions: Session[]; weekStart: string; today: string }) {
   return (
     <ol aria-label="This week" className="grid w-full grid-cols-7 gap-1.5 text-center text-xs text-text-secondary">
       {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((day) => {
-        const done = days.includes(day);
+        const done = sessions.some((s) => s.practiced_on === day);
         return (
           <li key={day} className="flex flex-col items-center gap-1">
             <span aria-hidden>{weekdayLetter(day)}</span>
@@ -58,42 +59,36 @@ export function goalFor(skill: Skill, own: Session[], weekStart: string): Goal |
   };
 }
 
-type SkillProps = {
-  skill: Skill;
-  sessions: Session[];
-  weekStart: string;
-  today: string;
-  onOpen: () => void;
-  onTimer: () => void;
-  onLog: () => void;
-};
+export function GoalRing({ goal, color, label }: { goal: Goal; color: string; label?: string }) {
+  const percent = `${Math.round(goal.ratio * 100)}%`;
+  return (
+    <ProgressRing value={goal.ratio} color={color} label={label ?? `${percent} of goal`}>
+      <span data-mask="text">{percent}</span>
+    </ProgressRing>
+  );
+}
+
+export function Stat({ term, note, children }: { term: string; note?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs text-text-secondary">{term}{note}</dt>
+      <dd className="font-heading text-xl font-bold whitespace-nowrap tabular-nums"><span data-mask="text">{children}</span></dd>
+    </div>
+  );
+}
+
+type SkillProps = ViewProps & { skill: Skill };
 
 function details({ skill, sessions, weekStart, today }: SkillProps) {
   const own = sessions.filter((s) => s.skill_id === skill.id);
-  return {
-    own,
-    streak: streakFor(own.map((s) => s.practiced_on), today),
-    goal: goalFor(skill, own, weekStart),
-  };
+  return { own, streak: streakFor(own, today), goal: goalFor(skill, own, weekStart) };
 }
 
 export const tint = (color: string) => ({ backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${color} 14%, transparent), transparent 55%)` });
 
-/** A real link, so it can open in a new tab; a plain click switches without loading anything. */
-function openLink(skill: Skill, onOpen: () => void) {
-  return {
-    href: skillUrl(skill.id),
-    onClick: (event: React.MouseEvent) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-      event.preventDefault();
-      onOpen();
-    },
-  };
-}
-
 /** Desktop: a roomy card. Click it to see the skill's page. */
 export function SkillCard(props: SkillProps) {
-  const { skill, onOpen, onTimer, onLog } = props;
+  const { skill } = props;
   const { own, streak, goal } = details(props);
   return (
     <li className="card relative flex flex-col gap-4 p-5 transition-transform hover:-translate-y-0.5" style={tint(skill.color)}>
@@ -101,18 +96,14 @@ export function SkillCard(props: SkillProps) {
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-lg font-bold">
             <span aria-hidden data-mask="shape" className="size-3 shrink-0 rounded-full" style={{ background: skill.color }} />
-            <a {...openLink(skill, onOpen)} className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-[1.1875rem] focus-visible:after:outline-2 focus-visible:after:outline-accent">
+            <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-[1.1875rem] focus-visible:after:outline-2 focus-visible:after:outline-accent">
               <span data-mask="text">{skill.name}</span>
             </a>
           </h3>
           <p className="font-heading mt-2 text-3xl font-bold tabular-nums"><span data-mask="text">{formatDuration(total(own))}</span></p>
           <p className="text-sm text-text-secondary"><span data-mask="text">{plural(own.length, "session")}</span></p>
         </div>
-        {goal && (
-          <ProgressRing value={goal.ratio} color={skill.color} label={`${Math.round(goal.ratio * 100)}% of goal`}>
-            <span data-mask="text">{Math.round(goal.ratio * 100)}%</span>
-          </ProgressRing>
-        )}
+        {goal && <GoalRing goal={goal} color={skill.color} />}
       </div>
       <p className="text-sm text-text-secondary"><span data-mask="text">{goal?.text ?? "No goal set"}</span></p>
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-subtle pt-3">
@@ -122,10 +113,10 @@ export function SkillCard(props: SkillProps) {
           {streak.status === "at-risk" && <span className="text-warning">at risk</span>}
         </p>
         <div className="relative flex gap-3">
-          <button type="button" aria-label={`Start a ${skill.name} timer`} className="btn w-11 px-0 text-text-secondary hover:bg-bg-tertiary" onClick={onTimer}>
+          <button type="button" aria-label={`Start a ${skill.name} timer`} className="btn w-11 px-0 text-text-secondary hover:bg-bg-tertiary" onClick={() => props.onStartTimer(skill.id)}>
             <Timer className="size-5" />
           </button>
-          <button type="button" aria-label={`Log ${skill.name}`} className="btn btn-quiet w-11 px-0" onClick={onLog}>
+          <button type="button" aria-label={`Log ${skill.name}`} className="btn btn-quiet w-11 px-0" onClick={() => props.onLog(skill.id)}>
             <Plus className="size-5" />
           </button>
         </div>
@@ -136,15 +127,17 @@ export function SkillCard(props: SkillProps) {
 
 /** Phone: a row. Tap it to log; the arrow opens the skill's page. */
 export function SkillRow(props: SkillProps) {
-  const { skill, onOpen, onLog } = props;
+  const { skill } = props;
   const { own, streak, goal } = details(props);
   return (
     <li className="card flex items-center gap-3 pr-3" style={tint(skill.color)}>
-      <button type="button" onClick={onLog} className="flex min-w-0 flex-1 items-center gap-3 rounded-[1.1875rem] p-3 text-left -outline-offset-2 active:opacity-70">
+      <button type="button" onClick={() => props.onLog(skill.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-[1.1875rem] p-3 text-left -outline-offset-2 active:opacity-70">
         <span aria-hidden className="scale-90">
-          <ProgressRing value={goal?.ratio ?? 0} color={skill.color} label={goal ? goal.text : "No goal set"}>
-            {goal ? <span data-mask="text">{Math.round(goal.ratio * 100)}%</span> : <Plus className="size-5" aria-hidden />}
-          </ProgressRing>
+          {goal ? (
+            <GoalRing goal={goal} color={skill.color} label={goal.text} />
+          ) : (
+            <ProgressRing value={0} color={skill.color} label="No goal set"><Plus className="size-5" aria-hidden /></ProgressRing>
+          )}
         </span>
         <span className="min-w-0">
           <span className="block truncate font-semibold"><span className="sr-only">Log </span><span data-mask="text">{skill.name}</span></span>
@@ -157,12 +150,15 @@ export function SkillRow(props: SkillProps) {
           )}
         </span>
       </button>
-      <a {...openLink(skill, onOpen)} aria-label={`${skill.name} details`} className="btn w-11 px-0 text-text-secondary">
+      <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} aria-label={`${skill.name} details`} className="btn w-11 px-0 text-text-secondary">
         <ChevronRight className="size-5" />
       </a>
     </li>
   );
 }
+
+/** A button that fills a row of a card's list, and follows the card's corners. */
+export const ROW = "w-full rounded-none text-left -outline-offset-2 hover:bg-bg-tertiary/50 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]";
 
 export function SessionList({
   sessions,
@@ -181,7 +177,7 @@ export function SessionList({
         const skill = skills.find((s) => s.id === session.skill_id);
         return (
           <li key={session.id}>
-            <button type="button" onClick={() => onOpen(session)} className="flex min-h-19 w-full items-center gap-3 rounded-none p-3.5 text-left -outline-offset-2 hover:bg-bg-tertiary/50 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]">
+            <button type="button" onClick={() => onOpen(session)} className={`${ROW} flex min-h-19 items-center gap-3 p-3.5`}>
               <span
                 aria-hidden
                 data-mask="shape"
