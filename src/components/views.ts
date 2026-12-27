@@ -1,5 +1,6 @@
 import type { Session, Skill } from "@/lib/data";
 import type { Streak } from "@/lib/streaks";
+import type { ActiveTimer } from "./timer";
 
 /** What both the phone and desktop dashboards receive. */
 export type ViewProps = {
@@ -13,9 +14,14 @@ export type ViewProps = {
   headline: string;
   /** set by the placeholder: last known streak, so the masked count takes the same width */
   knownStreak?: Streak;
+  timer?: ActiveTimer;
   onAddSkill: () => void;
   onEditSkill: (skill: Skill) => void;
   onLog: (skillId?: string) => void;
+  /** Null goes back to the dashboard. */
+  onOpenSkill: (skillId: string | null) => void;
+  /** Without a skill, asks which one. */
+  onStartTimer: (skillId?: string) => void;
   onOpenSession: (session: Session) => void;
   onSignOut: () => void;
 };

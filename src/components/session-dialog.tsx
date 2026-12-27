@@ -13,6 +13,7 @@ export function SessionDialog({
   skills,
   session,
   defaultSkillId,
+  timed,
   onSave,
   onDelete,
   onClose,
@@ -20,14 +21,16 @@ export function SessionDialog({
   skills: Skill[];
   session?: Session;
   defaultSkillId?: string;
+  /** Practice from the timer, to check before saving. Closing keeps the timer; discarding ends it. */
+  timed?: { minutes: number; day: string; onDiscard: () => void };
   onSave: (input: SessionInput) => void;
   onDelete?: () => void;
   onClose: () => void;
 }) {
   const today = toDay(new Date());
   const [skillId, setSkillId] = useState(session?.skill_id ?? defaultSkillId ?? skills[0]?.id);
-  const [duration, setDuration] = useState(session ? formatDuration(session.duration_minutes) : "");
-  const [day, setDay] = useState(session?.practiced_on ?? today);
+  const [duration, setDuration] = useState(session ? formatDuration(session.duration_minutes) : timed ? formatDuration(timed.minutes) : "");
+  const [day, setDay] = useState(session?.practiced_on ?? timed?.day ?? today);
   const [notes, setNotes] = useState(session?.notes ?? "");
   const [showNotes, setShowNotes] = useState(Boolean(session?.notes));
   const [tried, setTried] = useState(false);
@@ -47,7 +50,7 @@ export function SessionDialog({
   }
 
   return (
-    <Modal title={session ? "Edit session" : "Log a session"} onClose={onClose}>
+    <Modal title={session ? "Edit session" : timed ? "Log this session" : "Log past session"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Skill</legend>
@@ -127,6 +130,17 @@ export function SessionDialog({
               body="It will be removed from your history, streaks and heatmap."
               onConfirm={() => {
                 onDelete();
+                onClose();
+              }}
+            />
+          )}
+          {timed && (
+            <ConfirmButton
+              label="Discard"
+              title="Discard this session?"
+              body={`The ${formatDuration(timed.minutes)} you timed won't be logged.`}
+              onConfirm={() => {
+                timed.onDiscard();
                 onClose();
               }}
             />

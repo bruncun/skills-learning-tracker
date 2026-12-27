@@ -8,6 +8,7 @@ import { useTracker } from "@/lib/data";
 import { releaseHeight } from "@/lib/keep-place";
 import { neon } from "@/lib/neon";
 import { setSignedInHint } from "@/lib/signed-in";
+import { loadTheme } from "@/lib/theme";
 
 type AccountProps = { name: string; onSignOut: () => void };
 
@@ -28,6 +29,11 @@ export default function DashboardPage() {
       router.replace("/sign-in");
     }
   }, [isPending, session, router]);
+
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (userId) void loadTheme();
+  }, [userId]);
 
   if (!session) return <DashboardSkeleton />;
 

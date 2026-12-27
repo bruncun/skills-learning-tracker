@@ -12,7 +12,7 @@ import { LEVELS, level } from "@/lib/stats";
 const WEEKS = 53;
 const ALL = "all";
 
-export function Heatmap({ skills, sessions, today }: { skills: Skill[]; sessions: Session[]; today: string }) {
+export function Heatmap({ skills, sessions, today, filterable = true }: { skills: Skill[]; sessions: Session[]; today: string; filterable?: boolean }) {
   const [filter, setFilter] = useState(ALL);
   const start = addDays(today, -((weekday(today) + 6) % 7) - (WEEKS - 1) * 7); // a Monday
   const [focused, setFocused] = useState(today);
@@ -65,11 +65,13 @@ export function Heatmap({ skills, sessions, today }: { skills: Skill[]; sessions
     <div className="min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Your past year</h2>
-        <Select.Root value={active} onValueChange={setFilter}>
-          <Select.Trigger aria-label="Filter heatmap by skill" className="btn btn-quiet min-h-9 rounded-lg px-3 text-sm font-medium">
+        {filterable && <Select.Root value={active} onValueChange={setFilter}>
+          <Select.Trigger aria-label="Filter heatmap by skill" className="rounded-lg">
+            <span className="btn btn-quiet min-h-9 rounded-lg px-3 text-sm font-medium">
             {/* named here so the label is there on the first paint, not filled in after the list mounts */}
             <Select.Value>{skills.find((skill) => skill.id === active)?.name ?? "All skills"}</Select.Value>
             <Select.Icon><ChevronDown className="size-4" /></Select.Icon>
+            </span>
           </Select.Trigger>
           <Select.Portal>
             <Select.Content position="popper" sideOffset={6} align="end" className="card pop z-50 min-w-48 overflow-hidden">
@@ -87,7 +89,7 @@ export function Heatmap({ skills, sessions, today }: { skills: Skill[]; sessions
               </Select.Viewport>
             </Select.Content>
           </Select.Portal>
-        </Select.Root>
+        </Select.Root>}
       </div>
 
       <div ref={scroller} className="overflow-x-auto p-1">
