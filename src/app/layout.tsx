@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { holdPlaceScript, restorePlaceScript } from "@/lib/keep-place";
 import { redirectScript } from "@/lib/signed-in";
 import "./globals.css";
 
@@ -19,8 +20,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: redirectScript }} />
+        <script dangerouslySetInnerHTML={{ __html: holdPlaceScript }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <script dangerouslySetInnerHTML={{ __html: restorePlaceScript }} />
+      </body>
     </html>
   );
 }

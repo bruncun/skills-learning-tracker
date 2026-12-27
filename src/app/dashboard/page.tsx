@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Dashboard } from "@/components/dashboard";
 import { DashboardSkeleton } from "@/components/skeleton";
+import { releaseHeight } from "@/lib/keep-place";
 import { neon } from "@/lib/neon";
 import { setSignedInHint } from "@/lib/signed-in";
 
@@ -14,7 +15,10 @@ export default function DashboardPage() {
   useEffect(() => {
     if (isPending) return;
     setSignedInHint(Boolean(session));
-    if (!session) router.replace("/sign-in");
+    if (!session) {
+      releaseHeight();
+      router.replace("/sign-in");
+    }
   }, [isPending, session, router]);
 
   if (!session) return <DashboardSkeleton />;

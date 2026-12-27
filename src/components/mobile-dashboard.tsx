@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays, Layers, Plus, Sun } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
 import { total } from "@/lib/stats";
@@ -16,10 +16,24 @@ const TABS = [
   { id: "skills", label: "Skills", icon: Layers },
   { id: "history", label: "History", icon: CalendarDays },
 ] as const;
+type Tab = (typeof TABS)[number]["id"];
+
+// the open tab survives a reload
+const TAB_KEY = "skilltrack:tab";
+const never = () => () => {};
+function savedTab(): Tab {
+  try {
+    return TABS.find(({ id }) => id === sessionStorage.getItem(TAB_KEY))?.id ?? "today";
+  } catch {
+    return "today";
+  }
+}
 
 export function MobileDashboard(props: ViewProps) {
   const { name, skills, sessions, today, weekStart, headline } = props;
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("today");
+  const saved = useSyncExternalStore(never, savedTab, () => "today" as const);
+  const [picked, setTab] = useState<Tab | null>(null);
+  const tab = picked ?? saved;
   const [day, setDay] = useState(today);
   const days = sessions.map((s) => s.practiced_on);
   const streak = streakFor(days, today);
@@ -34,8 +48,11 @@ export function MobileDashboard(props: ViewProps) {
     </ul>
   );
 
-  function go(next: typeof tab) {
+  function go(next: Tab) {
     setTab(next);
+    try {
+      sessionStorage.setItem(TAB_KEY, next);
+    } catch {}
     window.scrollTo(0, 0);
   }
 

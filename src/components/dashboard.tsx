@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, useTracker } from "@/lib/data";
 import { addDays, toDay, weekday } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
+import { releaseHeight } from "@/lib/keep-place";
 import { streakFor } from "@/lib/streaks";
 import { useMedia } from "@/lib/use-media";
 import { AccountMenu } from "./account-menu";
@@ -56,6 +57,10 @@ export function Dashboard({ name, onSignOut }: { name: string; onSignOut: () => 
   useEffect(() => {
     if (tracker.status === "ready") rememberShape({ name, headline, skills: skills.length, sessions: sessions.length });
   }, [tracker.status, name, headline, skills.length, sessions.length]);
+
+  useEffect(() => {
+    if (tracker.status !== "loading") releaseHeight();
+  }, [tracker.status]);
 
   if (tracker.status === "loading") return <DashboardSkeleton />;
 
