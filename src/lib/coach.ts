@@ -1,8 +1,8 @@
 import type { Data, Session, Skill } from "./data";
 import { addDays, daysBetween, mondayOf, weekday } from "./dates";
 import { formatDuration } from "./duration";
-import { longDay, plural, shortDay, weekdayName } from "./format";
-import { thisWeek, total } from "./stats";
+import { longDay, monthAndYear, plural, shortDay, weekdayName } from "./format";
+import { MILESTONES, thisWeek, total } from "./stats";
 import { streakFor } from "./streaks";
 
 // What a coach would say about someone's practice. The app writes a plain version of everything
@@ -17,11 +17,14 @@ export type Coaching = {
   nudge: string;
   /** By skill id: something to think about after a session. */
   questions: Record<string, string>;
+  /** By skill id, for skills about to reach a number of hours: what their history shows. Written ahead, to be there when it happens. */
+  milestones: Record<string, string>;
 };
 
 const DAYS = 28; // four of each weekday
 const ENOUGH = 5; // sessions, before a pattern means anything
 const SESSIONS = 60; // the newest; keeps a request small, whatever someone logs
+const CLOSE = 600; // minutes before a milestone when AI gets to write about it
 const RESTING = 3; // days without a skill before it is worth a mention
 
 const ofSkill = (sessions: Session[], skill: Skill) => sessions.filter((s) => s.skill_id === skill.id);
@@ -102,7 +105,28 @@ export const coachingFor = (data: Data, today: string): Coaching => ({
   pattern: patternInWords(data, today),
   nudge: nudgeInWords(data, today),
   questions: Object.fromEntries(data.skills.map(({ id, name }) => [id, `What's one thing you learned in this ${name} session?`])),
+  milestones: {}, // cheer.ts has one, worked out when it is reached
 });
+
+/** How someone got close to a milestone. Rounded, because it will be read a few sessions later. */
+function upcoming({ skills, sessions }: Data, today: string) {
+  return skills.flatMap((skill) => {
+    const own = ofSkill(sessions, skill).filter((s) => s.practiced_on <= today);
+    const minutes = total(own);
+    const hours = MILESTONES.find((h) => minutes < h * 60 && minutes >= h * 60 - CLOSE);
+    if (!hours) return [];
+    const weekend = own.filter((s) => [0, 6].includes(weekday(s.practiced_on)));
+    return [{
+      skill: skill.name,
+      hours,
+      started: monthAndYear(own.reduce((day, s) => (s.practiced_on < day ? s.practiced_on : day), today)),
+      typicalSession: formatDuration(Math.round(minutes / own.length / 5) * 5 || 5),
+      longestSession: formatDuration(Math.max(...own.map((s) => s.duration_minutes))),
+      longestStreak: plural(streakFor(own, today).longest, "day"),
+      timeOnWeekends: `${Math.round((total(weekend) / minutes) * 10) * 10}%`,
+    }];
+  });
+}
 
 /**
  * What AI gets to read, or null without practice in the last four weeks. Holds skills, days and
@@ -112,12 +136,14 @@ export function describePractice(data: Data, today: string): string | null {
   const own = recent(data.sessions, today);
   if (own.length === 0) return null;
   const { week, pattern, nudge } = coachingFor(data, today);
+  const close = upcoming(data, today);
   return [
     `Today is ${longDay(today)}.`,
     `Week: ${week}`,
     `Habit: ${pattern || "too early to tell"}`,
     `Streak at risk: ${nudge || "none"}`,
     `Skills: ${JSON.stringify(data.skills.map(({ name }) => name))}`,
+    ...(close.length > 0 ? [`Milestones coming up: ${JSON.stringify(close)}`] : []),
     "Sessions from the last four weeks, newest first:",
     ...own.slice(0, SESSIONS).map((s) => `${longDay(s.practiced_on)}, ${data.skills.find((k) => k.id === s.skill_id)?.name}, ${formatDuration(s.duration_minutes)}`),
   ].join("\n");

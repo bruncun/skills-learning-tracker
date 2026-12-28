@@ -143,12 +143,12 @@ To be more trusting of the implementation.
 
 ### AI insights
 
-**What it does:** AI writes a summary of your week, points out a habit with something to try, encourages you when a streak is at risk, and asks a question after you log a session. Reaching 50 or 100 hours of a skill gets a message too.
+**What it does:** AI writes a summary of your week, points out a habit with something to try, encourages you when a streak is at risk, and asks a question after you log a session. Reaching 50 or 100 hours of a skill gets a message too, with something your history shows about how you got there.
 
 **How it works:**
 
 - The app works out the numbers ([`coach.ts`](src/lib/coach.ts)). AI gets those facts and your skills, days and times from the last four weeks, and turns them into words ([`summary.ts`](src/lib/summary.ts)). Your notes and name are never sent. The providers agree not to train on what they get.
-- The app also writes a plain version of everything. You see that one when AI fails or has reached its limit, and in the demo, which sends nothing. Milestone messages always come from the app, because they appear the moment you log.
+- The app also writes a plain version of everything. You see that one when AI fails or has reached its limit, and in the demo, which sends nothing. The hours in a milestone message are counted by the app. AI writes the insight after them ahead of time, once a skill is within 10 hours, so it is there the moment you log.
 - I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
 - While AI writes, a placeholder of about the same size holds its place.
 

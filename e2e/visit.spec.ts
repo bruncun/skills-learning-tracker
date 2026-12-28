@@ -182,6 +182,20 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   await expect(week).not.toContainText("stand-in");
 });
 
+test("a milestone comes with what AI wrote ahead", async ({ page }) => {
+  await signUp(page);
+  await addSkill(page, "Piano");
+  for (const time of ["24h", "20h"]) {
+    const saved = sessionSaved(page);
+    await logSession(page, time);
+    await saved;
+  }
+  await page.reload();
+  await expect(page.getByText("Written by AI").filter({ visible: true })).toBeVisible();
+  await logSession(page, "6h");
+  await expect(page.getByText(/^You've now logged 50 hours of Piano\. Made up by the stand-in/)).toBeVisible();
+});
+
 test("a question follows a session", async ({ page }) => {
   await page.goto("/guest");
   await logSession(page, "45m");

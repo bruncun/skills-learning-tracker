@@ -25,8 +25,8 @@ describe("asking for a summary", () => {
   let claim: string;
   let practice: ReturnType<typeof session>[];
   const gateway = vi.fn<(init: RequestInit) => Response>();
-  const coaching = { week: "Going well.", pattern: "You like Mondays.", nudge: "", questions: { a: "How were the scales?" } };
-  const reply = (content = `\`\`\`json\n${JSON.stringify({ ...coaching, questions: { Guitar: "How were the scales?", Harp: "Not a skill of theirs" } })}\n\`\`\``, finish_reason = "stop") => Response.json({ choices: [{ finish_reason, message: { content } }] });
+  const coaching = { week: "Going well.", pattern: "You like Mondays.", nudge: "", questions: { a: "How were the scales?" }, milestones: { a: "Mostly short sessions." } };
+  const reply = (content = `\`\`\`json\n${JSON.stringify({ ...coaching, questions: { Guitar: "How were the scales?", Harp: "Not a skill of theirs" }, milestones: { Guitar: "Mostly short sessions." } })}\n\`\`\``, finish_reason = "stop") => Response.json({ choices: [{ finish_reason, message: { content } }] });
 
   beforeEach(() => {
     user = "ada";

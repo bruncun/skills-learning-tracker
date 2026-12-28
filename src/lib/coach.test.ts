@@ -61,6 +61,12 @@ describe("what AI reads", () => {
     expect(text.split("newest first:\n")[1].split("\n")).toEqual(["Thu, Mar 19, 2026, Spanish, 30m", "Wed, Mar 18, 2026, Spanish, 30m"]);
     expect(text).not.toContain("Verbs");
   });
+  it("says how a skill got close to a milestone, and only then", () => {
+    const text = (minutes: number) => describePractice({ skills, sessions: [on("Spanish", 0, 60), on("Spanish", 40, minutes)] }, today)!;
+    expect(text(2400)).toContain('Milestones coming up: [{"skill":"Spanish","hours":50,"started":"February 2026","typicalSession":"20h 30m","longestSession":"40h","longestStreak":"1 day","timeOnWeekends":"100%"}]');
+    expect(text(2200)).not.toContain("Milestones");
+    expect(text(3000)).not.toContain("Milestones");
+  });
   it("is null without recent practice", () => {
     expect(describePractice({ skills, sessions: days(28) }, today)).toBeNull();
   });

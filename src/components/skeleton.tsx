@@ -58,6 +58,7 @@ export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visi
       pattern: shape.coach.pattern ? "You tend to practice more on weekends. Consider adding a short weekday session to build consistency." : "",
       nudge: shape.coach.nudge ? "You're 1 session away from your longest streak ever. 15 minutes today keeps it alive." : "",
       questions: {},
+      milestones: {},
       status: "app",
     },
     tab,

@@ -127,12 +127,14 @@ function claimSummary(request) {
 }
 
 const ai = ({ messages }) => {
+  const close = messages.at(-1).content.match(/^Milestones coming up: (.*)/m)?.[1] ?? "[]";
   const fact = (name) => messages.at(-1).content.match(new RegExp(`^${name}: (.*)`, "m"))[1];
   const answer = {
     week: `Made up by the stand-in. ${fact("Week")}`,
     pattern: fact("Habit"),
     nudge: fact("Streak at risk"),
     questions: Object.fromEntries(JSON.parse(fact("Skills")).map((name) => [name, `What did AI want to know about ${name}?`])),
+    milestones: Object.fromEntries(JSON.parse(close).map(({ skill, started }) => [skill, `Made up by the stand-in: you started in ${started}.`])),
   };
   return { json: { choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }] } };
 };
