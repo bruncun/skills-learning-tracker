@@ -47,7 +47,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
       <main className={`mx-auto flex w-full max-w-content flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:gap-5 md:px-8 md:py-8 ${timer ? "pb-44" : "pb-28"}`}>
         <div className="flex items-center justify-between md:hidden">
           <a href="?" onClick={back} aria-label="Back to dashboard" className="btn -ml-2 w-11 px-0"><ArrowLeft className="size-5" /></a>
-          <AccountMenu name={props.name} guest={props.guest} onSignOut={props.onSignOut} />
+          <AccountMenu name={props.name} guest={props.guest} onExport={props.onExport} onSignOut={props.onSignOut} />
         </div>
 
         <div>

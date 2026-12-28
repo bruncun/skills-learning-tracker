@@ -31,6 +31,8 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
 - **Goals.** Weekly or total hours, shown as a progress ring.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
+- **Sharing cards.** Turn a week, a month, a streak or an hours milestone into a picture to post, in three looks and two shapes.
+- **Data export.** Download every session as CSV, or everything as JSON.
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
 - **Small celebrations.** Extending a streak or reaching a goal sets off a few sparks, and totals count up to their new value. All of it is off if your device asks for reduced motion.
@@ -135,7 +137,15 @@ To be more trusting of the implementation.
 
 ## Differentiators
 
-**Animations.** Movement answers something you did. Logging a session fills the goal ring, counts up the totals and lights today's flame, and a streak or goal gets sparks and a message. Rings and trend bars fill once when a page opens. None of it moves the layout or makes you wait, and it adds no animation library.
+### Animations
+
+Movement answers something you did. Logging a session fills the goal ring, counts up the totals and lights today's flame, and a streak or goal gets sparks and a message. Rings and trend bars fill once when a page opens. None of it moves the layout or makes you wait, and it adds no animation library.
+
+### Sharing cards and data export
+
+**What it does:** "Share" on the dashboard makes a picture of a week, a month, a streak or a milestone such as 50 hours of one skill. You see it before you download it. There are light, dark and bold looks, in a square for Instagram (1080 × 1080) and a wide shape for X and LinkedIn (1200 × 675). "Export your data" in the account menu saves a CSV or JSON file.
+
+**How it works:** The browser draws each card on a canvas ([`card-canvas.ts`](src/lib/card-canvas.ts)). What a card says is worked out separately ([`cards.ts`](src/lib/cards.ts)), so that part can be tested without drawing. Nothing is uploaded and there are no public links. A picture leaves the device only when you share it, and session notes are never on it.
 
 ## Self-assessment
 

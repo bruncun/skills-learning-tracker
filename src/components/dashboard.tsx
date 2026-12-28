@@ -17,8 +17,10 @@ import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { CheerToast, stayFor } from "./motion";
 import { StartTimerDialog } from "./new-session";
+import { ExportDialog } from "./export-dialog";
 import { Problem } from "./problem";
 import { SessionDialog } from "./session-dialog";
+import { ShareDialog } from "./share-dialog";
 import { DashboardSkeleton } from "./skeleton";
 import { SkillDialog } from "./skill-dialog";
 import { SkillPage } from "./skill-page";
@@ -31,7 +33,9 @@ type Open =
   | { kind: "skill"; skill?: Skill }
   | { kind: "session"; session?: Session; skillId?: string; timed?: { minutes: number; day: string } }
   | { kind: "timer" }
-  | { kind: "start" };
+  | { kind: "start" }
+  | { kind: "share" }
+  | { kind: "export" };
 
 export function Dashboard({
   name,
@@ -155,6 +159,8 @@ export function Dashboard({
       saveTab(next);
     },
     timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
+    onShare: sessions.length > 0 ? () => setOpen({ kind: "share" }) : undefined,
+    onExport: () => setOpen({ kind: "export" }),
     onSignOut,
     onAddSkill: () => setOpen({ kind: "skill" }),
     onEditSkill: (skill) => setOpen({ kind: "skill", skill }),
@@ -186,7 +192,7 @@ export function Dashboard({
         <main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
           <header className="flex items-center justify-between">
             <Logo />
-            <AccountMenu name={name} guest={guest} onSignOut={view.onSignOut} />
+            <AccountMenu name={name} guest={guest} onExport={view.onExport} onSignOut={view.onSignOut} />
           </header>
           <section className="my-auto flex flex-col items-center gap-4 py-12 text-center">
             <span className="flex size-16 items-center justify-center rounded-full bg-accent-subtle text-accent">
@@ -223,6 +229,8 @@ export function Dashboard({
               onDelete={open.skill && (() => tracker.deleteSkill(open.skill!.id))}
             />
           )}
+          {open.kind === "share" && <ShareDialog skills={skills} sessions={sessions} today={today} onClose={close} />}
+          {open.kind === "export" && <ExportDialog skills={skills} sessions={sessions} today={today} onClose={close} />}
           {open.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
           {open.kind === "timer" && view.timer && <TimerDialog {...view.timer} today={today} onClose={close} />}
           {open.kind === "session" && (
