@@ -3,19 +3,20 @@
 import { useEffect } from "react";
 import { releaseHeight } from "@/lib/before-paint";
 import { report } from "@/lib/report";
+import { Main } from "./parts";
 
 /** A whole-page message for when there is nothing else to show. */
 export function Problem({ title, children, action }: { title: string; children: React.ReactNode; action: React.ReactNode }) {
   // a reload can be holding the old page's height open
   useEffect(releaseHeight, []);
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+    <Main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
       <div role="alert">
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="mt-2 max-w-sm text-text-secondary">{children}</p>
       </div>
       {action}
-    </main>
+    </Main>
   );
 }
 

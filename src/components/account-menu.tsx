@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
+import { Accessibility, Download, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { setTheme, type Theme, useTheme } from "@/lib/theme";
@@ -13,7 +13,7 @@ const THEMES = [
   ["dark", "Dark", Moon],
 ] as const;
 
-export function AccountMenu({ name, guest, onExport, onSignOut }: Pick<ViewProps, "name" | "guest" | "onExport" | "onSignOut">) {
+export function AccountMenu({ name, guest, onDisplay, onExport, onSignOut }: Pick<ViewProps, "name" | "guest" | "onDisplay" | "onExport" | "onSignOut">) {
   const theme = useTheme();
   return (
     <DropdownMenu.Root modal={false}>
@@ -28,12 +28,15 @@ export function AccountMenu({ name, guest, onExport, onSignOut }: Pick<ViewProps
               key={value}
               value={value}
               onSelect={(event) => event.preventDefault()}
-              className="flex min-h-14 min-w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-text-secondary outline-none data-highlighted:text-text-primary data-highlighted:ring-2 data-highlighted:ring-border data-[state=checked]:bg-raised data-[state=checked]:text-text-primary data-[state=checked]:shadow-sm"
+              className="flex min-h-14 min-w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-text-secondary outline-none data-highlighted:text-text-primary data-highlighted:ring-2 data-highlighted:ring-border data-[state=checked]:bg-raised data-[state=checked]:picked data-[state=checked]:text-text-primary data-[state=checked]:shadow-sm"
             >
               <Icon className="size-4" aria-hidden /> {label}
             </DropdownMenu.RadioItem>
           ))}
         </DropdownMenu.RadioGroup>
+        <DropdownMenu.Item onSelect={onDisplay} className="menu-item gap-2">
+          <Accessibility className="size-4" aria-hidden /> Accessibility
+        </DropdownMenu.Item>
         <DropdownMenu.Item onSelect={onExport} className="menu-item gap-2">
           <Download className="size-4" aria-hidden /> Export your data
         </DropdownMenu.Item>

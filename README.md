@@ -30,14 +30,16 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Streaks.** One overall and one per skill, with an "at risk" state when you practiced yesterday but not yet today.
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
 - **Goals.** Weekly or total hours, shown as a progress ring.
+- **What to practice next.** One suggestion: a streak to keep, a weekly goal that's behind, or the skill that has waited longest.
 - **AI practice insights.** A summary of your week, a habit with something to try, a nudge when a streak is at risk, a question after each session, and a word when you reach an hours milestone.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
 - **Sharing cards.** Turn a week, a month, a streak or an hours milestone into a picture to post, in three looks and two shapes.
 - **Data export.** Download every session as CSV, or everything as JSON.
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
-- **Small celebrations.** Extending a streak or reaching a goal sets off a few sparks, and totals count up to their new value. All of it is off if your device asks for reduced motion.
+- **Small celebrations.** Extending a streak or reaching a goal sets off a few sparks, and totals count up to their new value. All of it is off if you or your device ask for reduced motion.
 - **Light and dark themes.** Follow the system setting, or pick one.
+- **Accessibility settings.** High contrast, larger text, less motion, and keyboard shortcuts you can turn off.
 
 ### Tech stack
 
@@ -152,6 +154,19 @@ To be more trusting of the implementation.
 
 **What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets facts instead of notes and may not add to them, though it can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
 
+### Accessibility-first
+
+**What it does:** You can do everything from a keyboard, with single keys to log a session, move between skills and open your history. Screen readers hear when a session is logged or deleted, how it changed your streak, and what the timer is doing. The account menu has settings for contrast, text size, motion and shortcuts, and the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility) says what works and how it is tested. The gaps still open are in [`docs/accessibility.md`](docs/accessibility.md).
+
+**How it works:**
+
+- High contrast brings text to 7 to 1 or better (WCAG AAA). High contrast and reduced motion are also on when the system asks for them.
+- Sizes are in `rem` and the dashboards respond to their own width, so larger text changes the layout instead of breaking it.
+- Color is never the only cue. Goal rings show a percentage, and calendar days have dots for how much you practiced.
+- Each day on the calendar reads out its date, time and skills, and a sentence sums up the year. Arrow keys move between days.
+- Focus moves to a skill's heading when you open it, and back to its card when you leave.
+- Every push is checked with axe in a real browser, in light, dark and high contrast ([`accessibility.spec.ts`](e2e/accessibility.spec.ts)).
+
 ### Animations
 
 **What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak or reaching a goal adds sparks. When a page opens, the calendar lights up in a wave and the rings and trend bars fill. Skill cards lift under the pointer and give a little when pressed.
@@ -170,11 +185,11 @@ To be more trusting of the implementation.
 | --- | --- | --- |
 | **Works for real users** | 5/5 | Live, with sign-up, sign-in and password reset all tried on real accounts |
 | **Data visualization quality** | 4/5 | Heatmap, goal rings, streaks and trend charts |
-| **Design-it-yourself features** | 4/5 | Both changed after real use. Nothing yet suggests what to practice next |
+| **Design-it-yourself features** | 4/5 | Both changed after real use, and the dashboard suggests what to practice next |
 | **Design quality** | 4/5 | Redesigned once, then polished over many rounds |
 | **Responsive design** | 4/5 | Separate phone and desktop layouts |
 | **Performance** | 4/5 | Fast on desktop and on a simulated slow phone |
-| **Accessibility** | 4/5 | 100 in Lighthouse, but no skip link, and the desktop heatmap squares are small |
+| **Accessibility** | 4/5 | 100 in Lighthouse, with settings for contrast, text size and motion. Not yet tried with a real screen reader |
 | **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes survive a reload, but not closing the tab |
 | **Code quality** | 4/5 | Checked and tested on every push, including full visits in a browser |
 | **Landing page** | 4/5 | Shows the app and links straight to the demo |
@@ -199,8 +214,7 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 
 ### Areas for improvement
 
-- Suggest what to practice next, such as a skill whose streak is at risk.
-- Add a skip link, a text summary of the heatmap, and bigger heatmap squares on desktop.
+- Reach WCAG 2.2 level AA, starting with a pass through the app in VoiceOver. The open items are in [`docs/accessibility.md`](docs/accessibility.md).
 
 ## Known limitations
 
@@ -255,9 +269,9 @@ Only the AI Gateway key is a secret. The database's own rules protect the data.
 ### Where things are
 
 ```text
-src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo. Also the routes that save practice
+src/app/         Pages: landing, accessibility, sign-in, sign-up, password reset, dashboard, guest demo. Also the routes that save practice
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
-src/lib/         Data access, guest demo, streaks, AI insights, timer, trends, dates, durations
+src/lib/         Data access, guest demo, streaks, suggestions, AI insights, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants
 data/            Sample data from the challenge
 ```

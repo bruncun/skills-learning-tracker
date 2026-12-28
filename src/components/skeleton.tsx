@@ -52,6 +52,7 @@ export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visi
     today,
     headline: shape.headline,
     streak: shape.streak,
+    suggestion: shape.suggestion ? { skill: skills[0], reason: "Last practiced yesterday" } : null,
     coach: {
       week: shape.coach.week ? "You practiced a few days this week, mostly one skill (3h 15m). You haven't practiced another since Tuesday." : "",
       pattern: shape.coach.pattern ? "You tend to practice more on weekends. Consider adding a short weekday session to build consistency." : "",
@@ -68,6 +69,7 @@ export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visi
     onStartTimer: noop,
     onOpenSession: noop,
     onShare: shape.sessions > 0 ? noop : undefined,
+    onDisplay: noop,
     onExport: noop,
     onSignOut: noop,
   };

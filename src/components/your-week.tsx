@@ -10,7 +10,7 @@ export function YourWeek({ coach: { week, pattern, nudge, status }, guest, class
       <h2 id="week-title" className="flex items-center gap-2 text-lg font-bold">
         <Sparkles className="size-4 text-accent" aria-hidden /> Your week
       </h2>
-      <div aria-busy={writing} className={`mt-2 grid gap-3 leading-relaxed text-pretty md:grid-cols-2 md:gap-10 ${writing ? "skeleton" : status === "ai" ? "fade" : ""}`}>
+      <div aria-busy={writing} className={`mt-2 grid gap-3 leading-relaxed text-pretty @min-[45rem]:grid-cols-2 @min-[45rem]:gap-10 ${writing ? "skeleton" : status === "ai" ? "fade" : ""}`}>
         <p aria-hidden={writing}><span data-mask="text">{week}</span></p>
         <div aria-hidden={writing} className="flex flex-col gap-3">
           {nudge && (
@@ -23,7 +23,7 @@ export function YourWeek({ coach: { week, pattern, nudge, status }, guest, class
         </div>
       </div>
       {/* keeps its line, so nothing moves when AI's words arrive or go */}
-      <p className="mt-auto min-h-11 pt-3 md:min-h-8 text-xs text-text-secondary">
+      <p className="mt-auto min-h-11 pt-3 @min-[45rem]:min-h-8 text-xs text-text-secondary">
         {guest && "The app wrote this for the demo. With an account, AI writes it."}
         {status === "ai" && "Written by AI from your skills and practice times, never your notes. It can be wrong."}
       </p>

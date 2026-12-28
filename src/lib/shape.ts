@@ -16,6 +16,8 @@ export type Shape = {
   streaks: boolean[];
   /** the overall streak */
   streak: Streak;
+  /** whether there was a skill to suggest */
+  suggestion: boolean;
   /** which parts the coach had something to say in */
   coach: { week: boolean; pattern: boolean; nudge: boolean };
   /** The skill page seen last. */
@@ -29,6 +31,7 @@ export const FIRST_VISIT: Shape = {
   todays: 0,
   streaks: [],
   streak: { current: 1, longest: 1, status: "active" },
+  suggestion: true,
   coach: { week: true, pattern: false, nudge: false },
   opened: { goal: "weekly", sessions: 4, notes: true },
 };
