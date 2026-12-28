@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SessionEnded, SignedInDashboard } from "@/components/signed-in-dashboard";
 import { DashboardSkeleton } from "@/components/skeleton";
 import { readPractice, readSession } from "@/lib/neon-server";
+import { reportOnServer } from "@/lib/report-server";
 import { readVisitor, type Visitor } from "@/lib/visitor";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -24,7 +25,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
 async function drawDashboard(visitor: Visitor) {
   const practice = await read().catch((error) => {
-    console.error("Couldn't read practice:", error instanceof Error ? error.message : error);
+    reportOnServer(error, "read practice");
     return null;
   });
   return practice === "signed-out" ? <SessionEnded visitor={visitor} /> : <SignedInDashboard practice={practice} visitor={visitor} />;

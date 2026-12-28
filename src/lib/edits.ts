@@ -11,13 +11,13 @@ function put<Row extends { id: string; created_at: string }>(rows: Row[], row: R
   return rows.map((r) => (r.id === row.id ? { ...row, created_at: r.created_at } : r));
 }
 
-export function putSkill(input: SkillInput, id: string): Edit {
-  const skill = { ...input, id, created_at: new Date().toISOString() };
+export function putSkill(input: SkillInput, id: string, at = new Date().toISOString()): Edit {
+  const skill = { ...input, id, created_at: at };
   return ({ skills, sessions }) => ({ sessions, skills: put(skills, skill) });
 }
 
-export function putSession(input: SessionInput, id: string): Edit {
-  const session = { ...input, id, created_at: new Date().toISOString() };
+export function putSession(input: SessionInput, id: string, at = new Date().toISOString()): Edit {
+  const session = { ...input, id, created_at: at };
   return ({ skills, sessions }) => ({ skills, sessions: put(sessions, session).sort(newestFirst) });
 }
 
