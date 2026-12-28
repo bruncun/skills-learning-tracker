@@ -1,6 +1,6 @@
 import type { Card, Visual } from "./cards";
-import { addDays, mondayOf } from "./dates";
-import { shortDay } from "./format";
+import { addDays, daysBetween, mondayOf } from "./dates";
+import { shortDay, shortDayAndYear } from "./format";
 
 export const LOOKS = { light: "Light", dark: "Dark", bold: "Bold" } as const;
 export type Look = keyof typeof LOOKS;
@@ -192,8 +192,9 @@ function rows(ctx: Ctx, card: Card, paint: Paint, font: Fonts, { x, y, w }: Box)
     const baseline = y + 26 + i * 56;
     const dot = color && !paint.plain ? 28 : 0;
     if (dot) shape(ctx, { x, y: baseline - 17, w: 16, h: 16 }, 8, color!);
-    write(ctx, label, x + dot, baseline, font.body(26), paint.quiet, w - dot - 150);
-    write(ctx, value, x + w, baseline, font.heading(32), paint.text, 140, "right");
+    write(ctx, value, x + w, baseline, font.heading(32), paint.text, w / 2, "right");
+    const taken = ctx.measureText(value).width; // the name gets what the number leaves
+    write(ctx, label, x + dot, baseline, font.body(26), paint.quiet, w - dot - Math.max(150, taken + 24));
   });
 }
 
@@ -313,6 +314,7 @@ function climb(ctx: Ctx, { points }: Extract<Visual, { type: "climb" }>, paint: 
   ctx.stroke(line);
   shape(ctx, { x: right - 14, y: top - 14, w: 28, h: 28 }, 14, paint.accent);
 
-  write(ctx, shortDay(points[0].day), x, y + h - 2, font.body(24), paint.quiet);
-  if (points.length > 1) write(ctx, shortDay(last.day), x + w, y + h - 2, font.body(24), paint.quiet, w / 2, "right");
+  const label = daysBetween(points[0].day, last.day) < 365 ? shortDay : shortDayAndYear;
+  write(ctx, label(points[0].day), x, y + h - 2, font.body(24), paint.quiet);
+  if (points.length > 1) write(ctx, label(last.day), x + w, y + h - 2, font.body(24), paint.quiet, w / 2, "right");
 }

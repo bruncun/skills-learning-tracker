@@ -49,7 +49,7 @@ export function MonthCalendar({
           <span key={i} aria-hidden className="pb-1 text-center text-xs text-text-secondary">{letter}</span>
         ))}
         {days.map((day, i) => {
-          if (!day.startsWith(month)) return <span key={day} className="aspect-[6/5]" />;
+          if (!day.startsWith(month)) return <span key={day} className="aspect-[6/5] min-h-[2.1rem] w-full" />;
           const minutes = total(onDay(sessions, day));
           return (
             <button
@@ -60,7 +60,7 @@ export function MonthCalendar({
               aria-label={`${longDay(day)}: ${minutes ? formatDuration(minutes) : "no practice"}`}
               onClick={() => onSelect(day)}
               style={{ animationDelay: `${i * 15}ms` }}
-              className={`${minutes ? "lit " : ""}relative flex aspect-[6/5] items-center justify-center rounded-md text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
+              className={`${minutes ? "lit " : ""}relative flex aspect-[6/5] min-h-[2.1rem] w-full items-center justify-center rounded-md text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
                 ["", "", "text-black", "text-heatmap-ink"][level(minutes)]
               } ${day === selected ? "ring-2 ring-text-primary" : day === today ? "ring-1 ring-accent" : ""}`}
             >

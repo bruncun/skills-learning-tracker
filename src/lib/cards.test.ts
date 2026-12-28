@@ -32,6 +32,8 @@ describe("cardsFor", () => {
     expect(streak(...run(today, 29))).toBeUndefined();
     expect(streak(...run("2026-03-18", 30))).toMatchObject({ title: "30-day streak reached", big: "30", dates: "Since Feb 17" });
     expect(streak(...run(today, 2), ...run("2026-03-10", 130))).toMatchObject({ title: "100-day streak reached", big: "130", dates: "Nov 1 – Mar 10" });
+    expect(streak(...run(today, 400)).dates).toBe("Since Feb 13, 2025");
+    expect(streak(...run("2026-03-10", 400)).dates).toBe("Feb 2025 – Mar 2026");
   });
 
   it("dates a milestone to the day it was reached, and stops counting there", () => {

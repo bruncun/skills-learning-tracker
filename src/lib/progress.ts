@@ -75,7 +75,7 @@ export function paceFor(skill: Skill, own: Session[], today: string): Pace | nul
 export function yearSummary(sessions: Session[], from: string, today: string): string {
   const year = between(sessions, from, today);
   if (!year.length) return "No practice in the past year.";
-  const busiest = byMonth(year, today).reduce((best, month) => (month.minutes >= best.minutes ? month : best));
+  const busiest = byMonth(year, today, 13).reduce((best, month) => (month.minutes >= best.minutes ? month : best));
   return `You practiced on ${plural(daysOf(year).size, "day")}, ${formatDuration(total(year))} in all. Your busiest month was ${monthLong(busiest.start)}.`;
 }
 

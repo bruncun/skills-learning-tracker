@@ -17,6 +17,9 @@ describe("the week", () => {
       "4 days of practice this week, most of it Spanish (2h 15m).", // Guitar's streak ends tonight, which the nudge says
     );
   });
+  it("names no favorite when the time is shared", () => {
+    expect(week([on("Spanish", 0), on("Guitar", 1)])).toBe("2 days of practice this week, 1h in all.");
+  });
   it("mentions a skill left for a few days", () => {
     expect(week([on("Spanish", 0), on("Guitar", 4), on("Guitar", 9)])).toBe("1 day of practice this week, all of it Spanish (30m). Guitar has been waiting since Sunday.");
     expect(week([on("Spanish", 0), on("Guitar", 9), on("Guitar", 10)])).toMatch(/Guitar has been waiting since Mar 10\.$/);
@@ -70,6 +73,7 @@ describe("what AI reads", () => {
   });
   it("says which streak ends today and which milestone is close", () => {
     expect(read(days(1, 2)).skills).toMatchObject([{ streakEndsToday: true }, { name: "Guitar" }]);
+    expect(read([...days(1, 2), on("Guitar", 1), on("Guitar", 2), on("Guitar", 3)]).streakToSave).toBe("Guitar"); // the longest, as in "Practice next"
     const soon = (minutes: number) => read([on("Spanish", 0, 60), on("Spanish", 40, minutes)]).skills[0].milestoneSoon;
     expect([soon(2200), soon(2400), soon(3000)]).toEqual([undefined, 50, undefined]);
   });

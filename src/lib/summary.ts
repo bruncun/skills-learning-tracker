@@ -15,7 +15,7 @@ Answer with JSON only, in this shape: {"week": "", "pattern": "", "nudge": "", "
 
 "week": what stands out about their week, at most 16 words. The time in total is shown next to it. If this week has just started, look at last week too. Leave a streak that ends today to "nudge".
 "pattern": something you notice in how they practice, and one suggestion that follows from it, at most 16 words. Look at anything in the data: days, session lengths, gaps, balance between skills, goals, changes from week to week. Pick what is most useful to them.
-"nudge": if a skill has "streakEndsToday", a reason to practice it today, at most 12 words. Otherwise empty.
+"nudge": a reason to practice the skill in "streakToSave" today, at most 12 words. It is shown under that skill's name, so leave other skills out. Empty without a "streakToSave".
 "questions": for every skill, one short question to reflect on right after a session. It can be about anything worth thinking about in that skill: what was hard, what changed, how it felt, what to try next. Ask something different for each skill.
 "milestones": for every skill with "milestoneSoon", one sentence of at most 25 words that they read on the day they reach those hours, right after the app says how many. Give an insight into how they got there. Don't repeat the hours, count sessions or say it is still coming.
 

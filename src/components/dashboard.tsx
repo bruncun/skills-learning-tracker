@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { type Cheer, cheerFor } from "@/lib/cheer";
+import { firstName } from "@/lib/format";
 import { releaseHeight } from "@/lib/before-paint";
 import { useShortcuts } from "@/lib/shortcuts";
 import { useOpenSkill } from "@/lib/skill-url";
@@ -267,7 +268,7 @@ function Welcome(props: ViewProps) {
         <span className="flex size-16 items-center justify-center rounded-full bg-accent-subtle text-accent">
           <Flame className="size-8" aria-hidden />
         </span>
-        <h1 className="text-2xl font-semibold">What are you learning, {props.name.split(" ")[0]}?</h1>
+        <h1 className="text-2xl font-semibold">What are you learning, {firstName(props.name)}?</h1>
         <p className="max-w-sm text-text-secondary">Start with one skill. You can always add more later.</p>
         <button type="button" className="btn btn-primary" onClick={props.onAddSkill}>
           <Plus className="size-4" aria-hidden /> Add your first skill
