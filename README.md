@@ -266,7 +266,7 @@ Only the AI Gateway key is a secret. The database's own rules protect the data.
 | `npm test` | Runs the tests |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck` | Checks the types |
-| `npm run check` | Runs those three together |
+| `npm run check` | Runs those three together. Also runs before every push |
 | `npm run e2e` | Runs the browser tests |
 | `npm run dev:fake` | Runs the app signed in, with made-up data and no account |
 | `npm run build` | Type-checks and builds for production |

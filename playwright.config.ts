@@ -5,6 +5,7 @@ const port = process.env.PORT ?? "3100";
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
+  workers: process.env.CI || process.env.CLAUDE_CODE_REMOTE ? "100%" : undefined, // nothing else needs those machines
   forbidOnly: Boolean(process.env.CI),
   reporter: "line",
   timeout: 20_000,

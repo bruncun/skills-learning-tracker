@@ -2,6 +2,7 @@
 
 import { CalendarDays } from "lucide-react";
 import { Popover } from "radix-ui";
+// eslint-disable-next-line no-restricted-imports -- the calendar has its own Suspense below
 import { lazy, Suspense, useEffect, useState } from "react";
 import "react-day-picker/style.css"; // here, so globals.css still comes after it
 import { addDays } from "@/lib/dates";
