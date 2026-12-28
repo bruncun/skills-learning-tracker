@@ -22,7 +22,7 @@ export function YourWeek({ coach: { week, pattern, nudge, status }, guest, class
       </div>
       {/* always takes its line, so nothing moves when AI's words arrive or go */}
       <p className={`mt-auto pt-2 text-xs text-text-secondary @min-[72rem]:absolute @min-[72rem]:top-5.5 @min-[72rem]:right-5 @min-[72rem]:pt-0 ${guest || status === "ai" ? "" : "invisible"}`}>
-        {guest ? "Written by the app. With an account, AI writes it." : "By AI, which never sees your notes. It can be wrong."}
+        {guest ? "Written by the app. With an account, AI writes it." : "Written by AI, without your notes. It can be wrong."}
       </p>
     </section>
   );
