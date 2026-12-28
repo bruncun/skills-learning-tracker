@@ -21,8 +21,8 @@ export function YourWeek({ coach: { week, pattern, status }, skills, sessions, t
   return (
     <section aria-labelledby="week-title" aria-busy={writing} className={`card tinted relative flex flex-col gap-2 [--tint:var(--color-heatmap-medium)] ${className}`}>
       <h2 id="week-title" className="text-lg font-medium">Your week</h2>
-      <div className="flex items-end gap-3">
-        <dl className="w-32 shrink-0 self-center">
+      <div className="flex items-end gap-3 @max-[17rem]:flex-col @max-[17rem]:items-stretch">
+        <dl className="w-32 shrink-0 self-center @max-[17rem]:self-start">
           <dt className="sr-only">This week</dt>
           <dd className="font-heading text-2xl font-bold whitespace-nowrap tabular-nums"><span data-mask="text"><CountUp value={total(thisWeek(sessions, today))} as="duration" /></span></dd>
           <dt className="mt-1 flex items-center gap-1.5 text-xs text-text-secondary">

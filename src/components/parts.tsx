@@ -2,7 +2,7 @@ import { Flame } from "lucide-react";
 import type { Session, Skill } from "@/lib/data";
 import { addDays, mondayOf } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
-import { friendlyDay, weekdayLetter } from "@/lib/format";
+import { firstLetter, firstName, friendlyDay, weekdayLetter } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import type { Streak } from "@/lib/streaks";
 import { Burst, CountUp } from "./motion";
@@ -30,7 +30,7 @@ export const Initial = ({ skill, className }: { skill?: Skill; className: string
     className={`font-heading initial flex shrink-0 items-center justify-center rounded-full font-semibold uppercase ${className}`}
     style={tint(skill?.color)}
   >
-    {skill?.name.charAt(0)}
+    {firstLetter(skill?.name ?? "")}
   </span>
 );
 
@@ -75,7 +75,7 @@ export function ProgressRing({ value, color, label, size = "size-20 text-sm", ch
 }
 
 /** For greetings. Masked while the name isn't known. */
-export const FirstName = ({ name }: { name: string }) => <span data-mask={name ? undefined : "text"}>{name.split(" ")[0] || "there"}</span>;
+export const FirstName = ({ name }: { name: string }) => <span data-mask={name ? undefined : "text"}>{firstName(name) || "there"}</span>;
 
 export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; size?: string }) {
   return (
