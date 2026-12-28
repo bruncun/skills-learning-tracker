@@ -201,7 +201,7 @@ test("extending a streak is celebrated, without moving the page or logging twice
   await page.getByRole("button", { name: "New session" }).click();
   await page.getByRole("menuitem", { name: "Log past session" }).click();
   await page.getByLabel("How long?").fill("1h");
-  // a second Enter arrives while the form is on its way out
+  // two quick presses
   await page.getByLabel("How long?").press("Enter");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status").getByText("2 days in a row.")).toBeVisible();
