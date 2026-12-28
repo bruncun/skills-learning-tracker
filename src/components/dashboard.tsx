@@ -15,7 +15,7 @@ import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
-import { CheerToast, stayFor } from "./motion";
+import { CheerToast, stayFor, useArriving } from "./motion";
 import { StartTimerDialog } from "./new-session";
 import { ExportDialog } from "./export-dialog";
 import { Problem } from "./problem";
@@ -59,7 +59,7 @@ export function Dashboard({
   const close = () => setForm((current) => current && { ...current, closing: true });
   const [tab, setTab] = useState(visitor.tab); // here, so it survives a look at a skill page
   const [toast, setToast] = useState<(Cheer & { id: string }) | null>(null);
-  const [arriving, setArriving] = useState(true); // the rings fill once, as the page opens
+  const arriving = useArriving(tracker.status !== "loading");
   const [openSkillId, openSkill] = useOpenSkill();
   const opened = skills.find((s) => s.id === openSkillId);
   const storedTimer = useTimer();
@@ -118,8 +118,6 @@ export function Dashboard({
   useEffect(() => {
     if (tracker.status === "loading") return;
     releaseHeight();
-    const timer = setTimeout(() => setArriving(false), 1500);
-    return () => clearTimeout(timer);
   }, [tracker.status]);
 
   useEffect(() => {
@@ -208,9 +206,9 @@ export function Dashboard({
       ) : opened ? (
         <SkillPage key={opened.id} {...view} skill={opened} />
       ) : phone ? (
-        <div className={arriving ? "arriving" : undefined}><MobileDashboard {...view} /></div>
+        <div className={arriving}><MobileDashboard {...view} /></div>
       ) : (
-        <div className={arriving ? "arriving" : undefined}><DesktopDashboard {...view} /></div>
+        <div className={arriving}><DesktopDashboard {...view} /></div>
       )}
 
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 md:bottom-6 flex justify-center px-4">
