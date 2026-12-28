@@ -25,7 +25,7 @@ export function SkillCard(props: SkillProps) {
   const { skill } = props;
   const { own, streak, goal } = details(props);
   return (
-    <li className="card relative flex flex-col gap-4 p-5 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5" style={tint(skill.color)}>
+    <li className="card relative flex flex-col gap-4 p-5 lift" style={tint(skill.color)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-lg font-bold">
@@ -35,7 +35,7 @@ export function SkillCard(props: SkillProps) {
             </a>
           </h3>
           <p className="font-heading mt-2 text-3xl font-bold tabular-nums"><span data-mask="text"><CountUp value={total(own)} as="duration" /></span></p>
-          <p className="text-sm text-text-secondary"><span data-mask="text">{plural(own.length, "session")}</span></p>
+          <p className="text-sm text-text-secondary"><span data-mask="text"><CountUp value={own.length} /> {own.length === 1 ? "session" : "sessions"}</span></p>
         </div>
         {goal && <GoalRing goal={goal} color={skill.color} />}
       </div>
@@ -64,7 +64,7 @@ export function SkillRow(props: SkillProps) {
   const { skill } = props;
   const { own, streak, goal } = details(props);
   return (
-    <li className="card flex items-center gap-3 pr-3" style={tint(skill.color)}>
+    <li className="card lift flex items-center gap-3 pr-3" style={tint(skill.color)}>
       <button type="button" onClick={() => props.onLog(skill.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-[1.1875rem] p-3 text-left -outline-offset-2 active:opacity-70">
         <span aria-hidden className="scale-90">
           {goal ? (
