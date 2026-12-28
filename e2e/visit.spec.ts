@@ -158,8 +158,8 @@ test("forms open without the page going away", async ({ page }) => {
 test("a sharing card downloads in the chosen shape", async ({ page }) => {
   await page.goto("/guest");
   await page.getByRole("button", { name: /^Share/ }).click();
-  await page.getByText("Streak", { exact: true }).click();
-  await expect(page.getByRole("img", { name: /^My streak.*8 days in a row/ })).toBeVisible();
+  await page.getByText("Month", { exact: true }).click();
+  await expect(page.getByRole("img", { name: /^My month.*practiced on/ })).toBeVisible();
   await page.getByText("Wide", { exact: true }).click();
   const card = (await page.locator("canvas").boundingBox())!;
   const box = (await page.locator("canvas").locator("..").boundingBox())!;
@@ -168,7 +168,7 @@ test("a sharing card downloads in the chosen shape", async ({ page }) => {
   const downloading = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download" }).click();
   const file = await downloading;
-  expect(file.suggestedFilename()).toBe("streak-current-wide.png");
+  expect(file.suggestedFilename()).toBe("month-wide.png");
   const png = await readFile(await file.path());
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 675]);
 });
