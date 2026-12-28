@@ -46,9 +46,9 @@ export function useCoach({ skills, sessions }: Data, today: string, { ready, gue
     else void write();
   }, [guest, ready, practice, write]);
 
-  // a question doesn't go out of date
-  const questions = { ...own.questions, ...written?.questions };
-  if (written?.practice !== practice || !written) return { ...own, questions, status: writing ? "writing" : "app" };
+  // these don't go out of date
+  const later = { questions: { ...own.questions, ...written?.questions }, milestones: written?.milestones ?? {} };
+  if (written?.practice !== practice || !written) return { ...own, ...later, status: writing ? "writing" : "app" };
   // only what the facts have, so AI can't add a streak or a habit that isn't there
-  return { week: written.week, pattern: own.pattern && (written.pattern || own.pattern), nudge: own.nudge && (written.nudge || own.nudge), questions, status: "ai" };
+  return { week: written.week, pattern: own.pattern && (written.pattern || own.pattern), nudge: own.nudge && (written.nudge || own.nudge), ...later, status: "ai" };
 }

@@ -160,14 +160,14 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   page.on("request", (request) => request.url().includes("/api/summary") && asked.push(request.url()));
   const week = page.getByRole("region", { name: "Your week" }).filter({ visible: true });
   await page.goto("/guest");
-  await expect(week).toContainText(/You practiced \d days? (this|last) week/);
+  await expect(week).toContainText(/\d days? of practice (this|last) week/);
   expect(asked).toHaveLength(0); // the demo sends nothing
 
   await signUp(page);
   await addSkill(page, "Piano");
   const saved = sessionSaved(page);
   await logSession(page, "45m");
-  await expect(week).toContainText("You practiced 1 day this week, all of it Piano (45m).");
+  await expect(week).toContainText("1 day of practice this week, all of it Piano (45m).");
   await saved;
   await page.reload();
   await expect(week).toContainText("Made up by the stand-in.");
@@ -178,14 +178,28 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   await page.evaluate(() => sessionStorage.clear());
   await page.route("**/api/summary", (route) => route.abort());
   await page.reload();
-  await expect(week.getByText("You practiced 1 day this week")).toBeVisible();
+  await expect(week.getByText("1 day of practice this week")).toBeVisible();
   await expect(week).not.toContainText("stand-in");
+});
+
+test("a milestone comes with what AI wrote ahead", async ({ page }) => {
+  await signUp(page);
+  await addSkill(page, "Piano");
+  for (const time of ["24h", "20h"]) {
+    const saved = sessionSaved(page);
+    await logSession(page, time);
+    await saved;
+  }
+  await page.reload();
+  await expect(page.getByText("Written by AI").filter({ visible: true })).toBeVisible();
+  await logSession(page, "6h");
+  await expect(page.getByText(/^You've reached 50 hours of Piano\. Made up by the stand-in/)).toBeVisible();
 });
 
 test("a question follows a session", async ({ page }) => {
   await page.goto("/guest");
   await logSession(page, "45m");
-  await expect(page.getByText(/^What's one thing you learned in this .+ session\?$/)).toBeVisible();
+  await expect(page.getByText(/^What do you want to remember from this .+ session\?$/)).toBeVisible();
 });
 
 test("a sharing card downloads in the chosen shape", async ({ page }) => {

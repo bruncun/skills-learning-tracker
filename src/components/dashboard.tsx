@@ -82,7 +82,7 @@ export function Dashboard({
   }, [toast]);
 
   function saveSession(input: SessionInput, id?: string, finished?: Timer) {
-    const cheer: Cheer = id ? { title: "Session updated" } : cheerFor(input, skills, sessions, today);
+    const cheer: Cheer = id ? { title: "Session updated" } : cheerFor(input, skills, sessions, today, coach.milestones[input.skill_id]);
     if (!id) cheer.question = coach.questions[input.skill_id];
     setToast({ ...cheer, id: crypto.randomUUID() }); // a new id plays it again
     tracker.saveSession(input, id, finished);
