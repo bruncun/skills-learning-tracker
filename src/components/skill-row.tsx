@@ -16,7 +16,7 @@ export function SkillRow(props: ViewProps & { skill: Skill }) {
   const streak = streakFor(own, today);
   const goal = goalFor(skill, own, today);
   return (
-    <li className={`${ROW} relative flex min-h-14 snap-start items-center gap-3 px-2 py-2`}>
+    <li className={`${ROW} relative flex min-h-14 snap-start items-center gap-3 max-md:gap-2.5 px-2 py-2`}>
       {goal ? (
         <span className="perk shrink-0">
           <ProgressRing value={goal.ratio} color={skill.color} label={goal.text} size="size-10 text-xs"><Initial skill={skill} className="size-7" /></ProgressRing>
@@ -30,9 +30,9 @@ export function SkillRow(props: ViewProps & { skill: Skill }) {
             <span data-mask="text">{skill.name}</span>
           </a>
         </h3>
-        <p className="truncate text-sm text-text-secondary">
+        <p className="text-sm text-text-secondary">
           {/* a total goal's progress is the time next to it */}
-          <span data-mask="text">{!goal ? "No goal set" : skill.goal_type === "weekly" ? goal.text : `Goal: ${skill.goal_hours}h`}</span>
+          <span className="block truncate"><span data-mask="text">{!goal ? "No goal set" : skill.goal_type === "weekly" ? goal.text : `Goal: ${skill.goal_hours}h`}</span></span>
         </p>
       </div>
       <div className="shrink-0 text-right">
