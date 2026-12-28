@@ -214,6 +214,23 @@ button:disabled { cursor: default; }
   }
   /* a tile that stands out, in the color of --tint */
   &.tinted { background: light-dark(color-mix(in srgb, var(--tint) 10%, var(--color-surface)), color-mix(in srgb, var(--tint) 7%, var(--color-surface))); }
+  /* the one tile to act on: the full color, dark enough for white text on every skill's color */
+  &.vivid {
+    background: color-mix(in srgb, var(--tint) var(--vivid, 66%), black);
+    color: white;
+    :root[data-contrast="more"] & { --vivid: 48%; }
+    & .btn-primary { background: white; color: #1a1d1a; &:hover { background: #e8e8e3; } }
+    & .btn-quiet { background: rgb(255 255 255 / 0.16); &:hover { background: rgb(255 255 255 / 0.26); } }
+    & :focus-visible { outline-color: white; }
+  }
+}
+
+/* a card inside a tile */
+@utility subtile {
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-text-primary) 4%, var(--color-surface));
+  :root[data-contrast="more"] & { border: 1px solid var(--color-border-subtle); }
+  @media (forced-colors: active) { border: 1px solid; }
 }
 
 /* behind a dialog: enough to set the page back, not to black it out */
@@ -311,6 +328,15 @@ button:disabled { cursor: default; }
   &:hover { background: color-mix(in srgb, var(--color-error) 88%, var(--color-text-primary)); }
 }
 
+/* opens the question whether to delete */
+@utility btn-delete {
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
+  &:hover { background: color-mix(in srgb, var(--color-error) 15%, transparent); }
+  :root[data-contrast="more"] & { border: 1px solid; }
+  @media (forced-colors: active) { border: 1px solid; }
+}
+
 /* every other action. One step from what it sits on: a small tile on the page, a soft fill on a tile or bar */
 @utility btn-quiet {
   background: var(--color-surface);
@@ -329,8 +355,6 @@ button:disabled { cursor: default; }
   &:hover { background: color-mix(in srgb, var(--color-text-primary) 6%, transparent); }
 }
 
-/* only in the bars */
-@utility round-button { @apply flex size-11 shrink-0 items-center justify-center rounded-full; }
 @utility menu-item { @apply flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-highlighted:bg-text-primary/6; }
 @utility field-label { @apply mb-2 block text-sm font-medium text-text-secondary; }
 
@@ -379,9 +403,9 @@ button:disabled { cursor: default; }
 
 /* a second choice on a card. Always there without a mouse, and for the keyboard */
 @media (hover: hover) {
-  .card:not(:hover, :focus-within) .show-on-hover { opacity: 0; }
+  .subtile:not(:hover, :focus-within) .show-on-hover { width: 0; opacity: 0; }
 }
-:root[data-contrast="more"] .card .show-on-hover { opacity: 1; }
+:root[data-contrast="more"] .subtile .show-on-hover { width: 2.25rem; opacity: 1; }
 
 /* a skill's card rises under the pointer and gives when its link or row is pressed, not its small buttons */
 @media (hover: hover) {
@@ -495,6 +519,9 @@ button:disabled { cursor: default; }
 .skeleton [data-mask="text"] { border-radius: 0.375rem; }
 .skeleton [data-mask] * { visibility: hidden; }
 .skeleton .card[style] { --tint: var(--color-surface) !important; }
+.skeleton .vivid { background: var(--color-surface); color: inherit; }
+.skeleton .vivid button { visibility: hidden; }
+.vivid .skeleton [data-mask] { background: rgb(255 255 255 / 0.2) !important; }
 :root[data-motion="full"] {
   .skeleton [data-mask] { animation: breathe 1.6s ease-in-out infinite; }
 }

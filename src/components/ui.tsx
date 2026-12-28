@@ -66,7 +66,7 @@ export function ConfirmButton({
       <AlertDialog.Trigger
         type="button"
         aria-label={icon ? label : undefined}
-        className={icon ? "round-button text-text-secondary -outline-offset-2 hover:bg-error/10 hover:text-error" : "btn text-error hover:bg-error/10"}
+        className={icon ? "btn btn-bare btn-sm btn-icon btn-pill hover:bg-error/10 hover:text-error" : "btn btn-delete btn-lg"}
       >
         {icon ?? label}
       </AlertDialog.Trigger>

@@ -50,17 +50,17 @@ export function TimerBar({ timer, skill, onOpen, onFinish, className = "" }: Act
   const seconds = useSeconds(timer);
   const paused = timer.since === null;
   return (
-    <div role="group" aria-label={`${skill.name} timer, ${paused ? "paused" : "running"}`} className={`fade flex min-w-0 items-center rounded-full ${className}`}>
-      <button type="button" onClick={onOpen} aria-label={`Open the ${skill.name} timer`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-2 pl-4 text-left -outline-offset-2">
+    <div role="group" aria-label={`${skill.name} timer, ${paused ? "paused" : "running"}`} className={`fade flex min-w-0 items-center rounded-full p-1 ${className}`}>
+      <button type="button" onClick={onOpen} aria-label={`Open the ${skill.name} timer`} className="flex min-h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-2 pl-3 max-md:min-h-11 text-left -outline-offset-2">
         <Dot color={skill.color} className={`size-2.5 ${paused ? "opacity-40" : "motion-safe:animate-pulse"}`} />
         <span className="max-w-32 truncate text-sm font-medium">{skill.name}</span>
         <span role="timer" className={`font-heading ml-auto font-semibold tabular-nums ${paused ? "text-text-secondary" : ""}`}>{clock(seconds)}</span>
       </button>
-      <button type="button" onClick={() => toggle(timer)} aria-label={paused ? "Resume timer" : "Pause timer"} className="round-button text-text-secondary -outline-offset-2 hover:bg-text-primary/6">
+      <button type="button" onClick={() => toggle(timer)} aria-label={paused ? "Resume timer" : "Pause timer"} className="btn btn-bare btn-sm btn-icon btn-pill">
         {paused ? <Play className="size-4 fill-current" /> : <Pause className="size-4 fill-current" />}
       </button>
       <DiscardTimer timer={timer} skill={skill} icon={<Trash2 className="size-4" />} />
-      <button type="button" onClick={onFinish} aria-label="Finish and log" className="flex min-h-11 shrink-0 items-center rounded-full px-3.5 text-sm font-semibold text-accent -outline-offset-2 hover:bg-text-primary/6">
+      <button type="button" onClick={onFinish} aria-label="Finish and log" className="btn btn-sm btn-pill shrink-0 text-accent hover:bg-accent/10">
         Finish
       </button>
     </div>
@@ -90,7 +90,7 @@ export function TimerDialog({ timer, skill, today, onFinish, onClose }: { timer:
         </button>
         <button type="button" className="btn btn-primary btn-lg" onClick={onFinish}>Finish and log</button>
       </div>
-      <div className="mt-3 flex justify-center">
+      <div className="mt-3 grid">
         <DiscardTimer timer={timer} skill={skill} onDiscard={onClose} />
       </div>
     </Modal>

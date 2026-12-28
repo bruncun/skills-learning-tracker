@@ -4,7 +4,7 @@ import { CalendarDays, Layers, Plus, Share, Sun } from "lucide-react";
 import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
-import { thisWeek, total } from "@/lib/stats";
+import { total } from "@/lib/stats";
 import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
@@ -13,8 +13,9 @@ import { NextUp } from "./next-up";
 import { YourWeek } from "./your-week";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
-import { EmptyCard, FirstName, Main, SessionList, StreakCount, WeekDots } from "./parts";
+import { EmptyCard, FirstName, Main, SessionList, Stat, StreakCount } from "./parts";
 import { SkillRow, SkillTile } from "./skill-cards";
+import { SkillScroller } from "./skill-scroller";
 import { SignUp } from "./top-bar";
 import type { ViewProps } from "./views";
 
@@ -55,31 +56,24 @@ export function MobileDashboard(props: ViewProps) {
                   <Share className="size-5" />
                 </button>
               )}
-              <div className="pr-10">
+              <div className="flex items-end justify-between pr-12">
                 <StreakCount streak={streak} size="text-5xl leading-none" />
-                <p className="mt-1 text-sm text-text-secondary">{headline}</p>
+                <dl><Stat term="Today"><CountUp value={total(todays)} as="duration" /></Stat></dl>
               </div>
-              <WeekDots sessions={sessions} today={today} />
+              <p className="text-sm text-text-secondary">{headline}</p>
             </section>
-            <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-3 @max-[19rem]:grid-cols-1">
-              <NextUp {...props} className="p-4" />
-              <dl className="grid gap-3">
-                {[
-                  ["Today", total(todays)] as const,
-                  ["This week", total(thisWeek(sessions, today))] as const,
-                ].map(([term, minutes]) => (
-                  <div key={term} className="card flex flex-col justify-center px-4 py-2.5">
-                    <dt className="text-xs text-text-secondary">{term}</dt>
-                    <dd className="font-heading text-lg font-semibold whitespace-nowrap tabular-nums"><span data-mask="text"><CountUp value={minutes} as="duration" /></span></dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <h2 className="mt-1 text-base font-semibold">Tap a skill to log</h2>
-            <ul className="grid grid-cols-2 gap-3 @max-[19rem]:grid-cols-1">
-              {skills.map((skill) => <SkillTile key={skill.id} {...props} skill={skill} />)}
-            </ul>
+            <NextUp {...props} className="p-4" />
             <YourWeek {...props} className="p-4" />
+            <SkillScroller
+              id="skills-title"
+              title="Tap a skill to log"
+              count={skills.length}
+              columns={[2, 2]}
+              className="p-4 pt-3"
+              action={<button type="button" className="btn btn-quiet btn-sm" onClick={() => go("skills")}>See all</button>}
+            >
+              {skills.map((skill) => <SkillTile key={skill.id} {...props} skill={skill} />)}
+            </SkillScroller>
           </>
         )}
 
@@ -115,7 +109,7 @@ export function MobileDashboard(props: ViewProps) {
 
       {/* thumb-reach navigation, floating clear of the browser's own bar, with logging as the main action */}
       <div className="dock flex flex-col gap-2">
-        {props.timer && <TimerBar {...props.timer} className="glass h-13 pr-1" />}
+        {props.timer && <TimerBar {...props.timer} className="glass h-13" />}
         <div className="flex gap-2">
         <nav aria-label="Sections" className="glass grid flex-1 grid-cols-3 rounded-full p-1">
           {TABS.map(({ id, label, icon: Icon }) => (

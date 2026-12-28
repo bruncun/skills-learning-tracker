@@ -176,6 +176,23 @@ test("a long history scrolls inside its tile", async ({ page, isMobile }) => {
   expect(await height()).toBe(before);
 });
 
+test("more skills go to the side, not down the page", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the button to add one is on another tab");
+  await page.goto("/guest");
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  for (const name of ["Piano", "Chess", "Drawing"]) {
+    await page.getByRole("button", { name: "Add skill" }).click();
+    await page.getByLabel("What are you learning?").fill(name);
+    await page.getByRole("dialog").getByRole("button", { name: "Add skill" }).click();
+    await expect(page.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
+  }
+  expect(await height()).toBe(before);
+  await page.getByRole("button", { name: "Earlier skills" }).click();
+  await expect(page.getByRole("main").getByRole("link", { name: "Spanish" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Earlier skills" })).toBeDisabled();
+});
+
 test("forms open without the page going away", async ({ page }) => {
   await page.goto("/guest");
   await page.evaluate(() => {

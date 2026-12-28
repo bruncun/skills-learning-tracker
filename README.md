@@ -62,7 +62,7 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 **The problem:** Show at a glance whether I'm keeping up, without digging through skills one by one.
 
-**The approach:** A grid of tiles, each about the size of what it holds. The overall streak and a year-long heatmap sit at the top, then what to practice next, the week in words and small skill cards. Recent sessions scroll inside their own tile, so a long history doesn't make the page longer. Skills with a goal get a progress ring.
+**The approach:** A grid of tiles, each about the size of what it holds. Today comes first: the overall streak and what to practice next. Then the week, as a chart and in words, then your skills, and the past year last. Skills scroll sideways and recent sessions scroll down inside their own tiles, so nothing makes the page longer. Skills with a goal get a progress ring.
 
 **Why:** Claude suggested leading with the streak instead of one featured skill, and I agreed. My bigger push was on layout. The first redesign felt like one responsive page, not something designed for each device. Phones now have their own version with tabs and a month calendar. Later, with every feature in, each one had become another full-width row to scroll past, so I asked for a compact grid that uses the space at the top.
 
@@ -76,7 +76,7 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 ### Other design choices
 
-- **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now plain shapes on a slightly darker page, and only two of them have a color. Menus and dialogs keep a soft shadow, because they really do sit above the page.
+- **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now plain shapes on a slightly darker page. The color goes to what matters most: the streak, the week's chart and, strongest of all, what to practice next. Menus and dialogs keep a soft shadow, because they really do sit above the page.
 - **One set of buttons.** They had grown into many shapes and sizes. Now actions are rounded rectangles, choices are pills, and everything in the floating bars is round.
 - **One place for a streak at risk.** "Your week" and "Practice next" both warned about it. Now only "Practice next" does, with the buttons to act on it.
 - **Floating bars.** Safari on iOS 26 lets a page run behind its own glass controls, and bars stuck to the edges looked clipped there. The navigation, the main button and pop-ups now float inside the page, and the demo notice is part of the top bar instead of a banner.

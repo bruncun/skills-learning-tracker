@@ -88,7 +88,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
       </Main>
 
       <div className="dock flex flex-col gap-2 md:hidden">
-        {timer && <TimerBar {...timer} className="glass h-13 pr-1" />}
+        {timer && <TimerBar {...timer} className="glass h-13" />}
         <div className="glass grid grid-cols-2 gap-1.5 rounded-full p-1.5">
           {timerButton("btn-lg btn-pill")}
           {logButton("btn-lg btn-pill")}

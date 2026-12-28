@@ -7,13 +7,13 @@ const GATEWAY_URL = process.env.AI_GATEWAY_URL ?? "https://ai-gateway.vercel.sh/
 const MODEL = "openai/gpt-oss-120b";
 const LONGEST = 400; // characters; anything longer isn't what was asked for
 // what the tiles keep room for, so nothing moves when these arrive (e2e/visit.spec.ts)
-export const ROOM = { week: 150, pattern: 110, nudge: 80 };
+export const ROOM = { week: 110, pattern: 110, nudge: 80 };
 
 const INSTRUCTIONS = `You are a supportive coach for someone who keeps a practice journal. You get a summary of their practice as JSON, then their recent sessions.
 
 Answer with JSON only, in this shape: {"week": "", "pattern": "", "nudge": "", "questions": {"<skill name>": ""}, "milestones": {"<skill name>": ""}}
 
-"week": what stands out about their week, at most 22 words. If this week has just started, look at last week too. Leave a streak that ends today to "nudge".
+"week": what stands out about their week, at most 16 words. The time in total is shown next to it. If this week has just started, look at last week too. Leave a streak that ends today to "nudge".
 "pattern": something you notice in how they practice, and one suggestion that follows from it, at most 16 words. Look at anything in the data: days, session lengths, gaps, balance between skills, goals, changes from week to week. Pick what is most useful to them.
 "nudge": if a skill has "streakEndsToday", a reason to practice it today, at most 12 words. Otherwise empty.
 "questions": for every skill, one short question to reflect on right after a session. It can be about anything worth thinking about in that skill: what was hard, what changed, how it felt, what to try next. Ask something different for each skill.

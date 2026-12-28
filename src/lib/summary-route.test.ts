@@ -92,8 +92,8 @@ describe("asking for a summary", () => {
   });
   it("keeps the whole sentences that fit their tile", async () => {
     const long = "You like to start the week early and keep it going, one short session after another, until the weekend comes around.";
-    gateway.mockImplementation(() => reply(JSON.stringify({ ...coaching, week: `Going well. ${long} ${long}`, pattern: long })));
-    expect(await (await POST()).json()).toMatchObject({ week: `Going well. ${long}`, pattern: "" });
+    gateway.mockImplementation(() => reply(JSON.stringify({ ...coaching, week: `Going well. You start early. ${long}`, pattern: long })));
+    expect(await (await POST()).json()).toMatchObject({ week: "Going well. You start early.", pattern: "" });
   });
   it("fails when the gateway does or the answer can't be used, and can be asked again", async () => {
     gateway

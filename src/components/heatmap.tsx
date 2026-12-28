@@ -61,7 +61,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
 
   return (
     <div className="min-w-0">
-      <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-3">
+      <div className="mb-2 flex min-h-9 flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold">Your past year</h2>
         <div className="flex items-center gap-4">
         <p aria-hidden className="flex shrink-0 items-center gap-1 text-xs text-text-secondary">

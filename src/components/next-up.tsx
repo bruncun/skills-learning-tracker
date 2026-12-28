@@ -1,9 +1,7 @@
 import { Check, Plus, Timer } from "lucide-react";
-import { Dot } from "./parts";
 import { tint } from "./skill-cards";
 import type { ViewProps } from "./views";
 
-const BUTTON = "btn btn-quiet btn-sm flex-1";
 
 /**
  * What to practice next. When a streak ends today, the coach says why instead: both pick the skill
@@ -26,22 +24,19 @@ export function NextUp({ suggestion, coach: { nudge, status }, guest, onStartTim
   const { skill, reason } = suggestion;
   const writing = nudge !== "" && status === "writing";
   return (
-    <section aria-labelledby="next-title" className={`card tinted flex flex-col justify-between gap-3 ${className}`} style={tint(skill.color)}>
+    <section aria-labelledby="next-title" className={`card vivid flex flex-col justify-between gap-3 ${className}`} style={tint(skill.color)}>
       <div className="min-w-0">
-        <h2 id="next-title" className="text-xs font-medium text-text-secondary">Practice next</h2>
-        <p className="font-heading flex items-center gap-2 text-lg font-semibold">
-          <Dot color={skill.color} />
-          <span className="min-w-0 truncate"><span data-mask="text">{skill.name}</span></span>
-        </p>
-        <p aria-busy={writing} className={`mt-0.5 text-sm text-pretty! text-text-secondary ${writing ? "skeleton" : ""} ${nudge && !guest ? "max-md:min-h-[4lh] max-md:@max-[21.5rem]:min-h-[5lh]" : ""}`}>
+        <h2 id="next-title" className="text-sm font-medium text-white/85 in-[.skeleton]:text-text-secondary">Practice next</h2>
+        <p className="font-heading mt-1 truncate text-xl font-semibold"><span data-mask="text">{skill.name}</span></p>
+        <p aria-busy={writing} className={`mt-1 text-sm text-pretty! text-white/90 ${writing ? "skeleton" : ""} ${nudge && !guest ? "max-md:min-h-[2lh] max-md:@max-[21.5rem]:min-h-[3lh]" : ""}`}>
           <span aria-hidden={writing} data-mask="text">{nudge || reason}</span>
         </p>
       </div>
-      <div className="flex max-w-xs gap-2">
-        <button type="button" aria-label={`Start timer for ${skill.name}`} className={BUTTON} onClick={() => onStartTimer(skill.id)}>
+      <div className="flex gap-2">
+        <button type="button" aria-label={`Start timer for ${skill.name}`} className="btn btn-primary btn-sm flex-1" onClick={() => onStartTimer(skill.id)}>
           <Timer className="size-4" aria-hidden /> Timer
         </button>
-        <button type="button" aria-label={`Log session for ${skill.name}`} className={BUTTON} onClick={() => onLog(skill.id)}>
+        <button type="button" aria-label={`Log session for ${skill.name}`} className="btn btn-quiet btn-sm flex-1" onClick={() => onLog(skill.id)}>
           <Plus className="size-4" aria-hidden /> Log
         </button>
       </div>
