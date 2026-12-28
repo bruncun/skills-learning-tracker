@@ -1,3 +1,4 @@
+import type { Tab } from "@/lib/before-paint";
 import type { Session, Skill } from "@/lib/data";
 import type { Streak } from "@/lib/streaks";
 import type { ActiveTimer } from "./timer";
@@ -10,7 +11,9 @@ export type ViewProps = {
   skills: Skill[];
   sessions: Session[];
   today: string;
-  headline: string;
+  headline: React.ReactNode;
+  /** The phone tab the server drew. */
+  tab?: Tab;
   /** Over all skills. */
   streak: Streak;
   timer?: ActiveTimer;

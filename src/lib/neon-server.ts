@@ -1,38 +1,107 @@
-import type { NextRequest } from "next/server";
-import { NEON_AUTH_URL } from "./neon-urls";
+import { cookies, headers } from "next/headers";
+import type { Practice } from "./data";
+import { NEON_AUTH_URL, NEON_DATA_API_URL } from "./neon-urls";
 
-// For route handlers: talks to Neon's auth service for the browser, so the session
-// cookie belongs to our own domain. Only these headers go along: the host adds its own
-// x-forwarded-host, and Neon refuses any request that carries one.
-const REQUEST_HEADERS = ["accept", "authorization", "content-type", "origin", "referer", "user-agent", "x-forwarded-for", "x-neon-client-info"];
+// The browser only ever talks to our own server, which passes requests on to Neon as the
+// signed-in person. The session cookie belongs to our own domain and scripts can't read it.
 const COOKIE_PREFIX = "__Secure-neon-auth";
+// Only these go along: the host adds its own x-forwarded-host, and Neon refuses any request that carries one.
+const REQUEST_HEADERS = ["origin", "referer", "user-agent", "x-forwarded-for"];
 
-export async function askAuth(request: NextRequest, path: string) {
-  const headers = new Headers();
+/** Asks Neon's auth service something for the person making this request. */
+export async function askAuth(path: string, body?: object) {
+  const incoming = await headers();
+  const outgoing = new Headers({ accept: "application/json" });
   for (const name of REQUEST_HEADERS) {
-    const value = request.headers.get(name);
-    if (value) headers.set(name, value);
+    const value = incoming.get(name);
+    if (value) outgoing.set(name, value);
   }
   // browsers leave it out of same-origin reads
-  if (!headers.has("origin")) headers.set("origin", request.nextUrl.origin);
-  const cookies = (request.headers.get("cookie") ?? "").split(/;\s*/).filter((cookie) => cookie.startsWith(COOKIE_PREFIX));
-  if (cookies.length) headers.set("cookie", cookies.join("; "));
+  if (!outgoing.has("origin")) outgoing.set("origin", `${incoming.get("x-forwarded-proto") ?? "http"}://${incoming.get("host")}`);
+  const session = (incoming.get("cookie") ?? "").split(/;\s*/).filter((cookie) => cookie.startsWith(COOKIE_PREFIX));
+  if (session.length) outgoing.set("cookie", session.join("; "));
+  if (body) outgoing.set("content-type", "application/json");
 
   return fetch(NEON_AUTH_URL + path, {
-    method: request.method,
-    headers,
-    body: request.method === "GET" ? undefined : await request.text(),
+    method: body ? "POST" : "GET",
+    headers: outgoing,
+    body: body && JSON.stringify(body),
     redirect: "manual",
     cache: "no-store",
   });
 }
 
-/** Headers for our own answer, with any cookies Neon set. */
-export function answerHeaders(answer: Response) {
-  const headers = new Headers({ "cache-control": "no-store" });
+/** Passes on the cookies Neon set. Only for route handlers and actions: a page can't set cookies. */
+export async function keepCookies(answer: Response) {
+  const jar = await cookies();
   for (const cookie of answer.headers.getSetCookie()) {
-    // Neon marks it for use across sites; on our own domain it can be stricter
-    headers.append("set-cookie", `${cookie.replace(/;\s*(samesite=\w+|partitioned|domain=[^;]*)/gi, "")}; SameSite=Lax`);
+    const [, name, value] = cookie.match(/^([^=]+)=([^;]*)/)!;
+    const maxAge = cookie.match(/;\s*max-age=(\d+)/i)?.[1];
+    const expires = cookie.match(/;\s*expires=([^;]+)/i)?.[1];
+    jar.set(name, decodeURIComponent(value), {
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax", // Neon marks it for use across sites; on our own domain it can be stricter
+      maxAge: maxAge === undefined ? undefined : Number(maxAge),
+      expires: expires && maxAge === undefined ? new Date(expires) : undefined,
+    });
   }
-  return headers;
+}
+
+/** Forgets the session in this browser, whatever Neon says about it. */
+export async function dropCookies() {
+  const jar = await cookies();
+  for (const { name } of jar.getAll()) {
+    if (name.startsWith(COOKIE_PREFIX)) jar.set(name, "", { path: "/", secure: true, httpOnly: true, sameSite: "lax", maxAge: 0 });
+  }
+}
+
+/**
+ * Null when nobody is signed in. Neon extends a session as it is used, with a new cookie.
+ * A page can't pass that on, so `extend` is for route handlers.
+ */
+export async function readSession({ extend }: { extend: boolean }) {
+  const answer = await askAuth(extend ? "/get-session" : "/get-session?disableRefresh=true");
+  if (!answer.ok) throw new Error(`auth answered ${answer.status}`);
+  const session = await answer.json();
+  if (!session) return null;
+  if (extend) await keepCookies(answer);
+  return { name: session.user.name as string, token: answer.headers.get("set-auth-jwt") ?? (session.session.token as string) };
+}
+export type NeonSession = NonNullable<Awaited<ReturnType<typeof readSession>>>;
+
+/** Asks the database, with the person's own token, so row-level security decides what they get. */
+export const askData = ({ token }: NeonSession, path: string, init?: RequestInit) =>
+  fetch(`${NEON_DATA_API_URL}/${path}`, { ...init, headers: { ...init?.headers, authorization: `Bearer ${token}` }, cache: "no-store" });
+
+const PAGE = 1000;
+
+/** Everything the dashboard shows. */
+export async function readPractice(session: NeonSession): Promise<Practice> {
+  async function read<Row>(query: string): Promise<Row[]> {
+    const rows = await askData(session, query);
+    if (!rows.ok) throw new Error(`data API answered ${rows.status}`);
+    return rows.json();
+  }
+
+  // in pages, so streaks and totals stay right past the API's row limit
+  async function readSessions() {
+    const rows: Practice["sessions"] = [];
+    for (;;) {
+      const page = await read<Practice["sessions"][number]>(
+        `sessions?select=id,skill_id,duration_minutes,practiced_on,notes,created_at&order=practiced_on.desc,created_at.desc,id&limit=${PAGE}&offset=${rows.length}`,
+      );
+      rows.push(...page);
+      if (page.length < PAGE) return rows;
+    }
+  }
+
+  const [skills, sessions, preferences] = await Promise.all([
+    read<Practice["skills"][number]>("skills?select=id,name,color,goal_type,goal_hours,created_at&order=created_at"),
+    readSessions(),
+    // the dashboard works without it
+    read<{ theme: NonNullable<Practice["theme"]> }>("preferences?select=theme").catch(() => []),
+  ]);
+  return { name: session.name, skills, sessions, theme: preferences[0]?.theme ?? null };
 }

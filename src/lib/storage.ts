@@ -32,4 +32,5 @@ function subscribe(notify: () => void) {
 }
 
 /** The stored text, kept up to date with changes from here and from other tabs. */
-export const useStored = (kind: Kind, key: string) => useSyncExternalStore(subscribe, () => readStored(kind, key), () => null);
+export const useStored = (kind: Kind, key: string, onServer: string | null = null) =>
+  useSyncExternalStore(subscribe, () => readStored(kind, key), () => onServer);

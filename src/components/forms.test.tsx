@@ -85,8 +85,6 @@ describe("account forms", () => {
   function open(onSubmit: React.ComponentProps<typeof AuthForm>["onSubmit"]) {
     render(
       <AuthForm
-        title="Create your account"
-        intro=""
         submitLabel="Sign up"
         fields={[
           { name: "email", label: "Email", type: "email", autoComplete: "email" },
@@ -110,13 +108,14 @@ describe("account forms", () => {
   });
 
   it.each([
-    ["the server's reason when it refuses", Object.assign(new Error("Email already in use"), { status: 422 }), "Email already in use"],
-    ["a connection message when it can't be reached", new TypeError("Failed to fetch"), "Couldn't reach the server. Check your connection and try again."],
-  ])("shows %s", async (_, error, message) => {
-    const user = open(() => Promise.reject(error));
+    ["the server's reason when it refuses", async () => ({ error: "Email already in use" }), "Email already in use"],
+    ["a connection message when it can't be reached", () => Promise.reject(new TypeError("Failed to fetch")), "Couldn't reach the server. Check your connection and try again."],
+  ])("shows %s, and keeps what was typed", async (_, onSubmit, message) => {
+    const user = open(onSubmit);
     await user.type(screen.getByLabelText("Email"), "ana@example.com");
     await user.type(screen.getByLabelText("Password"), "long enough{Enter}");
     expect((await screen.findByRole("alert")).textContent).toBe(message);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Sign up" }).disabled).toBe(false);
+    expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe("ana@example.com");
   });
 });

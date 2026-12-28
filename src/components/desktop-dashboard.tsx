@@ -6,9 +6,10 @@ import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
-import { FirstName, SessionList, SkillCard, Stat, StreakCount, WeekDots } from "./parts";
 import { TopBar } from "./top-bar";
-import { EmptyCard, ShowMore } from "./ui";
+import { EmptyCard, FirstName, SessionList, Stat, StreakCount, WeekDots } from "./parts";
+import { SkillCard } from "./skill-cards";
+import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
 
 export function DesktopDashboard(props: ViewProps) {
@@ -51,7 +52,7 @@ export function DesktopDashboard(props: ViewProps) {
                 <Plus className="size-4" aria-hidden /> Add skill
               </button>
             </div>
-            <ul className="grid grid-cols-2 gap-4">
+            <ul data-rows="skills" className="grid grid-cols-2 gap-4">
               {skills.map((skill) => (
                 <SkillCard key={skill.id} {...props} skill={skill} />
               ))}
@@ -63,7 +64,7 @@ export function DesktopDashboard(props: ViewProps) {
             {sessions.length === 0 ? (
               <EmptyCard>No sessions yet. Practice a little, then log it here.</EmptyCard>
             ) : (
-              <SessionList sessions={sessions.slice(0, shown)} skills={skills} today={today} onOpen={props.onOpenSession} />
+              <SessionList rows="sessions" sessions={sessions.slice(0, shown)} skills={skills} today={today} onOpen={props.onOpenSession} />
             )}
             {sessions.length > shown && <ShowMore onClick={() => setShown(shown + 20)} />}
           </section>

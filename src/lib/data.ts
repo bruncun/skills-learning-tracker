@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./edits";
 import { clearClaim, readClaim } from "./guest-store";
-import { PRACTICE_PATH } from "./neon-urls";
 import { report } from "./report";
+import { PRACTICE_PATH, save } from "./save";
 import { showTheme, type Theme } from "./theme";
 
 export type Skill = {
@@ -30,32 +30,23 @@ export type SessionInput = Omit<Session, "id" | "created_at">;
 
 export type Data = { skills: Skill[]; sessions: Session[] };
 
-/** What /api/practice answers for a signed-in person. */
+/** Everything the dashboard shows for a signed-in person. */
 export type Practice = Data & { name: string; theme: Theme | null };
 
 /** Null when nobody is signed in. */
-async function fetchPractice(first: boolean): Promise<Practice | null> {
-  // the page starts the plain address before this code arrives; later reads must not reuse that answer
-  const response = await fetch(first ? PRACTICE_PATH : `${PRACTICE_PATH}?again`, { credentials: "include" });
+async function fetchPractice(): Promise<Practice | null> {
+  const response = await fetch(PRACTICE_PATH);
   if (!response.ok) throw new Error(`practice answered ${response.status}`);
   return response.json();
 }
 
-// Only saving needs the database client, so it stays out of the dashboard's first download.
-type Client = (typeof import("./neon"))["neon"];
-const client = async () => (await import("./neon")).neon;
-
 /** After signing up, saves what the guest had logged. The rows have fixed ids, so a retry adds nothing twice. */
 async function importGuestPractice() {
   const claim = readClaim();
-  if (!claim) return false;
-  const neon = await client();
-  const skills = await neon.from("skills").upsert(claim.skills, { onConflict: "id", ignoreDuplicates: true });
-  if (skills.error) throw skills.error;
-  const sessions = await neon.from("sessions").upsert(claim.sessions, { onConflict: "id", ignoreDuplicates: true });
-  if (sessions.error) throw sessions.error;
+  if (!claim) return;
+  await save("POST", "skills?on_conflict=id", claim.skills, "resolution=ignore-duplicates");
+  await save("POST", "sessions?on_conflict=id", claim.sessions, "resolution=ignore-duplicates");
   clearClaim();
-  return true;
 }
 
 /** Changes that didn't reach the database, kept until the person decides. */
@@ -75,7 +66,7 @@ export type Tracker = Data & {
 
 type Change = {
   edit: Edit;
-  send: (neon: Client) => PromiseLike<{ error: unknown }>;
+  send: () => Promise<void>;
   /** "save your session", for the message if it fails */
   what: string;
   done?: () => void;
@@ -84,33 +75,31 @@ type Change = {
 /**
  * The screen shows what the database last returned, plus the changes still on their way.
  * A change that fails is taken off the screen and offered for another try.
+ * `first` came with the page; null if it could not be read.
  */
-export function useTracker(): Tracker & { name: string } {
-  const [name, setName] = useState("");
-  const [stored, setStored] = useState<Data>({ skills: [], sessions: [] });
+export function useTracker(first: Practice | null): Tracker & { name: string } {
+  const [stored, setStored] = useState(first ?? { name: "", skills: [], sessions: [], theme: null });
   const [pending, setPending] = useState<Change[]>([]);
   const [failed, setFailed] = useState<Change[]>([]);
-  const [status, setStatus] = useState<Tracker["status"]>("loading");
+  const [status, setStatus] = useState<Tracker["status"]>(first ? "ready" : "failed");
   const latestLoad = useRef(0);
   const saved = useRef(new Set<Change>()); // in the database, but not yet in `stored`
   const queue = useRef(Promise.resolve());
 
-  const { skills, sessions } = useMemo(() => pending.reduce((data, { edit }) => edit(data), stored), [stored, pending]);
+  const { skills, sessions } = useMemo(() => pending.reduce<Data>((data, { edit }) => edit(data), stored), [stored, pending]);
 
   const load = useCallback(async () => {
     const thisLoad = ++latestLoad.current;
     const included = new Set(saved.current);
     try {
-      let practice = await fetchPractice(thisLoad === 1);
-      if (practice && (await importGuestPractice())) practice = await fetchPractice(false);
+      await importGuestPractice();
+      const practice = await fetchPractice();
       if (thisLoad !== latestLoad.current) return; // a newer one is on its way
       if (!practice) return setStatus("signed-out");
-      setName(practice.name);
-      setStored({ skills: practice.skills, sessions: practice.sessions });
+      setStored(practice);
       setPending((changes) => changes.filter((change) => !included.has(change)));
       included.forEach((change) => saved.current.delete(change));
       setStatus("ready");
-      if (thisLoad === 1 && practice.theme) showTheme(practice.theme);
     } catch (cause) {
       report(cause, "load practice");
       // once there is something on screen, a failed refresh keeps it
@@ -118,26 +107,28 @@ export function useTracker(): Tracker & { name: string } {
     }
   }, []);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set after the fetch resolves
+  // someone who just signed up from the demo: hold the page until what they logged is in it
+  useLayoutEffect(() => {
+    if (!readClaim()) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- before the first paint, from storage the server can't see
+    setStatus("loading");
     void load();
+  }, [load]);
+
+  const theme = first?.theme;
+  useEffect(() => {
+    if (theme) showTheme(theme); // chosen on another device
+  }, [theme]);
+
+  useEffect(() => {
     // pick up changes made in other tabs
     window.addEventListener("focus", load);
-    // someone is about to do something: have the client ready for the first save
-    const prepare = () => void client().catch(() => {});
-    window.addEventListener("pointerdown", prepare, { once: true });
-    window.addEventListener("keydown", prepare, { once: true });
-    return () => {
-      window.removeEventListener("focus", load);
-      window.removeEventListener("pointerdown", prepare);
-      window.removeEventListener("keydown", prepare);
-    };
+    return () => window.removeEventListener("focus", load);
   }, [load]);
 
   async function send(change: Change) {
     try {
-      const { error: cause } = await change.send(await client());
-      if (cause) throw cause;
+      await change.send();
       saved.current.add(change);
       change.done?.();
     } catch (cause) {
@@ -180,7 +171,7 @@ export function useTracker(): Tracker & { name: string } {
   // New rows get their id here, so they can be used before they are saved, and a second
   // try after a lost answer overwrites the row instead of adding it twice.
   return {
-    name,
+    name: stored.name,
     skills,
     sessions,
     status,
@@ -191,28 +182,23 @@ export function useTracker(): Tracker & { name: string } {
       run({
         what: "save your skill",
         edit: putSkill(input, id),
-        send: (neon) =>
-          existing
-            ? neon.from("skills").update(input).eq("id", id)
-            : neon.from("skills").upsert({ ...input, id }, { onConflict: "id" }),
+        send: () => (existing ? save("PATCH", `skills?id=eq.${id}`, input) : save("POST", "skills?on_conflict=id", { ...input, id })),
       });
     },
-    deleteSkill: (id) =>
-      run({ what: "delete the skill", edit: removeSkill(id), send: (neon) => neon.from("skills").delete().eq("id", id) }),
+    deleteSkill: (id) => run({ what: "delete the skill", edit: removeSkill(id), send: () => save("DELETE", `skills?id=eq.${id}`) }),
     saveSession: (input, existing) =>
       new Promise((done) => {
         const id = existing ?? crypto.randomUUID();
         run({
           what: "save your session",
           edit: putSession(input, id),
-          send: (neon) =>
+          send: () =>
             existing
-              ? neon.from("sessions").update({ ...input, updated_at: new Date().toISOString() }).eq("id", id)
-              : neon.from("sessions").upsert({ ...input, id }, { onConflict: "id" }),
+              ? save("PATCH", `sessions?id=eq.${id}`, { ...input, updated_at: new Date().toISOString() })
+              : save("POST", "sessions?on_conflict=id", { ...input, id }),
           done,
         });
       }),
-    deleteSession: (id) =>
-      run({ what: "delete the session", edit: removeSession(id), send: (neon) => neon.from("sessions").delete().eq("id", id) }),
+    deleteSession: (id) => run({ what: "delete the session", edit: removeSession(id), send: () => save("DELETE", `sessions?id=eq.${id}`) }),
   };
 }

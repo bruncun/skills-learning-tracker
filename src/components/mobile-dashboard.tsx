@@ -2,16 +2,17 @@
 
 import { CalendarDays, Layers, Plus, Sun } from "lucide-react";
 import { useState } from "react";
+import type { Tab } from "@/lib/before-paint";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
-import { saveTab, type Tab, useTab } from "@/lib/tab";
+import { saveTab, useTab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { NewSession } from "./new-session";
-import { FirstName, SessionList, SkillRow, StreakCount, WeekDots } from "./parts";
 import { TimerBar } from "./timer";
-import { EmptyCard } from "./ui";
+import { EmptyCard, FirstName, SessionList, StreakCount, WeekDots } from "./parts";
+import { SkillRow } from "./skill-cards";
 import type { ViewProps } from "./views";
 
 const TABS = [
@@ -23,14 +24,14 @@ const TABS = [
 /** `only` pins a tab, for the placeholder, which renders all three. */
 export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   const { name, skills, sessions, today, headline, streak } = props;
-  const openTab = useTab();
+  const openTab = useTab(props.tab ?? "today");
   const tab = props.only ?? openTab;
   const [day, setDay] = useState(today);
   const onDay = sessions.filter((s) => s.practiced_on === day);
   const todays = sessions.filter((s) => s.practiced_on === today);
 
   const skillRows = (
-    <ul className="flex flex-col gap-3">
+    <ul data-rows="skills" className="flex flex-col gap-3">
       {skills.map((skill) => (
         <SkillRow key={skill.id} {...props} skill={skill} />
       ))}
@@ -93,7 +94,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
               <span data-mask="text" className="text-sm font-medium text-text-secondary">{onDay.length ? formatDuration(total(onDay)) : ""}</span>
             </h2>
             {onDay.length ? (
-              <SessionList sessions={onDay} skills={skills} today={today} onOpen={props.onOpenSession} />
+              <SessionList rows="todays" sessions={onDay} skills={skills} today={today} onOpen={props.onOpenSession} />
             ) : (
               <EmptyCard>No practice on this day.</EmptyCard>
             )}

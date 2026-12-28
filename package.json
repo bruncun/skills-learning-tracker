@@ -16,7 +16,6 @@
     "release": "node scripts/release.mjs"
   },
   "dependencies": {
-    "@neondatabase/neon-js": "^0.9.0-beta",
     "@sentry/browser": "^11.29.0",
     "@vercel/speed-insights": "^2.1.1",
     "lucide-react": "^1.96.0",

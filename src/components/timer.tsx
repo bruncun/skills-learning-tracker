@@ -5,7 +5,8 @@ import { useEffect } from "react";
 import type { Skill } from "@/lib/data";
 import { friendlyDay } from "@/lib/format";
 import { clock, pauseTimer, resumeTimer, setTimer, type Timer, useSeconds } from "@/lib/timer";
-import { ConfirmButton, Dot, Modal } from "./ui";
+import { Dot } from "./parts";
+import { ConfirmButton, Modal } from "./ui";
 
 export type ActiveTimer = { timer: Timer; skill: Skill; onOpen: () => void; onFinish: () => void };
 

@@ -27,7 +27,7 @@ async function logSession(page: Page, time: string) {
 
 /** The screen updates before the database answers, so wait for the save itself before reloading. */
 const sessionSaved = (page: Page) =>
-  page.waitForResponse((response) => response.url().includes("/data/sessions") && response.request().method() === "POST" && response.ok());
+  page.waitForResponse((response) => response.url().includes("/api/practice/sessions") && response.request().method() === "POST" && response.ok());
 
 const thisWeek = (page: Page) => page.getByRole("definition").filter({ visible: true });
 
@@ -39,6 +39,8 @@ test("sign up, log practice, come back to it", async ({ page }) => {
   await expect(page.getByText("Nice work! 45m of Piano logged.")).toBeVisible();
   await saved;
 
+  // the server sends the practice with the page
+  expect(await (await page.request.get("/dashboard")).text()).toContain("Piano");
   await page.reload();
   await expect(thisWeek(page).filter({ hasText: "45m" }).first()).toBeVisible();
 
@@ -57,10 +59,10 @@ test("a session that can't be saved is offered again", async ({ page }) => {
   await expect(page.getByRole("button", { name: "New session" })).toBeVisible();
   await page.waitForLoadState("networkidle");
 
-  await page.route("**/data/sessions*", (route) => route.abort());
+  await page.route("**/api/practice/sessions*", (route) => route.abort());
   await logSession(page, "45m");
   await expect(page.getByRole("alert").getByText("Couldn't save your session.")).toBeVisible();
-  await page.unroute("**/data/sessions*");
+  await page.unroute("**/api/practice/sessions*");
   const saved = sessionSaved(page);
   await page.getByRole("button", { name: "Try again" }).click(); // fails if something covers it
   await saved;
@@ -83,4 +85,11 @@ test("a wrong password says so", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill("not this one");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Invalid email or password")).toBeVisible();
+});
+
+test("a session that has ended leads to signing in", async ({ page, context }) => {
+  await signUp(page);
+  await context.addCookies([{ name: "__Secure-neon-auth.session_token", value: "ended", domain: "localhost", path: "/", secure: true, httpOnly: true }]);
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL("/sign-in");
 });

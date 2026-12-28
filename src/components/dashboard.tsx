@@ -2,24 +2,25 @@
 
 import { CircleCheck, CloudOff, Flame, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
-import { toDay } from "@/lib/dates";
+import { toDay, UNKNOWN_DAY } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/before-paint";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
-import { useMedia } from "@/lib/use-media";
+import { neverChanges, useMedia } from "@/lib/use-media";
+import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { StartTimerDialog } from "./new-session";
 import { Problem } from "./problem";
-import { DashboardSkeleton, forgetShape, rememberOpened, rememberShape } from "./skeleton";
+import { DashboardSkeleton, forgetShape, rememberShape } from "./skeleton";
 import { SkillPage } from "./skill-page";
 import { TimerDialog, TimerTitle } from "./timer";
-import { Logo } from "./ui";
+import { Logo } from "./parts";
 import type { ViewProps } from "./views";
 
 // Fetched after the dashboard is on screen, so they are ready before anyone opens one.
@@ -39,15 +40,18 @@ export function Dashboard({
   name,
   tracker,
   guest,
+  visitor,
   onSignOut,
 }: {
   name: string;
   tracker: Tracker;
   guest?: boolean;
+  /** what the server drew the page for; not needed where only the browser draws it */
+  visitor?: Visitor;
   onSignOut: () => void;
 }) {
   const { skills, sessions } = tracker;
-  const phone = useMedia("(max-width: 767px)");
+  const phone = useMedia("(max-width: 767px)", visitor?.phone ?? false);
   const [open, setOpen] = useState<Open>(null);
   const [toast, setToast] = useState("");
   const [openSkillId, openSkill] = useOpenSkill();
@@ -56,7 +60,7 @@ export function Dashboard({
   const [logged, setLogged] = useState<Timer | null>(null); // finished, and its session is being saved
   const timer = storedTimer && logged && JSON.stringify(storedTimer) === JSON.stringify(logged) ? null : storedTimer;
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
-  const today = toDay(new Date());
+  const today = useSyncExternalStore(neverChanges, () => toDay(new Date()), () => visitor?.today ?? UNKNOWN_DAY);
   const streak = streakFor(sessions, today);
   const close = () => setOpen(null);
 
@@ -98,15 +102,11 @@ export function Dashboard({
   useEffect(() => {
     if (tracker.status !== "ready" || guest) return;
     rememberShape({
-      name,
-      headline,
-      streak: streakFor(sessions, today),
       skills: skills.length,
-      sessions: sessions.length,
+      sessions: Math.min(sessions.length, 7),
       todays: sessions.filter((s) => s.practiced_on === today).length,
-      streaks: skills.map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id), today).current > 0),
     });
-  }, [tracker.status, guest, name, headline, skills, sessions, today]);
+  }, [tracker.status, guest, skills, sessions, today]);
 
   useEffect(() => {
     if (tracker.status === "loading") return;
@@ -116,7 +116,7 @@ export function Dashboard({
   }, [tracker.status]);
 
   useEffect(() => {
-    if (opened && !guest) rememberOpened(opened, sessions.filter((s) => s.skill_id === opened.id));
+    if (opened && !guest) rememberShape({ own: Math.min(sessions.filter((s) => s.skill_id === opened.id).length, 11) });
   }, [opened, guest, sessions]);
 
   // the skill was deleted, or the address is wrong
@@ -146,6 +146,7 @@ export function Dashboard({
     today,
     headline,
     streak,
+    tab: visitor?.tab,
     timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
     onSignOut: () => {
       if (!guest) forgetShape();

@@ -6,18 +6,9 @@ import { useSyncExternalStore } from "react";
 import { useGuestTracker } from "@/lib/guest";
 import { neverChanges } from "@/lib/use-media";
 import { Dashboard } from "./dashboard";
-import { DashboardSkeleton, type Shape } from "./skeleton";
+import { DashboardSkeleton } from "./skeleton";
 
-// the shape of the untouched sample data, in skill order
-const SHAPE: Shape = {
-  name: "Guest",
-  headline: "You've already practiced today.",
-  skills: 6,
-  sessions: 7,
-  todays: 4,
-  streaks: [true, true, true, false, true, true],
-  streak: { current: 8, longest: 8, status: "active" },
-};
+const SHAPE = { skills: 6, sessions: 7, todays: 4 }; // of the untouched sample data
 
 function Demo() {
   const router = useRouter();
@@ -40,7 +31,7 @@ export function GuestDashboard() {
           <Link href="/sign-up" className="btn shrink-0 border border-accent/40 px-4 text-sm text-accent hover:border-accent hover:bg-accent/15">Sign up</Link>
         </div>
       </aside>
-      {inBrowser ? <Demo /> : <DashboardSkeleton shape={SHAPE} guest />}
+      {inBrowser ? <Demo /> : <DashboardSkeleton name="Guest" shape={SHAPE} guest />}
     </>
   );
 }

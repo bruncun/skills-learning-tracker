@@ -1,7 +1,7 @@
 import { AccountMenu } from "./account-menu";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
-import { Logo } from "./ui";
+import { Logo } from "./parts";
 import type { ViewProps } from "./views";
 
 export function TopBar({ name, guest, timer, onStart, onLog, onSignOut }: Pick<ViewProps, "name" | "guest" | "timer" | "onSignOut"> & { onStart: () => void; onLog: () => void }) {

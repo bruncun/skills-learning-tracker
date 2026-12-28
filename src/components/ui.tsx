@@ -80,11 +80,6 @@ export function ConfirmButton({
   );
 }
 
-/** A skill's color, next to its name. */
-export function Dot({ color, className = "size-3" }: { color: string; className?: string }) {
-  return <span aria-hidden data-mask="shape" className={`shrink-0 rounded-full ${className}`} style={{ background: color }} />;
-}
-
 /** One of a set of pills. */
 export function RadioChip({ children, ...input }: { name: string; checked: boolean; onChange: () => void; children: React.ReactNode }) {
   return (
@@ -103,44 +98,4 @@ export function MenuContent({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const EmptyCard = ({ children }: { children: string }) => <p className="card p-6 text-center text-text-secondary">{children}</p>;
-
 export const ShowMore = ({ onClick }: { onClick: () => void }) => <button type="button" className="btn btn-quiet self-center" onClick={onClick}>Show more</button>;
-
-export function Logo() {
-  return (
-    <span className="font-heading inline-flex items-center gap-2.5 text-lg font-bold">
-      <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="var(--color-accent)" />
-        <path d="M16 8a8 8 0 1 1-7.6 10.5" fill="none" stroke="var(--color-bg-primary)" strokeWidth="3.5" strokeLinecap="round" />
-      </svg>
-      SkillTrack
-    </span>
-  );
-}
-
-export function ProgressRing({ value, color, label, children }: { value: number; color: string; label: string; children: React.ReactNode }) {
-  const percent = Math.min(100, Math.max(0, value * 100));
-  return (
-    <div role="img" aria-label={label} className="relative size-20 shrink-0">
-      <svg viewBox="0 0 36 36" className="size-full -rotate-90" aria-hidden>
-        <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" stroke={color} opacity="0.18" />
-        {percent > 0 && (
-          <circle
-            cx="18"
-            cy="18"
-            r="15.5"
-            fill="none"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            stroke={color}
-            pathLength="100"
-            strokeDasharray={`${percent} 100`}
-            className="motion-safe:transition-[stroke-dasharray] motion-safe:duration-700"
-          />
-        )}
-      </svg>
-      <div className="font-heading absolute inset-0 flex items-center justify-center text-sm font-bold">{children}</div>
-    </div>
-  );
-}

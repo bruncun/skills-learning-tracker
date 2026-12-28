@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-export function useMedia(query: string) {
+export function useMedia(query: string, onServer: boolean) {
   const subscribe = useCallback(
     (notify: () => void) => {
       const list = window.matchMedia(query);
@@ -9,7 +9,7 @@ export function useMedia(query: string) {
     },
     [query],
   );
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => onServer);
 }
 
 /** For useSyncExternalStore, when a value only the browser knows is read once and stays put. */
