@@ -22,26 +22,29 @@ export function SkillRow(props: ViewProps & { skill: Skill }) {
       ) : (
         <Initial skill={skill} className="perk size-10" />
       )}
-      <div className="min-w-0 flex-1">
-        <h3 className="font-sans text-[0.9375rem] font-medium tracking-normal">
-          <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} className="block truncate outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent">
-            <span data-mask="text">{skill.name}</span>
-          </a>
-        </h3>
-        <p className="text-sm text-text-secondary">
-          {/* a total goal's progress is the time next to it */}
-          <span className="block truncate"><span data-mask="text">{!goal ? "No goal set" : skill.goal_type === "weekly" ? goal.text : `Goal: ${skill.goal_hours}h`}</span></span>
-        </p>
-      </div>
-      <div className="shrink-0 text-right">
-        <p className="font-heading font-medium tabular-nums"><span data-mask="text"><CountUp value={total(own)} as="duration" /></span></p>
-        {streak.current > 0 && (
-          <p className="flex items-center justify-end gap-0.5 text-xs text-text-secondary">
-            {/* an empty flame is a streak still to keep today. "Practice next" says so in words */}
-            <Flame className={`size-3.5 text-streak ${streak.status === "at-risk" ? "" : "fill-streak"}`} aria-hidden />
-            <span data-mask="text">{streak.current}<span className="sr-only">{`-day streak${streak.status === "at-risk" ? ", at risk" : ""}`}</span></span>
+      {/* enlarged text on a small phone: the time goes under the name instead of in its place */}
+      <div className="flex min-w-0 flex-1 items-center gap-3 max-md:gap-2.5 @max-[19rem]:flex-col @max-[19rem]:items-stretch @max-[19rem]:gap-0">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-sans text-[0.9375rem] font-medium tracking-normal">
+            <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} className="block truncate outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent">
+              <span data-mask="text">{skill.name}</span>
+            </a>
+          </h3>
+          <p className="text-sm text-text-secondary">
+            {/* a total goal's progress is the time next to it */}
+            <span className="block truncate"><span data-mask="text">{!goal ? "No goal set" : skill.goal_type === "weekly" ? goal.text : `Goal: ${skill.goal_hours}h`}</span></span>
           </p>
-        )}
+        </div>
+        <div className="shrink-0 text-right @max-[19rem]:flex @max-[19rem]:items-center @max-[19rem]:gap-2">
+          <p className="font-heading font-medium text-nowrap! tabular-nums"><span data-mask="text"><CountUp value={total(own)} as="duration" /></span></p>
+          {streak.current > 0 && (
+            <p className="flex items-center justify-end gap-0.5 text-xs text-text-secondary">
+              {/* an empty flame is a streak still to keep today. "Practice next" says so in words */}
+              <Flame className={`size-3.5 text-streak ${streak.status === "at-risk" ? "" : "fill-streak"}`} aria-hidden />
+              <span data-mask="text">{streak.current}<span className="sr-only">{`-day streak${streak.status === "at-risk" ? ", at risk" : ""}`}</span></span>
+            </p>
+          )}
+        </div>
       </div>
       <div className="relative -mr-1 flex shrink-0">
         <button type="button" aria-label={`Start a ${skill.name} timer`} className="btn btn-bare btn-sm btn-icon max-md:hidden" onClick={() => props.onStartTimer(skill.id)}>

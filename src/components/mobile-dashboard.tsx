@@ -56,7 +56,7 @@ export function MobileDashboard(props: ViewProps) {
                   <Share className="size-5" />
                 </button>
               )}
-              <div className="flex items-end justify-between pr-12">
+              <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pr-12">
                 <StreakCount streak={streak} size="text-5xl leading-none" />
                 <dl><Stat term="Today"><CountUp value={total(todays)} as="duration" /></Stat></dl>
               </div>

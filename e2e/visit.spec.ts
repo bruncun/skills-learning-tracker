@@ -395,3 +395,53 @@ test("what was logged after the sign-in expired is saved after signing in again"
   await page.reload();
   await expect(thisWeek(page).filter({ hasText: "45m" }).first()).toBeVisible();
 });
+
+test("going back from a skill returns to the same place, past other skills too", async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
+  await page.goto("/guest");
+  await page.waitForLoadState("networkidle"); // keys work once the page has started
+  await page.evaluate(() => scrollTo(0, 200));
+  await page.getByRole("main").getByRole("link", { name: "Spanish" }).evaluate((link: HTMLElement) => link.click());
+  await expect(page.getByRole("heading", { level: 1, name: "Spanish" })).toBeVisible();
+  await page.keyboard.press("]");
+  await expect(page.getByRole("heading", { level: 1, name: "Guitar" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to dashboard" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(200);
+});
+
+test("a timer in the demo leaves the real one alone", async ({ page }) => {
+  await signUp(page);
+  await addSkill(page, "Piano");
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Start timer" }).click();
+  await expect(page.getByRole("button", { name: "Finish and log" })).toBeVisible();
+  await page.goto("/guest");
+  await expect(page.getByRole("button", { name: "Finish and log" })).toBeHidden();
+  await page.getByRole("button", { name: /^Start timer for/ }).click();
+  await expect(page.getByRole("button", { name: "Finish and log" })).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(page.getByRole("button", { name: "Open the Piano timer" })).toBeVisible();
+});
+
+test("a weekly goal can't be longer than a week", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Add your first skill" }).click();
+  await page.getByLabel("What are you learning?").fill("Piano");
+  await page.getByText("Weekly", { exact: true }).click();
+  await page.getByLabel("Goal in hours").fill("169");
+  await page.getByRole("button", { name: "Add skill" }).click();
+  await expect(page.getByText("Enter at most 168 hours.")).toBeVisible();
+});
+
+test("the largest text fits on a small phone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "about phones");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => localStorage.setItem("skilltrack:text", "largest"));
+  await page.goto("/guest");
+  await expect(page.getByRole("banner")).toBeHidden(); // the phone page is up
+  const streak = page.getByRole("region", { name: "Streak" });
+  const right = async (on: typeof streak) => { const box = (await on.boundingBox())!; return box.x + box.width; };
+  expect(await right(streak.getByRole("definition"))).toBeLessThan(await right(streak));
+  // the whole name, not cut to nothing
+  expect(await page.getByRole("main").getByRole("link", { name: "Spanish" }).evaluate((link) => link.scrollWidth - link.clientWidth)).toBe(0);
+});
