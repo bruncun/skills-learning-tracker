@@ -6,12 +6,12 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-dark.webp">
-  <img src="docs/images/desktop-light.webp" alt="Desktop dashboard with an 8-day streak, a year-long practice heatmap, skill cards with goal rings, and recent sessions">
+  <img src="docs/images/desktop-light.webp" alt="Desktop dashboard with an 8-day streak, what to practice next, the week in a chart, skills with goal rings, a year-long practice heatmap, and recent sessions">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp">
-  <img src="docs/images/phone-light.webp" alt="Three phone screens: the Today tab with the streak, the History tab with a month calendar, and the Log past session sheet">
+  <img src="docs/images/phone-light.webp" alt="Three phone screens: the Today tab with the streak, what to practice next and the week, the History tab with a month calendar, and the Log past session sheet">
 </picture>
 
 <picture>
