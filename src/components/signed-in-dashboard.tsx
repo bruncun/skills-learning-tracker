@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { signOut } from "@/lib/auth-actions";
 import { forgetUnsaved } from "@/lib/changes";
+import type { Coaching } from "@/lib/coach";
 import { type Practice, useTracker } from "@/lib/data";
 import { forgetShape } from "@/lib/shape";
 import { useOpenSkill } from "@/lib/skill-url";
@@ -26,8 +27,8 @@ export function SessionEnded({ visitor }: { visitor: Visitor }) {
   return <DashboardSkeleton visitor={visitor} skillPage={useOpenSkill()[0] !== null} />;
 }
 
-export function SignedInDashboard({ practice, visitor }: { practice: Practice | null; visitor: Visitor }) {
+export function SignedInDashboard({ practice, coaching, visitor }: { practice: Practice | null; coaching: Coaching | null; visitor: Visitor }) {
   const tracker = useTracker(practice);
   if (tracker.status === "signed-out") return <SessionEnded visitor={visitor} />;
-  return <Dashboard name={tracker.name} tracker={tracker} visitor={visitor} onSignOut={() => void leave({ onPurpose: true })} />;
+  return <Dashboard name={tracker.name} tracker={tracker} coaching={coaching} visitor={visitor} onSignOut={() => void leave({ onPurpose: true })} />;
 }

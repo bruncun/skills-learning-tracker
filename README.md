@@ -155,7 +155,7 @@ To be more trusting of the implementation.
 - Text with a number that isn't in your data is dropped, and the app's own words take its place.
 - The app also writes a plain version of everything. You see that one when AI fails or has reached its limit, and in the demo, which sends nothing. The hours in a milestone message are counted by the app. AI writes the insight after them ahead of time, once a skill is within 10 hours, so it is there the moment you log.
 - I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
-- While AI writes, a placeholder holds its place. The tiles have room for the longest answer the app accepts, so nothing moves when it arrives.
+- While AI writes, a placeholder holds its place. The tiles have room for the longest answer the app accepts, so nothing moves when it arrives. Until your practice changes, the same words come with the page for the rest of the day, without a wait.
 
 **What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets days and times instead of notes, and its numbers are checked against them. It can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
 
@@ -211,7 +211,7 @@ Desktop scores, measured on December 27, 2026:
 | Best practices | 100 | 100 |
 | SEO | 100 | 100 |
 
-The landing page was measured on the live site and the demo on a local production build. On a simulated phone, the demo scores 94 to 96 for performance.
+The landing page was measured on the live site and the demo on a local production build. On a simulated phone, also on a local production build, the demo scores 97 to 99 for performance and the signed-in dashboard 100.
 
 ### Strengths
 
