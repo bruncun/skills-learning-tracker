@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Result, Values } from "@/lib/auth-actions";
 import { claimGuestPractice, clearClaim } from "@/lib/guest-store";
 import { report } from "@/lib/report";
+import { RequiredLabel } from "./ui";
 
 type Field = {
   name: string;
@@ -69,11 +70,12 @@ export function AuthForm({
         const error = errors[field.name];
         return (
           <div key={field.name}>
-            <label htmlFor={field.name} className="field-label">{field.label}</label>
+            <RequiredLabel htmlFor={field.name}>{field.label}</RequiredLabel>
             <div className="relative">
               <input
                 id={field.name}
                 name={field.name}
+                required
                 type={password && reveal ? "text" : field.type}
                 autoComplete={field.autoComplete}
                 aria-invalid={Boolean(error)}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/parts";
+import { Logo, Main } from "@/components/parts";
 import { Showcase } from "@/components/showcase";
 
 function Actions() {
@@ -19,7 +19,7 @@ export default function Home() {
         <Link href="/sign-in" className="btn btn-quiet">Sign in</Link>
       </header>
 
-      <main className="flex flex-col gap-12 pt-8 pb-12 sm:gap-16 sm:pt-12 sm:pb-16">
+      <Main className="flex flex-col gap-12 pt-8 pb-12 sm:gap-16 sm:pt-12 sm:pb-16">
         <section className="rise flex flex-col items-center gap-6 text-center">
           <h1 className="max-w-3xl text-4xl font-bold sm:text-6xl">
             See every hour you&apos;ve put into <span className="text-accent">getting better</span>.
@@ -38,7 +38,11 @@ export default function Home() {
           </div>
           <Actions />
         </section>
-      </main>
+      </Main>
+
+      <footer className="mt-auto border-t border-border-subtle py-4 text-center text-sm">
+        <Link href="/accessibility" className="inline-flex min-h-11 items-center px-3 text-text-secondary hover:text-text-primary">Accessibility</Link>
+      </footer>
     </div>
   );
 }
