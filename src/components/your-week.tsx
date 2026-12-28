@@ -19,7 +19,7 @@ export function YourWeek({ coach: { week, pattern, status }, skills, sessions, t
   const monday = mondayOf(today);
   const lastWeek = total(sessions.filter((s) => s.practiced_on >= addDays(monday, -7) && s.practiced_on < monday));
   return (
-    <section aria-labelledby="week-title" aria-busy={writing} className={`card relative flex flex-col gap-2 ${className}`}>
+    <section aria-labelledby="week-title" aria-busy={writing} className={`card tinted relative flex flex-col gap-2 [--tint:var(--color-heatmap-medium)] ${className}`}>
       <h2 id="week-title" className="text-lg font-medium">Your week</h2>
       <div className="flex items-end gap-3">
         <dl className="w-32 shrink-0 self-center">

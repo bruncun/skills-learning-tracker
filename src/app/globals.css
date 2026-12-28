@@ -222,8 +222,11 @@ button:disabled { cursor: default; }
     /* shadows hardly show on dark, so what floats is a shade lighter than the tiles */
     :root[data-theme="dark"]:not([data-contrast="more"]) & { --color-surface: #222722; --color-rest: #2f352f; --color-pointed: #3b433b; }
   }
-  /* a soft wash of --tint, for the two tiles about today */
-  &.tinted { background: light-dark(color-mix(in srgb, var(--tint) 10%, var(--color-surface)), color-mix(in srgb, var(--tint) 9%, var(--color-surface))); }
+  /* a soft wash of --tint, for the tiles about now. What is empty in them is a deeper shade of it */
+  &.tinted {
+    background: light-dark(color-mix(in srgb, var(--tint) 10%, var(--color-surface)), color-mix(in srgb, var(--tint) 9%, var(--color-surface)));
+    :root:not([data-contrast="more"]) & { --color-heatmap-empty: color-mix(in srgb, var(--tint) 26%, var(--color-surface)); }
+  }
 }
 
 /* behind a dialog: enough to set the page back, not to black it out */
