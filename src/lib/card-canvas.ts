@@ -15,13 +15,17 @@ export type Shape = keyof typeof SHAPES;
 type Ctx = CanvasRenderingContext2D;
 type Box = { x: number; y: number; w: number; h: number };
 type Paint = {
-  background: string | CanvasGradient;
-  panel: string;
+  background: string;
   text: string;
   quiet: string;
-  /** Heatmap colors, from no practice to a lot. */
+  /** Calendar colors, from no practice to a lot, and the dot on the lighter ones. */
   levels: string[];
+  mark: string;
   streak: string;
+  /** On `streak`. */
+  ink: string;
+  /** Practice before the streak. */
+  before: string;
   accent: string;
   logo: string;
   /** Leaves out skill colors, which would clash with a colored background. */
@@ -31,46 +35,52 @@ type Paint = {
 const ADDRESS = "skills-learning-tracker.vercel.app";
 const FLAME = "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"; // Lucide's
 const GREEN = "#047857";
-const AMBER = "#b45309";
+const INK = "#1a1d1a";
+const WHITE = "#ffffff";
 
-// A card looks the same whatever theme the page is in, so it has its own colors. They match globals.css.
-function paintFor(ctx: Ctx, card: Card, look: Look, w: number, h: number): Paint {
+// A card looks the same whatever theme the page is in, so it has its own colors. They match globals.css:
+// light and dark are a `tinted` tile, and bold is one solid color with the practice in white, or dark on amber.
+function paintFor(card: Card, look: Look): Paint {
+  const isStreak = card.kind === "streak";
   if (look === "bold") {
-    const base = card.color ?? (card.kind === "streak" ? AMBER : GREEN);
-    const background = ctx.createLinearGradient(0, 0, w, h);
-    background.addColorStop(0, mix(base, "#000000", 0.08));
-    background.addColorStop(1, mix(base, "#000000", 0.55));
-    return {
-      background,
-      panel: "rgba(255,255,255,0.1)",
-      text: "#ffffff",
-      quiet: "rgba(255,255,255,0.85)",
-      levels: ["rgba(255,255,255,0.12)", "rgba(255,255,255,0.4)", "rgba(255,255,255,0.7)", "#ffffff"],
-      streak: "#ffffff",
-      accent: "#ffffff",
-      logo: base,
-      plain: true,
-    };
+    const base = isStreak ? "#f59e0b" : readable(card.color ?? GREEN);
+    const ink = isStreak ? INK : WHITE;
+    const on = (amount: number) => mix(base, ink, amount);
+    return { background: base, text: ink, quiet: on(0.85), levels: [on(0.16), on(0.42), on(0.68), ink], mark: base, streak: ink, ink: base, before: on(0.42), accent: ink, logo: base, plain: true };
   }
   const dark = look === "dark";
-  const color = card.color ?? (dark ? "#34d399" : GREEN);
+  const surface = dark ? "#1c201c" : WHITE;
+  const levels = dark ? ["#065f46", "#059669", "#34d399"] : ["#a7f3d0", "#34d399", "#059669"];
+  const streak = dark ? "#fbbf24" : "#f59e0b";
+  const tint = card.color ?? (isStreak ? streak : levels[1]);
   return {
-    background: dark ? "#131614" : "#fafaf8",
-    panel: dark ? "#1c201c" : "#ffffff",
-    text: dark ? "#ecf0ec" : "#1a1d1a",
+    background: mix(surface, tint, dark ? 0.09 : 0.1),
+    text: dark ? "#ecf0ec" : INK,
     quiet: dark ? "#a0aaa0" : "#4a524a",
-    levels: dark ? ["#2b322b", "#065f46", "#059669", "#34d399"] : ["#eaede8", "#a7f3d0", "#34d399", "#059669"],
-    streak: dark ? "#fbbf24" : "#f59e0b",
-    accent: dark && card.color ? mix(color, "#ffffff", 0.25) : color,
+    levels: [mix(surface, tint, 0.26), ...levels],
+    mark: dark ? "#6ee7b7" : GREEN,
+    streak,
+    ink: "#000000",
+    before: mix(surface, streak, 0.55),
+    accent: card.color ? mix(card.color, WHITE, dark ? 0.25 : 0) : dark ? "#34d399" : GREEN,
     logo: dark ? "#131614" : "#fafaf8",
     plain: false,
   };
 }
 
-/** `amount` of the second color in the first. Both are "#rrggbb". */
+const channels = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+
+/** `amount` of the second color in the first. All are "#rrggbb". */
 function mix(from: string, to: string, amount: number) {
-  const channel = (color: string, i: number) => parseInt(color.slice(1 + i * 2, 3 + i * 2), 16);
-  return `rgb(${[0, 1, 2].map((i) => Math.round(channel(from, i) * (1 - amount) + channel(to, i) * amount)).join(",")})`;
+  const other = channels(to);
+  return `#${channels(from).map((value, i) => Math.round(value * (1 - amount) + other[i] * amount).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** The color, as much darker as white text on it needs. */
+function readable(color: string): string {
+  const [r, g, b] = channels(color).map((value) => (value <= 10 ? value / 3294 : ((value / 255 + 0.055) / 1.055) ** 2.4));
+  const contrast = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+  return contrast >= 5 ? color : readable(mix(color, "#000000", 0.06));
 }
 
 /** The page's own fonts, which have generated names. */
@@ -80,7 +90,7 @@ function fonts() {
   const heading = family("--font-space-grotesk");
   const body = family("--font-inter");
   return {
-    heading: (size: number) => `700 ${size}px ${heading}`,
+    heading: (size: number, weight = 700) => `${weight} ${size}px ${heading}`,
     body: (size: number) => `500 ${size}px ${body}`,
   };
 }
@@ -89,7 +99,7 @@ type Fonts = ReturnType<typeof fonts>;
 /** A canvas draws with a stand-in font if the real one isn't there yet, and never corrects it. */
 export async function fontsReady() {
   const { heading, body } = fonts();
-  await Promise.all([document.fonts.load(heading(40)), document.fonts.load(body(40))]);
+  await Promise.all([document.fonts.load(heading(40)), document.fonts.load(heading(40, 500)), document.fonts.load(body(40))]);
 }
 
 function shape(ctx: Ctx, { x, y, w, h }: Box, radius: number, fill: string) {
@@ -127,7 +137,7 @@ export function drawCard(canvas: HTMLCanvasElement, card: Card, look: Look, form
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const paint = paintFor(ctx, card, look, w, h);
+  const paint = paintFor(card, look);
   const font = fonts();
   ctx.fillStyle = paint.background;
   ctx.fillRect(0, 0, w, h);
@@ -137,8 +147,8 @@ export function drawCard(canvas: HTMLCanvasElement, card: Card, look: Look, form
     const inner = w - pad * 2;
     header(ctx, card, paint, font, { x: pad, y: pad, w: inner, h: 0 }, true);
     big(ctx, card, paint, font, { x: pad, y: 156, w: inner, h: 0 }, 208);
-    visual(ctx, card.visual, paint, font, { x: pad, y: 450, w: inner, h: 330 });
-    columns(ctx, card, paint, font, { x: pad, y: 822, w: inner, h: 0 });
+    visual(ctx, card.visual, paint, font, { x: pad, y: 456, w: inner, h: 330 });
+    columns(ctx, card, paint, font, { x: pad, y: 836, w: inner, h: 0 });
     footer(ctx, paint, font, { x: pad, y: h - 104, w: inner, h: 48 });
   } else {
     const pad = 64;
@@ -146,14 +156,14 @@ export function drawCard(canvas: HTMLCanvasElement, card: Card, look: Look, form
     header(ctx, card, paint, font, { x: pad, y: pad - 8, w: left, h: 0 }, false);
     big(ctx, card, paint, font, { x: pad, y: 152, w: left, h: 0 }, 144);
     rows(ctx, card, paint, font, { x: pad, y: 382, w: left, h: 0 });
-    visual(ctx, card.visual, paint, font, { x: pad + left + 48, y: pad, w: w - pad * 2 - left - 48, h: 460 });
+    visual(ctx, card.visual, paint, font, { x: pad + left + 48, y: pad + 8, w: w - pad * 2 - left - 48, h: 440 });
     footer(ctx, paint, font, { x: pad, y: h - 88, w: w - pad * 2, h: 44 });
   }
 }
 
 function header(ctx: Ctx, card: Card, paint: Paint, font: Fonts, { x, y, w }: Box, oneLine: boolean) {
   const size = oneLine ? 44 : 36;
-  write(ctx, card.title, x, y + size * 0.8, font.heading(size), paint.text, oneLine ? w * 0.62 : w);
+  write(ctx, card.title, x, y + size * 0.8, font.heading(size, 500), paint.text, oneLine ? w * 0.62 : w);
   if (oneLine) write(ctx, card.dates, x + w, y + size * 0.8, font.body(34), paint.quiet, w * 0.36, "right");
   else write(ctx, card.dates, x, y + size * 0.8 + 42, font.body(26), paint.quiet, w);
 }
@@ -199,7 +209,7 @@ function rows(ctx: Ctx, card: Card, paint: Paint, font: Fonts, { x, y, w }: Box)
 }
 
 function footer(ctx: Ctx, paint: Paint, font: Fonts, { x, y, w, h }: Box) {
-  shape(ctx, { x, y, w: h, h }, h * 0.28, paint.plain ? "#ffffff" : paint.levels[3]);
+  shape(ctx, { x, y, w: h, h }, h * 0.28, paint.plain ? paint.text : paint.levels[3]);
   icon(ctx, "M16 8a8 8 0 1 1-7.6 10.5", x, y, h, 32, (path) => {
     ctx.strokeStyle = paint.logo;
     ctx.lineWidth = 3.5;
@@ -211,35 +221,35 @@ function footer(ctx: Ctx, paint: Paint, font: Fonts, { x, y, w, h }: Box) {
 }
 
 function visual(ctx: Ctx, data: Visual, paint: Paint, font: Fonts, box: Box) {
-  shape(ctx, box, 32, paint.panel);
-  const pad = 36;
-  const inside = { x: box.x + pad, y: box.y + pad, w: box.w - pad * 2, h: box.h - pad * 2 };
   switch (data.type) {
     case "bars":
-      return bars(ctx, data, paint, font, inside);
+      return bars(ctx, data, paint, font, box);
     case "month":
-      return month(ctx, data, paint, inside);
+      return month(ctx, data, paint, font, box);
     case "streak":
-      return streak(ctx, data, paint, inside);
+      return streak(ctx, data, paint, box);
     case "climb":
-      return climb(ctx, data, paint, font, inside);
+      return climb(ctx, data, paint, font, box);
   }
 }
 
+/** Like the dashboard's week: days with practice have their letter lit. */
 function bars(ctx: Ctx, { bars }: Extract<Visual, { type: "bars" }>, paint: Paint, font: Fonts, { x, y, w, h }: Box) {
-  const room = h - 44; // the letters go below
+  const circle = 48;
+  const room = h - circle - 16;
   const sums = bars.map(({ parts }) => parts.reduce((sum, part) => sum + part.minutes, 0));
   const most = Math.max(...sums);
-  const step = w / bars.length;
-  const width = Math.min(72, step * 0.68);
+  const width = Math.min(96, (w / bars.length) * 0.8);
+  const step = (w - width) / (bars.length - 1); // the first and last line up with the text
   bars.forEach(({ label, parts }, i) => {
-    const left = x + step * i + (step - width) / 2;
-    write(ctx, label, left + width / 2, y + h - 2, font.body(26), paint.quiet, step, "center");
-    if (!parts.length) return shape(ctx, { x: left, y: y + room - 10, w: width, h: 10 }, 5, paint.levels[0]);
+    const left = x + step * i;
+    if (parts.length) shape(ctx, { x: left + (width - circle) / 2, y: y + h - circle, w: circle, h: circle }, circle / 2, paint.streak);
+    write(ctx, label, left + width / 2, y + h - circle / 2 + 9, font.body(26), parts.length ? paint.ink : paint.quiet, step, "center");
+    if (!parts.length) return shape(ctx, { x: left, y: y + room - 12, w: width, h: 12 }, 6, paint.levels[0]);
     const height = Math.max(24, (sums[i] / most) * room);
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(left, y + room - height, width, height, 14);
+    ctx.roundRect(left, y + room - height, width, height, 16);
     ctx.clip();
     let bottom = y + room;
     parts.forEach((part, at) => {
@@ -253,24 +263,29 @@ function bars(ctx: Ctx, { bars }: Extract<Visual, { type: "bars" }>, paint: Pain
   });
 }
 
-function month(ctx: Ctx, { offset, days }: Extract<Visual, { type: "month" }>, paint: Paint, { x, y, w, h }: Box) {
+function month(ctx: Ctx, { offset, days }: Extract<Visual, { type: "month" }>, paint: Paint, font: Fonts, { x, y, w, h }: Box) {
   const lines = Math.ceil((offset + days.length) / 7);
   const gap = 10;
+  const top = y + 40; // the letters go above
   const width = (w - gap * 6) / 7;
-  const height = (h - gap * (lines - 1)) / lines;
+  const height = (h - 40 - gap * (lines - 1)) / lines;
+  Array.from("MTWTFSS").forEach((letter, i) => write(ctx, letter, x + i * (width + gap) + width / 2, y + 20, font.body(24), paint.quiet, width, "center"));
   days.forEach((day, i) => {
     const at = offset + i;
+    const cell = { x: x + (at % 7) * (width + gap), y: top + Math.floor(at / 7) * (height + gap), w: width, h: height };
     ctx.globalAlpha = day.future ? 0.4 : 1;
-    shape(ctx, { x: x + (at % 7) * (width + gap), y: y + Math.floor(at / 7) * (height + gap), w: width, h: height }, 10, paint.levels[day.level]);
+    shape(ctx, cell, 12, paint.levels[day.level]);
+    const dot = [0, 0.26, 0.46, 0][day.level] * height; // as in the year, so the amount doesn't rest on color
+    if (dot) shape(ctx, { x: cell.x + (width - dot) / 2, y: cell.y + (height - dot) / 2, w: dot, h: dot }, dot / 2, paint.mark);
   });
   ctx.globalAlpha = 1;
 }
 
 /** Weeks as columns, like the heatmap: as many as fit in large squares, or more for a long streak. */
 function streak(ctx: Ctx, { end, length, practiced }: Extract<Visual, { type: "streak" }>, paint: Paint, { x, y, w, h }: Box) {
-  const fit = Math.floor(w / (h / 7));
+  const fit = Math.ceil(w / (h / 7));
   const weeks = Math.min(53, Math.max(fit, Math.ceil(length / 7) + 1));
-  const step = Math.min(w / weeks, h / 7);
+  const step = Math.min(w / (weeks - 0.16), h / (7 - 0.16)) // no gap after the last;
   const cell = step * 0.84;
   const first = addDays(mondayOf(end), (1 - weeks) * 7);
   const left = x + (w - (weeks * step - (step - cell))) / 2;
@@ -281,7 +296,7 @@ function streak(ctx: Ctx, { end, length, practiced }: Extract<Visual, { type: "s
     const day = addDays(first, i);
     if (day > end) break;
     const lit = day >= started && day <= lastDay;
-    const color = lit ? paint.streak : paint.levels[practiced.has(day) ? 1 : 0];
+    const color = lit ? paint.streak : practiced.has(day) ? paint.before : paint.levels[0];
     shape(ctx, { x: left + Math.floor(i / 7) * step, y: top + (i % 7) * step, w: cell, h: cell }, cell * 0.22, color);
   }
 }

@@ -325,6 +325,32 @@ test("a sharing card downloads in the chosen shape", async ({ page }) => {
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 675]);
 });
 
+test("sharing hands a streak or a milestone card to another app, and downloading stays possible", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = async (data) => {
+      document.title = data?.files?.map(({ name, size }) => `${name} ${size > 10_000 ? "drawn" : "empty"}`).join() ?? "";
+    };
+  });
+  await page.goto("/guest");
+  await page.evaluate(() => {
+    const day = (ago: number) => new Date(Date.now() - ago * 86_400_000 - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+    const skills = [{ id: "a", name: "Guitar", color: "#7c3aed", goal_type: null, goal_hours: null, created_at: "2026-01-01" }];
+    const sessions = Array.from({ length: 31 }, (_, i) => ({ id: `${i}`, skill_id: "a", duration_minutes: 100, practiced_on: day(i), notes: null, created_at: "2026-01-01" }));
+    sessionStorage.setItem("skilltrack:guest", JSON.stringify({ skills, sessions, savedOn: day(0) }));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: /^Share/ }).click();
+  const dialog = page.getByRole("dialog");
+  for (const [kind, words] of [["Streak", /^30-day streak reached.*31 days in a row/], ["Milestone", /^Milestone reached.*50h of Guitar/]] as const) {
+    await dialog.getByText(kind, { exact: true }).click();
+    await expect(dialog.getByRole("img", { name: words })).toBeVisible();
+    await dialog.getByRole("button", { name: "Share", exact: true }).click();
+    await expect(page).toHaveTitle(`${kind.toLowerCase()}-square.png drawn`);
+  }
+  await expect(dialog.getByRole("button", { name: "Download" })).toBeVisible();
+});
+
 test("practice exports as a spreadsheet file", async ({ page }) => {
   await signUp(page);
   await addSkill(page, "Piano");
