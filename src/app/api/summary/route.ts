@@ -1,12 +1,10 @@
-import { unstable_cache } from "next/cache";
 import { headers } from "next/headers";
 import { describePractice } from "@/lib/coach";
 import { claimSummary, readPractice, readSession } from "@/lib/neon-server";
 import { reportOnServer } from "@/lib/report-server";
+import { savedCoaching } from "@/lib/saved-coaching";
 import { UsedUp, writeCoaching } from "@/lib/summary";
 import { readVisitor } from "@/lib/visitor";
-
-const DAY = 86_400;
 
 /** Has AI write about the person's practice. Their notes and name never leave the app. */
 export async function POST() {
@@ -19,17 +17,12 @@ export async function POST() {
 
     const credential = (await headers()).get("x-vercel-oidc-token") ?? process.env.AI_GATEWAY_API_KEY;
     if (!credential) throw new Error("no credential for the AI gateway");
-    // The same practice gets the same answer all day. Only a new one counts towards the limits.
-    const write = unstable_cache(
-      async () => {
-        const claim = await claimSummary(session);
-        if (claim !== "ok") throw new UsedUp(claim);
-        return writeCoaching(practice, data.skills, credential);
-      },
-      ["coaching", session.id, practice],
-      { revalidate: DAY },
-    );
-    return Response.json(await write(), { headers: { "cache-control": "no-store" } });
+    const coaching = await savedCoaching(session.id, practice, async () => {
+      const claim = await claimSummary(session); // only a new answer counts towards the limits
+      if (claim !== "ok") throw new UsedUp(claim);
+      return writeCoaching(practice, data.skills, credential);
+    });
+    return Response.json(coaching, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     if (error instanceof UsedUp) {
       // for everyone at once it means heavy use, misuse or an empty credit, which the owner should hear about

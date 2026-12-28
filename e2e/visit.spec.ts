@@ -231,6 +231,15 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   expect(asked).toHaveLength(1);
 
   await page.evaluate(() => sessionStorage.clear());
+  await page.reload(); // in a new tab too: the server sends what AI wrote with the page
+  await expect(week).toContainText("Made up by the stand-in.");
+  expect(await (await page.request.get("/dashboard")).text()).toContain(">Made up by the stand-in.");
+  expect(asked).toHaveLength(1);
+
+  // about new practice, AI can't answer
+  const savedMore = sessionSaved(page);
+  await logSession(page, "15m");
+  await savedMore;
   await page.route("**/api/summary", (route) => route.abort());
   await page.reload();
   await expect(week.getByText("1 day of practice this week")).toBeVisible();
@@ -247,9 +256,7 @@ test("nothing moves when AI's words arrive, however long", async ({ page }) => {
   });
   const layout = () => page.locator("main h2, main li").filter({ visible: true }).evaluateAll((all) => all.map((element) => Math.round(element.getBoundingClientRect().y)));
   const written = page.getByText("Written by AI").filter({ visible: true });
-  await page.goto("/sign-in");
-  await signIn(page);
-  await expect(page).toHaveURL("/dashboard");
+  await signUp(page, "demo"); // its own account, which AI has not written about yet
   await expect(written).toBeHidden();
   const before = await layout();
   arrive();
@@ -280,6 +287,18 @@ test("a milestone comes with what AI wrote ahead", async ({ page }) => {
   await expect(page.getByText("Written by AI").filter({ visible: true })).toBeVisible();
   await logSession(page, "6h");
   await expect(page.getByText(/^You've reached 50 hours of Piano\. Made up by the stand-in/)).toBeVisible();
+});
+
+test("a session on another day is picked in the calendar", async ({ page }) => {
+  await page.goto("/guest");
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await page.getByRole("button", { name: "Another day" }).click();
+  const calendar = page.getByRole("dialog", { name: "Choose a date" });
+  await calendar.getByRole("button", { name: "Go to the Previous Month" }).click();
+  await calendar.getByRole("button", { name: /\b10\b/ }).click();
+  await expect(calendar).toBeHidden();
+  await expect(page.getByRole("button", { name: /\b10\b/, pressed: true })).toBeVisible();
 });
 
 test("a question follows a session", async ({ page }) => {
