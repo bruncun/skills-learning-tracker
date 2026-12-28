@@ -1,6 +1,7 @@
 import type { Session, Skill } from "@/lib/data";
 import type { Insight } from "@/lib/insights";
 import type { Suggestion } from "@/lib/suggest";
+import type { Summary } from "@/lib/use-summary";
 import type { Streak } from "@/lib/streaks";
 import type { ActiveTimer } from "./timer";
 import type { Tab } from "@/lib/tab";
@@ -23,6 +24,7 @@ export type ViewProps = {
   suggestion: Suggestion | null;
   /** Null until there is enough practice to say anything. */
   insights: Insight[] | null;
+  summary: Summary;
   timer?: ActiveTimer;
   onAddSkill: () => void;
   onEditSkill: (skill: Skill) => void;

@@ -12,6 +12,7 @@ import { streakFor } from "@/lib/streaks";
 import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { openedShape, rememberShape } from "@/lib/shape";
 import { saveTab } from "@/lib/tab";
+import { useSummary } from "@/lib/use-summary";
 import { useMedia, useToday } from "@/lib/use-media";
 import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
@@ -62,6 +63,7 @@ export function Dashboard({
   const streak = streakFor(sessions, today);
   const suggestion = suggestNext(skills, sessions, today);
   const insights = insightsFor(skills, sessions, today);
+  const summary = useSummary(guest);
   const close = () => setOpen(null);
 
   useEffect(() => {
@@ -152,6 +154,7 @@ export function Dashboard({
     streak,
     suggestion,
     insights,
+    summary,
     tab,
     onTab: (next) => {
       setTab(next);

@@ -47,7 +47,7 @@ export function DesktopDashboard(props: ViewProps) {
           <Heatmap skills={skills} sessions={sessions} today={today} />
         </section>
 
-        {props.insights && <Insights insights={props.insights} className="px-6 py-5" />}
+        {props.insights && <Insights insights={props.insights} summary={props.summary} guest={props.guest} className="px-6 py-5" />}
 
         <div className="mt-2 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <section aria-labelledby="skills-title" className="flex flex-col gap-3">

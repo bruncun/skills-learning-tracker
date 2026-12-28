@@ -153,3 +153,33 @@ test("forms open without the page going away", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page).not.toHaveTitle("flashed");
 });
+
+test("a summary is written only when asked for", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => request.url().includes("/api/summary") && asked.push(request.url()));
+  const openInsights = async () => {
+    if (page.viewportSize()!.width >= 768) return;
+    const skills = page.getByRole("button", { name: "Skills", exact: true }); // on phones they are in this tab
+    await expect(async () => {
+      await skills.click();
+      await expect(skills).toHaveAttribute("aria-current", "page", { timeout: 500 });
+    }).toPass(); // the first tap can come before the page listens
+  };
+
+  await page.goto("/guest");
+  await openInsights();
+  await page.getByRole("button", { name: "See an example summary" }).click();
+  await expect(page.getByText("An example, written for this demo.")).toBeVisible();
+  expect(asked).toHaveLength(0);
+
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill("demo@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("practice");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/dashboard");
+  await openInsights();
+  await expect(page.getByRole("button", { name: "Sum up my notes" })).toBeVisible();
+  expect(asked).toHaveLength(0);
+  await page.getByRole("button", { name: "Sum up my notes" }).click();
+  await expect(page.getByText(/A made-up summary of \d+ sessions/)).toBeVisible();
+});

@@ -5,7 +5,7 @@ import { total } from "./stats";
 
 export type Insight = { label: string; value: string; detail: string };
 
-const DAYS = 28; // four of each weekday
+export const DAYS = 28; // four of each weekday
 const ENOUGH = 5; // sessions, before a pattern means anything
 
 /**

@@ -1,5 +1,6 @@
 // Stands in for Neon, so the signed-in app runs without an account, a network or anyone's
 // real data. It answers the few auth and data requests the app makes, from memory.
+// It also stands in for the AI service that writes summaries.
 // Row-level security is not here: db/schema.test.ts covers it with a real Postgres.
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -117,6 +118,10 @@ function data(table, query, request, body) {
   return { status: 204 };
 }
 
+const ai = ({ messages }) => ({
+  json: { choices: [{ finish_reason: "stop", message: { content: `A made-up summary of ${messages.at(-1).content.split("\n").length} sessions.` } }] },
+});
+
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${PORT}`);
   let text = "";
@@ -127,6 +132,8 @@ createServer(async (request, response) => {
   if (table && request.method === "GET" && accountOf((request.headers.authorization ?? "").slice(7))?.user.email.startsWith("slow")) await new Promise((done) => setTimeout(done, 1000));
   const answer = table
     ? data(table, url.searchParams, request, body)
+    : url.pathname === "/ai/chat/completions"
+      ? ai(body)
     : url.pathname.startsWith("/auth/") && auth(url.pathname.slice(5), request, body);
   // loud on purpose: the app has started to use something this file doesn't know
   if (!answer) console.error(`fake-neon: no answer for ${request.method} ${url.pathname}`);

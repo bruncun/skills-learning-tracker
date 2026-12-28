@@ -67,7 +67,7 @@ export async function readSession({ extend }: { extend: boolean }) {
   const session = await answer.json();
   if (!session) return null;
   if (extend) await keepCookies(answer);
-  return { name: session.user.name as string, token: answer.headers.get("set-auth-jwt") ?? (session.session.token as string) };
+  return { id: session.user.id as string, name: session.user.name as string, token: answer.headers.get("set-auth-jwt") ?? (session.session.token as string) };
 }
 export type NeonSession = NonNullable<Awaited<ReturnType<typeof readSession>>>;
 

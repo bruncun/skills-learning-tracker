@@ -31,7 +31,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
 - **Goals.** Weekly or total hours, shown as a progress ring.
 - **What to practice next.** One suggestion: a streak to keep, a weekly goal that's behind, or the skill that has waited longest.
-- **Practice insights.** How many days you practiced in the last four weeks, your strongest day, and where most of the time went.
+- **Practice insights.** How many days you practiced in the last four weeks, your strongest day, and where most of the time went. If you ask for it, AI also sums up your notes and suggests something to try.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
@@ -45,6 +45,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 | Rendering | Pages come from the server. The dashboard and the demo arrive already filled in |
 | Database | Neon Postgres through its Data API, with [row-level security](db/schema.sql) |
 | Authentication | Neon Auth |
+| AI summaries | GPT-OSS 120B through Vercel AI Gateway |
 | Hosting | Vercel |
 | Styling | Tailwind CSS 4 on top of the challenge's design tokens |
 | Other | Radix UI, React DayPicker, Vitest, Testing Library, PGlite for testing the access rules, Playwright, GitHub Actions, Sentry for error reports |
@@ -136,7 +137,9 @@ To be more trusting of the implementation.
 
 ## Differentiators
 
-None of the challenge's four differentiators is finished yet. The time went into three of its stretch goals: the practice timer, skill pages and the theme switch.
+**AI insights.** The app works out the numbers itself, and AI only reads the notes. Your notes are sent when you press the button and never before, and only to providers that agree not to train on them. I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month, with one new summary per person a day. The demo shows a ready-made example and sends nothing.
+
+The rest of the time went into three of the challenge's stretch goals: the practice timer, skill pages and the theme switch.
 
 ## Self-assessment
 
@@ -174,13 +177,13 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 ### Areas for improvement
 
 - Add a skip link, a text summary of the heatmap, and bigger heatmap squares on desktop.
-- Finish at least one differentiator.
 
 ## Known limitations
 
 - On a simulated slow phone, the signed-in dashboard takes about 3.6 seconds to show your data.
 - Changes that haven't saved yet are lost if you reload, though the browser warns you first.
 - Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
+- AI summaries stop until the next month if the free credit runs out.
 - The browser tests use a stand-in for Neon, so signing in against the real service is checked by hand.
 
 ## Running locally
@@ -210,8 +213,9 @@ To use your own backend:
 | `NEXT_PUBLIC_NEON_AUTH_URL` | Your Neon Auth address. Optional: defaults to this project's. |
 | `NEXT_PUBLIC_NEON_DATA_API_URL` | Your Neon Data API address. Optional: defaults to this project's. |
 | `NEXT_PUBLIC_SENTRY_DSN` | Where error reports go. Only used on Vercel. Optional: defaults to this project's. |
+| `AI_GATEWAY_API_KEY` | A key for Vercel's AI Gateway, for summaries. Not needed on Vercel. Without it, everything else works. |
 
-None of these are secrets. The database's own rules protect the data.
+Only the AI Gateway key is a secret. The database's own rules protect the data.
 
 ### Commands
 
