@@ -20,11 +20,21 @@ export function toError(cause: unknown): Error {
   return error;
 }
 
+// What each browser says when a request never got an answer: Safari, Chrome, Firefox.
+const DROPPED = /^(Load failed|Failed to fetch|NetworkError when attempting to fetch resource\.)( \(.*\))?$/;
+
+/**
+ * The connection was cut or timed out, as when a phone locks or moves between networks.
+ * Nothing to fix here: our server reports its own failures, and the uptime check covers the rest.
+ */
+export const connectionDropped = ({ name, message }: Error) =>
+  name === "AbortError" || name === "TimeoutError" || (name === "TypeError" && DROPPED.test(message));
+
 /** `action` says what the person was doing, such as "save session". */
 export function report(cause: unknown, action: string, handled = true) {
   const error = toError(cause);
   if (handled) console.error(`Couldn't ${action}:`, error);
-  if (!DEPLOYED || !navigator.onLine) return;
+  if (!DEPLOYED || !navigator.onLine || connectionDropped(error)) return;
 
   // once per page load: a dashboard left open during an outage retries on every focus
   const key = `${action} ${error.name} ${error.message}`;

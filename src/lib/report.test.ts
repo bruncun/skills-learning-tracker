@@ -1,6 +1,6 @@
 import type { ErrorEvent } from "@sentry/browser";
 import { describe, expect, it } from "vitest";
-import { toError } from "./report";
+import { connectionDropped, toError } from "./report";
 import { scrub } from "./sentry";
 
 describe("toError", () => {
@@ -13,6 +13,25 @@ describe("toError", () => {
     const error = new TypeError("Failed to fetch");
     expect(toError(error)).toBe(error);
     expect(toError(undefined).message).toBe("Unknown error");
+  });
+});
+
+describe("connectionDropped", () => {
+  it.each([
+    new TypeError("Load failed"),
+    new TypeError("Failed to fetch"),
+    new TypeError("NetworkError when attempting to fetch resource."),
+    new DOMException("Fetch is aborted", "AbortError"),
+    new DOMException("The operation timed out.", "TimeoutError"),
+  ])("leaves out %s", (error) => {
+    expect(connectionDropped(toError(error))).toBe(true);
+  });
+  it.each([
+    new Error("practice answered 502"),
+    new TypeError("Cannot read properties of null (reading 'find')"),
+    new TypeError("Failed to fetch dynamically imported module: https://example.com/a.js"),
+  ])("still reports %s", (error) => {
+    expect(connectionDropped(toError(error))).toBe(false);
   });
 });
 
