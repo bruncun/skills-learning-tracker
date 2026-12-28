@@ -123,6 +123,8 @@ createServer(async (request, response) => {
   for await (const chunk of request) text += chunk;
   const body = text ? JSON.parse(text) : undefined;
   const table = url.pathname.match(/^\/data\/(skills|sessions|preferences)$/)?.[1];
+  // to see the placeholder: sign up with an address that starts with "slow"
+  if (table && request.method === "GET" && accountOf((request.headers.authorization ?? "").slice(7))?.user.email.startsWith("slow")) await new Promise((done) => setTimeout(done, 1000));
   const answer = table
     ? data(table, url.searchParams, request, body)
     : url.pathname.startsWith("/auth/") && auth(url.pathname.slice(5), request, body);

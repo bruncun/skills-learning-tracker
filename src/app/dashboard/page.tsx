@@ -8,30 +8,21 @@ import { readVisitor, type Visitor } from "@/lib/visitor";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-/**
- * The placeholder goes out first and the dashboard follows in the same response. Drawing
- * the placeholder takes this browser's own date and what it showed last time, or things
- * would move when the dashboard replaces it, so it can't be part of the static page.
- */
-export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
-  return (
-    <Suspense>
-      <Visit searchParams={searchParams} />
-    </Suspense>
-  );
+// Lets the page wait for the practice instead of sending an empty one first: whatever is on
+// screen first, React keeps there for about 300 ms, and the practice is usually here before that.
+export const instant = false;
+const PATIENCE = 300;
+
+/** Complete when the database is quick. When it isn't, a placeholder goes first and the rest follows. */
+export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
+  await connection(); // only for a real visit, never ahead of time
+  const [visitor, { skill }] = await Promise.all([readVisitor(), searchParams]);
+  const dashboard = drawDashboard(visitor);
+  const inTime = await Promise.race([dashboard, new Promise<null>((done) => setTimeout(done, PATIENCE, null))]);
+  return inTime ?? <Suspense fallback={<DashboardSkeleton visitor={visitor} skillPage={Boolean(skill)} />}>{dashboard}</Suspense>;
 }
 
-async function Visit({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
-  const visitor = await readVisitor();
-  return (
-    <Suspense fallback={<DashboardSkeleton visitor={visitor} skillPage={Boolean((await searchParams).skill)} />}>
-      <Practice visitor={visitor} />
-    </Suspense>
-  );
-}
-
-async function Practice({ visitor }: { visitor: Visitor }) {
-  await connection(); // only for a real visit: a page fetched ahead stops at the placeholder
+async function drawDashboard(visitor: Visitor) {
   const practice = await read().catch((error) => {
     console.error("Couldn't read practice:", error instanceof Error ? error.message : error);
     return null;
