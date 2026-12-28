@@ -33,6 +33,8 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **What to practice next.** One suggestion: a streak to keep, a weekly goal that's behind, or the skill that has waited longest.
 - **Practice insights.** How many days you practiced in the last four weeks, your strongest day, and where most of the time went. If you ask for it, AI also sums up your notes and suggests something to try.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
+- **Sharing cards.** Turn a week, a month, a streak or an hours milestone into a picture to post, in three looks and two shapes.
+- **Data export.** Download every session as CSV, or everything as JSON.
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
 - **Small celebrations.** Extending a streak or reaching a goal sets off a few sparks, and totals count up to their new value. All of it is off if your device asks for reduced motion.
@@ -138,9 +140,19 @@ To be more trusting of the implementation.
 
 ## Differentiators
 
-**AI insights.** The app works out the numbers itself, and AI only reads the notes. Your notes are sent when you press the button and never before, and only to providers that agree not to train on them. I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month, with one new summary per person a day and a daily limit for everyone together. The demo shows a ready-made example and sends nothing.
+### AI insights
 
-**Animations.** Movement answers something you did. Logging a session fills the goal ring, counts up the totals and lights today's flame, and a streak or goal gets sparks and a message. Rings and trend bars fill once when a page opens. None of it moves the layout or makes you wait, and it adds no animation library.
+The app works out the numbers itself, and AI only reads the notes. Your notes are sent when you press the button and never before, and only to providers that agree not to train on them. I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month, with one new summary per person a day and a daily limit for everyone together. The demo shows a ready-made example and sends nothing.
+
+### Animations
+
+Movement answers something you did. Logging a session fills the goal ring, counts up the totals and lights today's flame, and a streak or goal gets sparks and a message. Rings and trend bars fill once when a page opens. None of it moves the layout or makes you wait, and it adds no animation library.
+
+### Sharing cards and data export
+
+**What it does:** "Share" on the dashboard makes a picture of a week, a month, a streak or a milestone such as 50 hours of one skill. You see it before you download it. There are light, dark and bold looks, in a square for Instagram (1080 × 1080) and a wide shape for X and LinkedIn (1200 × 675). "Export your data" in the account menu saves a CSV or JSON file.
+
+**How it works:** The browser draws each card on a canvas ([`card-canvas.ts`](src/lib/card-canvas.ts)). What a card says is worked out separately ([`cards.ts`](src/lib/cards.ts)), so that part can be tested without drawing. Nothing is uploaded and there are no public links. A picture leaves the device only when you share it, and session notes are never on it.
 
 ## Self-assessment
 

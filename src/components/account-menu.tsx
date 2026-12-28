@@ -1,10 +1,11 @@
 "use client";
 
-import { LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
+import { Download, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { setTheme, type Theme, useTheme } from "@/lib/theme";
 import { MenuContent } from "./ui";
+import type { ViewProps } from "./views";
 
 const THEMES = [
   ["system", "System", Monitor],
@@ -12,7 +13,7 @@ const THEMES = [
   ["dark", "Dark", Moon],
 ] as const;
 
-export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: boolean; onSignOut: () => void }) {
+export function AccountMenu({ name, guest, onExport, onSignOut }: Pick<ViewProps, "name" | "guest" | "onExport" | "onSignOut">) {
   const theme = useTheme();
   return (
     <DropdownMenu.Root modal={false}>
@@ -33,6 +34,9 @@ export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: 
             </DropdownMenu.RadioItem>
           ))}
         </DropdownMenu.RadioGroup>
+        <DropdownMenu.Item onSelect={onExport} className="menu-item gap-2">
+          <Download className="size-4" aria-hidden /> Export your data
+        </DropdownMenu.Item>
         {guest && (
           <DropdownMenu.Item asChild className="menu-item gap-2">
             <Link href="/sign-up"><UserPlus className="size-4" aria-hidden /> Create an account</Link>
