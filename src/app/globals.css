@@ -332,7 +332,7 @@ button:disabled { cursor: default; }
   &.btn-pill { border-radius: 9999px; }
 }
 
-/* the one main action of a page or dialog */
+/* the one main action of a page or dialog, last in its row */
 @utility btn-primary {
   background: var(--color-accent);
   color: var(--color-bg-primary);
