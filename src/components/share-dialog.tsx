@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Download, Share } from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { drawCard, fontsReady, type Look, LOOKS, type Shape, SHAPES } from "@/lib/card-canvas";
 import { type Card, cardsFor, describeCard } from "@/lib/cards";
@@ -29,7 +29,7 @@ function Choice<Value extends string>({ legend, options, value, onChange }: { le
 
 const entries = <Key extends string, Value>(record: Record<Key, Value>) => Object.entries(record) as [Key, Value][];
 
-/** Picks a card, shows it, and saves it as a picture. It is drawn here, so nothing leaves the browser until the person shares it. */
+/** Picks a card, shows it, and saves it as a picture. It is drawn here, so nothing is uploaded. */
 export function ShareDialog({ skills, sessions, today, onClose }: Data & { today: string; onClose: () => void }) {
   const cards = useMemo(() => cardsFor({ skills, sessions }, today), [skills, sessions, today]);
   const [id, setId] = useState(cards[0]?.id);
@@ -38,7 +38,6 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
   const [problem, setProblem] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const card = cards.find((c) => c.id === id) ?? cards[0];
-  const canShare = useMemo(() => Boolean(navigator.canShare?.({ files: [new File([], "card.png", { type: "image/png" })] })), []);
 
   useEffect(() => {
     if (!card || !canvas.current) return;
@@ -54,19 +53,19 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
 
   if (!card) return null;
 
-  async function hand(over: (file: File) => void | Promise<void>) {
+  async function save() {
     setProblem("");
     try {
       const blob = await new Promise<Blob | null>((done) => canvas.current!.toBlob(done, "image/png"));
       if (!blob) throw new Error("The canvas gave no picture");
-      await over(new File([blob], `${card.id.startsWith("milestone") ? "milestone" : card.id}-${shape}.png`, { type: "image/png" }));
+      download(new File([blob], `${card.kind}-${shape}.png`, { type: "image/png" }));
     } catch (cause) {
-      if (cause instanceof DOMException && cause.name === "AbortError") return; // closed the share sheet
-      report(cause, "share a card");
+      report(cause, "download a card");
       setProblem("That didn't work. Try again.");
     }
   }
 
+  const same = cards.filter((c) => c.kind === card.kind); // several skills can reach a milestone
   const ratio = SHAPES[shape].width / SHAPES[shape].height;
   const kinds = entries(KINDS).filter(([kind]) => cards.some((c) => c.kind === kind));
 
@@ -87,24 +86,17 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
 
         <div className="flex flex-col gap-3 md:gap-4">
           <Choice legend="Card" options={kinds} value={card.kind} onChange={(kind) => setId(cards.find((c) => c.kind === kind)!.id)} />
-          <div className="relative">
-            <select aria-label="Which one" value={card.id} onChange={(event) => setId(event.target.value)} className="field appearance-none truncate pr-10">
-              {cards.filter((c) => c.kind === card.kind).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {same.length > 1 && <div className="relative">
+            <select aria-label="Skill" value={card.id} onChange={(event) => setId(event.target.value)} className="field appearance-none truncate pr-10">
+              {same.map((c) => <option key={c.id} value={c.id}>{c.big} {c.caption}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-text-secondary" aria-hidden />
-          </div>
+          </div>}
           <Choice legend="Look" options={entries(LOOKS)} value={look} onChange={setLook} />
           <Choice legend="Shape" options={entries(SHAPES).map(([key, { label }]) => [key, label])} value={shape} onChange={setShape} />
-          <div className="mt-auto flex gap-3 pt-1">
-            <button type="button" className={`btn min-h-12 flex-1 ${canShare ? "btn-quiet" : "btn-primary"}`} onClick={() => hand(download)}>
-              <Download className="size-4" aria-hidden /> Download
-            </button>
-            {canShare && (
-              <button type="button" className="btn btn-primary min-h-12 flex-1" onClick={() => hand((file) => navigator.share({ files: [file] }))}>
-                <Share className="size-4" aria-hidden /> Share
-              </button>
-            )}
-          </div>
+          <button type="button" className="btn btn-primary mt-auto min-h-12" onClick={save}>
+            <Download className="size-4" aria-hidden /> Download
+          </button>
           <p role="alert" className="text-sm text-error empty:hidden">{problem}</p>
         </div>
       </div>

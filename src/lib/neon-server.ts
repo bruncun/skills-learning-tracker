@@ -79,6 +79,13 @@ export type NeonSession = NonNullable<Awaited<ReturnType<typeof readSession>>>;
 export const askData = ({ token }: NeonSession, path: string, init?: RequestInit) =>
   fetch(`${NEON_DATA_API_URL}/${path}`, { ...init, headers: { ...init?.headers, authorization: `Bearer ${token}` }, cache: "no-store", signal: patience() });
 
+/** Counts one more AI summary for today, unless the person or everyone together had too many. The limits are in db/schema.sql. */
+export async function claimSummary(session: NeonSession): Promise<"ok" | "person" | "everyone"> {
+  const answer = await askData(session, "rpc/claim_summary", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+  if (!answer.ok) throw new Error(`data API answered ${answer.status}`);
+  return answer.json();
+}
+
 const PAGE = 1000;
 
 /** Everything the dashboard shows. */

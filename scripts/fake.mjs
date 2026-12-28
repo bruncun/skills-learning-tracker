@@ -8,6 +8,8 @@ const env = {
   FAKE_NEON_PORT: neonPort,
   NEXT_PUBLIC_NEON_AUTH_URL: `http://localhost:${neonPort}/auth`,
   NEXT_PUBLIC_NEON_DATA_API_URL: `http://localhost:${neonPort}/data`,
+  AI_GATEWAY_URL: `http://localhost:${neonPort}/ai`,
+  AI_GATEWAY_API_KEY: "fake",
   NEXT_DIST_DIR: ".next-e2e", // apart from .next, so it can run next to `npm run dev` or a build
 };
 const next = "node_modules/next/dist/bin/next";

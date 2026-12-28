@@ -1,5 +1,6 @@
 // Stands in for Neon, so the signed-in app runs without an account, a network or anyone's
 // real data. It answers the few auth and data requests the app makes, from memory.
+// It also stands in for the AI service that writes summaries.
 // Row-level security is not here: db/schema.test.ts covers it with a real Postgres.
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -117,6 +118,25 @@ function data(table, query, request, body) {
   return { status: 204 };
 }
 
+// up to three a day each, like claim_summary() in db/schema.sql
+function claimSummary(request) {
+  const account = accountOf((request.headers.authorization ?? "").replace(/^Bearer /, ""));
+  if (!account) return { status: 401, json: { message: "not signed in" } };
+  account.asked = (account.asked ?? 0) + 1;
+  return { json: account.asked > 3 ? "person" : "ok" };
+}
+
+const ai = ({ messages }) => {
+  const fact = (name) => messages.at(-1).content.match(new RegExp(`^${name}: (.*)`, "m"))[1];
+  const answer = {
+    week: `Made up by the stand-in. ${fact("Week")}`,
+    pattern: fact("Habit"),
+    nudge: fact("Streak at risk"),
+    questions: Object.fromEntries(JSON.parse(fact("Skills")).map((name) => [name, `What did AI want to know about ${name}?`])),
+  };
+  return { json: { choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }] } };
+};
+
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${PORT}`);
   let text = "";
@@ -127,6 +147,10 @@ createServer(async (request, response) => {
   if (table && request.method === "GET" && accountOf((request.headers.authorization ?? "").slice(7))?.user.email.startsWith("slow")) await new Promise((done) => setTimeout(done, 1000));
   const answer = table
     ? data(table, url.searchParams, request, body)
+    : url.pathname === "/data/rpc/claim_summary"
+      ? claimSummary(request)
+    : url.pathname === "/ai/chat/completions"
+      ? ai(body)
     : url.pathname.startsWith("/auth/") && auth(url.pathname.slice(5), request, body);
   // loud on purpose: the app has started to use something this file doesn't know
   if (!answer) console.error(`fake-neon: no answer for ${request.method} ${url.pathname}`);

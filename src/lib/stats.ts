@@ -6,6 +6,11 @@ export function thisWeek(sessions: Session[], today: string) {
   const monday = mondayOf(today);
   return sessions.filter((s) => s.practiced_on >= monday);
 }
+
+export const MILESTONES = [50, 100]; // hours of one skill
+/** The highest milestone passed on the way from one total to another, in minutes. */
+export const milestoneBetween = (before: number, after: number) => MILESTONES.findLast((hours) => before < hours * 60 && after >= hours * 60);
+
 export const newestFirst = (a: Session, b: Session) =>
   b.practiced_on.localeCompare(a.practiced_on) || b.created_at.localeCompare(a.created_at);
 export const LEVELS = ["bg-heatmap-empty", "bg-heatmap-light", "bg-heatmap-medium", "bg-heatmap-heavy"];

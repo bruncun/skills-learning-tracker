@@ -114,8 +114,8 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
     const placeholder = await early.newPage();
     await placeholder.goto("/dashboard");
     // React's own script would put it on the page like this
-    await placeholder.locator(".skeleton").evaluate((element) => document.getElementById("B:0")!.replaceWith(...element.parentElement!.childNodes));
-    await expect(placeholder.locator(".skeleton")).toBeVisible();
+    await placeholder.locator(".skeleton[inert]").evaluate((element) => document.getElementById("B:0")!.replaceWith(...element.parentElement!.childNodes));
+    await expect(placeholder.locator(".skeleton[inert]")).toBeVisible();
 
     const layout = (on: Page) =>
       on.locator("h1, h2, dt, .lucide-flame.size-12, [data-day], main ul > li").filter({ visible: true }).evaluateAll((all) =>
@@ -155,11 +155,44 @@ test("forms open without the page going away", async ({ page }) => {
   await expect(page).not.toHaveTitle("flashed");
 });
 
+test("AI writes about the week, and the app does when it can't", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => request.url().includes("/api/summary") && asked.push(request.url()));
+  const week = page.getByRole("region", { name: "Your week" }).filter({ visible: true });
+  await page.goto("/guest");
+  await expect(week).toContainText(/You practiced \d days? (this|last) week/);
+  expect(asked).toHaveLength(0); // the demo sends nothing
+
+  await signUp(page);
+  await addSkill(page, "Piano");
+  const saved = sessionSaved(page);
+  await logSession(page, "45m");
+  await expect(week).toContainText("You practiced 1 day this week, all of it Piano (45m).");
+  await saved;
+  await page.reload();
+  await expect(week).toContainText("Made up by the stand-in.");
+  await page.reload(); // still there, without asking again
+  await expect(week).toContainText("Made up by the stand-in.");
+  expect(asked).toHaveLength(1);
+
+  await page.evaluate(() => sessionStorage.clear());
+  await page.route("**/api/summary", (route) => route.abort());
+  await page.reload();
+  await expect(week.getByText("You practiced 1 day this week")).toBeVisible();
+  await expect(week).not.toContainText("stand-in");
+});
+
+test("a question follows a session", async ({ page }) => {
+  await page.goto("/guest");
+  await logSession(page, "45m");
+  await expect(page.getByText(/^What's one thing you learned in this .+ session\?$/)).toBeVisible();
+});
+
 test("a sharing card downloads in the chosen shape", async ({ page }) => {
   await page.goto("/guest");
   await page.getByRole("button", { name: /^Share/ }).click();
-  await page.getByText("Streak", { exact: true }).click();
-  await expect(page.getByRole("img", { name: /^My streak.*8 days in a row/ })).toBeVisible();
+  await page.getByText("Month", { exact: true }).click();
+  await expect(page.getByRole("img", { name: /^My month.*practiced on/ })).toBeVisible();
   await page.getByText("Wide", { exact: true }).click();
   const card = (await page.locator("canvas").boundingBox())!;
   const box = (await page.locator("canvas").locator("..").boundingBox())!;
@@ -168,7 +201,7 @@ test("a sharing card downloads in the chosen shape", async ({ page }) => {
   const downloading = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download" }).click();
   const file = await downloading;
-  expect(file.suggestedFilename()).toBe("streak-current-wide.png");
+  expect(file.suggestedFilename()).toBe("month-wide.png");
   const png = await readFile(await file.path());
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 675]);
 });
@@ -201,7 +234,7 @@ test("extending a streak is celebrated, without moving the page or logging twice
   await page.getByRole("button", { name: "New session" }).click();
   await page.getByRole("menuitem", { name: "Log past session" }).click();
   await page.getByLabel("How long?").fill("1h");
-  // a second Enter arrives while the form is on its way out
+  // two quick presses
   await page.getByLabel("How long?").press("Enter");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status").getByText("2 days in a row.")).toBeVisible();

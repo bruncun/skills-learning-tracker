@@ -9,6 +9,8 @@ import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { CountUp } from "./motion";
+import { NextUp } from "./next-up";
+import { YourWeek } from "./your-week";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
 import { EmptyCard, FirstName, Main, SessionList, StreakCount, WeekDots } from "./parts";
@@ -60,6 +62,7 @@ export function MobileDashboard(props: ViewProps) {
               <p className="text-text-secondary">{headline}</p>
               <WeekDots sessions={sessions} today={today} />
             </section>
+            <NextUp {...props} className="p-4" />
             <dl className="grid grid-cols-2 gap-3">
               {[
                 ["Today", total(todays)] as const,
@@ -73,6 +76,7 @@ export function MobileDashboard(props: ViewProps) {
             </dl>
             <h2 className="mt-2 text-lg font-bold">Tap a skill to log</h2>
             {skillRows}
+            <YourWeek {...props} className="p-4" />
           </>
         )}
 
