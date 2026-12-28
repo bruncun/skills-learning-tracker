@@ -1,22 +1,16 @@
 import type { Session, Skill } from "@/lib/data";
-import { addDays, mondayOf } from "@/lib/dates";
+import { addDays, daysFrom, mondayOf } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, weekdayLetter } from "@/lib/format";
-import { total } from "@/lib/stats";
+import { bySkill, onDay, total } from "@/lib/stats";
 
 const LEAST = 60; // minutes for a full bar, so one short session doesn't look like a big day
 
 /** Each day of this week in the colors of its skills, in front of the same day last week. The flames of a streak are the days' labels. */
 export function WeekChart({ skills, sessions, today }: { skills: Skill[]; sessions: Session[]; today: string }) {
-  const on = (day: string) => sessions.filter((s) => s.practiced_on === day);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(mondayOf(today), i)).map((day) => {
-    const own = on(day);
-    return {
-      day,
-      minutes: total(own),
-      before: total(on(addDays(day, -7))),
-      parts: skills.map((skill) => ({ skill, minutes: total(own.filter((s) => s.skill_id === skill.id)) })).filter((part) => part.minutes > 0),
-    };
+  const days = daysFrom(mondayOf(today), 7).map((day) => {
+    const own = onDay(sessions, day);
+    return { day, minutes: total(own), before: total(onDay(sessions, addDays(day, -7))), parts: bySkill(skills, own) };
   });
   const most = Math.max(LEAST, ...days.flatMap(({ minutes, before }) => [minutes, before]));
   const height = (minutes: number) => ({ height: `${(minutes / most) * 100}%` });

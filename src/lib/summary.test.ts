@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Session } from "./data";
+import { aSession } from "./fixtures";
 import { monthSummary, yearSummary } from "./progress";
 
-const session = (practiced_on: string, duration_minutes: number): Session => ({
-  id: practiced_on + duration_minutes, skill_id: "a", duration_minutes, practiced_on, notes: null, created_at: "",
-});
+const session = (practiced_on: string, duration_minutes: number) => aSession({ practiced_on, duration_minutes });
 const sessions = [session("2026-12-20", 45), session("2026-12-20", 30), session("2026-10-02", 60), session("2024-01-01", 600)];
 
 describe("the calendars in words", () => {

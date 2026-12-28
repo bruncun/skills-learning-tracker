@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { readStored } from "./storage";
 import { SHORTCUTS_KEY } from "./before-paint";
+import { moveInRows } from "./focus";
+import { readStored } from "./storage";
 
 /** Single keys for the things people do most. They can be turned off, because speech input and slips can press them by accident. */
 export const SHORTCUTS = [
@@ -12,17 +13,6 @@ export const SHORTCUTS = [
 export type Shortcut = (typeof SHORTCUTS)[number][0];
 
 const isShortcut = (key: string): key is Shortcut => SHORTCUTS.some(([shortcut]) => shortcut === key);
-
-/** Up and Down between the rows of a session list. */
-function moveInRows(event: KeyboardEvent) {
-  const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
-  const list = step && document.activeElement?.closest("[data-rows]");
-  if (!list) return;
-  const rows = [...list.querySelectorAll("button")];
-  const next = rows[rows.indexOf(document.activeElement as HTMLButtonElement) + step];
-  event.preventDefault();
-  next?.focus();
-}
 
 /** Listens while the dashboard is open, but not while someone is typing or a form or menu is up. */
 export function useShortcuts(act: (key: Shortcut) => void) {

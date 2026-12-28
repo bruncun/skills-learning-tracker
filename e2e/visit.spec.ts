@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 import { ROOM } from "../src/lib/summary";
+import { chooseInAccountMenu, openLog, signIn } from "./helpers";
 
 /** Fresh account each time, so tests never see each other's data. */
 async function signUp(page: Page, prefix = "") {
@@ -21,8 +22,7 @@ async function addSkill(page: Page, name: string) {
 }
 
 async function logSession(page: Page, time: string) {
-  await page.getByRole("button", { name: "New session" }).click();
-  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await openLog(page);
   await page.getByLabel("How long?").fill(time);
   await page.getByRole("button", { name: `Log ${time}` }).click();
 }
@@ -46,12 +46,9 @@ test("sign up, log practice, come back to it", async ({ page }) => {
   await page.reload();
   await expect(thisWeek(page).filter({ hasText: "45m" }).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await chooseInAccountMenu(page, "Sign out");
   await expect(page).toHaveURL("/sign-in");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill("long enough");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page, email, "long enough");
   await expect(thisWeek(page).filter({ hasText: "45m" }).first()).toBeVisible();
 });
 
@@ -83,9 +80,7 @@ test("practice logged in the demo comes along when signing up", async ({ page })
 
 test("a wrong password says so", async ({ page }) => {
   await page.goto("/sign-in");
-  await page.getByLabel("Email").fill("demo@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("not this one");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page, "demo@example.com", "not this one");
   await expect(page.getByText("Invalid email or password")).toBeVisible();
 });
 
@@ -119,7 +114,7 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
     await expect(placeholder.locator(".skeleton[inert]")).toBeVisible();
 
     const layout = (on: Page) =>
-      on.locator("h1, h2, dt, .lucide-flame.size-12, [data-day], main ul > li").filter({ visible: true }).evaluateAll((all) =>
+      on.locator("h1, h2, dt, .flare, [data-day], main ul > li").filter({ visible: true }).evaluateAll((all) =>
         all.map((element) => {
           const { x, y } = element.getBoundingClientRect();
           return [element.getAttribute("data-day") ?? element.tagName, Math.round(x), Math.round(y)].join(" ");
@@ -208,9 +203,7 @@ test("forms open without the page going away", async ({ page }) => {
       if (document.querySelector(".skeleton")) document.title = "flashed";
     }).observe(document.body, { childList: true, subtree: true });
   });
-  await page.getByRole("button", { name: "New session" }).click();
-  await page.getByRole("menuitem", { name: "Log past session" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await openLog(page);
   await expect(page).not.toHaveTitle("flashed");
 });
 
@@ -336,8 +329,7 @@ test("practice exports as a spreadsheet file", async ({ page }) => {
   await signUp(page);
   await addSkill(page, "Piano");
   await logSession(page, "45m");
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menuitem", { name: "Export your data" }).click();
+  await chooseInAccountMenu(page, "Export your data");
   const downloading = page.waitForEvent("download");
   await page.getByRole("button", { name: /CSV/ }).click();
   const csv = await readFile(await (await downloading).path(), "utf8");
@@ -348,8 +340,7 @@ test("extending a streak is celebrated, without moving the page or logging twice
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await signUp(page);
   await addSkill(page, "Piano");
-  await page.getByRole("button", { name: "New session" }).click();
-  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await openLog(page);
   await page.getByLabel("How long?").fill("45m");
   await page.getByRole("button", { name: "Yesterday" }).click();
   await page.getByRole("button", { name: "Log 45m" }).click();
@@ -357,8 +348,7 @@ test("extending a streak is celebrated, without moving the page or logging twice
 
   const streak = page.getByRole("region", { name: "Streak" });
   const before = await streak.boundingBox();
-  await page.getByRole("button", { name: "New session" }).click();
-  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await openLog(page);
   await page.getByLabel("How long?").fill("1h");
   // two quick presses
   await page.getByLabel("How long?").press("Enter");
