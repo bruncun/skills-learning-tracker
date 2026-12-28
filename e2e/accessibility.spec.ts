@@ -1,7 +1,16 @@
+import { globSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 const AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+const PAGES = ["/", "/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/accessibility", "/guest", "/guest?skill=skill-1"];
+
+test("every page is checked here", () => {
+  const routes = globSync("src/app/**/page.tsx").map((file) => file.replace(/^src\/app|\/page\.tsx$/g, "") || "/");
+  // the dashboard is the demo with someone's own data
+  expect(routes.filter((route) => route !== "/dashboard" && !PAGES.includes(route))).toEqual([]);
+});
 
 async function audit(page: Page, where: string, rules?: string[]) {
   await page.evaluate(() => document.fonts.ready);
@@ -32,7 +41,7 @@ for (const theme of ["light", "dark"] as const) {
         await audit(page, where);
         if (contrast === "more") await audit(page, where, ["color-contrast-enhanced"]); // 7 to 1
       };
-      for (const path of ["/", "/sign-in", "/accessibility", "/guest", "/guest?skill=skill-1"]) {
+      for (const path of PAGES) {
         await page.goto(path);
         await check(path);
       }
@@ -64,7 +73,7 @@ for (const theme of ["light", "dark"] as const) {
 }
 
 test("the first Tab offers a way past the menus", async ({ page }) => {
-  for (const path of ["/", "/sign-in", "/guest", "/guest?skill=skill-1", "/accessibility"]) {
+  for (const path of PAGES) {
     await page.goto(path);
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to main content" });
@@ -158,7 +167,7 @@ test("the largest text fits", async ({ page, isMobile }) => {
     ).toEqual([]);
   for (const width of isMobile ? [360, 390] : [768, 1024, 1280]) {
     await page.setViewportSize({ width, height: 850 });
-    for (const path of ["/", "/sign-in", "/accessibility", "/guest", "/guest?skill=skill-1"]) {
+    for (const path of PAGES) {
       await page.goto(path);
       await fits(`${path} at ${width}`);
     }

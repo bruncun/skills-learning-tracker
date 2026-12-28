@@ -15,6 +15,7 @@ if (!existsSync(installed) || statSync(installed).mtimeMs < statSync("package-lo
   }
 }
 
+git("config", "core.hooksPath", ".githooks"); // npm ci does this too
 git("fetch", "--quiet", "origin", "main");
 const behind = Number(git("rev-list", "--count", "HEAD..origin/main"));
 if (behind > 0) console.log(`origin/main has ${behind} commits that ${git("branch", "--show-current") || "this checkout"} doesn't. Merge it before starting.`);

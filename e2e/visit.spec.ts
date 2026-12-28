@@ -164,6 +164,15 @@ test("bars float clear of the screen's edges, at the bottom of the page too", as
   }
 });
 
+test("the dashboards fit a laptop's window", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones scroll");
+  await page.setViewportSize({ width: 1440, height: 800 });
+  for (const path of ["/guest", "/guest?skill=skill-1"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), path).toBeLessThanOrEqual(800);
+  }
+});
+
 test("a long history scrolls inside its tile", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones list one day at a time");
   await page.goto("/guest");

@@ -11,6 +11,7 @@ import { Burst, CountUp } from "./motion";
 
 /** Every page's main part. The skip link lands here, clear of the bar that stays at the top. */
 export function Main({ className, children }: { className: string; children: React.ReactNode }) {
+  // eslint-disable-next-line no-restricted-syntax -- the one place for it
   return <main id="main" tabIndex={-1} className={`outline-none ${className}`}>{children}</main>;
 }
 

@@ -15,4 +15,4 @@ The goal is WCAG 2.2, level AA. These are still open, and will be worked through
 
 ## What is checked already
 
-`e2e/accessibility.spec.ts` runs on every push: axe in light, dark and high contrast, on phone and desktop sizes, plus the skip link, focus, shortcuts, announcements and the largest text size.
+`e2e/accessibility.spec.ts` runs before every release: axe in light, dark and high contrast, on phone and desktop sizes, plus the skip link, focus, shortcuts, announcements and the largest text size.
