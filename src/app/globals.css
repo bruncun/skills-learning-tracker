@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* movement follows the person's choice, or their system's until they make one (src/lib/before-paint.ts) */
+@custom-variant motion-safe (&:where([data-motion="full"] *));
+
 /*
  * The challenge's design tokens, with four changes: green, amber and red are darker on
  * light pages, so small text is readable (WCAG AA), and empty heatmap days are lighter on
@@ -25,6 +28,8 @@
   --color-heatmap-light: #a7f3d0;
   --color-heatmap-medium: #34d399;
   --color-heatmap-heavy: #059669;
+  --color-heatmap-ink: #000000; /* text on a heavy day */
+  --color-heatmap-mark: #047857; /* the dot on lighter days */
 
   --font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
 
@@ -82,9 +87,83 @@
   --color-heatmap-light: #065f46;
   --color-heatmap-medium: #059669;
   --color-heatmap-heavy: #34d399;
+  --color-heatmap-mark: #6ee7b7;
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
   --shadow-md: 0 4px 8px -1px rgba(0,0,0,0.4), 0 2px 4px -2px rgba(0,0,0,0.25);
   --shadow-lg: 0 12px 20px -4px rgba(0,0,0,0.5), 0 4px 8px -4px rgba(0,0,0,0.3);
+}
+
+/*
+ * High contrast, chosen in the account menu or asked for by the system: text at 7 to 1 or
+ * better, and outlines, chosen options and calendar days that don't rely on a faint tint.
+ */
+:root[data-contrast="more"] {
+  --color-bg-primary: #ffffff;
+  --color-bg-tertiary: #ecefec;
+  --color-border: #5f6a5f;
+  --color-border-subtle: #7a857a;
+  --color-text-primary: #000000;
+  --color-text-secondary: #2b332b;
+  --color-text-tertiary: #465046;
+  --color-accent: #064e3b;
+  --color-accent-hover: #022c22;
+  --color-success: #166534;
+  --color-warning: #7c2d12;
+  --color-error: #8b1414;
+  --color-streak: #b45309;
+  --color-heatmap-empty: #ffffff;
+  --color-heatmap-light: #8fe8c4;
+  --color-heatmap-medium: #22b885;
+  --color-heatmap-heavy: #064e3b;
+  --color-heatmap-ink: #ffffff;
+  --color-heatmap-mark: #064e3b;
+  --picked: underline;
+  --focus-width: 3px;
+}
+:root[data-contrast="more"][data-theme="dark"] {
+  --color-bg-primary: #000000;
+  --color-bg-tertiary: #262b26;
+  --color-surface: #0b0d0b;
+  --color-border: #98a398;
+  --color-border-subtle: #768176;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #d6ded6;
+  --color-text-tertiary: #b3bdb3;
+  --color-accent: #6ee7b7;
+  --color-accent-hover: #a7f3d0;
+  --color-success: #86efac;
+  --color-warning: #fcd34d;
+  --color-error: #fca5a5;
+  --color-streak: #fcd34d;
+  --color-heatmap-empty: #0b0d0b;
+  --color-heatmap-light: #045c43;
+  --color-heatmap-medium: #1fae7a;
+  --color-heatmap-heavy: #a7f3d0;
+  --color-heatmap-ink: #000000;
+  --color-heatmap-mark: #d1fae5;
+}
+:root[data-contrast="more"] [class*="bg-heatmap-"] { border: 1px solid var(--color-border-subtle); }
+
+/* a mark on each level of practice, so days can be told apart without their color */
+[data-level="1"] { background-image: radial-gradient(circle, var(--color-heatmap-mark) 0 17%, transparent 22%); }
+[data-level="2"] { background-image: radial-gradient(circle, var(--color-heatmap-mark) 0 34%, transparent 39%); }
+
+/* keeps what has focus clear of the bars at the top and bottom */
+html { scroll-padding-block: 5rem; }
+@media (max-width: 767px) { html { scroll-padding-block: 1rem 10rem; } }
+
+/* everything is sized in rem, so this scales the layout along with the text */
+:root[data-text="large"] { font-size: 112.5%; }
+:root[data-text="largest"] { font-size: 125%; }
+/* wide enough to read; with the largest text, days are also big enough to tap (24px) */
+.heatmap-width { min-width: 38rem; }
+:root[data-text="largest"] .heatmap-width { min-width: 1430px; }
+
+/* Windows' own high contrast replaces every background and drops shadows */
+@media (forced-colors: active) {
+  :root { --picked: underline; }
+  [class*="bg-heatmap-"] { forced-color-adjust: none; }
+  .btn-primary { border: 1px solid ButtonText; }
 }
 
 html { background: var(--color-bg-primary); }
@@ -101,7 +180,7 @@ h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
 
 /* the focus ring follows each control's corners, so none is left square; utilities still override */
 @layer base {
-  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  :focus-visible { outline: var(--focus-width, 2px) solid var(--color-accent); outline-offset: 2px; }
   button, a, [role="button"] { border-radius: 0.75rem; }
 }
 
@@ -116,7 +195,10 @@ button:disabled { cursor: default; }
 }
 
 /* the chosen part of a segmented control stands above its track in both themes */
-@utility bg-raised { background: light-dark(var(--color-surface), var(--color-border)); }
+@utility bg-raised { background: light-dark(var(--color-surface), var(--color-border)); :root[data-contrast="more"] & { background: var(--color-bg-primary); } }
+
+/* a chosen option, for when its color isn't enough */
+@utility picked { text-decoration-line: var(--picked, none); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 @utility field {
   width: 100%;
@@ -128,7 +210,7 @@ button:disabled { cursor: default; }
   font-size: 1rem;
   transition: border-color 150ms, box-shadow 150ms;
   &:focus, &:focus-visible {
-    outline: none;
+    outline: 2px solid transparent; /* seen only in Windows high contrast, where the ring below is not */
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
   }
@@ -183,6 +265,8 @@ button:disabled { cursor: default; }
   &:has(:checked), &[aria-pressed="true"] {
     border-color: var(--color-accent);
     background: var(--color-accent-subtle);
+    text-decoration: var(--picked, none) 2px;
+    text-underline-offset: 3px;
   }
   &:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
@@ -219,7 +303,7 @@ button:disabled { cursor: default; }
 
 .sparks { display: none; }
 
-@media (prefers-reduced-motion: no-preference) {
+:root[data-motion="full"] {
   .rise { animation: rise 400ms ease-out both; }
   /* menus grow out of the corner nearest their button; dialogs from their center */
   .pop {
@@ -286,7 +370,9 @@ button:disabled { cursor: default; }
     }
   }
 }
-@media (prefers-reduced-motion: reduce) {
+/* every change is instant */
+:root[data-motion="reduced"] {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
   .btn:active { transform: none; }
 }
 
@@ -332,7 +418,7 @@ button:disabled { cursor: default; }
 .skeleton [data-mask="text"] { border-radius: 0.375rem; }
 .skeleton [data-mask] * { visibility: hidden; }
 .skeleton .card[style] { background-image: none !important; }
-@media (prefers-reduced-motion: no-preference) {
+:root[data-motion="full"] {
   .skeleton [data-mask] { animation: breathe 1.6s ease-in-out infinite; }
 }
 @keyframes breathe { 50% { opacity: 0.5; } }

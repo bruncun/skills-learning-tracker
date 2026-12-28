@@ -31,6 +31,7 @@ Browser commands need Chromium once: `npx playwright install chromium`.
 - **When you catch an error,** call `report(cause, "what the person was doing")`, or `reportOnServer` in server code. Never include what they typed.
 - **Access rules live in `db/schema.sql`.** Changing the file does not change the live database: that needs its own step and the owner's yes. Add a case to `db/schema.test.ts`.
 - **`scripts/fake-neon.mjs` imitates Neon.** Extend it when the app makes a new kind of request, and try sign-in changes against the real service as well.
+- **Every page uses `Main`** from `parts.tsx`, so the skip link has somewhere to go. Size in rem and lay out dashboards with container widths (`@min-[60rem]:`), so larger text fits. Colors need a high contrast value too (`globals.css`), and never carry meaning alone. Gate movement on `motion-safe:`, `:root[data-motion="full"]` or `isStill()`, not the media query, because people can choose. Changes that are only seen need words in `src/lib/announce.ts`. `e2e/accessibility.spec.ts` checks all of this; add new pages and dialogs to it.
 - **Copy is plain and short.** No slogans.
 - **Keep `README.md` true.** When a change affects a feature, a limitation or a command, update it on the same branch, in short plain words. It is written as the owner, so never present a choice they didn't make as theirs.
 

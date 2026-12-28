@@ -20,5 +20,6 @@ export function friendlyDay(day: string, today: string) {
 
 export const longDay = formatter({ weekday: "short", month: "short", day: "numeric", year: "numeric" });
 export const monthAndYear = formatter({ month: "long", year: "numeric" });
+export const monthLong = formatter({ month: "long" });
 export const monthName = formatter({ month: "short" });
 export const weekdayLetter = formatter({ weekday: "narrow" });

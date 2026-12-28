@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { SkipLink } from "@/components/skip-link";
 import { Speed } from "@/components/speed";
 import { headScript, restorePlaceScript } from "@/lib/before-paint";
 import "./globals.css";
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <SkipLink />
         {children}
         <script dangerouslySetInnerHTML={{ __html: restorePlaceScript }} />
         <Speed />
