@@ -2,7 +2,7 @@ import type { Session, Skill } from "./data";
 import { addDays, daysBetween, mondayOf, weekday } from "./dates";
 import { formatDuration } from "./duration";
 import { monthAndYear } from "./format";
-import { total } from "./stats";
+import { thisWeek, total } from "./stats";
 
 export type Bucket = { start: string; minutes: number };
 
@@ -43,8 +43,7 @@ export function paceFor(skill: Skill, own: Session[], today: string): Pace | nul
   const target = skill.goal_hours * 60;
 
   if (skill.goal_type === "weekly") {
-    const monday = mondayOf(today);
-    const done = total(own.filter((s) => s.practiced_on >= monday));
+    const done = total(thisWeek(own, today));
     if (done >= target) return { status: "reached", label: "Goal reached", text: "That's this week's goal done. Anything more is a bonus." };
     const daysGone = (weekday(today) + 6) % 7;
     const daysLeft = 7 - daysGone;

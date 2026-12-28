@@ -10,7 +10,6 @@ export type ViewProps = {
   skills: Skill[];
   sessions: Session[];
   today: string;
-  weekStart: string;
   headline: string;
   /** Over all skills. */
   streak: Streak;

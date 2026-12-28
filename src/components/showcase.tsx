@@ -9,12 +9,11 @@ import { goalFor, GoalRing, SessionList, StreakCount, WeekDots } from "./parts";
 
 // The demo's own data on a fixed Sunday, so the server and the browser draw the same thing.
 const TODAY = "2026-12-27";
-const WEEK_START = addDays(TODAY, -6);
 const WEEKS = 18;
 const { skills, sessions } = sampleData(TODAY);
 const goals = ["skill-1", "skill-6", "skill-4"].map((id) => {
   const skill = skills.find((s) => s.id === id)!;
-  return { skill, goal: goalFor(skill, sessions.filter((s) => s.skill_id === id), WEEK_START)! };
+  return { skill, goal: goalFor(skill, sessions.filter((s) => s.skill_id === id), TODAY)! };
 });
 
 function Tile({ title, text, className, children }: { title: string; text: string; className: string; children: React.ReactNode }) {
@@ -37,7 +36,7 @@ export function Showcase() {
       <Tile title="Keep a streak going" text="Even ten minutes counts." className="bg-linear-to-b from-streak/15 to-transparent to-70% md:col-span-5">
         <div className="mx-auto flex max-w-xs flex-col items-center gap-5">
           <StreakCount streak={streakFor(sessions, TODAY)} size="text-7xl" />
-          <WeekDots sessions={sessions} weekStart={WEEK_START} today={TODAY} />
+          <WeekDots sessions={sessions} today={TODAY} />
         </div>
       </Tile>
 

@@ -1,12 +1,11 @@
 "use client";
 
 import { CalendarDays, Layers, Plus, Sun } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
-import { total } from "@/lib/stats";
-import { savedTab, saveTab, type Tab } from "@/lib/tab";
-import { neverChanges } from "@/lib/use-media";
+import { thisWeek, total } from "@/lib/stats";
+import { saveTab, type Tab, useTab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { NewSession } from "./new-session";
@@ -22,10 +21,9 @@ const TABS = [
 
 /** `only` pins a tab, for the placeholder, which renders all three. */
 export function MobileDashboard(props: ViewProps & { only?: Tab }) {
-  const { name, skills, sessions, today, weekStart, headline, streak } = props;
-  const saved = useSyncExternalStore(neverChanges, savedTab, () => "today" as const);
-  const [picked, setTab] = useState<Tab | null>(null);
-  const tab = props.only ?? picked ?? saved;
+  const { name, skills, sessions, today, headline, streak } = props;
+  const openTab = useTab();
+  const tab = props.only ?? openTab;
   const [day, setDay] = useState(today);
   const onDay = sessions.filter((s) => s.practiced_on === day);
   const todays = sessions.filter((s) => s.practiced_on === today);
@@ -39,7 +37,6 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   );
 
   function go(next: Tab) {
-    setTab(next);
     saveTab(next);
     window.scrollTo(0, 0);
   }
@@ -57,12 +54,12 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
             <section aria-label="Streak" className="card flex flex-col items-center gap-4 bg-linear-to-b from-streak/20 to-transparent to-70% p-6 text-center">
               <StreakCount streak={streak} size="text-7xl" />
               <p className="text-text-secondary">{headline}</p>
-              <WeekDots sessions={sessions} weekStart={weekStart} today={today} />
+              <WeekDots sessions={sessions} today={today} />
             </section>
             <dl className="grid grid-cols-2 gap-3">
               {[
                 ["Today", formatDuration(total(todays))],
-                ["This week", formatDuration(total(sessions.filter((s) => s.practiced_on >= weekStart)))],
+                ["This week", formatDuration(total(thisWeek(sessions, today)))],
               ].map(([term, value]) => (
                 <div key={term} className="card p-4">
                   <dt className="text-sm text-text-secondary">{term}</dt>

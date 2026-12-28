@@ -1,9 +1,9 @@
 import { ChevronRight, Flame, Plus, Timer } from "lucide-react";
 import type { Session, Skill } from "@/lib/data";
-import { addDays } from "@/lib/dates";
+import { addDays, mondayOf } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural, weekdayLetter } from "@/lib/format";
-import { total } from "@/lib/stats";
+import { thisWeek, total } from "@/lib/stats";
 import { onPlainClick, skillUrl } from "@/lib/skill-url";
 import { type Streak, streakFor } from "@/lib/streaks";
 import { ProgressRing } from "./ui";
@@ -22,10 +22,10 @@ export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; siz
   );
 }
 
-export function WeekDots({ sessions, weekStart, today }: { sessions: Session[]; weekStart: string; today: string }) {
+export function WeekDots({ sessions, today }: { sessions: Session[]; today: string }) {
   return (
     <ol aria-label="This week" className="grid w-full grid-cols-7 gap-1.5 text-center text-xs text-text-secondary">
-      {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((day) => {
+      {Array.from({ length: 7 }, (_, i) => addDays(mondayOf(today), i)).map((day) => {
         const done = sessions.some((s) => s.practiced_on === day);
         return (
           <li key={day} className="flex flex-col items-center gap-1">
@@ -48,10 +48,10 @@ export function WeekDots({ sessions, weekStart, today }: { sessions: Session[]; 
 
 export type Goal = { done: number; ratio: number; text: string };
 
-export function goalFor(skill: Skill, own: Session[], weekStart: string): Goal | null {
+export function goalFor(skill: Skill, own: Session[], today: string): Goal | null {
   if (!skill.goal_hours) return null;
   const weekly = skill.goal_type === "weekly";
-  const done = total(weekly ? own.filter((s) => s.practiced_on >= weekStart) : own);
+  const done = total(weekly ? thisWeek(own, today) : own);
   return {
     done,
     ratio: done / (skill.goal_hours * 60),
@@ -79,9 +79,9 @@ export function Stat({ term, note, children }: { term: string; note?: React.Reac
 
 type SkillProps = ViewProps & { skill: Skill };
 
-function details({ skill, sessions, weekStart, today }: SkillProps) {
+function details({ skill, sessions, today }: SkillProps) {
   const own = sessions.filter((s) => s.skill_id === skill.id);
-  return { own, streak: streakFor(own, today), goal: goalFor(skill, own, weekStart) };
+  return { own, streak: streakFor(own, today), goal: goalFor(skill, own, today) };
 }
 
 export const tint = (color: string) => ({ backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${color} 14%, transparent), transparent 55%)` });

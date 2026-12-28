@@ -1,32 +1,31 @@
 @import "tailwindcss";
-@import "../../starter/tokens.css";
-@theme inline {
-  --color-bg-primary: var(--color-bg-primary);
-  --color-bg-tertiary: var(--color-bg-tertiary);
-  --color-surface: var(--color-surface);
-  --color-border: var(--color-border);
-  --color-border-subtle: var(--color-border-subtle);
-  --color-text-primary: var(--color-text-primary);
-  --color-text-secondary: var(--color-text-secondary);
-  --color-text-tertiary: var(--color-text-tertiary);
-  --color-accent: var(--color-accent);
-  --color-accent-hover: var(--color-accent-hover);
-  --color-accent-subtle: var(--color-accent-subtle);
-  --color-success: var(--color-success);
-  --color-warning: var(--color-warning);
-  --color-error: var(--color-error);
-  --color-streak: var(--color-streak);
-  --color-heatmap-empty: var(--color-heatmap-empty);
-  --color-heatmap-light: var(--color-heatmap-light);
-  --color-heatmap-medium: var(--color-heatmap-medium);
-  --color-heatmap-heavy: var(--color-heatmap-heavy);
 
-  --shadow-sm: var(--shadow-sm);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-}
+/*
+ * The challenge's design tokens, with four changes: green, amber and red are darker on
+ * light pages, so small text is readable (WCAG AA), and empty heatmap days are lighter on
+ * dark ones, where they were almost invisible.
+ */
+@theme static {
+  --color-bg-primary: #fafaf8;
+  --color-bg-tertiary: #e8e8e3;
+  --color-surface: #ffffff;
+  --color-border: #ddddd6;
+  --color-border-subtle: #e8e8e2;
+  --color-text-primary: #1a1d1a;
+  --color-text-secondary: #4a524a;
+  --color-text-tertiary: #7a837a;
+  --color-accent: #047857;
+  --color-accent-hover: #065f46;
+  --color-accent-subtle: #ecfdf5;
+  --color-success: #16a34a;
+  --color-warning: #a34a08;
+  --color-error: #b91c1c;
+  --color-streak: #f59e0b;
+  --color-heatmap-empty: #eaede8;
+  --color-heatmap-light: #a7f3d0;
+  --color-heatmap-medium: #34d399;
+  --color-heatmap-heavy: #059669;
 
-@theme {
   --font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
 
   --text-xs: 0.75rem;
@@ -49,19 +48,43 @@
 
   --container-content: 72rem;
 }
-
-:root { color-scheme: light; }
+/* Tailwind copies a shadow's value into each class, so these point at ones the theme can change */
+@theme inline {
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+}
+:root {
+  color-scheme: light;
+  --shadow-sm: 0 1px 3px rgba(26,29,26,0.06);
+  --shadow-md: 0 4px 8px -1px rgba(26,29,26,0.08), 0 2px 4px -2px rgba(26,29,26,0.04);
+  --shadow-lg: 0 12px 20px -4px rgba(26,29,26,0.12), 0 4px 8px -4px rgba(26,29,26,0.06);
+}
+/* set before the first paint, from the visitor's choice or their system (src/lib/before-paint.ts) */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* the starter token is almost invisible on dark cards */
+  --color-bg-primary: #131614;
+  --color-bg-tertiary: #262b26;
+  --color-surface: #1c201c;
+  --color-border: #333a33;
+  --color-border-subtle: #262b26;
+  --color-text-primary: #ecf0ec;
+  --color-text-secondary: #a0aaa0;
+  --color-text-tertiary: #6b766b;
+  --color-accent: #34d399;
+  --color-accent-hover: #6ee7b7;
+  --color-accent-subtle: #1a2e22;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
+  --color-streak: #fbbf24;
   --color-heatmap-empty: #2b322b;
-}
-/* the starter's green, amber and red are too light for small text on a light page (WCAG AA) */
-:root:not([data-theme="dark"]) {
-  --color-accent: #047857;
-  --color-accent-hover: #065f46;
-  --color-warning: #a34a08;
-  --color-error: #b91c1c;
+  --color-heatmap-light: #065f46;
+  --color-heatmap-medium: #059669;
+  --color-heatmap-heavy: #34d399;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 8px -1px rgba(0,0,0,0.4), 0 2px 4px -2px rgba(0,0,0,0.25);
+  --shadow-lg: 0 12px 20px -4px rgba(0,0,0,0.5), 0 4px 8px -4px rgba(0,0,0,0.3);
 }
 
 html { background: var(--color-bg-primary); }
