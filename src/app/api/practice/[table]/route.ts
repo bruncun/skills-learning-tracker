@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { askData, readSession } from "@/lib/neon-server";
+import { reportOnServer } from "@/lib/report-server";
 
 const TABLES = ["skills", "sessions", "preferences"];
 
@@ -20,7 +21,7 @@ async function change(request: NextRequest, { params }: RouteContext<"/api/pract
     });
     return answer.ok ? new Response(null, { status: 204 }) : new Response(answer.body, { status: answer.status });
   } catch (error) {
-    console.error("Couldn't save:", error instanceof Error ? error.message : error);
+    reportOnServer(error, `save to ${table}`);
     return Response.json({ message: "The database didn't answer." }, { status: 502 });
   }
 }

@@ -1,10 +1,10 @@
 // Tells Sentry about errors people run into. Sentry's code is only downloaded when
 // there is something to report, so it costs nothing on a normal visit.
 // The address is public: it can only be used to send reports.
-const DSN =
+export const DSN =
   process.env.NEXT_PUBLIC_SENTRY_DSN ??
   "https://cdaa0d23689b4e09d3ce9e8b97eef785@o4512675534536704.ingest.us.sentry.io/4512675545350144";
-const DEPLOYED = Boolean(process.env.NEXT_PUBLIC_VERCEL_ENV);
+export const DEPLOYED = Boolean(process.env.NEXT_PUBLIC_VERCEL_ENV);
 
 const reported = new Set<string>();
 

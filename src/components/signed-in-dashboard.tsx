@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { signOut } from "@/lib/auth-actions";
+import { forgetUnsaved } from "@/lib/changes";
 import { type Practice, useTracker } from "@/lib/data";
 import { forgetShape } from "@/lib/shape";
 import { useOpenSkill } from "@/lib/skill-url";
@@ -10,9 +11,10 @@ import { Dashboard } from "./dashboard";
 import { DashboardSkeleton } from "./skeleton";
 
 /** Leaves with a full page load, so nothing of this person stays in the browser for the next one. */
-async function leave() {
+async function leave({ onPurpose = false } = {}) {
   await signOut();
   forgetShape();
+  if (onPurpose) forgetUnsaved(); // otherwise they are saved after signing in again
   window.location.replace("/sign-in");
 }
 
@@ -25,5 +27,5 @@ export function SessionEnded({ visitor }: { visitor: Visitor }) {
 export function SignedInDashboard({ practice, visitor }: { practice: Practice | null; visitor: Visitor }) {
   const tracker = useTracker(practice);
   if (tracker.status === "signed-out") return <SessionEnded visitor={visitor} />;
-  return <Dashboard name={tracker.name} tracker={tracker} visitor={visitor} onSignOut={leave} />;
+  return <Dashboard name={tracker.name} tracker={tracker} visitor={visitor} onSignOut={() => void leave({ onPurpose: true })} />;
 }
