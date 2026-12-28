@@ -6,7 +6,7 @@ import { MILESTONES, thisWeek, total } from "./stats";
 import { streakFor } from "./streaks";
 
 // What a coach would say about someone's practice. The app writes a plain version of everything
-// itself, so there is always something to read. AI gets the same facts and writes a better one.
+// itself, so there is always something to read. AI gets the data and writes a better one.
 
 export type Coaching = {
   /** This week in a few sentences. */
@@ -32,14 +32,14 @@ const recent = (sessions: Session[], today: string) => sessions.filter((s) => s.
 const daysIn = (sessions: Session[]) => new Set(sessions.map((s) => s.practiced_on)).size;
 const latest = (sessions: Session[]) => sessions.reduce((day, s) => (s.practiced_on > day ? s.practiced_on : day), "");
 
-/** "You practiced 4 days this week, mostly Spanish (3h 15m)." */
+/** "4 days of practice this week, most of it Spanish (3h 15m)." */
 function practiced(skills: Skill[], week: Session[], when: string) {
   const [top] = skills
     .map((skill) => ({ name: skill.name, minutes: total(ofSkill(week, skill)) }))
     .sort((a, b) => b.minutes - a.minutes);
   const share = top.minutes / total(week);
-  const focus = share === 1 ? `all of it ${top.name}` : share > 0.5 ? `mostly ${top.name}` : `with the most time on ${top.name}`;
-  return `You practiced ${plural(daysIn(week), "day")} ${when}, ${focus} (${formatDuration(top.minutes)}).`;
+  const focus = share === 1 ? `all of it ${top.name}` : share > 0.5 ? `most of it ${top.name}` : `${top.name} most of all`;
+  return `${plural(daysIn(week), "day")} of practice ${when}, ${focus} (${formatDuration(top.minutes)}).`;
 }
 
 /** The skill with the longest streak that ends without practice today. */
@@ -53,7 +53,7 @@ function atRisk({ skills, sessions }: Data, today: string) {
 /** The streak at risk, or else a skill that has been left for a few days. */
 function waiting(data: Data, today: string) {
   const risky = atRisk(data, today);
-  if (risky) return `Your ${risky.skill.name} streak is at risk: you haven't practiced it since yesterday.`;
+  if (risky) return `${risky.skill.name} was last practiced yesterday, so its streak ends tonight without a session.`;
 
   const [left] = data.skills
     .map((skill) => ({ skill, sessions: recent(ofSkill(data.sessions, skill), today) }))
@@ -61,7 +61,7 @@ function waiting(data: Data, today: string) {
     .sort((a, b) => total(b.sessions) - total(a.sessions));
   if (!left) return "";
   const last = latest(left.sessions);
-  return `You haven't practiced ${left.skill.name} since ${daysBetween(last, today) < 7 ? weekdayName(last) : shortDay(last)}.`;
+  return `${left.skill.name} has been waiting since ${daysBetween(last, today) < 7 ? weekdayName(last) : shortDay(last)}.`;
 }
 
 /** Last week's until there is practice in this one. Empty without any practice. */
@@ -86,17 +86,17 @@ function patternInWords({ sessions }: Data, today: string): string {
   for (const day of new Set(own.map((s) => s.practiced_on))) weekdays[weekday(day)]++;
   const weekend = (weekdays[0] + weekdays[6]) / 2;
   const workdays = weekdays.slice(1, 6).reduce((a, b) => a + b) / 5;
-  if (weekend > workdays * 1.5) return "You tend to practice more on weekends. Consider adding a short weekday session to build consistency.";
-  if (workdays > weekend * 1.5) return "You tend to practice more during the week. Consider adding a short weekend session to build consistency.";
-  return "You practice about as often on weekdays as on weekends. On a busy day, a short session keeps it that way.";
+  if (weekend > workdays * 1.5) return "Weekends are when you practice most. A quick session midweek would make the gap shorter.";
+  if (workdays > weekend * 1.5) return "Weekdays are when you practice most. A quick session on Saturday or Sunday would make the gap shorter.";
+  return "You practice as often on weekdays as on weekends. Try giving your next session one clear goal.";
 }
 
 function nudgeInWords(data: Data, today: string): string {
   const risky = atRisk(data, today);
   if (!risky) return "";
   const { skill, current, longest } = risky;
-  if (current === longest) return `You're 1 session away from your longest ${skill.name} streak ever. 15 minutes today keeps it alive.`;
-  return `Your ${skill.name} streak is at ${current} days. 15 minutes today keeps it alive.`;
+  if (current === longest) return `Practice ${skill.name} today and ${current + 1} days in a row will be your new record.`;
+  return `Practice ${skill.name} today to make it ${current + 1} days in a row.`;
 }
 
 /** The app's own version. */
@@ -104,47 +104,59 @@ export const coachingFor = (data: Data, today: string): Coaching => ({
   week: weekInWords(data, today),
   pattern: patternInWords(data, today),
   nudge: nudgeInWords(data, today),
-  questions: Object.fromEntries(data.skills.map(({ id, name }) => [id, `What's one thing you learned in this ${name} session?`])),
+  questions: Object.fromEntries(data.skills.map(({ id, name }) => [id, `What do you want to remember from this ${name} session?`])),
   milestones: {}, // cheer.ts has one, worked out when it is reached
 });
 
-/** How someone got close to a milestone. Rounded, because it will be read a few sessions later. */
-function upcoming({ skills, sessions }: Data, today: string) {
-  return skills.flatMap((skill) => {
-    const own = ofSkill(sessions, skill).filter((s) => s.practiced_on <= today);
-    const minutes = total(own);
-    const hours = MILESTONES.find((h) => minutes < h * 60 && minutes >= h * 60 - CLOSE);
-    if (!hours) return [];
-    const weekend = own.filter((s) => [0, 6].includes(weekday(s.practiced_on)));
-    return [{
-      skill: skill.name,
-      hours,
-      started: monthAndYear(own.reduce((day, s) => (s.practiced_on < day ? s.practiced_on : day), today)),
-      typicalSession: formatDuration(Math.round(minutes / own.length / 5) * 5 || 5),
-      longestSession: formatDuration(Math.max(...own.map((s) => s.duration_minutes))),
-      longestStreak: plural(streakFor(own, today).longest, "day"),
-      timeOnWeekends: `${Math.round((total(weekend) / minutes) * 10) * 10}%`,
-    }];
-  });
+/** What AI gets about a stretch of time. */
+function describe(skills: Skill[], sessions: Session[]) {
+  const sum = (own: Session[]) => ({ days: daysIn(own), time: formatDuration(total(own)) });
+  const practiced = skills.map((skill) => [skill.name, ofSkill(sessions, skill)] as const).filter(([, own]) => own.length > 0);
+  return { ...sum(sessions), bySkill: Object.fromEntries(practiced.map(([name, own]) => [name, sum(own)])) };
+}
+
+/** What AI gets about a skill. */
+function describeSkill(skill: Skill, sessions: Session[], today: string) {
+  const own = ofSkill(sessions, skill);
+  if (own.length === 0) return { name: skill.name };
+  const minutes = total(own);
+  const { current, longest, status } = streakFor(own, today);
+  const weekend = own.filter((s) => [0, 6].includes(weekday(s.practiced_on)));
+  return {
+    name: skill.name,
+    total: formatDuration(minutes),
+    goal: skill.goal_type ? `${skill.goal_hours}h ${skill.goal_type === "weekly" ? "a week" : "in total"}` : undefined,
+    started: monthAndYear(own.reduce((day, s) => (s.practiced_on < day ? s.practiced_on : day), today)),
+    lastPracticed: longDay(latest(own)),
+    streakDays: current,
+    longestStreakDays: longest,
+    streakEndsToday: status === "at-risk" && current > 1,
+    typicalSession: formatDuration(Math.round(minutes / own.length / 5) * 5 || 5),
+    longestSession: formatDuration(Math.max(...own.map((s) => s.duration_minutes))),
+    timeOnWeekends: `${Math.round((total(weekend) / minutes) * 10) * 10}%`,
+    milestoneSoon: MILESTONES.find((hours) => minutes < hours * 60 && minutes >= hours * 60 - CLOSE),
+  };
 }
 
 /**
- * What AI gets to read, or null without practice in the last four weeks. Holds skills, days and
- * times, but no notes and nothing about who the person is.
+ * What AI gets to read, or null without practice in the last four weeks. Holds skills, goals, days
+ * and times, but no notes and nothing about who the person is.
  */
-export function describePractice(data: Data, today: string): string | null {
-  const own = recent(data.sessions, today);
+export function describePractice({ skills, sessions }: Data, today: string): string | null {
+  const past = sessions.filter((s) => s.practiced_on <= today);
+  const own = recent(past, today);
   if (own.length === 0) return null;
-  const { week, pattern, nudge } = coachingFor(data, today);
-  const close = upcoming(data, today);
+  const monday = mondayOf(today);
+  const summary = {
+    today: longDay(today),
+    thisWeekSinceMonday: describe(skills, thisWeek(past, today)),
+    lastWeek: describe(skills, past.filter((s) => s.practiced_on >= addDays(monday, -7) && s.practiced_on < monday)),
+    lastFourWeeks: describe(skills, own),
+    skills: skills.map((skill) => describeSkill(skill, past, today)),
+  };
   return [
-    `Today is ${longDay(today)}.`,
-    `Week: ${week}`,
-    `Habit: ${pattern || "too early to tell"}`,
-    `Streak at risk: ${nudge || "none"}`,
-    `Skills: ${JSON.stringify(data.skills.map(({ name }) => name))}`,
-    ...(close.length > 0 ? [`Milestones coming up: ${JSON.stringify(close)}`] : []),
+    JSON.stringify(summary),
     "Sessions from the last four weeks, newest first:",
-    ...own.slice(0, SESSIONS).map((s) => `${longDay(s.practiced_on)}, ${data.skills.find((k) => k.id === s.skill_id)?.name}, ${formatDuration(s.duration_minutes)}`),
+    ...own.slice(0, SESSIONS).map((s) => `${longDay(s.practiced_on)}, ${skills.find((k) => k.id === s.skill_id)?.name}, ${formatDuration(s.duration_minutes)}`),
   ].join("\n");
 }

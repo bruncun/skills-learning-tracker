@@ -127,14 +127,14 @@ function claimSummary(request) {
 }
 
 const ai = ({ messages }) => {
-  const close = messages.at(-1).content.match(/^Milestones coming up: (.*)/m)?.[1] ?? "[]";
-  const fact = (name) => messages.at(-1).content.match(new RegExp(`^${name}: (.*)`, "m"))[1];
+  const { thisWeekSinceMonday: week, skills } = JSON.parse(messages.at(-1).content.split("\n")[0]);
+  const bySkill = (list, text) => Object.fromEntries(list.map((skill) => [skill.name, text(skill)]));
   const answer = {
-    week: `Made up by the stand-in. ${fact("Week")}`,
-    pattern: fact("Habit"),
-    nudge: fact("Streak at risk"),
-    questions: Object.fromEntries(JSON.parse(fact("Skills")).map((name) => [name, `What did AI want to know about ${name}?`])),
-    milestones: Object.fromEntries(JSON.parse(close).map(({ skill, started }) => [skill, `Made up by the stand-in: you started in ${started}.`])),
+    week: `Made up by the stand-in. This week has ${week.time} in it.`,
+    pattern: "The stand-in noticed something. It suggests 15 minutes tomorrow.",
+    nudge: "The stand-in would keep this streak going.",
+    questions: bySkill(skills, ({ name }) => `What did AI want to know about ${name}?`),
+    milestones: bySkill(skills.filter((skill) => skill.milestoneSoon), ({ started }) => `Made up by the stand-in: you started in ${started}.`),
   };
   return { json: { choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }] } };
 };

@@ -86,6 +86,10 @@ describe("asking for a summary", () => {
     gateway.mockImplementationOnce(() => Response.json({}, { status: 402 }));
     expect((await POST()).status).toBe(429);
   });
+  it("leaves out what has a number that isn't in the practice", async () => {
+    gateway.mockImplementationOnce(() => reply(JSON.stringify({ week: "2h 30m in all.", pattern: "You did 77 sessions.", nudge: "Try 15 minutes.", questions: { Guitar: "Ready for 99 more?" } })));
+    expect(await (await POST()).json()).toEqual({ week: "2h 30m in all.", pattern: "", nudge: "Try 15 minutes.", questions: {}, milestones: {} });
+  });
   it("fails when the gateway does or the answer can't be used, and can be asked again", async () => {
     gateway
       .mockImplementationOnce(() => Response.json({}, { status: 500 }))

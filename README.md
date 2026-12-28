@@ -147,12 +147,13 @@ To be more trusting of the implementation.
 
 **How it works:**
 
-- The app works out the numbers ([`coach.ts`](src/lib/coach.ts)). AI gets those facts and your skills, days and times from the last four weeks, and turns them into words ([`summary.ts`](src/lib/summary.ts)). Your notes and name are never sent. The providers agree not to train on what they get.
+- The app sends AI your skills, goals, days and times ([`coach.ts`](src/lib/coach.ts)), and says what each insight is for, not how to word it ([`summary.ts`](src/lib/summary.ts)). AI decides what is worth pointing out. Your notes and name are never sent. The providers agree not to train on what they get.
+- Text with a number that isn't in your data is dropped, and the app's own words take its place.
 - The app also writes a plain version of everything. You see that one when AI fails or has reached its limit, and in the demo, which sends nothing. The hours in a milestone message are counted by the app. AI writes the insight after them ahead of time, once a skill is within 10 hours, so it is there the moment you log.
 - I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
 - While AI writes, a placeholder of about the same size holds its place.
 
-**What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets facts instead of notes and may not add to them, though it can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
+**What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets days and times instead of notes, and its numbers are checked against them. It can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
 
 ### Accessibility-first
 

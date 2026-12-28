@@ -36,8 +36,8 @@ describe("the message after logging", () => {
 
   it("recognizes passing a number of hours, once", () => {
     const hours = [session(0, "piano", 49.5 * 60)];
-    expect(log(hours).milestone).toBe("You've now logged 50 hours of Piano. That's 2 sessions since December 2026.");
-    expect(cheerFor(session(0), [piano], hours, TODAY, "Mostly on weekends.").milestone).toBe("You've now logged 50 hours of Piano. Mostly on weekends.");
+    expect(log(hours).milestone).toBe("You've reached 50 hours of Piano. That's 2 sessions since December 2026.");
+    expect(cheerFor(session(0), [piano], hours, TODAY, "Mostly on weekends.").milestone).toBe("You've reached 50 hours of Piano. Mostly on weekends.");
     expect(log([...hours, session(0)]).milestone).toBeUndefined();
   });
 

@@ -31,7 +31,7 @@ export function cheerFor(input: SessionInput, skills: Skill[], before: Session[]
   };
 
   const hours = milestoneBetween(total(own(before)), total(own(after)));
-  if (hours) cheer.milestone = `You've now logged ${hours} hours of ${skill}. ${insight ?? historyOf(own(after))}`;
+  if (hours) cheer.milestone = `You've reached ${hours} hours of ${skill}. ${insight ?? historyOf(own(after))}`;
 
   const overall = grown(before, after);
   if (overall) return { ...cheer, streak: overall === 1 ? "That's day one of your streak." : `${overall} days in a row.` };
