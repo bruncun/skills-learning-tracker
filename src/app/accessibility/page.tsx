@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DisplaySettings } from "@/components/display-settings";
 import { Logo, Main } from "@/components/parts";
 
 export const metadata: Metadata = {
   title: "Accessibility",
-  description: "Contrast, text size, motion and shortcut settings, what works with a keyboard or screen reader, and how it is tested.",
+  description: "What works with a keyboard or screen reader, and how it is tested.",
 };
 
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
@@ -37,14 +36,6 @@ export default function AccessibilityPage() {
           </p>
         </div>
 
-        <section aria-labelledby="display" className="card flex flex-col gap-5 p-5 sm:p-6">
-          <div>
-            <h2 id="display" className="text-xl font-bold">Display</h2>
-            <p className="mt-1 text-sm text-text-secondary">These apply to every page in this browser. When you&apos;re in the app, they&apos;re also in the account menu.</p>
-          </div>
-          <DisplaySettings />
-        </section>
-
         <Part title="What works">
           <List
             items={[
@@ -53,6 +44,7 @@ export default function AccessibilityPage() {
               "On the year calendar, arrow keys move by day and week.",
               "Screen readers hear when a session is logged or deleted, how it changed your streak, and when the timer starts, pauses or stops.",
               "Each calendar day reads out its date, time and skills. The calendar also has a summary, and the trend chart has a table.",
+              "Settings for contrast, text size, motion and shortcuts are in the app's account menu, under Accessibility.",
               "High contrast raises text to at least 7 to 1 and gives fields, buttons and calendar days clear outlines.",
               "Reduced motion makes every change instant. It is also on when your system asks for it.",
               "Nothing depends on color alone. Goal rings have a percentage, and calendar days have dots for how much you practiced.",
