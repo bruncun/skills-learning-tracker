@@ -59,7 +59,7 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
     try {
       const blob = await new Promise<Blob | null>((done) => canvas.current!.toBlob(done, "image/png"));
       if (!blob) throw new Error("The canvas gave no picture");
-      await over(new File([blob], `${card.id.startsWith("milestone") ? "milestone" : card.id}-${shape}.png`, { type: "image/png" }));
+      await over(new File([blob], `${card.kind}-${shape}.png`, { type: "image/png" }));
     } catch (cause) {
       if (cause instanceof DOMException && cause.name === "AbortError") return; // closed the share sheet
       report(cause, "share a card");
@@ -67,6 +67,7 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
     }
   }
 
+  const same = cards.filter((c) => c.kind === card.kind); // several skills can reach a milestone
   const ratio = SHAPES[shape].width / SHAPES[shape].height;
   const kinds = entries(KINDS).filter(([kind]) => cards.some((c) => c.kind === kind));
 
@@ -87,12 +88,12 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
 
         <div className="flex flex-col gap-3 md:gap-4">
           <Choice legend="Card" options={kinds} value={card.kind} onChange={(kind) => setId(cards.find((c) => c.kind === kind)!.id)} />
-          <div className="relative">
-            <select aria-label="Which one" value={card.id} onChange={(event) => setId(event.target.value)} className="field appearance-none truncate pr-10">
-              {cards.filter((c) => c.kind === card.kind).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {same.length > 1 && <div className="relative">
+            <select aria-label="Skill" value={card.id} onChange={(event) => setId(event.target.value)} className="field appearance-none truncate pr-10">
+              {same.map((c) => <option key={c.id} value={c.id}>{c.big} {c.caption}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-text-secondary" aria-hidden />
-          </div>
+          </div>}
           <Choice legend="Look" options={entries(LOOKS)} value={look} onChange={setLook} />
           <Choice legend="Shape" options={entries(SHAPES).map(([key, { label }]) => [key, label])} value={shape} onChange={setShape} />
           <div className="mt-auto flex gap-3 pt-1">
