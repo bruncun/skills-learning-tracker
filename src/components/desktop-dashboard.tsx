@@ -29,7 +29,7 @@ export function DesktopDashboard(props: ViewProps) {
       <Main className="@container mx-auto w-full max-w-wide px-4 py-3 lg:px-6">
         {/* today first, then the week, then the year */}
         <div className="grid grid-cols-2 gap-4 @min-[60rem]:grid-cols-12 @min-[60rem]:grid-rows-[auto_auto_1fr]">
-          <section aria-label="Streak" className="card relative col-span-2 flex flex-col justify-between gap-4 tinted px-5 py-4 [--tint:var(--color-streak)] @min-[60rem]:col-span-4">
+          <section aria-label="Streak" className="card relative col-span-2 flex flex-col justify-between gap-4 tinted px-6 py-4 [--tint:var(--color-streak)] @min-[60rem]:col-span-4">
             <div className="pr-10">
               <h1 className="text-xl font-semibold">Hello, <FirstName name={name} /></h1>
               <p className="text-sm text-text-secondary">{headline}</p>
@@ -49,16 +49,16 @@ export function DesktopDashboard(props: ViewProps) {
           </section>
 
           {/* takes the rest of the row until there is a week to write about */}
-          <NextUp {...props} className={`px-5 py-4 ${props.coach.week ? "@min-[60rem]:col-span-3" : "col-span-2 @min-[60rem]:col-span-8"}`} />
+          <NextUp {...props} className={`px-6 py-4 ${props.coach.week ? "@min-[60rem]:col-span-3" : "col-span-2 @min-[60rem]:col-span-8"}`} />
 
-          <YourWeek {...props} className="px-5 py-4 @min-[60rem]:col-span-5" />
+          <YourWeek {...props} className="px-6 py-4 @min-[60rem]:col-span-5" />
 
           <SkillScroller
             id="skills-title"
             title="Skills"
             count={skills.length}
             columns={2}
-            className="col-span-2 px-5 pt-3 pb-3 @min-[60rem]:col-span-8"
+            className="col-span-2 px-6 pt-3 pb-3 @min-[60rem]:col-span-8"
             action={<button type="button" className="btn btn-quiet btn-sm" onClick={props.onAddSkill}><Plus className="size-4" aria-hidden /> Add skill</button>}
           >
             {skills.map((skill) => <SkillRow key={skill.id} {...props} skill={skill} />)}
@@ -73,7 +73,7 @@ export function DesktopDashboard(props: ViewProps) {
             {sessions.length > shown && <ShowMore className="mt-3" onClick={() => setShown(shown + 20)} />}
           </ScrollTile>
 
-          <section aria-label="Practice calendar" className="card col-span-2 min-w-0 self-start px-5 pt-3 pb-3 @min-[60rem]:col-span-8">
+          <section aria-label="Practice calendar" className="card col-span-2 min-w-0 self-start px-6 pt-3 pb-3 @min-[60rem]:col-span-8">
             <Heatmap skills={skills} sessions={sessions} today={today} />
           </section>
         </div>

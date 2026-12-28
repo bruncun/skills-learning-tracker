@@ -94,7 +94,7 @@ export function MobileDashboard(props: ViewProps) {
         {tab === "history" && (
           <>
             <MonthCalendar sessions={sessions} today={today} selected={day} onSelect={setDay} />
-            <h2 className="mt-2 flex items-baseline justify-between text-base font-semibold">
+            <h2 className="mt-2 flex items-baseline justify-between text-lg font-medium">
               {friendlyDay(day, today)}
               <span data-mask="text" className="text-sm font-medium text-text-secondary">{onDay.length ? formatDuration(total(onDay)) : ""}</span>
             </h2>

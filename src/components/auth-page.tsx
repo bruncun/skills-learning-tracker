@@ -11,7 +11,7 @@ function Mosaic() {
         const noise = (i * 37 + 11) % 17;
         const recency = Math.floor(i / 7) / 16;
         const shade = noise / 17 > 0.85 - recency ? 1 + (noise % 3) : 0;
-        return <span key={i} className={`aspect-square rounded-[4px] ${LEVELS[shade]}`} />;
+        return <span key={i} className={`aspect-square rounded-sm ${LEVELS[shade]}`} />;
       })}
     </div>
   );

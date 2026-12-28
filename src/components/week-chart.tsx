@@ -26,7 +26,7 @@ export function WeekChart({ skills, sessions, today }: { skills: Skill[]; sessio
       {days.map(({ day, minutes, before, parts }) => (
         <li key={day} className="flex flex-col items-center gap-1.5">
           <span aria-hidden data-mask="bars" className="relative h-16 w-full max-w-9">
-            <span className="absolute inset-x-0 bottom-0 rounded-md bg-text-primary/8 in-data-[contrast=more]:border in-data-[contrast=more]:border-border" style={height(before)} />
+            <span className="absolute inset-x-0 bottom-0 rounded-md bg-heatmap-empty" style={height(before)} />
             <span className="absolute inset-x-0 bottom-0 flex flex-col-reverse gap-px overflow-hidden rounded-md motion-safe:transition-[height] motion-safe:duration-500" style={height(minutes)}>
               {parts.map(({ skill, minutes: own }) => (
                 <span key={skill.id} className="min-h-0.5 forced-color-adjust-none" style={{ flex: own, background: skill.color }} />

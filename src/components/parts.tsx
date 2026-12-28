@@ -19,7 +19,7 @@ export function Dot({ color, className = "size-3" }: { color: string; className?
   return <span aria-hidden data-mask="shape" className={`shrink-0 rounded-full forced-color-adjust-none ${className}`} style={{ background: color }} />;
 }
 
-/** For a tile with the `tinted` class. */
+/** A skill's color, for the `tinted` and `initial` classes. */
 export const tint = (color?: string) => ({ "--tint": color }) as React.CSSProperties;
 
 /** A skill's first letter on its color. */
@@ -27,8 +27,8 @@ export const Initial = ({ skill, className }: { skill?: Skill; className: string
   <span
     aria-hidden
     data-mask="shape"
-    className={`font-heading flex shrink-0 items-center justify-center rounded-full font-semibold uppercase ${className}`}
-    style={{ background: `color-mix(in srgb, ${skill?.color} 16%, transparent)` }}
+    className={`font-heading initial flex shrink-0 items-center justify-center rounded-full font-semibold uppercase ${className}`}
+    style={tint(skill?.color)}
   >
     {skill?.name.charAt(0)}
   </span>
@@ -87,7 +87,7 @@ export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; siz
         />
         <Burst level={streak.current} />
       </span>
-      <span data-mask="text" className={`font-heading font-semibold tabular-nums ${size}`}><CountUp value={streak.current} /></span>
+      <span data-mask="text" className={`font-heading font-bold tabular-nums ${size}`}><CountUp value={streak.current} /></span>
       <span data-mask="text" className="self-end pb-1 text-text-secondary">{streak.current === 1 ? "day" : "days"}</span>
     </p>
   );
@@ -171,7 +171,7 @@ export function Stat({ term, note, children }: { term: string; note?: React.Reac
 }
 
 /** A row of a tile's list, the same for skills and sessions. It has the tile's color until it is pointed at. */
-export const ROW = "rounded-lg text-left hover:bg-text-primary/5 motion-safe:transition-colors";
+export const ROW = "rounded-lg text-left hover:bg-rest active:bg-pointed motion-safe:transition-colors";
 
 export function SessionList({
   sessions,
@@ -218,8 +218,8 @@ export function ScrollTile({ id, title, className = "", children }: { id: string
   return (
     <section aria-labelledby={id} className={`card relative overflow-hidden ${className}`}>
       <div className="flex max-h-[28rem] flex-col @min-[60rem]:absolute @min-[60rem]:inset-0 @min-[60rem]:max-h-none">
-        <h2 id={id} className="px-5 pt-4 pb-1.5 text-base font-semibold">{title}</h2>
-        <div className="mr-1 ml-3 flex min-h-0 flex-1 flex-col overflow-y-auto mask-b-from-[calc(100%-1.5rem)] pr-2 pb-5">{children}</div>
+        <h2 id={id} className="px-6 pt-3.5 pb-1 text-lg font-medium">{title}</h2>
+        <div className="mr-2 ml-4 flex min-h-0 flex-1 flex-col overflow-y-auto mask-b-from-[calc(100%-1.5rem)] pr-2 pb-5">{children}</div>
       </div>
     </section>
   );

@@ -78,7 +78,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
               <Goal skill={skill} own={own} today={today} onEdit={() => props.onEditSkill(skill)} />
             </div>
             <Trend skill={skill} own={own} today={today} className="@min-[60rem]:col-span-8 @min-[72rem]:col-span-5" />
-            <section aria-label="Practice calendar" className="card hidden min-w-0 px-5 py-4 md:block @min-[60rem]:col-span-8">
+            <section aria-label="Practice calendar" className="card hidden min-w-0 px-6 py-4 md:block @min-[60rem]:col-span-8">
               <Heatmap skills={[skill]} sessions={own} today={today} filterable={false} />
             </section>
             <History own={own} today={today} onOpen={props.onOpenSession} />
@@ -100,10 +100,10 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
 function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: string }) {
   const streak = streakFor(own, today);
   return (
-    <section aria-label="Totals" className="card tinted flex flex-col justify-between gap-3 px-5 py-4" style={tint(skill.color)}>
+    <section aria-label="Totals" className="card tinted flex flex-col justify-between gap-3 px-6 py-4" style={tint(skill.color)}>
       <div>
         <p className="text-sm font-semibold text-text-secondary">Total practice</p>
-        <p className="font-heading text-3xl font-semibold tabular-nums"><span data-mask="text" className="inline-block"><CountUp value={total(own)} as="duration" /></span></p>
+        <p className="font-heading text-3xl font-bold tabular-nums"><span data-mask="text" className="inline-block"><CountUp value={total(own)} as="duration" /></span></p>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
         <Stat term="Streak" note={streak.status === "at-risk" && <span className="font-semibold text-warning"> · at risk</span>}>
@@ -130,15 +130,15 @@ function Trend({ skill, own, today, className }: { skill: Skill; own: Session[];
   const goal = unit === "week" && skill.goal_type === "weekly" && skill.goal_hours ? skill.goal_hours * 60 : undefined;
 
   return (
-    <section aria-labelledby="trend-title" className={`card flex min-w-0 flex-col justify-between gap-5 px-5 py-4 ${className}`}>
+    <section aria-labelledby="trend-title" className={`card flex min-w-0 flex-col justify-between gap-5 px-6 py-4 ${className}`}>
       <div className=" flex items-start justify-between gap-3">
         <div>
-          <h2 id="trend-title" className="text-base font-semibold">Trend</h2>
+          <h2 id="trend-title" className="text-lg font-medium">Trend</h2>
           <p className="text-sm text-text-secondary">
             <span data-mask="text">{average ? `${formatDuration(average)} a ${unit} on average` : `Your first ${unit}s will show here`}</span>
           </p>
         </div>
-        <fieldset className="flex shrink-0 rounded-xl bg-text-primary/6 p-1">
+        <fieldset className="flex shrink-0 rounded-xl bg-rest p-1">
           <legend className="sr-only">Show practice by</legend>
           {(["week", "month"] as const).map((value) => (
             <label key={value} className="flex min-h-9 cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-text-secondary has-checked:bg-raised has-checked:picked has-checked:text-text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent">
@@ -157,8 +157,8 @@ function Goal({ skill, own, today, onEdit }: { skill: Skill; own: Session[]; tod
   const goal = goalFor(skill, own, today);
   const pace = paceFor(skill, own, today);
   return (
-    <section aria-labelledby="goal-title" className="card flex flex-col gap-3 px-5 py-4">
-      <h2 id="goal-title" className="text-base font-semibold">{skill.goal_type === "weekly" ? "Weekly goal" : "Goal"}</h2>
+    <section aria-labelledby="goal-title" className="card flex flex-col gap-3 px-6 py-4">
+      <h2 id="goal-title" className="text-lg font-medium">{skill.goal_type === "weekly" ? "Weekly goal" : "Goal"}</h2>
       {goal && pace ? (
         <div className="my-auto flex items-center gap-4">
           <GoalRing goal={goal} color={skill.color} size="size-16 text-sm" />
@@ -207,7 +207,7 @@ function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen
       <div className="flex flex-col gap-3 md:hidden">
         <MonthCalendar sessions={own} today={today} selected={day} onSelect={(next) => setDay(next === day ? null : next)} />
         <div className="mt-1 flex min-h-11 items-center justify-between gap-3">
-          <h2 className="text-base font-semibold">{day ? friendlyDay(day, today) : "History"}</h2>
+          <h2 className="text-lg font-medium">{day ? friendlyDay(day, today) : "History"}</h2>
           {day && <button type="button" className="btn btn-quiet btn-sm" onClick={() => setDay(null)}>Show all</button>}
         </div>
         {picked.length === 0 ? <EmptyCard>No practice on this day.</EmptyCard> : list("card p-2")}

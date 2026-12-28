@@ -73,7 +73,7 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
     <Modal title="Share your progress" onClose={onClose} wide>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-6">
         {/* the same size for every card, so the controls stay put */}
-        <div className="flex h-(--box) items-center justify-center rounded-xl bg-text-primary/6 p-(--pad) [--box:clamp(10rem,92dvh-26rem,20rem)] [--pad:0.75rem] md:[--box:26rem] md:[--pad:1.25rem]">
+        <div className="flex h-(--box) items-center justify-center rounded-xl bg-rest p-(--pad) [--box:clamp(10rem,92dvh-26rem,20rem)] [--pad:0.75rem] md:[--box:26rem] md:[--pad:1.25rem]">
           {/* sized from the box's height: iPhones ignore max-height on a canvas until the page next changes */}
           <canvas
             ref={canvas}

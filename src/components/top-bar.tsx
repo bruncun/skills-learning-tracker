@@ -19,7 +19,7 @@ export function TopBar({ name, guest, timer, onStart, onLog, onDisplay, onExport
           {guest && <p className="hidden truncate text-sm text-text-secondary @min-[62rem]:block">Made-up data. Change anything.</p>}
         </div>
         <div className="flex min-w-0 items-center gap-2">
-          {timer && <TimerBar {...timer} className="bg-surface in-data-[contrast=more]:outline" />}
+          {timer && <TimerBar {...timer} className="bg-surface shadow-sm in-data-[contrast=more]:outline" />}
           {guest && <SignUp />}
           <NewSession timer={timer} onStart={onStart} onLog={onLog} />
           <AccountMenu name={name} guest={guest} onDisplay={onDisplay} onExport={onExport} onSignOut={onSignOut} />

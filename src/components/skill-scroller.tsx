@@ -37,7 +37,7 @@ export function SkillScroller({ id, title, count, columns, action, className = "
   return (
     <section aria-labelledby={id} className={`card flex min-w-0 flex-col gap-1.5 ${className}`}>
       <div className="flex min-h-9 items-center justify-between gap-3">
-        <h2 id={id} className="text-base font-semibold">{title}</h2>
+        <h2 id={id} className="text-lg font-medium">{title}</h2>
         <div className="flex items-center gap-1">
           {more && (
             <div className="flex max-md:hidden">

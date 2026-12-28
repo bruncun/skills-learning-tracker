@@ -8,13 +8,16 @@
  * light pages, so small text is readable (WCAG AA), and empty heatmap days are lighter on
  * dark ones, where they were almost invisible.
  *
- * Tiles have no outline or shadow. They stand out because the page behind them is a shade darker
- * (canvas), so keep borders for form fields and high contrast, and shadows for what floats.
+ * Each token has one job. Surfaces: the page (bg-primary), a tile (surface), something to press
+ * (rest), and the same under the pointer (pointed). Shadows say how high something is: tiles (sm),
+ * menus and raised buttons (md), dialogs and messages (lg). Keep borders for form fields, chosen
+ * options and high contrast.
  */
 @theme static {
-  --color-canvas: #f2f2ee; /* the page: the challenge's secondary background on light, its primary one on dark */
   --color-bg-primary: #fafaf8;
   --color-bg-tertiary: #e8e8e3;
+  --color-rest: #f2f2ee; /* the challenge's secondary background */
+  --color-pointed: #e8e8e3; /* and its tertiary one */
   --color-surface: #ffffff;
   --color-border: #ddddd6;
   --color-border-subtle: #e8e8e2;
@@ -52,6 +55,8 @@
   --text-3xl: 2.4375rem;
   --text-3xl--line-height: 1.2;
 
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 
@@ -73,9 +78,10 @@
 /* set before the first paint, from the visitor's choice or their system (src/lib/before-paint.ts) */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #131614;
   --color-bg-primary: #131614;
   --color-bg-tertiary: #262b26;
+  --color-rest: #262b26; /* a step lighter than on light pages: the secondary background is the tile itself here */
+  --color-pointed: #333a33;
   --color-surface: #1c201c;
   --color-border: #333a33;
   --color-border-subtle: #262b26;
@@ -104,9 +110,10 @@
  * better, and outlines, chosen options and calendar days that don't rely on a faint tint.
  */
 :root[data-contrast="more"] {
-  --color-canvas: #ffffff;
   --color-bg-primary: #ffffff;
   --color-bg-tertiary: #ecefec;
+  --color-rest: #ecefec;
+  --color-pointed: #d5dad5;
   --color-border: #5f6a5f;
   --color-border-subtle: #7a857a;
   --color-text-primary: #000000;
@@ -128,9 +135,10 @@
   --focus-width: 3px;
 }
 :root[data-contrast="more"][data-theme="dark"] {
-  --color-canvas: #000000;
   --color-bg-primary: #000000;
   --color-bg-tertiary: #262b26;
+  --color-rest: #262b26;
+  --color-pointed: #3a423a;
   --color-surface: #0b0d0b;
   --color-border: #98a398;
   --color-border-subtle: #768176;
@@ -179,10 +187,10 @@ html { scroll-padding-block: 5.5rem 1rem; }
  * background or from anything fixed to an edge. So the page is one plain color at the top of a
  * phone, and nothing fixed touches an edge: bars float inside the page instead.
  */
-html { background: var(--color-canvas); }
+html { background: var(--color-bg-primary); }
 body {
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); /* the notch, when a phone is on its side */
-  background: var(--color-canvas);
+  background: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
@@ -195,7 +203,7 @@ h1, h2, h3, p, legend, figcaption { text-wrap: balance; }
 /* the focus ring follows each control's corners, so none is left square; utilities still override */
 @layer base {
   :focus-visible { outline: var(--focus-width, 2px) solid var(--color-accent); outline-offset: 2px; }
-  button, a, [role="button"] { border-radius: 0.75rem; }
+  button, a, [role="button"] { border-radius: var(--radius-md); }
 }
 
 button, [role="option"] { cursor: pointer; }
@@ -204,13 +212,15 @@ button:disabled { cursor: default; }
 @utility card {
   border-radius: var(--radius-xl);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   :root[data-contrast="more"] & { border: 1px solid var(--color-border-subtle); }
   @media (forced-colors: active) { border: 1px solid; }
   /* over the page: menus, messages and dialogs */
   &:is(.pop, .toast, .sheet) {
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text-primary) 6%, transparent), var(--shadow-lg);
+    &.pop { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text-primary) 6%, transparent), var(--shadow-md); }
     /* shadows hardly show on dark, so what floats is a shade lighter than the tiles */
-    :root[data-theme="dark"]:not([data-contrast="more"]) & { --color-surface: #222722; }
+    :root[data-theme="dark"]:not([data-contrast="more"]) & { --color-surface: #222722; --color-rest: #2f352f; --color-pointed: #3b433b; }
   }
   /* a soft wash of --tint, for the two tiles about today */
   &.tinted { background: light-dark(color-mix(in srgb, var(--tint) 10%, var(--color-surface)), color-mix(in srgb, var(--tint) 9%, var(--color-surface))); }
@@ -233,10 +243,10 @@ button:disabled { cursor: default; }
 }
 
 @utility glass-page {
-  background: color-mix(in srgb, var(--color-canvas) 86%, transparent);
+  background: color-mix(in srgb, var(--color-bg-primary) 86%, transparent);
   backdrop-filter: blur(20px);
-  :root[data-contrast="more"] & { outline: 1px solid var(--color-border); background: var(--color-canvas); backdrop-filter: none; }
-  @media (prefers-reduced-transparency: reduce) { background: var(--color-canvas); backdrop-filter: none; }
+  :root[data-contrast="more"] & { outline: 1px solid var(--color-border); background: var(--color-bg-primary); backdrop-filter: none; }
+  @media (prefers-reduced-transparency: reduce) { background: var(--color-bg-primary); backdrop-filter: none; }
 }
 
 /* where a phone's floating bar sits: clear of every edge */
@@ -257,7 +267,7 @@ button:disabled { cursor: default; }
 @utility field {
   width: 100%;
   min-height: 3rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-bg-primary);
   padding-inline: 0.875rem;
@@ -277,16 +287,16 @@ button:disabled { cursor: default; }
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
   padding-inline: 1.125rem;
   font-weight: 600;
   font-size: 0.9375rem;
-  transition: background-color 150ms, transform 150ms, border-color 150ms;
+  transition: background-color 150ms, box-shadow 150ms, transform 150ms, border-color 150ms;
   /* a button that opens a menu puts this on a span inside: the menu is anchored to the button, so only the face may move */
   &:active { transform: scale(0.97); }
   /* inside a tile, next to small text. Full height for fingers */
   &.btn-sm {
-    border-radius: 0.625rem; padding-inline: 0.75rem; font-size: 0.8125rem;
+    padding-inline: 0.75rem; font-size: 0.8125rem;
     @media (pointer: fine) { min-height: 2.25rem; }
   }
   /* the last step of a form */
@@ -301,7 +311,7 @@ button:disabled { cursor: default; }
 @utility btn-primary {
   background: var(--color-accent);
   color: var(--color-bg-primary);
-  &:hover { background: var(--color-accent-hover); }
+  &:hover { background: var(--color-accent-hover); box-shadow: var(--shadow-md); }
   & svg { stroke-width: 2.5; }
 }
 
@@ -320,13 +330,16 @@ button:disabled { cursor: default; }
   @media (forced-colors: active) { border: 1px solid; }
 }
 
-/* every other action. One step from what it sits on: a small tile on the page, a soft fill on a tile or bar */
+/* every other action. On a plain tile or a bar it is a soft fill that gets darker; on the page and on a tinted tile it is a small tile that rises */
 @utility btn-quiet {
   background: var(--color-surface);
-  &:hover { background: color-mix(in srgb, var(--color-text-primary) 11%, var(--color-surface)); } /* 6% is the color of the page */
-  :is(.card, .glass) & {
-    background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
-    &:hover { background: color-mix(in srgb, var(--color-text-primary) 11%, transparent); }
+  box-shadow: var(--shadow-sm);
+  &:hover { box-shadow: var(--shadow-md); }
+  :is(.card, .glass) & { background: var(--color-rest); box-shadow: none; &:hover { background: var(--color-pointed); } }
+  .tinted & {
+    background: light-dark(#ffffff, rgb(255 255 255 / 0.09));
+    box-shadow: var(--shadow-sm);
+    &:hover { background: light-dark(#ffffff, rgb(255 255 255 / 0.15)); box-shadow: var(--shadow-md); }
   }
   :root[data-contrast="more"] & { border: 1px solid var(--color-border); }
   @media (forced-colors: active) { border: 1px solid; }
@@ -335,10 +348,18 @@ button:disabled { cursor: default; }
 /* no fill until it is pointed at: icons that repeat on tiles, and ways out */
 @utility btn-bare {
   color: var(--color-text-secondary);
-  &:hover { background: color-mix(in srgb, var(--color-text-primary) 6%, transparent); }
+  &:hover { background: var(--color-pointed); }
+  .tinted &:hover { background: color-mix(in srgb, var(--color-text-primary) 8%, transparent); }
 }
 
-@utility menu-item { @apply flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-highlighted:bg-text-primary/6; }
+@utility menu-item { @apply flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-highlighted:bg-rest; }
+/* a skill's first letter, in its color (--tint) */
+@utility initial {
+  background: light-dark(color-mix(in srgb, var(--tint) 18%, transparent), color-mix(in srgb, var(--tint) 34%, transparent));
+  color: light-dark(color-mix(in srgb, var(--tint) 66%, black), color-mix(in srgb, var(--tint) 40%, white));
+  :root[data-contrast="more"] & { color: var(--color-text-primary); }
+}
+
 @utility field-label { @apply mb-2 block text-sm font-medium text-text-secondary; }
 
 /* a selectable pill wrapping a visually hidden radio or checkbox */
@@ -351,11 +372,11 @@ button:disabled { cursor: default; }
   gap: 0.5rem;
   border-radius: 9999px;
   border: 1px solid transparent; /* only the chosen one has an outline */
-  background: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+  background: var(--color-rest);
   padding-inline: 1rem;
   font-size: 0.875rem;
   font-weight: 500;
-  &:hover { background: color-mix(in srgb, var(--color-text-primary) 10%, transparent); }
+  &:hover { background: var(--color-pointed); }
   :where(:root[data-contrast="more"]) & { border-color: var(--color-border); }
   &:has(:checked), &[aria-pressed="true"] {
     border-color: var(--color-accent);
@@ -453,7 +474,7 @@ button:disabled { cursor: default; }
   --rdp-day-height: 2.5rem;
   --rdp-day_button-width: 2.375rem;
   --rdp-day_button-height: 2.375rem;
-  --rdp-day_button-border-radius: 0.5rem;
+  --rdp-day_button-border-radius: var(--radius-md);
 }
 .rdp-selected .rdp-day_button {
   border: 0;

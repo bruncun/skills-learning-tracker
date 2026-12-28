@@ -34,7 +34,7 @@ export function NextUp({ suggestion, sessions, today, coach: { nudge, status }, 
           <span aria-hidden={writing} data-mask="text">{nudge || reason}</span>
         </p>
       </div>
-      <LastDays skill={skill} sessions={sessions} today={today} className="max-md:hidden" />
+      <LastDays skill={skill} sessions={sessions} today={today} className="mt-auto max-md:hidden" />
       <div className="flex gap-2">
         <button type="button" aria-label={`Start timer for ${skill.name}`} className="btn btn-quiet btn-sm flex-1" onClick={() => onStartTimer(skill.id)}>
           <Timer className="size-4" aria-hidden /> Timer

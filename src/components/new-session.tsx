@@ -68,7 +68,7 @@ export function StartTimerDialog({ skills, sessions, onStart, onClose }: { skill
               onPointerMove={(event) => {
                 if (event.pointerType === "mouse" && document.activeElement !== event.currentTarget) event.currentTarget.focus({ preventScroll: true });
               }}
-              className="group flex min-h-14 w-full items-center gap-3 px-3 text-left outline-2 outline-transparent focus:bg-text-primary/6"
+              className="group flex min-h-14 w-full items-center gap-3 px-3 text-left outline-2 outline-transparent focus:bg-rest"
             >
               <Dot color={skill.color} />
               <span className="min-w-0 flex-1 truncate font-medium">{skill.name}</span>

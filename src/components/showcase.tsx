@@ -43,7 +43,7 @@ export function Showcase() {
           {Array.from({ length: WEEKS * 7 }, (_, i) => {
             const day = addDays(TODAY, i - WEEKS * 7 + 1);
             const minutes = total(sessions.filter((s) => s.practiced_on === day));
-            return <span key={day} className={`aspect-square rounded-[3px] md:rounded-[5px] ${LEVELS[level(minutes)]}`} />;
+            return <span key={day} className={`aspect-square rounded-sm md:rounded-[5px] ${LEVELS[level(minutes)]}`} />;
           })}
         </div>
       </Tile>
