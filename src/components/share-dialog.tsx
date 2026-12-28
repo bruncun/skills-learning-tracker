@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronDown, Download } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Download, Share } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { drawCard, fontsReady, type Look, LOOKS, type Shape, SHAPES } from "@/lib/card-canvas";
 import { type Card, cardsFor, describeCard } from "@/lib/cards";
 import type { Data } from "@/lib/data";
 import { download } from "@/lib/export";
 import { report } from "@/lib/report";
+import { neverChanges } from "@/lib/use-media";
 import { Modal } from "./ui";
 
 const KINDS: Record<Card["kind"], string> = { week: "Week", month: "Month", streak: "Streak", milestone: "Milestone" };
@@ -29,7 +30,10 @@ function Choice<Value extends string>({ legend, options, value, onChange }: { le
 
 const entries = <Key extends string, Value>(record: Record<Key, Value>) => Object.entries(record) as [Key, Value][];
 
-/** Picks a card, shows it, and saves it as a picture. It is drawn here, so nothing is uploaded. */
+/** Most phones can hand a picture to another app; many computers can't. */
+const canShare = () => Boolean(navigator.canShare?.({ files: [new File([], "card.png", { type: "image/png" })] }));
+
+/** Picks a card, shows it, and hands it to another app or saves it as a picture. It is drawn here, so nothing is uploaded. */
 export function ShareDialog({ skills, sessions, today, onClose }: Data & { today: string; onClose: () => void }) {
   const cards = useMemo(() => cardsFor({ skills, sessions }, today), [skills, sessions, today]);
   const [id, setId] = useState(cards[0]?.id);
@@ -37,6 +41,7 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
   const [shape, setShape] = useState<Shape>("square");
   const [problem, setProblem] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
+  const shares = useSyncExternalStore(neverChanges, canShare, () => false);
   const card = cards.find((c) => c.id === id) ?? cards[0];
 
   useEffect(() => {
@@ -53,14 +58,17 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
 
   if (!card) return null;
 
-  async function save() {
+  async function send(how: "share" | "download") {
     setProblem("");
     try {
       const blob = await new Promise<Blob | null>((done) => canvas.current!.toBlob(done, "image/png"));
       if (!blob) throw new Error("The canvas gave no picture");
-      download(new File([blob], `${card.kind}-${shape}.png`, { type: "image/png" }));
+      const file = new File([blob], `${card.kind}-${shape}.png`, { type: "image/png" });
+      if (how === "share") await navigator.share({ files: [file] });
+      else download(file);
     } catch (cause) {
-      report(cause, "download a card");
+      if (cause instanceof DOMException && cause.name === "AbortError") return; // closed without picking an app
+      report(cause, `${how} a card`);
       setProblem("That didn't work. Try again.");
     }
   }
@@ -94,9 +102,16 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
           </div>}
           <Choice legend="Look" options={entries(LOOKS)} value={look} onChange={setLook} />
           <Choice legend="Shape" options={entries(SHAPES).map(([key, { label }]) => [key, label])} value={shape} onChange={setShape} />
-          <button type="button" className="btn btn-primary btn-lg mt-auto" onClick={save}>
-            <Download className="size-4" aria-hidden /> Download
-          </button>
+          <div className="mt-auto flex gap-2">
+            {shares && (
+              <button type="button" className="btn btn-primary btn-lg flex-1" onClick={() => send("share")}>
+                <Share className="size-4" aria-hidden /> Share
+              </button>
+            )}
+            <button type="button" className={`btn btn-lg flex-1 ${shares ? "btn-quiet" : "btn-primary"}`} onClick={() => send("download")}>
+              <Download className="size-4" aria-hidden /> Download
+            </button>
+          </div>
           <p role="alert" className="text-sm text-error empty:hidden">{problem}</p>
         </div>
       </div>
