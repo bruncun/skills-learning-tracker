@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 
 /** Fresh account each time, so tests never see each other's data. */
-async function signUp(page: Page) {
-  const email = `${crypto.randomUUID()}@example.com`;
+async function signUp(page: Page, prefix = "") {
+  const email = `${prefix}${crypto.randomUUID()}@example.com`;
   await page.goto("/sign-up");
   await page.getByLabel("Name").fill("Ana Test");
   await page.getByLabel("Email").fill(email);
@@ -100,7 +100,7 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
     const { viewport } = project.use;
     const context = await browser.newContext({ baseURL, viewport, timezoneId });
     const page = await context.newPage();
-    await signUp(page);
+    await signUp(page, "slow-"); // the placeholder only shows when the database is slow
     await addSkill(page, "Piano");
     const saved = sessionSaved(page);
     await logSession(page, "45m");
@@ -139,4 +139,17 @@ test("the demo comes from the server until it is changed, then keeps the changes
   const total = await today.textContent();
   await page.reload();
   await expect(today).toHaveText(total!);
+});
+
+test("forms open without the page going away", async ({ page }) => {
+  await page.goto("/guest");
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      if (document.querySelector(".skeleton")) document.title = "flashed";
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page).not.toHaveTitle("flashed");
 });

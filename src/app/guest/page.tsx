@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { GuestDashboard } from "@/components/guest-dashboard";
 import { readVisitor } from "@/lib/visitor";
 
@@ -9,7 +8,10 @@ export const metadata: Metadata = {
   description: "Have a look around with made-up data. You don't need an account.",
 };
 
-export default function GuestPage() {
+// Sent complete: with a part of the page first, React would hold the rest back for about 300 ms.
+export const instant = false;
+
+export default async function GuestPage() {
   return (
     <>
       <aside aria-label="Demo" className="border-b border-border-subtle bg-accent-subtle">
@@ -23,13 +25,7 @@ export default function GuestPage() {
           <Link href="/sign-up" className="btn shrink-0 border border-accent/40 px-4 text-sm text-accent hover:border-accent hover:bg-accent/15">Sign up</Link>
         </div>
       </aside>
-      <Suspense>
-        <Demo />
-      </Suspense>
+      <GuestDashboard visitor={await readVisitor()} />
     </>
   );
-}
-
-async function Demo() {
-  return <GuestDashboard visitor={await readVisitor()} />;
 }
