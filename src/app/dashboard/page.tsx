@@ -3,8 +3,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { SessionEnded, SignedInDashboard } from "@/components/signed-in-dashboard";
 import { DashboardSkeleton } from "@/components/skeleton";
+import { describePractice } from "@/lib/coach";
+import type { Practice } from "@/lib/data";
 import { readPractice, readSession } from "@/lib/neon-server";
 import { reportOnServer } from "@/lib/report-server";
+import { findCoaching } from "@/lib/saved-coaching";
 import { readVisitor, type Visitor } from "@/lib/visitor";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -28,7 +31,18 @@ async function drawDashboard(visitor: Visitor) {
     reportOnServer(error, "read practice");
     return null;
   });
-  return practice === "signed-out" ? <SessionEnded visitor={visitor} /> : <SignedInDashboard practice={practice} visitor={visitor} />;
+  if (practice === "signed-out") return <SessionEnded visitor={visitor} />;
+  return <SignedInDashboard practice={practice} coaching={practice && (await readCoaching(practice, visitor.today))} visitor={visitor} />;
+}
+
+/** AI's words, if it wrote about this practice before. Otherwise the browser asks for them once the page is there. */
+async function readCoaching(practice: Practice, today: string) {
+  const described = describePractice(practice, today);
+  if (!described) return null;
+  return findCoaching(practice.id, described).catch((error) => {
+    reportOnServer(error, "read a saved summary");
+    return null;
+  });
 }
 
 async function read() {

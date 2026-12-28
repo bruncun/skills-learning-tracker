@@ -10,10 +10,10 @@ import { WeekChart } from "./week-chart";
  * The week in numbers, a chart and a sentence, and one thing to try. What can't wait, a streak that
  * ends today, is with "Practice next". While AI writes, the app's own words hold the place, masked.
  */
-export function YourWeek({ coach: { week, pattern, status }, skills, sessions, today, guest, className = "" }: Pick<ViewProps, "coach" | "skills" | "sessions" | "today" | "guest"> & { className?: string }) {
+export function YourWeek({ coach: { week, pattern, status, late }, skills, sessions, today, guest, className = "" }: Pick<ViewProps, "coach" | "skills" | "sessions" | "today" | "guest"> & { className?: string }) {
   if (!week) return null;
   const writing = status === "writing";
-  const look = writing ? "skeleton" : status === "ai" ? "fade" : "";
+  const look = writing ? "skeleton" : late ? "fade" : "";
   // as many lines as the longest that AI may write (ROOM in summary.ts), so its words don't move what's below
   const room = guest ? "" : "min-h-[3lh] @min-[72rem]:min-h-[2lh]";
   const monday = mondayOf(today);

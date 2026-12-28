@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 
 const PORT = Number(process.env.FAKE_NEON_PORT ?? 4010);
 const COOKIE = "__Secure-neon-auth.session_token";
-const DEMO = "demo@example.com"; // already has practice; anyone who signs up starts empty
+const DEMO = "demo@example.com"; // already has practice, like anyone who signs up with an address that starts with "demo"; others start empty
 
 const sample = JSON.parse(readFileSync(new URL("../data/sample-skills.json", import.meta.url), "utf8"));
 const accounts = new Map(); // email → { user, password, tables }
@@ -79,7 +79,7 @@ function auth(path, request, body) {
     }
     case "/sign-up/email":
       if (accounts.has(body.email)) return { status: 422, json: { code: "USER_ALREADY_EXISTS", message: "User already exists. Use another email." } };
-      return signIn(addAccount(body.name, body.email, body.password));
+      return signIn(addAccount(body.name, body.email, body.password, body.email.startsWith("demo") ? demoTables() : undefined));
     case "/sign-out":
       return { json: { success: true }, headers: { "set-cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None` } };
     case "/request-password-reset":
