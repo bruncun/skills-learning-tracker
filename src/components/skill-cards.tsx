@@ -7,6 +7,7 @@ import { plural } from "@/lib/format";
 import { onPlainClick, skillUrl } from "@/lib/skill-url";
 import { total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
+import { CountUp } from "./motion";
 import { Dot, goalFor, GoalRing, ProgressRing } from "./parts";
 import type { ViewProps } from "./views";
 
@@ -24,7 +25,7 @@ export function SkillCard(props: SkillProps) {
   const { skill } = props;
   const { own, streak, goal } = details(props);
   return (
-    <li className="card relative flex flex-col gap-4 p-5 transition-transform hover:-translate-y-0.5" style={tint(skill.color)}>
+    <li className="card relative flex flex-col gap-4 p-5 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5" style={tint(skill.color)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-lg font-bold">
@@ -33,7 +34,7 @@ export function SkillCard(props: SkillProps) {
               <span data-mask="text">{skill.name}</span>
             </a>
           </h3>
-          <p className="font-heading mt-2 text-3xl font-bold tabular-nums"><span data-mask="text">{formatDuration(total(own))}</span></p>
+          <p className="font-heading mt-2 text-3xl font-bold tabular-nums"><span data-mask="text"><CountUp value={total(own)} as="duration" /></span></p>
           <p className="text-sm text-text-secondary"><span data-mask="text">{plural(own.length, "session")}</span></p>
         </div>
         {goal && <GoalRing goal={goal} color={skill.color} />}
