@@ -6,24 +6,27 @@ import type { Data } from "./data";
 import { report } from "./report";
 import { readStored, store, useStored } from "./storage";
 
+type Written = Coaching & { /** What it was about. */ practice: string };
 /** "app": the app's own words, when AI can't write or the practice has changed since it did. */
-export type Coach = Coaching & { status: "writing" | "app" | "ai" };
+export type Coach = Coaching & { status: "writing" | "app" | "ai"; /** AI's words came after the page did. */ late?: boolean };
 
 const KEY = "skilltrack-coaching"; // what AI wrote and what it was about, for as long as the tab is open
-const read = (text: string | null): (Coaching & { practice: string }) | null => JSON.parse(text ?? "null");
+const read = (text: string | null): Written | null => JSON.parse(text ?? "null");
 
 /** For signing out. */
 export const forgetCoach = () => store("session", KEY, null);
 
-/** What the coach says. AI writes it each time the dashboard opens. The demo sends nothing, so it keeps the app's words. */
-export function useCoach({ skills, sessions }: Data, today: string, { ready, guest }: { ready: boolean; guest?: boolean }): Coach {
+/** What the coach says. AI writes it when the dashboard opens, unless `first` came with the page. The demo sends nothing, so it keeps the app's words. */
+export function useCoach({ skills, sessions }: Data, today: string, { ready, guest, first }: { ready: boolean; guest?: boolean; first: Coaching | null }): Coach {
   const { practice, own } = useMemo(
     () => ({ practice: describePractice({ skills, sessions }, today), own: coachingFor({ skills, sessions }, today) }),
     [skills, sessions, today],
   );
-  const [writing, setWriting] = useState(!guest && practice !== null);
+  const [sent] = useState<Written | null>(first && practice ? { ...first, practice } : null);
+  const [writing, setWriting] = useState(!guest && practice !== null && !sent);
   const stored = useStored("session", KEY);
-  const written = useMemo(() => (guest ? null : read(stored)), [guest, stored]);
+  const kept = useMemo(() => (guest ? null : read(stored)), [guest, stored]);
+  const written = [sent, kept].find((one) => one?.practice === practice) ?? kept ?? sent;
 
   const write = useCallback(async () => {
     try {
@@ -42,13 +45,13 @@ export function useCoach({ skills, sessions }: Data, today: string, { ready, gue
     opened.current = true;
     // straight from storage: on the first render after a reload `written` is still empty
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the server can't see storage either
-    if (!practice || read(readStored("session", KEY))?.practice === practice) setWriting(false);
+    if (!practice || sent?.practice === practice || read(readStored("session", KEY))?.practice === practice) setWriting(false);
     else void write();
-  }, [guest, ready, practice, write]);
+  }, [guest, ready, practice, sent, write]);
 
   // these don't go out of date
   const later = { questions: { ...own.questions, ...written?.questions }, milestones: written?.milestones ?? {} };
   if (written?.practice !== practice || !written) return { ...own, ...later, status: writing ? "writing" : "app" };
   // only what the facts have, so AI can't add a streak or a habit that isn't there
-  return { week: written.week, pattern: own.pattern && (written.pattern || own.pattern), nudge: own.nudge && (written.nudge || own.nudge), ...later, status: "ai" };
+  return { week: written.week, pattern: own.pattern && (written.pattern || own.pattern), nudge: own.nudge && (written.nudge || own.nudge), ...later, status: "ai", late: written !== sent };
 }

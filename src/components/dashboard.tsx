@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { type Cheer, cheerFor } from "@/lib/cheer";
+import type { Coaching } from "@/lib/coach";
 import { firstName } from "@/lib/format";
 import { releaseHeight } from "@/lib/before-paint";
 import { useShortcuts } from "@/lib/shortcuts";
@@ -49,12 +50,15 @@ type Open =
 export function Dashboard({
   name,
   tracker,
+  coaching = null,
   guest,
   visitor,
   onSignOut,
 }: {
   name: string;
   tracker: Tracker;
+  /** What AI wrote earlier about the practice that came with the page. */
+  coaching?: Coaching | null;
   guest?: boolean;
   visitor: Visitor;
   onSignOut: () => void;
@@ -74,7 +78,7 @@ export function Dashboard({
   const today = useToday(visitor.today);
   const streak = useMemo(() => streakFor(sessions, today), [sessions, today]);
   const suggestion = useMemo(() => suggestNext(skills, sessions, today), [skills, sessions, today]);
-  const coach = useCoach(tracker, today, { ready: tracker.status === "ready", guest });
+  const coach = useCoach(tracker, today, { ready: tracker.status === "ready", guest, first: coaching });
   const says = { week: coach.week !== "", pattern: coach.pattern !== "", nudge: coach.nudge !== "" };
 
   useEffect(() => {
