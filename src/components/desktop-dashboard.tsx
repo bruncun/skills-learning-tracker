@@ -52,7 +52,7 @@ export function DesktopDashboard(props: ViewProps) {
                 <Plus className="size-4" aria-hidden /> Add skill
               </button>
             </div>
-            <ul data-rows="skills" className="grid grid-cols-2 gap-4">
+            <ul className="grid grid-cols-2 gap-4">
               {skills.map((skill) => (
                 <SkillCard key={skill.id} {...props} skill={skill} />
               ))}
@@ -64,7 +64,7 @@ export function DesktopDashboard(props: ViewProps) {
             {sessions.length === 0 ? (
               <EmptyCard>No sessions yet. Practice a little, then log it here.</EmptyCard>
             ) : (
-              <SessionList rows="sessions" sessions={sessions.slice(0, shown)} skills={skills} today={today} onOpen={props.onOpenSession} />
+              <SessionList sessions={sessions.slice(0, shown)} skills={skills} today={today} onOpen={props.onOpenSession} />
             )}
             {sessions.length > shown && <ShowMore onClick={() => setShown(shown + 20)} />}
           </section>

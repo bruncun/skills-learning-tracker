@@ -132,17 +132,14 @@ export function SessionList({
   skills,
   today,
   onOpen,
-  rows,
 }: {
   sessions: Session[];
   skills: Skill[];
   today: string;
   onOpen?: (session: Session) => void;
-  /** names the list for the placeholder, which hides the rows it doesn't need */
-  rows?: string;
 }) {
   return (
-    <ul data-rows={rows} className="card divide-y divide-border-subtle overflow-hidden">
+    <ul className="card divide-y divide-border-subtle overflow-hidden">
       {sessions.map((session) => {
         const skill = skills.find((s) => s.id === session.skill_id);
         return (

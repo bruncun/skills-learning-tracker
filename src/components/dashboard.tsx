@@ -10,6 +10,7 @@ import { releaseHeight } from "@/lib/before-paint";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
+import { openedShape, rememberShape } from "@/lib/shape";
 import { neverChanges, useMedia } from "@/lib/use-media";
 import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
@@ -17,7 +18,7 @@ import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { StartTimerDialog } from "./new-session";
 import { Problem } from "./problem";
-import { DashboardSkeleton, forgetShape, rememberShape } from "./skeleton";
+import { DashboardSkeleton } from "./skeleton";
 import { SkillPage } from "./skill-page";
 import { TimerDialog, TimerTitle } from "./timer";
 import { Logo } from "./parts";
@@ -102,11 +103,15 @@ export function Dashboard({
   useEffect(() => {
     if (tracker.status !== "ready" || guest) return;
     rememberShape({
+      name,
+      headline,
+      streak: streakFor(sessions, today),
       skills: skills.length,
-      sessions: Math.min(sessions.length, 7),
+      sessions: sessions.length,
       todays: sessions.filter((s) => s.practiced_on === today).length,
+      streaks: skills.slice(0, 20).map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id), today).current > 0),
     });
-  }, [tracker.status, guest, skills, sessions, today]);
+  }, [tracker.status, guest, name, headline, skills, sessions, today]);
 
   useEffect(() => {
     if (tracker.status === "loading") return;
@@ -116,7 +121,7 @@ export function Dashboard({
   }, [tracker.status]);
 
   useEffect(() => {
-    if (opened && !guest) rememberShape({ own: Math.min(sessions.filter((s) => s.skill_id === opened.id).length, 11) });
+    if (opened && !guest) rememberShape(openedShape(opened, sessions.filter((s) => s.skill_id === opened.id)));
   }, [opened, guest, sessions]);
 
   // the skill was deleted, or the address is wrong
@@ -125,7 +130,7 @@ export function Dashboard({
     if (lost) window.history.replaceState(null, "", window.location.pathname);
   }, [lost]);
 
-  if (tracker.status === "loading") return <DashboardSkeleton />;
+  if (tracker.status === "loading") return <DashboardSkeleton shape={visitor?.shape} today={visitor?.today} />;
 
   if (tracker.status === "failed") {
     return (
@@ -148,10 +153,7 @@ export function Dashboard({
     streak,
     tab: visitor?.tab,
     timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
-    onSignOut: () => {
-      if (!guest) forgetShape();
-      onSignOut();
-    },
+    onSignOut,
     onAddSkill: () => setOpen({ kind: "skill" }),
     onEditSkill: (skill) => setOpen({ kind: "skill", skill }),
     onLog: (skillId) => setOpen({ kind: "session", skillId }),

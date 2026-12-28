@@ -11,7 +11,7 @@ export type ViewProps = {
   skills: Skill[];
   sessions: Session[];
   today: string;
-  headline: React.ReactNode;
+  headline: string;
   /** The phone tab the server drew. */
   tab?: Tab;
   /** Over all skills. */

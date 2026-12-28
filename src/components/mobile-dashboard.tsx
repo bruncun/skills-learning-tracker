@@ -31,7 +31,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   const todays = sessions.filter((s) => s.practiced_on === today);
 
   const skillRows = (
-    <ul data-rows="skills" className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-3">
       {skills.map((skill) => (
         <SkillRow key={skill.id} {...props} skill={skill} />
       ))}
@@ -77,7 +77,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
         {tab === "skills" && (
           <>
             <p className="text-text-secondary">
-              {plural(skills.length, "skill")} · <span data-mask="text">{formatDuration(total(sessions))}</span> practiced · best streak <span data-mask="text">{plural(streak.longest, "day")}</span>
+              <span data-mask="text">{plural(skills.length, "skill")}</span> · <span data-mask="text">{formatDuration(total(sessions))}</span> practiced · best streak <span data-mask="text">{plural(streak.longest, "day")}</span>
             </p>
             {skillRows}
             <button type="button" className="btn btn-quiet min-h-12" onClick={props.onAddSkill}>
@@ -94,7 +94,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
               <span data-mask="text" className="text-sm font-medium text-text-secondary">{onDay.length ? formatDuration(total(onDay)) : ""}</span>
             </h2>
             {onDay.length ? (
-              <SessionList rows="todays" sessions={onDay} skills={skills} today={today} onOpen={props.onOpenSession} />
+              <SessionList sessions={onDay} skills={skills} today={today} onOpen={props.onOpenSession} />
             ) : (
               <EmptyCard>No practice on this day.</EmptyCard>
             )}

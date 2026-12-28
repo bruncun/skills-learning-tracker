@@ -93,3 +93,38 @@ test("a session that has ended leads to signing in", async ({ page, context }) =
   await page.goto("/dashboard");
   await expect(page).toHaveURL("/sign-in");
 });
+
+// one of these is always on another day than the server
+for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
+  test(`nothing moves when the practice arrives, in ${timezoneId}`, async ({ browser, baseURL }, { project }) => {
+    const { viewport } = project.use;
+    const context = await browser.newContext({ baseURL, viewport, timezoneId });
+    const page = await context.newPage();
+    await signUp(page);
+    await addSkill(page, "Piano");
+    const saved = sessionSaved(page);
+    await logSession(page, "45m");
+    await saved;
+    await page.reload();
+    await expect(thisWeek(page).filter({ hasText: "45m" }).first()).toBeVisible();
+
+    // without scripts, the practice never takes the placeholder's place
+    const early = await browser.newContext({ baseURL, viewport, timezoneId, javaScriptEnabled: false, storageState: await context.storageState() });
+    const placeholder = await early.newPage();
+    await placeholder.goto("/dashboard");
+    // React's own script would put it on the page like this
+    await placeholder.locator(".skeleton").evaluate((element) => document.getElementById("B:0")!.replaceWith(...element.parentElement!.childNodes));
+    await expect(placeholder.locator(".skeleton")).toBeVisible();
+
+    const layout = (on: Page) =>
+      on.locator("h1, h2, dt, .lucide-flame.size-12, [data-day], main ul > li").filter({ visible: true }).evaluateAll((all) =>
+        all.map((element) => {
+          const { x, y } = element.getBoundingClientRect();
+          return [element.getAttribute("data-day") ?? element.tagName, Math.round(x), Math.round(y)].join(" ");
+        }),
+      );
+    expect(await layout(placeholder)).toEqual(await layout(page));
+    await early.close();
+    await context.close();
+  });
+}
