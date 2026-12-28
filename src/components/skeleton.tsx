@@ -9,6 +9,13 @@ import { SkillPage } from "./skill-page";
 import type { ViewProps } from "./views";
 
 const noop = () => {};
+const PLACEHOLDER_INSIGHTS: ViewProps["insights"] = {
+  days: 10,
+  comparison: "",
+  weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((name) => ({ name, minutes: 30 })),
+  strongest: null,
+  skills: ["one", "two", "three"].map((name) => ({ name: `Placeholder ${name}`, color: "#808080", minutes: 45 })),
+};
 const placeholderSession = (i: number, skill_id: string, practiced_on: string, notes: string | null = "Placeholder notes"): Session => ({
   id: `placeholder-${i}`,
   skill_id,
@@ -53,7 +60,7 @@ export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visi
     headline: shape.headline,
     streak: shape.streak,
     suggestion: shape.suggestion ? { skill: skills[0], reason: "Last practiced yesterday" } : null,
-    insights: shape.insights ? ["Days practiced", "Strongest day", "Most time on"].map((label) => ({ label, value: "Placeholder", detail: "Placeholder text" })) : null,
+    insights: shape.insights ? PLACEHOLDER_INSIGHTS : null,
     summary: { status: "idle", text: "", ask: noop },
     tab,
     onTab: noop,

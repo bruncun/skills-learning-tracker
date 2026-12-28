@@ -41,19 +41,30 @@ describe("suggestNext", () => {
 
 describe("insightsFor", () => {
   const recent = [on("a", 0, 60), on("a", 0, 30), on("b", 1, 20), on("b", 7, 40), on("b", 27, 10)];
-  const read = (sessions: Session[]) => insightsFor([skill("a"), skill("b")], sessions, today)?.map(({ value, detail }) => `${value}: ${detail}`);
+  const read = (sessions: Session[]) => insightsFor([skill("a"), skill("b")], sessions, today);
 
   it("waits for enough recent practice", () => {
-    expect(read(recent.slice(1))).toBeUndefined();
-    expect(read([...recent.slice(1), on("a", 28)])).toBeUndefined();
+    expect(read(recent.slice(1))).toBeNull();
+    expect(read([...recent.slice(1), on("a", 28)])).toBeNull();
     expect(sessionsMissing([...recent.slice(1), on("a", 28)], today)).toBe(1);
   });
   it("sums up the last four weeks", () => {
-    expect(read(recent)).toEqual(["4 of 28: In the last four weeks", "Thursday: 3 sessions in four weeks", "a: 56% of your practice"]);
+    const { days, comparison, weekdays, strongest, skills } = read(recent)!;
+    expect([days, comparison, strongest]).toEqual([4, "", "Thursday"]);
+    expect(weekdays.map((d) => d.minutes)).toEqual([0, 0, 20, 130, 10, 0, 0]);
+    expect(skills.map((s) => [s.name, s.minutes])).toEqual([["a", 90], ["b", 70]]);
+  });
+  it("calls no day the strongest after a single one", () => {
+    expect(read([on("a", 0, 60), on("a", 0, 60), on("a", 0), on("b", 1), on("b", 2)])?.strongest).toBeNull();
+  });
+  it("puts the smallest skills together", () => {
+    const ids = ["a", "b", "c", "d", "e", "f", "g"];
+    const { skills } = insightsFor(ids.map((id) => skill(id)), ids.map((id, i) => on(id, i, 70 - i * 10)), today)!;
+    expect(skills.map((s) => [s.name, s.minutes])).toEqual([["a", 70], ["b", 60], ["c", 50], ["d", 40], ["3 others", 60]]);
   });
   it("compares only with four weeks that were tracked from the start", () => {
-    expect(read([...recent, on("a", 54)])?.[0]).toBe("4 of 28: In the last four weeks");
-    expect(read([...recent, on("a", 55)])?.[0]).toBe("4 of 28: 3 more than the four weeks before");
-    expect(read([...recent, ...[30, 40, 50, 55].map((d) => on("a", d))])?.[0]).toBe("4 of 28: Same as the four weeks before");
+    expect(read([...recent, on("a", 54)])?.comparison).toBe("");
+    expect(read([...recent, on("a", 55)])?.comparison).toBe("3 more than the four weeks before");
+    expect(read([...recent, ...[30, 40, 50, 55].map((d) => on("a", d))])?.comparison).toBe("same as the four weeks before");
   });
 });
