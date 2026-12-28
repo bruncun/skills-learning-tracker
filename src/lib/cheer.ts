@@ -1,10 +1,12 @@
 import type { Session, SessionInput, Skill } from "./data";
 import { formatDuration } from "./duration";
+import { plural } from "./format";
 import { paceFor } from "./progress";
+import { milestoneBetween, total } from "./stats";
 import { streakFor } from "./streaks";
 
 /** What to say once a session is logged. `notes` are the things worth celebrating, if any. */
-export type Cheer = { title: string; notes: string[]; kind: "plain" | "streak" | "goal"; big?: boolean };
+export type Cheer = { title: string; notes: string[]; kind: "plain" | "streak" | "goal"; big?: boolean; /** To think about, when no note was written. */ question?: string };
 
 /** Streak lengths that get a bigger celebration. */
 export const isMilestone = (days: number) => [7, 14, 30].includes(days) || (days > 0 && (days % 50 === 0 || days % 365 === 0));
@@ -25,6 +27,9 @@ export function cheerFor(input: SessionInput, skills: Skill[], before: Session[]
     notes.push(skill.goal_type === "weekly" ? `That's your ${skill.goal_hours}h of ${skill.name} for this week.` : `That's all ${skill.goal_hours}h of your ${skill.name} goal.`);
   }
 
+  const hours = milestoneBetween(total(own(before)), total(own(after)));
+  if (hours) notes.push(`You've now logged ${hours} hours of ${skill?.name}, over ${plural(own(after).length, "session")}.`);
+
   const streak = streakFor(after, today);
   const grew = streak.current > streakFor(before, today).current;
   const ownStreak = streakFor(own(after), today).current;
@@ -36,5 +41,5 @@ export function cheerFor(input: SessionInput, skills: Skill[], before: Session[]
   }
 
   if (notes.length === 0) return { title, notes, kind: "plain" };
-  return { title, notes, kind: goal ? "goal" : "streak", big: goal || (grew && isMilestone(streak.current)) };
+  return { title, notes, kind: goal || hours ? "goal" : "streak", big: goal || Boolean(hours) || (grew && isMilestone(streak.current)) };
 }

@@ -83,10 +83,10 @@ export function Burst({ level, big }: { level: number; big?: boolean }) {
 const ICONS = { plain: CircleCheck, streak: Flame, goal: Target };
 
 /** How long a message stays, in milliseconds. Its exit is part of this time. */
-export const stayFor = (cheer: Cheer) => (cheer.notes.length > 0 ? 6000 : 4000);
+export const stayFor = (cheer: Cheer) => (cheer.question ? 12000 : cheer.notes.length > 0 ? 6000 : 4000);
 
 /** The message after a change is made. */
-export function CheerToast({ cheer }: { cheer: Cheer }) {
+export function CheerToast({ cheer, onReflect }: { cheer: Cheer; onReflect: () => void }) {
   const Icon = ICONS[cheer.kind];
   const plain = cheer.kind === "plain";
   return (
@@ -102,6 +102,14 @@ export function CheerToast({ cheer }: { cheer: Cheer }) {
       <div>
         <p className="font-semibold">{cheer.title}</p>
         {cheer.notes.map((note) => <p key={note} className="text-text-secondary">{note}</p>)}
+        {cheer.question && (
+          <>
+            <p className="mt-1">{cheer.question}</p>
+            <button type="button" className="pointer-events-auto -mb-2 -ml-3 min-h-11 px-3 font-semibold text-accent hover:bg-bg-tertiary" onClick={onReflect}>
+              Write it down
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

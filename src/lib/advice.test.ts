@@ -20,7 +20,7 @@ describe("suggestNext", () => {
   it("saves a streak first, then a weekly goal, then what has waited longest", () => {
     const skills = [skill("fresh"), skill("rusty"), skill("behind", 5), skill("streak"), skill("new")];
     const sessions = [on("fresh", 2), rusty, behind, ...streak];
-    expect(next(skills, sessions)).toEqual(["streak", "Keep your 2-day streak"]);
+    expect(next(skills, sessions)).toEqual(["streak", "You're 1 session away from your longest streak streak ever."]);
     expect(next(skills.filter((s) => s.id !== "streak"), sessions)).toEqual(["behind", "4h 30m to go this week"]);
     expect(next([skill("fresh"), skill("rusty"), skill("new")], sessions)).toEqual(["rusty", "Last practiced 12 days ago"]);
     expect(next([skill("fresh"), skill("new")], sessions)).toEqual(["new", "Nothing logged yet"]);
@@ -28,6 +28,13 @@ describe("suggestNext", () => {
   });
   it("picks the longest streak at risk", () => {
     expect(next([skill("streak"), skill("long")], [...streak, on("long", 1), on("long", 2), on("long", 3)])?.[0]).toBe("long");
+  });
+  it("says what a streak at risk is up against", () => {
+    const run = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => on("a", from + i));
+    const nudge = (sessions: Session[]) => next([skill("a")], sessions)?.[1];
+    expect(nudge(run(1, 3))).toBe("You're 1 session away from your longest a streak ever.");
+    expect(nudge([...run(1, 3), ...run(10, 13)])).toBe("You're 1 session away from matching your longest a streak.");
+    expect(nudge([...run(1, 3), ...run(10, 20)])).toBe("15 minutes today keeps your 3-day streak alive.");
   });
   it("leaves out what was practiced today", () => {
     expect(next([skill("a"), skill("b")], [on("a", 0), on("a", 1), rusty])?.[0]).toBe("b");

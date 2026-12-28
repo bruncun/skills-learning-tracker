@@ -10,6 +10,9 @@ export const SHAPE_COOKIE = "skilltrack-shape";
 /** The day the demo was last changed. The changes themselves stay in the browser. */
 export const DEMO_COOKIE = "skilltrack-demo";
 
+/** "on" once the person has let AI read their practice (use-coach.ts). */
+export const COACH_COOKIE = "skilltrack-coach";
+
 export const YEAR = 31_536_000;
 
 /** Without a `maxAge`, it goes when the browser closes. */

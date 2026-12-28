@@ -9,7 +9,7 @@ export type Insights = {
   /** empty without earlier weeks to compare with */
   comparison: string;
   /** from Monday */
-  weekdays: { name: string; minutes: number }[];
+  weekdays: { name: string; minutes: number; /** with practice */ days: number }[];
   strongest: string | null;
   /** most time first; the last row can stand for several */
   skills: { name: string; color: string; minutes: number }[];

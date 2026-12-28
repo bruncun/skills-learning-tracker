@@ -12,7 +12,7 @@ const noop = () => {};
 const PLACEHOLDER_INSIGHTS: ViewProps["insights"] = {
   days: 10,
   comparison: "",
-  weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((name) => ({ name, minutes: 30 })),
+  weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((name) => ({ name, minutes: 30, days: 1 })),
   strongest: null,
   skills: ["one", "two", "three"].map((name) => ({ name: `Placeholder ${name}`, color: "#808080", minutes: 45 })),
 };
@@ -61,7 +61,13 @@ export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visi
     streak: shape.streak,
     suggestion: shape.suggestion ? { skill: skills[0], reason: "Last practiced yesterday" } : null,
     insights: shape.insights ? PLACEHOLDER_INSIGHTS : null,
-    summary: { status: "idle", text: "", ask: noop },
+    coach: {
+      week: shape.sessions > 0 ? "You practiced a few days this week, mostly one skill (3h 15m). You haven't practiced another since Tuesday." : "",
+      pattern: shape.insights ? "You tend to practice more on weekends. Consider adding a short weekday session to build consistency." : "",
+      status: visitor.coach ? "done" : "off",
+      ask: noop,
+      turnOff: noop,
+    },
     tab,
     onTab: noop,
     onAddSkill: noop,

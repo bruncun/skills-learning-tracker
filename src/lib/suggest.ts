@@ -3,11 +3,18 @@ import { daysBetween } from "./dates";
 import { formatDuration } from "./duration";
 import { paceFor } from "./progress";
 import { newestFirst, thisWeek, total } from "./stats";
-import { streakFor } from "./streaks";
+import { type Streak, streakFor } from "./streaks";
 
 export type Suggestion = { skill: Skill; reason: string };
 
 const RUSTY = 7; // days without a skill before it is worth a reminder
+
+/** For a streak that ends without practice today. */
+function nudge({ name }: Skill, { current, longest }: Streak) {
+  if (current === longest) return `You're 1 session away from your longest ${name} streak ever.`;
+  if (current + 1 === longest) return `You're 1 session away from matching your longest ${name} streak.`;
+  return `15 minutes today keeps your ${current}-day streak alive.`;
+}
 
 /**
  * The skill to practice next, and why. Skills practiced today are left out; null when
@@ -20,8 +27,8 @@ export function suggestNext(skills: Skill[], sessions: Session[], today: string)
     const idle = own.length ? daysBetween(own[0].practiced_on, today) : Infinity;
     if (idle <= 0) return [];
 
-    const streak = streakFor(own, today).current;
-    if (streak > 1) return [{ skill, group: 0, first: streak, reason: `Keep your ${streak}-day streak` }];
+    const streak = streakFor(own, today);
+    if (streak.current > 1) return [{ skill, group: 0, first: streak.current, reason: nudge(skill, streak) }];
 
     if (skill.goal_type === "weekly" && paceFor(skill, own, today)?.status === "behind") {
       const left = Math.ceil(skill.goal_hours! * 60 - total(thisWeek(own, today)));

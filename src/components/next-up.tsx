@@ -12,7 +12,7 @@ const BUTTON = "btn btn-quiet max-md:w-11 max-md:px-0"; // only the icon fits on
 export function NextUp({ suggestion, onStartTimer, onLog, className = "" }: Pick<ViewProps, "suggestion" | "onStartTimer" | "onLog"> & { className?: string }) {
   if (!suggestion) {
     return (
-      <section aria-label="Practice next" className={`card flex min-h-24 items-center gap-3 ${className}`}>
+      <section aria-label="Practice next" className={`card flex min-h-29 md:min-h-24 items-center gap-3 ${className}`}>
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent">
           <Check className="size-5" strokeWidth={3} aria-hidden />
         </span>
@@ -25,14 +25,14 @@ export function NextUp({ suggestion, onStartTimer, onLog, className = "" }: Pick
   }
   const { skill, reason } = suggestion;
   return (
-    <section aria-labelledby="next-title" className={`card flex min-h-24 items-center justify-between gap-3 ${className}`} style={tint(skill.color)}>
+    <section aria-labelledby="next-title" className={`card flex min-h-29 md:min-h-24 items-center justify-between gap-3 ${className}`} style={tint(skill.color)}>
       <div className="min-w-0">
         <h2 id="next-title" className="text-xs font-medium text-text-secondary">Practice next</h2>
         <p className="font-heading flex items-center gap-2 text-lg font-bold">
           <Dot color={skill.color} />
           <span className="min-w-0 truncate"><span data-mask="text">{skill.name}</span></span>
         </p>
-        <p className="truncate text-sm text-text-secondary"><span data-mask="text">{reason}</span></p>
+        <p className="line-clamp-2 text-sm text-text-secondary"><span data-mask="text">{reason}</span></p>
       </div>
       <div className="flex shrink-0 gap-2 md:gap-3">
         <button type="button" aria-label={`Start timer for ${skill.name}`} className={BUTTON} onClick={() => onStartTimer(skill.id)}>
@@ -47,14 +47,17 @@ export function NextUp({ suggestion, onStartTimer, onLog, className = "" }: Pick
 }
 
 /** Says what is missing until there is enough practice, so people know the section exists. */
-export function Insights({ insights, summary, guest, sessions, today, className = "" }: Pick<ViewProps, "insights" | "summary" | "guest" | "sessions" | "today"> & { className?: string }) {
+export function Insights({ insights, coach, guest, sessions, today, className = "" }: Pick<ViewProps, "insights" | "coach" | "guest" | "sessions" | "today"> & { className?: string }) {
   if (!insights) {
     return (
-      <section aria-labelledby="insights-title" className={`card ${className}`}>
-        <h2 id="insights-title" className="mb-1 text-lg font-bold">Last four weeks</h2>
-        <p className="text-sm text-text-secondary">
-          <span data-mask="text">Log {plural(sessionsMissing(sessions, today), "more session")}</span> to see your habits here and have AI sum up your notes.
-        </p>
+      <section aria-labelledby="insights-title" className={`card grid items-start gap-4 md:grid-cols-2 md:gap-8 ${className}`}>
+        <div>
+          <h2 id="insights-title" className="mb-1 text-lg font-bold">Last four weeks</h2>
+          <p className="text-sm text-text-secondary">
+            <span data-mask="text">Log {plural(sessionsMissing(sessions, today), "more session")}</span> to see your habits here. After that, AI can write about your week and your notes.
+          </p>
+        </div>
+        {coach.week && <Week coach={coach} guest={guest} canAsk={false} />}
       </section>
     );
   }
@@ -71,7 +74,7 @@ export function Insights({ insights, summary, guest, sessions, today, className 
           <SkillShares skills={skills} />
         </div>
       </div>
-      <NotesSummary summary={summary} guest={guest} />
+      <Week coach={coach} guest={guest} canAsk />
     </section>
   );
 }
@@ -125,36 +128,44 @@ function SkillShares({ skills }: Pick<InsightData, "skills">) {
   );
 }
 
-/** Tall enough for most summaries, so the page doesn't move when one arrives. */
-function NotesSummary({ summary: { status, text, ask }, guest }: Pick<ViewProps, "summary" | "guest">) {
+const WHY: Partial<Record<ViewProps["coach"]["status"], string>> = {
+  off: "AI can write this from your notes too. It sends four weeks of skills, times and notes to a service that won't train on them.",
+  changed: "Your practice has changed since AI wrote about it.",
+  failed: "AI couldn't be reached, so the app wrote this.",
+  "used-up": "AI has reached its limit for now, so the app wrote this.",
+};
+const ASK: Partial<Record<ViewProps["coach"]["status"], string>> = { off: "Write it with AI", changed: "Update with AI", failed: "Try again" };
+
+/** Tall enough for most weeks, so the page doesn't move when AI's words replace the app's. */
+function Week({ coach: { week, pattern, status, ask, turnOff }, guest, canAsk }: Pick<ViewProps, "coach" | "guest"> & { canAsk: boolean }) {
   const writing = status === "writing";
   return (
-    <div className="flex flex-col rounded-2xl bg-accent-subtle p-5 md:min-h-68">
+    <div className="flex flex-col rounded-2xl bg-accent-subtle p-5 max-md:min-h-96 md:min-h-80">
       <h3 className="flex items-center gap-2 font-semibold">
-        <Sparkles className="size-4 text-accent" aria-hidden /> What your notes say
+        <Sparkles className="size-4 text-accent" aria-hidden /> Your week
       </h3>
-      <div role="status" className="contents">
-        {status === "done" && (
+      <div role="status">
+        {writing && <p className="sr-only">AI is writing about your week.</p>}
+        <div key={status} aria-hidden={writing} className={`mt-3 flex flex-col gap-3 text-[0.9375rem] leading-relaxed text-pretty ${writing ? "skeleton" : status === "done" ? "fade" : ""}`}>
+          <p><span data-mask="text">{week}</span></p>
+          {pattern && <p><span data-mask="text">{pattern}</span></p>}
+        </div>
+      </div>
+      <div className="mt-auto pt-4 text-xs text-text-secondary">
+        {guest ? (
+          "An example, written for this demo. With an account, AI can write yours from your own notes."
+        ) : status === "done" ? (
+          <p>
+            Written by AI, so it can be wrong.{" "}
+            <button type="button" className="font-semibold text-accent hover:underline" onClick={turnOff}>Turn AI off</button>
+          </p>
+        ) : canAsk && (
           <>
-            <p className="fade mt-3 text-[0.9375rem] leading-relaxed text-pretty">{text}</p>
-            <p className="mt-auto pt-3 text-xs text-text-secondary">{guest ? "An example, written for this demo." : "Written by AI, so it can be wrong. You can get a new one tomorrow."}</p>
+            {WHY[status]}
+            {ASK[status] && <button type="button" className="btn btn-quiet mt-3 flex bg-surface text-sm" onClick={ask}>{ASK[status]}</button>}
           </>
         )}
-        {status === "failed" && <p className="mt-3 text-sm text-error">Couldn&apos;t write a summary. Try again later.</p>}
-        {status === "used-up" && <p className="mt-3 text-sm text-text-secondary">No more AI summaries for now. Try again another day.</p>}
       </div>
-      {status !== "done" && status !== "used-up" && (
-        <>
-          <p className="mt-3 mb-4 text-sm text-text-secondary">
-            {guest
-              ? "With an account, AI reads your own notes and sums up what is improving and what to try next."
-              : "AI can sum up what is improving and what to try next. It sends these four weeks of skills, times and notes to a service that won't train on them."}
-          </p>
-          <button type="button" className="btn btn-quiet mt-auto self-start bg-surface" aria-disabled={writing} onClick={writing ? undefined : ask}>
-            {writing ? "Writing…" : guest ? "See an example summary" : "Sum up my notes"}
-          </button>
-        </>
-      )}
     </div>
   );
 }

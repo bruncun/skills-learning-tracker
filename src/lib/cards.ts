@@ -2,7 +2,7 @@ import type { Data, Session, Skill } from "./data";
 import { addDays, mondayOf } from "./dates";
 import { formatDuration } from "./duration";
 import { longDay, monthAndYear, plural, shortDay, weekdayLetter } from "./format";
-import { level, total } from "./stats";
+import { level, milestoneBetween, total } from "./stats";
 import { streakFor } from "./streaks";
 
 // What a sharing card says. Drawing it is in card-canvas.ts. Notes never go on a card.
@@ -32,7 +32,6 @@ export type Card = {
   details: { label: string; value: string; color?: string }[];
 };
 
-const MILESTONES = [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]; // hours
 const MONTHS = 6;
 
 const daysOf = (sessions: Session[]) => new Set(sessions.map((s) => s.practiced_on));
@@ -134,7 +133,7 @@ function milestoneCard(sessions: Session[], skill?: Skill): Card | null {
   const own = sessions
     .filter((s) => !skill || s.skill_id === skill.id)
     .sort((a, b) => a.practiced_on.localeCompare(b.practiced_on));
-  const hours = MILESTONES.findLast((target) => total(own) >= target * 60);
+  const hours = milestoneBetween(0, total(own));
   if (!hours) return null;
 
   const byDay = new Map<string, number>();

@@ -155,7 +155,7 @@ test("forms open without the page going away", async ({ page }) => {
   await expect(page).not.toHaveTitle("flashed");
 });
 
-test("a summary is written only when asked for", async ({ page }) => {
+test("AI writes about the week only for someone who turned it on", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (request) => request.url().includes("/api/summary") && asked.push(request.url()));
   const openInsights = async () => {
@@ -169,7 +169,6 @@ test("a summary is written only when asked for", async ({ page }) => {
 
   await page.goto("/guest");
   await openInsights();
-  await page.getByRole("button", { name: "See an example summary" }).click();
   await expect(page.getByText("An example, written for this demo.")).toBeVisible();
   expect(asked).toHaveLength(0);
 
@@ -179,10 +178,33 @@ test("a summary is written only when asked for", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/dashboard");
   await openInsights();
-  await expect(page.getByRole("button", { name: "Sum up my notes" })).toBeVisible();
+  await expect(page.getByText(/^You practiced \d days? (this|last) week/).filter({ visible: true })).toBeVisible(); // the app's own words
   expect(asked).toHaveLength(0);
-  await page.getByRole("button", { name: "Sum up my notes" }).click();
-  await expect(page.getByText(/A made-up summary of \d+ sessions/)).toBeVisible();
+  await page.getByRole("button", { name: "Write it with AI" }).click();
+  await expect(page.getByText(/A made-up week about \d+ sessions/)).toBeVisible();
+  expect(asked).toHaveLength(1);
+
+  await page.reload(); // still there, without asking again
+  await openInsights();
+  await expect(page.getByText(/A made-up week about \d+ sessions/)).toBeVisible();
+  expect(asked).toHaveLength(1);
+  await page.getByRole("button", { name: "Turn AI off" }).click();
+  await page.reload();
+  await openInsights();
+  await expect(page.getByRole("button", { name: "Write it with AI" })).toBeVisible();
+  expect(asked).toHaveLength(1);
+});
+
+test("the question after a session leads to its note", async ({ page }) => {
+  await signUp(page);
+  await addSkill(page, "Piano");
+  await logSession(page, "45m");
+  await page.getByRole("button", { name: "Write it down" }).click();
+  await expect(page.getByLabel("Notes")).toBeFocused();
+  await expect(page.getByLabel("Notes")).toHaveAccessibleDescription(/Piano.*\?$/);
+  await page.getByLabel("Notes").fill("The left hand");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Session updated")).toBeVisible();
 });
 
 test("a sharing card downloads in the chosen shape", async ({ page }) => {

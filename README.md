@@ -31,7 +31,8 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
 - **Goals.** Weekly or total hours, shown as a progress ring.
 - **What to practice next.** One suggestion: a streak to keep, a weekly goal that's behind, or the skill that has waited longest.
-- **Practice insights.** How many days you practiced in the last four weeks, your strongest day, and where most of the time went. If you ask for it, AI also sums up your notes and suggests something to try.
+- **Practice insights.** A few sentences about your week: how often you practiced, what got the most time, and which streak is at risk. Below that, one habit from the last four weeks with something to try. AI can write them from your notes too, if you turn it on.
+- **A coach along the way.** After you log a session, the app asks a question about it, such as "What's one thing you learned in this Spanish session?" It also suggests what to practice next, says when you are one session from your longest streak, and celebrates milestones such as 50 hours of a skill.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
 - **Sharing cards.** Turn a week, a month, a streak or an hours milestone into a picture to post, in three looks and two shapes.
 - **Data export.** Download every session as CSV, or everything as JSON.
@@ -142,7 +143,17 @@ To be more trusting of the implementation.
 
 ### AI insights
 
-The app works out the numbers itself, and AI only reads the notes. Your notes are sent when you press the button and never before, and only to providers that agree not to train on them. I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month, with one new summary per person a day and a daily limit for everyone together. The demo shows a ready-made example and sends nothing.
+**What it does:** AI writes about your week, points out a habit with something to try, and prepares a question about each skill for after your next session.
+
+**How it works:**
+
+- The app works out every number, streak and milestone itself ([`coach.ts`](src/lib/coach.ts)). AI gets those facts with your recent notes, and is told not to add numbers of its own ([`summary.ts`](src/lib/summary.ts)). It can still get something wrong, and the page says so.
+- The app also writes a plain version of everything. You see that one when AI is off, fails or has reached its limit, so the page never has a hole in it.
+- It is off until you turn it on. After that it writes when you open the dashboard, and again when you ask. Your notes go only to providers that agree not to train on them. The demo shows a ready-made example and sends nothing.
+- I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
+- While AI writes, the panel holds its place, so little moves when the text arrives.
+
+**What came out of building it:** In a test with two short notes, the model described a difficulty that wasn't in them. Now it may only name one you wrote about. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
 
 ### Animations
 

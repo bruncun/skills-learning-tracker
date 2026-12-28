@@ -12,7 +12,7 @@ import { streakFor } from "@/lib/streaks";
 import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { openedShape, rememberShape } from "@/lib/shape";
 import { saveTab } from "@/lib/tab";
-import { useSummary } from "@/lib/use-summary";
+import { useCoach } from "@/lib/use-coach";
 import { useMedia, useToday } from "@/lib/use-media";
 import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
@@ -34,7 +34,7 @@ import type { ViewProps } from "./views";
 
 type Open =
   | { kind: "skill"; skill?: Skill }
-  | { kind: "session"; session?: Session; skillId?: string; timed?: { minutes: number; day: string } }
+  | { kind: "session"; session?: Session; reflect?: boolean; skillId?: string; timed?: { minutes: number; day: string } }
   | { kind: "timer" }
   | { kind: "start" }
   | { kind: "share" }
@@ -61,7 +61,7 @@ export function Dashboard({
   const setOpen = (next: Open) => setForm({ id: (form?.id ?? 0) + 1, open: next, closing: false });
   const close = () => setForm((current) => current && { ...current, closing: true });
   const [tab, setTab] = useState(visitor.tab); // here, so it survives a look at a skill page
-  const [toast, setToast] = useState<(Cheer & { id: string }) | null>(null);
+  const [toast, setToast] = useState<(Cheer & { id: string; about: SessionInput }) | null>(null);
   const [arriving, setArriving] = useState(true); // the rings fill once, as the page opens
   const [openSkillId, openSkill] = useOpenSkill();
   const opened = skills.find((s) => s.id === openSkillId);
@@ -72,7 +72,7 @@ export function Dashboard({
   const streak = streakFor(sessions, today);
   const suggestion = suggestNext(skills, sessions, today);
   const insights = insightsFor(skills, sessions, today);
-  const summary = useSummary(guest);
+  const { questionFor, ...coach } = useCoach(tracker, today, { on: visitor.coach, ready: tracker.status === "ready", guest });
 
   useEffect(() => {
     if (!toast) return;
@@ -82,8 +82,17 @@ export function Dashboard({
 
   function saveSession(input: SessionInput, id?: string, finished?: Timer) {
     const cheer: Cheer = id ? { title: "Session updated", notes: [], kind: "plain" } : cheerFor(input, skills, sessions, today);
-    setToast({ ...cheer, id: crypto.randomUUID() }); // a new id plays it again
+    const skill = skills.find((s) => s.id === input.skill_id);
+    if (!id && !input.notes && skill) cheer.question = questionFor(skill);
+    setToast({ ...cheer, id: crypto.randomUUID(), about: input }); // a new id plays it again
     tracker.saveSession(input, id, finished);
+  }
+
+  /** Opens the session that was just logged, to answer the question about it. */
+  function reflect({ skill_id, practiced_on, duration_minutes }: SessionInput) {
+    const session = sessions.find((s) => s.skill_id === skill_id && s.practiced_on === practiced_on && s.duration_minutes === duration_minutes && !s.notes);
+    setToast(null);
+    if (session) setOpen({ kind: "session", session, reflect: true });
   }
 
   function begin(skillId = skills.length === 1 ? skills[0].id : undefined) {
@@ -163,7 +172,7 @@ export function Dashboard({
     streak,
     suggestion,
     insights,
-    summary,
+    coach,
     tab,
     onTab: (next) => {
       setTab(next);
@@ -226,7 +235,7 @@ export function Dashboard({
 
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 md:bottom-6 flex justify-center px-4">
         {toast && !tracker.unsaved && (
-          <CheerToast key={toast.id} cheer={toast} />
+          <CheerToast key={toast.id} cheer={toast} onReflect={() => reflect(toast.about)} />
         )}
       </div>
 
@@ -248,6 +257,8 @@ export function Dashboard({
             <SessionDialog
               skills={skills}
               session={open.session}
+              reflect={open.reflect}
+              questionFor={questionFor}
               defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
               onClose={close}
               timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}

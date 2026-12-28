@@ -126,9 +126,16 @@ function claimSummary(request) {
   return { json: account.asked > 3 ? "person" : "ok" };
 }
 
-const ai = ({ messages }) => ({
-  json: { choices: [{ finish_reason: "stop", message: { content: `A made-up summary of ${messages.at(-1).content.split("\n").length} sessions.` } }] },
-});
+const ai = ({ messages }) => {
+  const asked = messages.at(-1).content.split("\n");
+  const skills = asked.flatMap((line) => line.match(/^(.+): .+ in total, streak now /)?.[1] ?? []);
+  const answer = {
+    week: `A made-up week about ${asked.length - asked.indexOf("Sessions, newest first:") - 1} sessions. ${asked[3]}`,
+    pattern: asked[4],
+    questions: Object.fromEntries(skills.map((name) => [name, `What did AI want to know about ${name}?`])),
+  };
+  return { json: { choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }] } };
+};
 
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${PORT}`);
