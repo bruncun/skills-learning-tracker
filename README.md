@@ -35,7 +35,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Data export.** Download every session as CSV, or everything as JSON.
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
-- **Small celebrations.** Extending a streak or reaching a goal sets off a few sparks, and totals count up to their new value. All of it is off if your device asks for reduced motion.
+- **Small celebrations.** Extending a streak sets off a few sparks, and totals count up to their new value. All of it is off if your device asks for reduced motion.
 - **Light and dark themes.** Follow the system setting, or pick one.
 
 ### Tech stack
@@ -139,7 +139,7 @@ To be more trusting of the implementation.
 
 ### Animations
 
-**What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak or reaching a goal adds sparks. When a page opens, the calendar lights up in a wave and the rings and trend bars fill. Skill cards lift under the pointer and give a little when pressed.
+**What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak shows a flame with sparks instead. When a page opens, the calendar lights up in a wave. Skill cards lift under the pointer and give a little when pressed.
 
 **How it works:** Mostly CSS, with a small component that counts numbers ([`motion.tsx`](src/components/motion.tsx)) and no animation library. Nothing else on the page shifts while they play, and nothing makes you wait. With reduced motion on, every change is instant.
 

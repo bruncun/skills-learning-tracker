@@ -191,20 +191,13 @@ button:disabled { cursor: default; }
 @keyframes pop { from { opacity: 0; transform: scale(0.96); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes sheet { from { transform: translateY(100%); } }
-@keyframes pop-out { to { opacity: 0; transform: scale(0.96); } }
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes sheet-out { to { transform: translateY(100%); } }
 @keyframes toast { from { opacity: 0; transform: translateY(1rem) scale(0.96); } }
-@keyframes toast-out { to { opacity: 0; transform: translateY(0.5rem); } }
-@keyframes fill-ring { from { stroke-dasharray: 0 100; } }
 @keyframes light-cell { from { background-color: var(--color-heatmap-empty); color: var(--color-text-secondary); } }
 @keyframes draw { from { stroke-dashoffset: calc(var(--length) + 2); } } /* 2 more hides the line's round end */
-@keyframes grow-up { from { transform: scaleY(0); } }
 @keyframes flare {
   30% { transform: scale(1.3) rotate(-7deg); }
   60% { transform: scale(0.95) rotate(4deg); }
 }
-@keyframes bump { 35% { transform: scale(1.18); } }
 @keyframes spark {
   from { opacity: 0; transform: scale(0.5); }
   20% { opacity: 1; }
@@ -230,19 +223,9 @@ button:disabled { cursor: default; }
   .sheet { animation: pop 180ms ease-out; }
   @media (max-width: 767px) { .sheet { animation: sheet 260ms cubic-bezier(0.32, 0.72, 0, 1); } }
 
-  /* forms leave quicker than they come; Radix keeps them on the page until this ends */
-  .fade[data-state="closed"] { animation: fade-out 160ms ease-in forwards; }
-  .sheet[data-state="closed"], .pop[role="alertdialog"][data-state="closed"] { animation: pop-out 160ms ease-in forwards; }
-  @media (max-width: 767px) { .sheet[data-state="closed"] { animation: sheet-out 180ms ease-in forwards; } }
+  .toast { animation: toast 380ms cubic-bezier(0.34, 1.4, 0.64, 1); }
 
-  .toast {
-    animation:
-      toast 380ms 120ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards,
-      toast-out 200ms calc(var(--stay) - 200ms) ease-in forwards;
-  }
-
-  .ring-value { transition: stroke-dasharray 700ms 120ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .arriving .ring-value { animation: fill-ring 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ring-value { transition: stroke-dasharray 700ms cubic-bezier(0.22, 1, 0.36, 1); }
   .arriving .lit { animation: light-cell 450ms ease-out backwards; }
   .lift { transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 220ms; }
   @media (hover: hover) {
@@ -253,13 +236,11 @@ button:disabled { cursor: default; }
   .draw :is(circle, path) { stroke-dasharray: var(--length) 100; animation: draw 450ms 250ms ease-out backwards; }
   .draw circle { --length: 63; }
   .draw path { --length: 10; animation-duration: 250ms; animation-delay: 600ms; }
-  .grow-up { transform-origin: bottom; animation: grow-up 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-  .skeleton :is(.ring-value, .grow-up, .lit) { animation: none; }
+  .skeleton .lit { animation: none; }
   .light-up { transition: scale 450ms 200ms cubic-bezier(0.34, 1.8, 0.64, 1); }
 
   /* a flame next to its sparks flares up with them */
   .flare { transition: opacity 300ms; }
-  :has(> .sparks) + .bump { animation: bump 500ms 150ms ease-out; }
   .flare:has(+ .sparks) { animation: flare 600ms 150ms ease-in-out; }
   .sparks {
     position: absolute;

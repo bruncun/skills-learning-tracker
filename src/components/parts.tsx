@@ -5,7 +5,6 @@ import { formatDuration } from "@/lib/duration";
 import { friendlyDay, weekdayLetter } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import type { Streak } from "@/lib/streaks";
-import { isMilestone } from "@/lib/cheer";
 import { Burst, CountUp } from "./motion";
 
 // Nothing here needs the browser, so server and client components can both use it.
@@ -66,9 +65,9 @@ export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; siz
           className={`flare size-12 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"} ${streak.status === "at-risk" ? "opacity-60" : ""}`}
           aria-hidden
         />
-        <Burst level={streak.current} big={isMilestone(streak.current)} />
+        <Burst level={streak.current} />
       </span>
-      <span data-mask="text" className={`bump font-heading font-bold tabular-nums ${size}`}><CountUp value={streak.current} /></span>
+      <span data-mask="text" className={`font-heading font-bold tabular-nums ${size}`}><CountUp value={streak.current} /></span>
       <span data-mask="text" className="self-end pb-1 text-text-secondary">{streak.current === 1 ? "day" : "days"}</span>
     </p>
   );
@@ -119,7 +118,6 @@ export function GoalRing({ goal, color, label }: { goal: Goal; color: string; la
   return (
     <ProgressRing value={goal.ratio} color={color} label={label ?? `${percent}% of goal`}>
       <span data-mask="text" className="tabular-nums"><CountUp value={percent} as="percent" /></span>
-      <span className="absolute inset-0" style={{ color }}><Burst level={goal.ratio >= 1 ? 1 : 0} /></span>
     </ProgressRing>
   );
 }
