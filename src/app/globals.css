@@ -207,9 +207,19 @@ button:disabled { cursor: default; }
   :root[data-contrast="more"] & { border: 1px solid var(--color-border-subtle); }
   @media (forced-colors: active) { border: 1px solid; }
   /* over the page: menus, messages and dialogs */
-  &:is(.pop, .toast, .sheet) { border: 1px solid var(--color-border-subtle); box-shadow: var(--shadow-lg); }
+  &:is(.pop, .toast, .sheet) {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text-primary) 6%, transparent), var(--shadow-lg);
+    /* shadows hardly show on dark, so what floats is a shade lighter than the tiles */
+    :root[data-theme="dark"]:not([data-contrast="more"]) & { --color-surface: #222722; }
+  }
   /* a tile that stands out, in the color of --tint */
   &.tinted { background: light-dark(color-mix(in srgb, var(--tint) 10%, var(--color-surface)), color-mix(in srgb, var(--tint) 7%, var(--color-surface))); }
+}
+
+/* behind a dialog: enough to set the page back, not to black it out */
+@utility scrim {
+  background: light-dark(rgba(26,29,26,0.36), rgba(0,0,0,0.6));
+  backdrop-filter: blur(3px);
 }
 
 /* bars that float over the page. The one at the top (glass-page) can't be seen until something scrolls under it */
@@ -290,8 +300,8 @@ button:disabled { cursor: default; }
 }
 
 @utility round-button { @apply flex size-11 shrink-0 items-center justify-center rounded-full; }
-@utility menu-item { @apply flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-highlighted:bg-bg-tertiary; }
-@utility field-label { @apply mb-2 block text-sm font-semibold; }
+@utility menu-item { @apply flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-highlighted:bg-text-primary/6; }
+@utility field-label { @apply mb-2 block text-sm font-medium text-text-secondary; }
 
 /* a selectable pill wrapping a visually hidden radio or checkbox */
 @utility chip {
@@ -302,11 +312,13 @@ button:disabled { cursor: default; }
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent; /* only the chosen one has an outline */
+  background: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
   padding-inline: 1rem;
   font-size: 0.875rem;
   font-weight: 500;
-  &:hover { background: var(--color-bg-tertiary); }
+  &:hover { background: color-mix(in srgb, var(--color-text-primary) 10%, transparent); }
+  :where(:root[data-contrast="more"]) & { border-color: var(--color-border); }
   &:has(:checked), &[aria-pressed="true"] {
     border-color: var(--color-accent);
     background: var(--color-accent-subtle);
@@ -423,6 +435,7 @@ button:disabled { cursor: default; }
   color: var(--color-bg-primary);
 }
 .rdp-selected { font-size: inherit; }
+.rdp-month_caption.rdp-month_caption { font-size: 1rem; font-weight: 600; }
 .rdp-chevron.rdp-chevron { fill: var(--color-accent); }
 
 /* quiet scrollbars; phones get none, like a native app */

@@ -18,7 +18,7 @@ function Tile({ title, text, className, children }: { title: string; text: strin
   return (
     <li className={`card flex min-w-0 flex-col gap-6 p-5 md:p-6 ${className}`}>
       <div>
-        <h2 className="text-lg font-bold">{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         <p className="mt-1 text-text-secondary">{text}</p>
       </div>
       {/* pictures of the app, not controls */}

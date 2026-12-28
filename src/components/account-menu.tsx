@@ -17,12 +17,12 @@ export function AccountMenu({ name, guest, onDisplay, onExport, onSignOut }: Pic
   const theme = useTheme();
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger aria-label="Account menu" className="font-heading round-button bg-bg-tertiary font-semibold uppercase">
+      <DropdownMenu.Trigger aria-label="Account menu" className="font-heading round-button bg-text-primary/6 font-semibold uppercase">
         {name.trim().charAt(0)}
       </DropdownMenu.Trigger>
       <MenuContent>
         <DropdownMenu.Label className="px-3 py-2 text-sm text-text-secondary">{name}</DropdownMenu.Label>
-        <DropdownMenu.RadioGroup aria-label="Theme" value={theme} onValueChange={(value) => setTheme(value as Theme, guest)} className="mb-1.5 grid grid-cols-3 gap-1 rounded-xl bg-bg-tertiary p-1">
+        <DropdownMenu.RadioGroup aria-label="Theme" value={theme} onValueChange={(value) => setTheme(value as Theme, guest)} className="mb-1.5 grid grid-cols-3 gap-1 rounded-xl bg-text-primary/6 p-1">
           {THEMES.map(([value, label, Icon]) => (
             <DropdownMenu.RadioItem
               key={value}

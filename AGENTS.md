@@ -28,6 +28,7 @@ Browser commands need Chromium once: `npx playwright install chromium`.
 - **The loading placeholder is the real layout with masked data.** After a layout change, check that nothing moves when the data arrives. Mask only what the user entered.
 - **Phone and desktop are separate designs** (`mobile-dashboard.tsx`, `desktop-dashboard.tsx`), not one page that shrinks.
 - **Dashboards are a grid of tiles.** Size a tile to its usual content, and don't add full-width rows. Only skills grow the page; other long lists go in `ScrollTile`. Tiles have no outline, shadow or dividers, and at most two on a screen are `tinted`: the page behind them is a shade darker (`canvas`), and space does the rest.
+- **Only what floats has a shadow:** menus, dialogs, messages and bars. Inside them, controls are soft fills like the tiles' own (`btn-quiet`, `chip`), and only fields and chosen options have an outline. Line a button up by its edge, not its text: give it a fill rather than a negative margin.
 - **Nothing fixed touches a screen edge.** iOS 26 Safari clips it and colors its own bars from it. Use `dock` and `glass` (`globals.css`), and keep the top of a phone page plain.
 - **A practice date is the person's own calendar day**, a `YYYY-MM-DD` string. Use `src/lib/dates.ts`.
 - **When you catch an error,** call `report(cause, "what the person was doing")`, or `reportOnServer` in server code. Never include what they typed.

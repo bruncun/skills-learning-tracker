@@ -149,7 +149,7 @@ export function Stat({ term, note, children }: { term: string; note?: React.Reac
 }
 
 /** A button that fills a row of a card's list. */
-export const ROW = "w-full rounded-lg text-left -outline-offset-2 hover:bg-bg-tertiary/50";
+export const ROW = "w-full rounded-lg text-left -outline-offset-2 hover:bg-text-primary/4";
 
 export function SessionList({
   sessions,

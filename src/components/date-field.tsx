@@ -10,7 +10,7 @@ import { friendlyDay, longDay } from "@/lib/format";
 
 const toDate = (day: string) => new Date(`${day}T12:00:00`);
 
-const CHIP = "chip flex-auto px-2.5 whitespace-nowrap @min-[19.3rem]:px-4";
+const CHIP = "chip flex-auto px-2.5 whitespace-nowrap @min-[22rem]:px-4";
 
 export function DateField({ value, today, onChange }: { value: string; today: string; onChange: (day: string) => void }) {
   const [open, setOpen] = useState(false);

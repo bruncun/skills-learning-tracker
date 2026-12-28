@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Session, SessionInput, Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
@@ -79,7 +80,7 @@ export function SessionDialog({
             placeholder="45 or 1h 30m"
             aria-invalid={invalid}
             aria-describedby="duration-help"
-            className="field font-heading min-h-16 text-center text-2xl font-bold placeholder:font-normal placeholder:text-text-tertiary"
+            className="field font-heading min-h-16 text-center text-2xl font-semibold placeholder:font-normal placeholder:text-text-tertiary"
           />
           <div className="mt-2 grid grid-cols-5 gap-2 @max-[17rem]:grid-cols-3">
             {PRESETS.map((preset) => (
@@ -106,8 +107,8 @@ export function SessionDialog({
         <DateField value={day} today={today} onChange={setDay} />
 
         {showNotes ? (
-          <label className="flex flex-col gap-2 text-sm font-semibold">
-            Notes
+          <label>
+            <span className="field-label">Notes</span>
             <textarea
               rows={3}
               maxLength={5000}
@@ -115,12 +116,12 @@ export function SessionDialog({
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder="What clicked? What needs work?"
-              className="field resize-none py-3 font-normal"
+              className="field resize-none py-3"
             />
           </label>
         ) : (
-          <button type="button" className="-ml-3 min-h-11 self-start px-3 text-sm font-semibold text-accent hover:bg-bg-tertiary" onClick={() => setShowNotes(true)}>
-            + Add a note
+          <button type="button" className="btn btn-quiet self-start px-4 text-sm font-medium" onClick={() => setShowNotes(true)}>
+            <Plus className="size-4" aria-hidden /> Add a note
           </button>
         )}
 

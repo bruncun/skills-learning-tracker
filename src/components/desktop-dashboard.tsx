@@ -61,7 +61,7 @@ export function DesktopDashboard(props: ViewProps) {
           <section aria-labelledby="skills-title" className="col-span-2 flex flex-col gap-1.5 @min-[60rem]:col-span-8">
             <div className="flex min-h-9 items-center justify-between">
               <h2 id="skills-title" className="text-base font-semibold">Skills</h2>
-              <button type="button" className="btn -mr-3 min-h-9 px-3 text-sm text-text-secondary hover:bg-text-primary/6" onClick={props.onAddSkill}>
+              <button type="button" className="btn btn-quiet min-h-9 rounded-lg px-3 text-sm font-medium" onClick={props.onAddSkill}>
                 <Plus className="size-4" aria-hidden /> Add skill
               </button>
             </div>

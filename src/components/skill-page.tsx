@@ -46,7 +46,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
       </div>
       <Main className={`@container mx-auto flex w-full max-w-wide flex-col gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:gap-4 md:py-4 lg:px-6 ${timer ? "pb-44" : "pb-28"}`}>
         <div className="flex items-center gap-2">
-          <a href="?" onClick={back} aria-label="Back to dashboard" className="btn -ml-2 w-11 shrink-0 px-0 hover:bg-bg-tertiary"><ArrowLeft className="size-5" /></a>
+          <a href="?" onClick={back} aria-label="Back to dashboard" className="btn btn-quiet w-11 shrink-0 px-0"><ArrowLeft className="size-5" /></a>
           <h1 className="flex min-w-0 flex-1 items-center gap-2.5 text-xl font-semibold">
             <Dot color={skill.color} className="size-3.5" />
             <span data-mask="text" className="min-w-0 break-words">{skill.name}</span>
@@ -139,7 +139,7 @@ function Trend({ skill, own, today, className }: { skill: Skill; own: Session[];
             <span data-mask="text">{average ? `${formatDuration(average)} a ${unit} on average` : `Your first ${unit}s will show here`}</span>
           </p>
         </div>
-        <fieldset className="flex shrink-0 rounded-xl bg-bg-tertiary p-1">
+        <fieldset className="flex shrink-0 rounded-xl bg-text-primary/6 p-1">
           <legend className="sr-only">Show practice by</legend>
           {(["week", "month"] as const).map((value) => (
             <label key={value} className="flex min-h-9 cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-text-secondary has-checked:bg-raised has-checked:picked has-checked:text-text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent">

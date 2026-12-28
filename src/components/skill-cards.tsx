@@ -43,10 +43,10 @@ export function SkillCard(props: SkillProps) {
         </h3>
         {/* with a mouse, the timer shows when it can be used */}
         <div className="relative flex shrink-0">
-          <button type="button" aria-label={`Start a ${skill.name} timer`} className="btn size-9 min-h-9 px-0 text-text-secondary show-on-hover hover:bg-bg-tertiary" onClick={() => props.onStartTimer(skill.id)}>
+          <button type="button" aria-label={`Start a ${skill.name} timer`} className="btn size-9 min-h-9 px-0 text-text-secondary show-on-hover hover:bg-text-primary/6" onClick={() => props.onStartTimer(skill.id)}>
             <Timer className="size-4" />
           </button>
-          <button type="button" aria-label={`Log ${skill.name}`} className="btn size-9 min-h-9 px-0 text-text-secondary hover:bg-bg-tertiary" onClick={() => props.onLog(skill.id)}>
+          <button type="button" aria-label={`Log ${skill.name}`} className="btn size-9 min-h-9 px-0 text-text-secondary hover:bg-text-primary/6" onClick={() => props.onLog(skill.id)}>
             <Plus className="size-4" />
           </button>
         </div>

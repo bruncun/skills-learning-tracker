@@ -91,15 +91,15 @@ export function SkillDialog({
 
         <fieldset>
           <legend className="field-label">Color</legend>
-          <div className="flex flex-wrap justify-between gap-1">
+          <div className="grid grid-cols-8">
             {COLORS.map(([value, label]) => (
-              <label key={value} className="flex size-11 cursor-pointer items-center justify-center">
+              <label key={value} className="flex h-11 cursor-pointer items-center justify-center">
                 <input type="radio" name="color" className="peer sr-only" checked={color === value} onChange={() => setColor(value)} />
                 <span className="sr-only">{label}</span>
                 <span
                   aria-hidden
                   style={{ background: value }}
-                  className="flex size-8 forced-color-adjust-none items-center justify-center rounded-full ring-text-primary ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+                  className="flex aspect-square w-4/5 max-w-8 forced-color-adjust-none items-center justify-center rounded-full ring-text-primary ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
                 >
                   {color === value && <Check className="size-4 text-white" strokeWidth={3} />}
                 </span>
@@ -130,7 +130,7 @@ export function SkillDialog({
                   onChange={(event) => setHours(event.target.value.replace(",", "."))}
                   aria-invalid={hoursError}
                   aria-describedby={hoursError ? "goal-hours-error" : undefined}
-                  className="field font-heading pr-28 text-right text-xl font-bold"
+                  className="field font-heading pr-28 text-right text-xl font-semibold"
                 />
                 <span className="pointer-events-none absolute top-1/2 right-3 w-22 -translate-y-1/2 text-sm text-text-secondary">
                   {goal === "weekly" ? "hours a week" : "hours total"}

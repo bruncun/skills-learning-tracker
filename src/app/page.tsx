@@ -21,7 +21,7 @@ export default function Home() {
 
       <Main className="flex flex-col gap-12 pt-8 pb-12 sm:gap-16 sm:pt-12 sm:pb-16">
         <section className="rise flex flex-col items-center gap-6 text-center">
-          <h1 className="max-w-3xl text-4xl font-bold sm:text-6xl">
+          <h1 className="max-w-3xl text-4xl font-semibold sm:text-6xl">
             See every hour you&apos;ve put into <span className="text-accent">getting better</span>.
           </h1>
           <p className="max-w-xl text-lg text-text-secondary">Learning guitar? Spanish? Jot down each time you practice and watch the hours add up.</p>
@@ -33,14 +33,14 @@ export default function Home() {
 
         <section className="flex flex-col items-center gap-6 py-4 text-center sm:py-8">
           <div>
-            <h2 className="text-2xl font-bold sm:text-3xl">What are you working on?</h2>
+            <h2 className="text-2xl font-semibold sm:text-3xl">What are you working on?</h2>
             <p className="mt-2 text-text-secondary">Sign up and log your first session, or have a look around first.</p>
           </div>
           <Actions />
         </section>
       </Main>
 
-      <footer className="mt-auto border-t border-border-subtle py-4 text-center text-sm">
+      <footer className="mt-auto py-4 text-center text-sm">
         <Link href="/accessibility" className="inline-flex min-h-11 items-center px-3 text-text-secondary hover:text-text-primary">Accessibility</Link>
       </footer>
     </div>
