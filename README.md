@@ -161,7 +161,7 @@ To be more trusting of the implementation.
 
 **What it does:** "Share" on the dashboard makes a picture of your latest week or month. Streaks get their own card at 30 and 100 days, and skills at 50 and 100 hours. You see the card before you download it. There are light, dark and bold looks, in a square for Instagram (1080 × 1080) and a wide shape for X and LinkedIn (1200 × 675). "Export your data" in the account menu saves a CSV or JSON file.
 
-**How it works:** The browser draws each card on a canvas ([`card-canvas.ts`](src/lib/card-canvas.ts)). What a card says is worked out separately ([`cards.ts`](src/lib/cards.ts)), so that part can be tested without drawing. Nothing is uploaded and there are no public links. A picture leaves the device only when you share it, and session notes are never on it.
+**How it works:** The browser draws each card on a canvas ([`card-canvas.ts`](src/lib/card-canvas.ts)). What a card says is worked out separately ([`cards.ts`](src/lib/cards.ts)), so that part can be tested without drawing. Nothing is uploaded and there are no public links. Session notes are never on a card.
 
 ## Self-assessment
 

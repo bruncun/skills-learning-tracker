@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Download, Share } from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { drawCard, fontsReady, type Look, LOOKS, type Shape, SHAPES } from "@/lib/card-canvas";
 import { type Card, cardsFor, describeCard } from "@/lib/cards";
@@ -29,7 +29,7 @@ function Choice<Value extends string>({ legend, options, value, onChange }: { le
 
 const entries = <Key extends string, Value>(record: Record<Key, Value>) => Object.entries(record) as [Key, Value][];
 
-/** Picks a card, shows it, and saves it as a picture. It is drawn here, so nothing leaves the browser until the person shares it. */
+/** Picks a card, shows it, and saves it as a picture. It is drawn here, so nothing is uploaded. */
 export function ShareDialog({ skills, sessions, today, onClose }: Data & { today: string; onClose: () => void }) {
   const cards = useMemo(() => cardsFor({ skills, sessions }, today), [skills, sessions, today]);
   const [id, setId] = useState(cards[0]?.id);
@@ -38,7 +38,6 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
   const [problem, setProblem] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const card = cards.find((c) => c.id === id) ?? cards[0];
-  const canShare = useMemo(() => Boolean(navigator.canShare?.({ files: [new File([], "card.png", { type: "image/png" })] })), []);
 
   useEffect(() => {
     if (!card || !canvas.current) return;
@@ -54,15 +53,14 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
 
   if (!card) return null;
 
-  async function hand(over: (file: File) => void | Promise<void>) {
+  async function save() {
     setProblem("");
     try {
       const blob = await new Promise<Blob | null>((done) => canvas.current!.toBlob(done, "image/png"));
       if (!blob) throw new Error("The canvas gave no picture");
-      await over(new File([blob], `${card.kind}-${shape}.png`, { type: "image/png" }));
+      download(new File([blob], `${card.kind}-${shape}.png`, { type: "image/png" }));
     } catch (cause) {
-      if (cause instanceof DOMException && cause.name === "AbortError") return; // closed the share sheet
-      report(cause, "share a card");
+      report(cause, "download a card");
       setProblem("That didn't work. Try again.");
     }
   }
@@ -96,16 +94,9 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
           </div>}
           <Choice legend="Look" options={entries(LOOKS)} value={look} onChange={setLook} />
           <Choice legend="Shape" options={entries(SHAPES).map(([key, { label }]) => [key, label])} value={shape} onChange={setShape} />
-          <div className="mt-auto flex gap-3 pt-1">
-            <button type="button" className={`btn min-h-12 flex-1 ${canShare ? "btn-quiet" : "btn-primary"}`} onClick={() => hand(download)}>
-              <Download className="size-4" aria-hidden /> Download
-            </button>
-            {canShare && (
-              <button type="button" className="btn btn-primary min-h-12 flex-1" onClick={() => hand((file) => navigator.share({ files: [file] }))}>
-                <Share className="size-4" aria-hidden /> Share
-              </button>
-            )}
-          </div>
+          <button type="button" className="btn btn-primary mt-auto min-h-12" onClick={save}>
+            <Download className="size-4" aria-hidden /> Download
+          </button>
           <p role="alert" className="text-sm text-error empty:hidden">{problem}</p>
         </div>
       </div>
