@@ -6,7 +6,7 @@ import { useState } from "react";
 
 const overlay = "fade fixed inset-0 z-40 bg-black/60 backdrop-blur-sm";
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Modal({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: React.ReactNode }) {
   // Read before the form's first field takes focus, so closing can hand it back.
   const [opener] = useState(() => document.activeElement);
   return (
@@ -21,7 +21,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
               event.preventDefault();
               if (opener instanceof HTMLElement) opener.focus();
             }}
-            className="card sheet max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-b-[1.25rem]"
+            className={`card sheet max-h-[92dvh] w-full overflow-y-auto rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-b-[1.25rem] ${wide ? "max-md:max-w-md md:max-w-3xl" : "max-w-md"}`}
           >
             <div className="mb-5 flex items-center justify-between gap-4">
               <Dialog.Title className="font-heading text-xl font-bold">{title}</Dialog.Title>

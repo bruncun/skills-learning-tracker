@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 
 /** Fresh account each time, so tests never see each other's data. */
@@ -152,4 +153,30 @@ test("forms open without the page going away", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Log past session" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page).not.toHaveTitle("flashed");
+});
+
+test("a sharing card downloads in the chosen shape", async ({ page }) => {
+  await page.goto("/guest");
+  await page.getByRole("button", { name: /^Share/ }).click();
+  await page.getByText("Streak", { exact: true }).click();
+  await expect(page.getByRole("img", { name: /^My streak.*8 days in a row/ })).toBeVisible();
+  await page.getByText("Wide", { exact: true }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download" }).click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe("streak-current-wide.png");
+  const png = await readFile(await file.path());
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 675]);
+});
+
+test("practice exports as a spreadsheet file", async ({ page }) => {
+  await signUp(page);
+  await addSkill(page, "Piano");
+  await logSession(page, "45m");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Export your data" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: /CSV/ }).click();
+  const csv = await readFile(await (await downloading).path(), "utf8");
+  expect(csv).toMatch(/^\uFEFFDate,Skill,Minutes,Notes\r\n\d{4}-\d{2}-\d{2},Piano,45,\r\n$/);
 });

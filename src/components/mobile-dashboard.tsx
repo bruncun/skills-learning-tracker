@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Layers, Plus, Sun } from "lucide-react";
+import { CalendarDays, Layers, Plus, Share, Sun } from "lucide-react";
 import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
@@ -44,12 +44,17 @@ export function MobileDashboard(props: ViewProps) {
       <main className="flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
-          <AccountMenu name={name} guest={props.guest} onSignOut={props.onSignOut} />
+          <AccountMenu name={name} guest={props.guest} onExport={props.onExport} onSignOut={props.onSignOut} />
         </div>
 
         {tab === "today" && (
           <>
-            <section aria-label="Streak" className="card flex flex-col items-center gap-4 bg-linear-to-b from-streak/20 to-transparent to-70% p-6 text-center">
+            <section aria-label="Streak" className="card relative flex flex-col items-center gap-4 bg-linear-to-b from-streak/20 to-transparent to-70% p-6 text-center">
+              {props.onShare && (
+                <button type="button" aria-label="Share your progress" className="round-button absolute top-2 right-2 text-text-secondary" onClick={props.onShare}>
+                  <Share className="size-5" />
+                </button>
+              )}
               <StreakCount streak={streak} size="text-7xl" />
               <p className="text-text-secondary">{headline}</p>
               <WeekDots sessions={sessions} today={today} />

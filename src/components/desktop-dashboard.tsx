@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Share } from "lucide-react";
 import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
@@ -21,9 +21,16 @@ export function DesktopDashboard(props: ViewProps) {
       <TopBar {...props} onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
 
       <main className="mx-auto flex w-full max-w-content flex-col gap-5 px-8 py-8">
-        <div>
-          <h1 className="text-2xl font-bold">Hello, <FirstName name={name} /></h1>
-          <p className="text-text-secondary">{headline}</p>
+        <div className="flex items-end justify-between gap-6">
+          <div>
+            <h1 className="text-2xl font-bold">Hello, <FirstName name={name} /></h1>
+            <p className="text-text-secondary">{headline}</p>
+          </div>
+          {props.onShare && (
+            <button type="button" className="btn btn-quiet shrink-0" onClick={props.onShare}>
+              <Share className="size-4" aria-hidden /> Share
+            </button>
+          )}
         </div>
 
         <section aria-label="Streak" className="card grid grid-cols-[12rem_16rem] items-center justify-between gap-x-10 gap-y-5 xl:grid-cols-[12rem_16rem_32rem] xl:gap-x-8 bg-linear-to-r from-streak/15 to-transparent to-40% px-6 py-5">
