@@ -12,6 +12,8 @@ import { streakFor } from "@/lib/streaks";
 import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { openedShape, rememberShape } from "@/lib/shape";
 import { saveTab } from "@/lib/tab";
+import { suggestNext } from "@/lib/suggest";
+import { useCoach } from "@/lib/use-coach";
 import { useMedia, useToday } from "@/lib/use-media";
 import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
@@ -69,6 +71,9 @@ export function Dashboard({
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = useToday(visitor.today);
   const streak = streakFor(sessions, today);
+  const suggestion = suggestNext(skills, sessions, today);
+  const coach = useCoach(tracker, today, { ready: tracker.status === "ready", guest });
+  const says = { week: coach.week !== "", pattern: coach.pattern !== "", nudge: coach.nudge !== "" };
 
   useEffect(() => {
     if (!toast) return;
@@ -78,6 +83,7 @@ export function Dashboard({
 
   function saveSession(input: SessionInput, id?: string, finished?: Timer) {
     const cheer: Cheer = id ? { title: "Session updated" } : cheerFor(input, skills, sessions, today);
+    if (!id) cheer.question = coach.questions[input.skill_id];
     setToast({ ...cheer, id: crypto.randomUUID() }); // a new id plays it again
     tracker.saveSession(input, id, finished);
   }
@@ -110,12 +116,14 @@ export function Dashboard({
       name,
       headline,
       streak: streakFor(sessions, today),
+      suggestion: suggestNext(skills, sessions, today) !== null,
+      coach: { week: says.week, pattern: says.pattern, nudge: says.nudge },
       skills: skills.length,
       sessions: sessions.length,
       todays: sessions.filter((s) => s.practiced_on === today).length,
       streaks: skills.slice(0, 20).map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id), today).current > 0),
     });
-  }, [tracker.status, guest, name, headline, skills, sessions, today]);
+  }, [tracker.status, guest, name, headline, skills, sessions, today, says.week, says.pattern, says.nudge]);
 
   useEffect(() => {
     if (tracker.status === "loading") return;
@@ -172,6 +180,8 @@ export function Dashboard({
     today,
     headline,
     streak,
+    suggestion,
+    coach,
     tab,
     onTab: (next) => {
       setTab(next);

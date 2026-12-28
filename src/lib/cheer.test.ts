@@ -34,6 +34,12 @@ describe("the message after logging", () => {
     expect(log([session(0, "chess"), ...run(1, 2)]).streak).toBe("3 days in a row for Piano.");
   });
 
+  it("recognizes passing a number of hours, once", () => {
+    const hours = [session(0, "piano", 49.5 * 60)];
+    expect(log(hours).milestone).toBe("You've now logged 50 hours of Piano.");
+    expect(log([...hours, session(0)]).milestone).toBeUndefined();
+  });
+
   it("stays plain when no streak grew", () => {
     expect(log(run(0, 3))).toEqual({ title: "Nice work! 30m of Piano logged." });
     expect(log(run(0, 3), session(50)).streak).toBeUndefined();

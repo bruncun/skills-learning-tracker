@@ -5,6 +5,8 @@ import { useState } from "react";
 import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
 import { CountUp } from "./motion";
+import { NextUp } from "./next-up";
+import { YourWeek } from "./your-week";
 import { TopBar } from "./top-bar";
 import { DayCount, EmptyCard, FirstName, Main, SessionList, Stat, StreakCount, WeekDots } from "./parts";
 import { SkillCard } from "./skill-cards";
@@ -45,6 +47,10 @@ export function DesktopDashboard(props: ViewProps) {
             <Stat term="Sessions"><CountUp value={sessions.length} /></Stat>
           </dl>
         </section>
+
+        <NextUp {...props} className="px-6 py-4" />
+
+        <YourWeek {...props} className="min-h-44 px-6 py-5" />
 
         <section aria-label="Practice calendar" className="card px-6 py-5">
           <Heatmap skills={skills} sessions={sessions} today={today} />

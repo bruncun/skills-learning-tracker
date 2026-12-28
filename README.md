@@ -30,6 +30,8 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Streaks.** One overall and one per skill, with an "at risk" state when you practiced yesterday but not yet today.
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
 - **Goals.** Weekly or total hours, shown as a progress ring.
+- **What to practice next.** One suggestion: a streak to keep, a weekly goal that's behind, or the skill that has waited longest.
+- **AI practice insights.** A summary of your week, a habit with something to try, a nudge when a streak is at risk, a question after each session, and a word when you reach an hours milestone.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
 - **Sharing cards.** Turn your week, your month, a 30 or 100 day streak, or 50 or 100 hours of a skill into a picture to post, in three looks and two shapes.
 - **Data export.** Download every session as CSV, or everything as JSON.
@@ -47,6 +49,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 | Rendering | Pages come from the server. The dashboard and the demo arrive already filled in |
 | Database | Neon Postgres through its Data API, with [row-level security](db/schema.sql) |
 | Authentication | Neon Auth |
+| AI summaries | GPT-OSS 120B through Vercel AI Gateway |
 | Hosting | Vercel |
 | Styling | Tailwind CSS 4 on top of the challenge's design tokens |
 | Other | Radix UI, React DayPicker, Vitest, Testing Library, PGlite for testing the access rules, Playwright, GitHub Actions, Sentry for error reports |
@@ -138,6 +141,19 @@ To be more trusting of the implementation.
 
 ## Differentiators
 
+### AI insights
+
+**What it does:** AI writes a summary of your week, points out a habit with something to try, encourages you when a streak is at risk, and asks a question after you log a session. Reaching 50 or 100 hours of a skill gets a message too.
+
+**How it works:**
+
+- The app works out the numbers ([`coach.ts`](src/lib/coach.ts)). AI gets those facts and your skills, days and times from the last four weeks, and turns them into words ([`summary.ts`](src/lib/summary.ts)). Your notes and name are never sent. The providers agree not to train on what they get.
+- The app also writes a plain version of everything. You see that one when AI fails or has reached its limit, and in the demo, which sends nothing. Milestone messages always come from the app, because they appear the moment you log.
+- I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
+- While AI writes, a placeholder of about the same size holds its place.
+
+**What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets facts instead of notes and may not add to them, though it can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
+
 ### Accessibility-first
 
 **What it does:** You can do everything from a keyboard, with single keys to log a session, move between skills and open your history. Screen readers hear when a session is logged or deleted, how it changed your streak, and what the timer is doing. The account menu has settings for contrast, text size, motion and shortcuts, and the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility) says what works and how it is tested. The gaps still open are in [`docs/accessibility.md`](docs/accessibility.md).
@@ -169,7 +185,7 @@ To be more trusting of the implementation.
 | --- | --- | --- |
 | **Works for real users** | 5/5 | Live, with sign-up, sign-in and password reset all tried on real accounts |
 | **Data visualization quality** | 4/5 | Heatmap, goal rings, streaks and trend charts |
-| **Design-it-yourself features** | 4/5 | Both changed after real use. Nothing yet suggests what to practice next |
+| **Design-it-yourself features** | 4/5 | Both changed after real use, and the dashboard suggests what to practice next |
 | **Design quality** | 4/5 | Redesigned once, then polished over many rounds |
 | **Responsive design** | 4/5 | Separate phone and desktop layouts |
 | **Performance** | 4/5 | Fast on desktop and on a simulated slow phone |
@@ -198,13 +214,13 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 
 ### Areas for improvement
 
-- Suggest what to practice next, such as a skill whose streak is at risk.
 - Reach WCAG 2.2 level AA, starting with a pass through the app in VoiceOver. The open items are in [`docs/accessibility.md`](docs/accessibility.md).
 
 ## Known limitations
 
 - Changes that haven't saved yet survive a reload or signing in again, but not closing the tab. The browser warns you first.
 - The dashboard loads all of your sessions, not a summary. On a simulated slow phone, a local build showed 3,000 of them in about a second and could be used after two.
+- Everyone together can ask for 40 AI summaries a day, and they stop until the next month if the free credit runs out. The rest of the app keeps working.
 - The browser tests use a stand-in for Neon, so signing in against the real service is checked by hand.
 
 ## Running locally
@@ -234,8 +250,9 @@ To use your own backend:
 | `NEXT_PUBLIC_NEON_AUTH_URL` | Your Neon Auth address. Optional: defaults to this project's. |
 | `NEXT_PUBLIC_NEON_DATA_API_URL` | Your Neon Data API address. Optional: defaults to this project's. |
 | `NEXT_PUBLIC_SENTRY_DSN` | Where error reports go. Only used on Vercel. Optional: defaults to this project's. |
+| `AI_GATEWAY_API_KEY` | A key for Vercel's AI Gateway, for summaries. Not needed on Vercel. Without it, everything else works. |
 
-None of these are secrets. The database's own rules protect the data.
+Only the AI Gateway key is a secret. The database's own rules protect the data.
 
 ### Commands
 
@@ -254,7 +271,7 @@ None of these are secrets. The database's own rules protect the data.
 ```text
 src/app/         Pages: landing, accessibility, sign-in, sign-up, password reset, dashboard, guest demo. Also the routes that save practice
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
-src/lib/         Data access, guest demo, streaks, timer, trends, dates, durations
+src/lib/         Data access, guest demo, streaks, suggestions, AI insights, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants
 data/            Sample data from the challenge
 ```

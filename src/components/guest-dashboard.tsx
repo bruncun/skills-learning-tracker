@@ -16,6 +16,7 @@ const SHAPE: Shape = {
   todays: 4,
   streaks: [true, true, true, false, true, true],
   streak: { current: 8, longest: 8, status: "active" },
+  coach: { week: true, pattern: true, nudge: true },
 };
 
 export function GuestDashboard({ visitor }: { visitor: Visitor }) {

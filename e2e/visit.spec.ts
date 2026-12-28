@@ -114,8 +114,8 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
     const placeholder = await early.newPage();
     await placeholder.goto("/dashboard");
     // React's own script would put it on the page like this
-    await placeholder.locator(".skeleton").evaluate((element) => document.getElementById("B:0")!.replaceWith(...element.parentElement!.childNodes));
-    await expect(placeholder.locator(".skeleton")).toBeVisible();
+    await placeholder.locator(".skeleton[inert]").evaluate((element) => document.getElementById("B:0")!.replaceWith(...element.parentElement!.childNodes));
+    await expect(placeholder.locator(".skeleton[inert]")).toBeVisible();
 
     const layout = (on: Page) =>
       on.locator("h1, h2, dt, .lucide-flame.size-12, [data-day], main ul > li").filter({ visible: true }).evaluateAll((all) =>
@@ -153,6 +153,39 @@ test("forms open without the page going away", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Log past session" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page).not.toHaveTitle("flashed");
+});
+
+test("AI writes about the week, and the app does when it can't", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => request.url().includes("/api/summary") && asked.push(request.url()));
+  const week = page.getByRole("region", { name: "Your week" }).filter({ visible: true });
+  await page.goto("/guest");
+  await expect(week).toContainText(/You practiced \d days? (this|last) week/);
+  expect(asked).toHaveLength(0); // the demo sends nothing
+
+  await signUp(page);
+  await addSkill(page, "Piano");
+  const saved = sessionSaved(page);
+  await logSession(page, "45m");
+  await expect(week).toContainText("You practiced 1 day this week, all of it Piano (45m).");
+  await saved;
+  await page.reload();
+  await expect(week).toContainText("Made up by the stand-in.");
+  await page.reload(); // still there, without asking again
+  await expect(week).toContainText("Made up by the stand-in.");
+  expect(asked).toHaveLength(1);
+
+  await page.evaluate(() => sessionStorage.clear());
+  await page.route("**/api/summary", (route) => route.abort());
+  await page.reload();
+  await expect(week.getByText("You practiced 1 day this week")).toBeVisible();
+  await expect(week).not.toContainText("stand-in");
+});
+
+test("a question follows a session", async ({ page }) => {
+  await page.goto("/guest");
+  await logSession(page, "45m");
+  await expect(page.getByText(/^What's one thing you learned in this .+ session\?$/)).toBeVisible();
 });
 
 test("a sharing card downloads in the chosen shape", async ({ page }) => {

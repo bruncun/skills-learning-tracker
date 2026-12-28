@@ -6,6 +6,7 @@ import { forgetUnsaved } from "@/lib/changes";
 import { type Practice, useTracker } from "@/lib/data";
 import { forgetShape } from "@/lib/shape";
 import { useOpenSkill } from "@/lib/skill-url";
+import { forgetCoach } from "@/lib/use-coach";
 import type { Visitor } from "@/lib/visitor";
 import { Dashboard } from "./dashboard";
 import { DashboardSkeleton } from "./skeleton";
@@ -14,6 +15,7 @@ import { DashboardSkeleton } from "./skeleton";
 async function leave({ onPurpose = false } = {}) {
   await signOut();
   forgetShape();
+  forgetCoach();
   if (onPurpose) forgetUnsaved(); // otherwise they are saved after signing in again
   window.location.replace("/sign-in");
 }
