@@ -20,6 +20,9 @@ Browser commands need Chromium once: `npx playwright install chromium`.
 
 - **Pushing to `main` updates the live site.** Work on a branch, and publish only when the owner has said yes to that release. Ask first about security settings too, such as Neon's trusted domains.
 - **Every change shows at once.** Forms close immediately and nothing waits for the database; a failed change is taken back and offered for another try. Add new kinds of change through `src/lib/edits.ts` and `run` in `src/lib/data.ts`. Only signing in, signing up and passwords wait for the server.
+- **Pages render on the server.** `/dashboard` sends the placeholder, then the practice in the same response. `/guest` sends the sample data, or the placeholder once someone has changed it. Add `"use client"` only where something needs the browser; `parts.tsx` is for pieces that don't. What the server can't know (time zone, phone or not, open tab, what was on screen last time) comes from cookies (`src/lib/cookies.ts`, read in `visitor.ts`).
+- **Only the server talks to Neon** (`src/lib/neon-server.ts`). The browser saves through `src/lib/save.ts`, and signs in through `src/lib/auth-actions.ts`.
+- **Signing in and out use a full page load.** Next.js keeps pages you leave in memory, and one person's practice must not stay there for the next.
 - **The guest demo and the signed-in app share the `Tracker` type.** A change to one needs the other (`src/lib/guest.ts`).
 - **The loading placeholder is the real layout with masked data.** After a layout change, check that nothing moves when the data arrives. Mask only what the user entered.
 - **Phone and desktop are separate designs** (`mobile-dashboard.tsx`, `desktop-dashboard.tsx`), not one page that shrinks.

@@ -5,13 +5,13 @@ import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
-import { saveTab, type Tab, useTab } from "@/lib/tab";
+import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { NewSession } from "./new-session";
-import { FirstName, SessionList, SkillRow, StreakCount, WeekDots } from "./parts";
 import { TimerBar } from "./timer";
-import { EmptyCard } from "./ui";
+import { EmptyCard, FirstName, SessionList, StreakCount, WeekDots } from "./parts";
+import { SkillRow } from "./skill-cards";
 import type { ViewProps } from "./views";
 
 const TABS = [
@@ -20,11 +20,8 @@ const TABS = [
   { id: "history", label: "History", icon: CalendarDays },
 ] as const satisfies readonly { id: Tab; label: string; icon: typeof Sun }[];
 
-/** `only` pins a tab, for the placeholder, which renders all three. */
-export function MobileDashboard(props: ViewProps & { only?: Tab }) {
-  const { name, skills, sessions, today, headline, streak } = props;
-  const openTab = useTab();
-  const tab = props.only ?? openTab;
+export function MobileDashboard(props: ViewProps) {
+  const { name, skills, sessions, today, headline, streak, tab } = props;
   const [day, setDay] = useState(today);
   const onDay = sessions.filter((s) => s.practiced_on === day);
   const todays = sessions.filter((s) => s.practiced_on === today);
@@ -38,7 +35,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   );
 
   function go(next: Tab) {
-    saveTab(next);
+    props.onTab(next);
     window.scrollTo(0, 0);
   }
 
@@ -76,7 +73,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
         {tab === "skills" && (
           <>
             <p className="text-text-secondary">
-              {plural(skills.length, "skill")} · <span data-mask="text">{formatDuration(total(sessions))}</span> practiced · best streak <span data-mask="text">{plural(streak.longest, "day")}</span>
+              <span data-mask="text">{plural(skills.length, "skill")}</span> · <span data-mask="text">{formatDuration(total(sessions))}</span> practiced · best streak <span data-mask="text">{plural(streak.longest, "day")}</span>
             </p>
             {skillRows}
             <button type="button" className="btn btn-quiet min-h-12" onClick={props.onAddSkill}>

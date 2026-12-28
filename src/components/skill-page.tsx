@@ -12,11 +12,12 @@ import { streakFor } from "@/lib/streaks";
 import { AccountMenu } from "./account-menu";
 import { Heatmap } from "./heatmap";
 import { MonthCalendar } from "./month-calendar";
-import { goalFor, GoalRing, ROW, Stat, tint } from "./parts";
 import { TimerBar } from "./timer";
 import { TopBar } from "./top-bar";
 import { TrendChart } from "./trend-chart";
-import { Dot, EmptyCard, ShowMore } from "./ui";
+import { Dot, EmptyCard, goalFor, GoalRing, ROW, Stat } from "./parts";
+import { tint } from "./skill-cards";
+import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
 
 /** Everything about one skill. The same page on phones and desktop, with a layout for each. */

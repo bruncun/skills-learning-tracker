@@ -238,13 +238,6 @@ button:disabled { cursor: default; }
  * calendar grid) render exactly as they will; only what depends on your data is masked.
  */
 .skeleton { pointer-events: none; user-select: none; }
-/* the phone placeholder holds all three tabs; <html data-tab> picks one before the first paint */
-.skeleton [data-panel] { display: none; }
-html:not([data-tab]) .skeleton [data-panel="today"],
-html[data-tab="today"] .skeleton [data-panel="today"],
-html[data-tab="skills"] .skeleton [data-panel="skills"],
-html[data-tab="history"] .skeleton [data-panel="history"] { display: block; }
-:root:not([data-view="skill"]) .skeleton-skill, :root[data-view="skill"] .skeleton-dashboard { display: none; }
 .skeleton [data-mask] {
   color: transparent !important;
   background: var(--color-bg-tertiary) !important;

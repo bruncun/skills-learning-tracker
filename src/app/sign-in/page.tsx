@@ -1,9 +1,26 @@
 import type { Metadata } from "next";
-import { SignIn } from "@/components/auth-pages";
-import { VisitorsOnly } from "@/components/visitors-only";
+import { AuthForm } from "@/components/auth-form";
+import { AuthPage, EMAIL } from "@/components/auth-page";
+import { signIn } from "@/lib/auth-actions";
 
-export const metadata: Metadata = { title: "Sign in" };
+const title = "Sign in";
+export const metadata: Metadata = { title };
 
-export default function Page() {
-  return <VisitorsOnly><SignIn /></VisitorsOnly>;
+export default function SignInPage() {
+  return (
+    <AuthPage
+      title={title}
+      intro="Good to see you again."
+      links={[
+        { href: "/forgot-password", label: "Forgot your password?" },
+        { href: "/sign-up", label: "Create an account" },
+      ]}
+    >
+      <AuthForm
+        submitLabel="Sign in"
+        onSubmit={signIn}
+        fields={[EMAIL, { name: "password", label: "Password", type: "password", autoComplete: "current-password" }]}
+      />
+    </AuthPage>
+  );
 }

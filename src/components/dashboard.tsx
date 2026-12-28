@@ -4,22 +4,24 @@ import { CircleCheck, CloudOff, Flame, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
-import { toDay } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/before-paint";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
-import { useMedia } from "@/lib/use-media";
+import { openedShape, rememberShape } from "@/lib/shape";
+import { saveTab } from "@/lib/tab";
+import { useMedia, useToday } from "@/lib/use-media";
+import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { StartTimerDialog } from "./new-session";
 import { Problem } from "./problem";
-import { DashboardSkeleton, forgetShape, rememberOpened, rememberShape } from "./skeleton";
+import { DashboardSkeleton } from "./skeleton";
 import { SkillPage } from "./skill-page";
 import { TimerDialog, TimerTitle } from "./timer";
-import { Logo } from "./ui";
+import { Logo } from "./parts";
 import type { ViewProps } from "./views";
 
 // Fetched after the dashboard is on screen, so they are ready before anyone opens one.
@@ -39,16 +41,19 @@ export function Dashboard({
   name,
   tracker,
   guest,
+  visitor,
   onSignOut,
 }: {
   name: string;
   tracker: Tracker;
   guest?: boolean;
+  visitor: Visitor;
   onSignOut: () => void;
 }) {
   const { skills, sessions } = tracker;
-  const phone = useMedia("(max-width: 767px)");
+  const phone = useMedia("(max-width: 767px)", visitor.phone);
   const [open, setOpen] = useState<Open>(null);
+  const [tab, setTab] = useState(visitor.tab); // here, so it survives a look at a skill page
   const [toast, setToast] = useState("");
   const [openSkillId, openSkill] = useOpenSkill();
   const opened = skills.find((s) => s.id === openSkillId);
@@ -56,7 +61,7 @@ export function Dashboard({
   const [logged, setLogged] = useState<Timer | null>(null); // finished, and its session is being saved
   const timer = storedTimer && logged && JSON.stringify(storedTimer) === JSON.stringify(logged) ? null : storedTimer;
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
-  const today = toDay(new Date());
+  const today = useToday(visitor.today);
   const streak = streakFor(sessions, today);
   const close = () => setOpen(null);
 
@@ -104,7 +109,7 @@ export function Dashboard({
       skills: skills.length,
       sessions: sessions.length,
       todays: sessions.filter((s) => s.practiced_on === today).length,
-      streaks: skills.map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id), today).current > 0),
+      streaks: skills.slice(0, 20).map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id), today).current > 0),
     });
   }, [tracker.status, guest, name, headline, skills, sessions, today]);
 
@@ -116,7 +121,7 @@ export function Dashboard({
   }, [tracker.status]);
 
   useEffect(() => {
-    if (opened && !guest) rememberOpened(opened, sessions.filter((s) => s.skill_id === opened.id));
+    if (opened && !guest) rememberShape(openedShape(opened, sessions.filter((s) => s.skill_id === opened.id)));
   }, [opened, guest, sessions]);
 
   // the skill was deleted, or the address is wrong
@@ -125,7 +130,7 @@ export function Dashboard({
     if (lost) window.history.replaceState(null, "", window.location.pathname);
   }, [lost]);
 
-  if (tracker.status === "loading") return <DashboardSkeleton />;
+  if (tracker.status === "loading") return <DashboardSkeleton visitor={visitor} skillPage={Boolean(openSkillId)} guest={guest} />;
 
   if (tracker.status === "failed") {
     return (
@@ -146,11 +151,13 @@ export function Dashboard({
     today,
     headline,
     streak,
-    timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
-    onSignOut: () => {
-      if (!guest) forgetShape();
-      onSignOut();
+    tab,
+    onTab: (next) => {
+      setTab(next);
+      saveTab(next);
     },
+    timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
+    onSignOut,
     onAddSkill: () => setOpen({ kind: "skill" }),
     onEditSkill: (skill) => setOpen({ kind: "skill", skill }),
     onLog: (skillId) => setOpen({ kind: "session", skillId }),

@@ -1,56 +1,12 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import type { Session, Skill } from "@/lib/data";
-import type { Streak } from "@/lib/streaks";
-import { addDays, toDay, UNKNOWN_DAY } from "@/lib/dates";
-import { readStored, store, useStored } from "@/lib/storage";
-import { neverChanges } from "@/lib/use-media";
+import { addDays } from "@/lib/dates";
+import type { Visitor } from "@/lib/visitor";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { SkillPage } from "./skill-page";
 import type { ViewProps } from "./views";
-
-// What was on screen last time, so the placeholder has the same shape.
-const KEY = "skilltrack:shape";
-
-export type Shape = {
-  name: string;
-  headline: string;
-  skills: number;
-  sessions: number;
-  /** sessions logged today, which the phone's history tab lists */
-  todays: number;
-  /** which skills show a streak line, in order */
-  streaks: boolean[];
-  /** the overall streak */
-  streak: Streak;
-  opened?: Opened;
-};
-/** The skill page seen last. */
-type Opened = { goal: Skill["goal_type"]; sessions: number; notes: boolean };
-const FIRST_VISIT: Shape = { name: "", headline: "You've already practiced today.", skills: 2, sessions: 4, todays: 0, streaks: [], streak: { current: 1, longest: 1, status: "active" } };
-
-export function rememberShape(shape: Shape) {
-  const { opened } = lastShape();
-  store("local", KEY, JSON.stringify({ opened, ...shape, sessions: Math.min(shape.sessions, 7) }));
-}
-
-export function rememberOpened(skill: Skill, own: Session[]) {
-  const opened: Opened = { goal: skill.goal_type, sessions: Math.min(own.length, 11), notes: own.slice(0, 10).some((s) => s.notes) };
-  store("local", KEY, JSON.stringify({ ...lastShape(), opened }));
-}
-
-export const forgetShape = () => store("local", KEY, null);
-const lastShape = () => parseShape(readStored("local", KEY));
-
-function parseShape(text: string | null): Shape {
-  try {
-    return { ...FIRST_VISIT, ...JSON.parse(text ?? "{}") };
-  } catch {
-    return FIRST_VISIT;
-  }
-}
 
 const noop = () => {};
 const placeholderSession = (i: number, skill_id: string, practiced_on: string, notes: string | null = "Placeholder notes"): Session => ({
@@ -63,14 +19,11 @@ const placeholderSession = (i: number, skill_id: string, practiced_on: string, n
 });
 
 /**
- * The real phone and desktop layouts with stand-in data, masked by CSS. CSS also
- * picks the layout, so it is right from the first paint.
+ * The real layout with stand-in data, masked by CSS. CSS also picks between phone
+ * and desktop, so that is right even on a first visit.
  */
-export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; guest?: boolean }) {
-  const remembered = useStored("local", KEY);
-  const shape = known ?? parseShape(remembered);
-  // the server has no local date; a fixed one keeps the first client render identical
-  const today = useSyncExternalStore(neverChanges, () => toDay(new Date()), () => UNKNOWN_DAY);
+export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visitor; skillPage: boolean; guest?: boolean }) {
+  const { shape, today, tab } = visitor;
 
   const skills: Skill[] = Array.from({ length: Math.max(1, shape.skills) }, (_, i) => ({
     id: `placeholder-${i}`,
@@ -90,7 +43,7 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
   const sessions = Array.from({ length: Math.max(shape.sessions, recent.length) }, (_, i) =>
     placeholderSession(i, recent[i]?.skill.id ?? skills[0].id, recent[i]?.day ?? longAgo),
   );
-  const opened = shape.opened ?? { goal: "weekly", sessions: 4, notes: true };
+  const { opened } = shape;
   const view: ViewProps = {
     name: shape.name,
     guest,
@@ -99,6 +52,8 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
     today,
     headline: shape.headline,
     streak: shape.streak,
+    tab,
+    onTab: noop,
     onAddSkill: noop,
     onEditSkill: noop,
     onLog: noop,
@@ -112,18 +67,7 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
     <>
       <p className="sr-only" role="status">Loading your practice…</p>
       <div className="skeleton" inert aria-hidden>
-        <div className="skeleton-dashboard hidden md:block">
-          <DesktopDashboard {...view} />
-        </div>
-        <div className="skeleton-dashboard md:hidden">
-          {(["today", "skills", "history"] as const).map((tab) => (
-            <div key={tab} data-panel={tab}>
-              {/* keyed by date so the calendar restarts on the real month once it is known */}
-              <MobileDashboard key={today} {...view} only={tab} />
-            </div>
-          ))}
-        </div>
-        <div className="skeleton-skill">
+        {skillPage ? (
           <SkillPage
             {...view}
             skill={{ ...skills[0], goal_type: opened.goal, goal_hours: opened.goal && 5 }}
@@ -131,7 +75,16 @@ export function DashboardSkeleton({ shape: known, guest }: { shape?: Shape; gues
               placeholderSession(i, skills[0].id, longAgo, opened.notes ? undefined : null),
             )}
           />
-        </div>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DesktopDashboard {...view} />
+            </div>
+            <div className="md:hidden">
+              <MobileDashboard {...view} />
+            </div>
+          </>
+        )}
       </div>
     </>
   );

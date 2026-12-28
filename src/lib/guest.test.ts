@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { toDay } from "./dates";
 import { useGuestTracker } from "./guest";
 
-const open = () => renderHook(() => useGuestTracker()).result;
 const today = toDay(new Date());
+const open = () => renderHook(() => useGuestTracker({ today, changedDemo: false })).result;
 const input = { skill_id: "skill-1", duration_minutes: 25, practiced_on: today, notes: null };
 
 beforeEach(() => sessionStorage.clear());

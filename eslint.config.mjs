@@ -43,18 +43,6 @@ export default defineConfig([
           message: "It throws when storage is blocked. Use readStored and store from lib/storage.",
         })),
       ],
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex: "(^|/)neon$",
-              allowTypeImports: true,
-              message: "It is large and only saving and signing in need it. Load it when used: const { neon } = await import(\"@/lib/neon\").",
-            },
-          ],
-        },
-      ],
     },
   },
   { files: ["src/lib/before-paint.ts"], rules: { "no-restricted-syntax": "off" } },

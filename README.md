@@ -39,7 +39,8 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 
 | Layer | Technology |
 | --- | --- |
-| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Framework | Next.js 16 (App Router, Cache Components), React 19, TypeScript |
+| Rendering | Pages come from the server. The dashboard and the demo arrive already filled in |
 | Database | Neon Postgres through its Data API, with [row-level security](db/schema.sql) |
 | Authentication | Neon Auth |
 | Hosting | Vercel |
@@ -226,7 +227,7 @@ None of these are secrets. The database's own rules protect the data.
 ### Where things are
 
 ```text
-src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo. Also the server routes
+src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo. Also the routes that save practice
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
 src/lib/         Data access, guest demo, streaks, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants

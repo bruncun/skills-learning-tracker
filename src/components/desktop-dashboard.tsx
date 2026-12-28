@@ -6,9 +6,10 @@ import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
-import { FirstName, SessionList, SkillCard, Stat, StreakCount, WeekDots } from "./parts";
 import { TopBar } from "./top-bar";
-import { EmptyCard, ShowMore } from "./ui";
+import { EmptyCard, FirstName, SessionList, Stat, StreakCount, WeekDots } from "./parts";
+import { SkillCard } from "./skill-cards";
+import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
 
 export function DesktopDashboard(props: ViewProps) {

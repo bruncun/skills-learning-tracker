@@ -1,5 +1,3 @@
-"use client";
-
 import { addDays } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { sampleData } from "@/lib/sample";
@@ -65,7 +63,7 @@ export function Showcase() {
       </Tile>
 
       <Tile title="Log it and move on" text="Add a note if you like." className="md:col-span-5">
-        <SessionList sessions={sessions.slice(0, 2)} skills={skills} today={TODAY} onOpen={() => {}} />
+        <SessionList sessions={sessions.slice(0, 2)} skills={skills} today={TODAY} />
       </Tile>
     </ul>
   );

@@ -5,7 +5,8 @@ import { DropdownMenu } from "radix-ui";
 import { useRef } from "react";
 import type { Session, Skill } from "@/lib/data";
 import type { ActiveTimer } from "./timer";
-import { Dot, MenuContent, Modal } from "./ui";
+import { Dot } from "./parts";
+import { MenuContent, Modal } from "./ui";
 
 /** The main button. It asks the one thing that decides the rest: practicing now, or already done? */
 export function NewSession({ timer, onStart, onLog, floating }: { timer?: ActiveTimer; onStart: () => void; onLog: () => void; floating?: boolean }) {

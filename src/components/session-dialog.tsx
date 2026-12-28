@@ -5,7 +5,8 @@ import type { Session, SessionInput, Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
 import { formatDuration, parseDuration } from "@/lib/duration";
 import { DateField } from "./date-field";
-import { ConfirmButton, Dot, Modal, RadioChip } from "./ui";
+import { Dot } from "./parts";
+import { ConfirmButton, Modal, RadioChip } from "./ui";
 
 const PRESETS = [15, 30, 45, 60, 90];
 

@@ -1,16 +1,17 @@
+import { DEMO_COOKIE, setCookie } from "./cookies";
 import type { Data } from "./data";
 import { toDay } from "./dates";
 import { readStored, store } from "./storage";
 
 // The demo lives in sessionStorage: it survives a reload and ends with the tab.
-const DATA_KEY = "skilltrack:guest";
+export const DATA_KEY = "skilltrack:guest";
 const CLAIM_KEY = "skilltrack:guest-claim";
 
 type Saved = Data & { savedOn?: string };
 
-function read(key: string): Saved | null {
+function parse(text: string | null): Saved | null {
   try {
-    return JSON.parse(readStored("session", key) ?? "null");
+    return JSON.parse(text ?? "null");
   } catch {
     return null;
   }
@@ -18,11 +19,17 @@ function read(key: string): Saved | null {
 
 const write = (key: string, value: Saved) => store("session", key, JSON.stringify(value));
 
-export const writeGuest = (practice: Data) => write(DATA_KEY, { ...practice, savedOn: toDay(new Date()) });
+export function writeGuest(practice: Data) {
+  const savedOn = toDay(new Date());
+  write(DATA_KEY, { ...practice, savedOn });
+  setCookie(DEMO_COOKIE, savedOn); // the server stops sending the untouched demo
+}
+
+const read = (key: string) => parse(readStored("session", key));
 
 /** Yesterday's demo starts over, so a phone tab left open never shows a broken streak. */
-export function readGuest(): Data | null {
-  const saved = read(DATA_KEY);
+export function readGuest(text = readStored("session", DATA_KEY)): Data | null {
+  const saved = parse(text);
   return saved?.savedOn === toDay(new Date()) ? saved : null;
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 
 // A skill's page is /dashboard?skill=<id>. It is a real address (back, reload and
 // bookmarks work), but opening it needs no request: the practice is already loaded.
@@ -18,13 +18,6 @@ export const onPlainClick = (go: () => void) => (event: React.MouseEvent) => {
 export function useOpenSkill() {
   const id = useSearchParams().get("skill");
   const dashboardPlace = useRef(0);
-
-  useEffect(() => {
-    if (id) document.documentElement.dataset.view = "skill";
-    return () => {
-      delete document.documentElement.dataset.view;
-    };
-  }, [id]);
 
   const previous = useRef(id);
   useLayoutEffect(() => {

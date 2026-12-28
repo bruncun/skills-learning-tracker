@@ -119,13 +119,6 @@ function data(table, query, request, body) {
 
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${PORT}`);
-  const cors = {
-    "access-control-allow-origin": request.headers.origin ?? "*",
-    "access-control-allow-headers": request.headers["access-control-request-headers"] ?? "*",
-    "access-control-allow-methods": "GET, POST, PATCH, DELETE",
-  };
-  if (request.method === "OPTIONS") return response.writeHead(204, cors).end();
-
   let text = "";
   for await (const chunk of request) text += chunk;
   const body = text ? JSON.parse(text) : undefined;
@@ -136,6 +129,6 @@ createServer(async (request, response) => {
   // loud on purpose: the app has started to use something this file doesn't know
   if (!answer) console.error(`fake-neon: no answer for ${request.method} ${url.pathname}`);
   const { status = 200, json, headers } = answer || { status: 501, json: { message: "fake-neon doesn't know this address" } };
-  response.writeHead(status, { ...cors, "content-type": "application/json", ...headers });
+  response.writeHead(status, { "content-type": "application/json", ...headers });
   response.end(json === undefined ? undefined : JSON.stringify(json));
 }).listen(PORT, () => console.log(`fake-neon: http://localhost:${PORT} · sign in with ${DEMO} / practice`));
