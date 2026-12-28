@@ -61,7 +61,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
 
   return (
     <div className="min-w-0">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Your past year</h2>
         {filterable && <Select.Root value={active} onValueChange={setFilter}>
           <Select.Trigger aria-label="Filter heatmap by skill" className="rounded-lg">

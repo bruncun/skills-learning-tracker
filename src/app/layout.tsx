@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { SkipLink } from "@/components/skip-link";
 import { Speed } from "@/components/speed";
@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: { default: "Skills Learning Tracker", template: "%s · Skills Learning Tracker" },
   description: "See every hour you've put into getting better.",
 };
+
+// lets the page reach every edge of the screen; globals.css keeps content clear of the notch
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

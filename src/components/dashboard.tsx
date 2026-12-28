@@ -137,7 +137,9 @@ export function Dashboard({
   function history() {
     if (phone && !opened) flushSync(() => setTab("history")); // on the page before looking for its first row
     const main = document.querySelector<HTMLElement>("main:not([inert] *)");
-    (main?.querySelector<HTMLElement>("[data-rows] button") ?? main)?.focus();
+    // a skill's page has a list for phones and one for desktop
+    const rows = [...(main?.querySelectorAll<HTMLElement>("[data-rows] button") ?? [])];
+    (rows.find((row) => row.checkVisibility()) ?? main)?.focus();
   }
 
   useShortcuts((key) => {
@@ -200,11 +202,14 @@ export function Dashboard({
     onOpenSession: (session) => setOpen({ kind: "session", session }),
   };
 
+  // above a phone's floating bar, which is taller with a timer
+  const clear = view.timer ? "bottom-[calc(9rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]";
+
   return (
     <>
       <Announcer timer={timer} skills={skills} sessions={sessions} streak={streak.current} />
       {view.timer ? <TimerTitle {...view.timer} /> : <PageTitle page={opened?.name ?? (guest ? "Demo" : "Dashboard")} />}
-      <div role="alert" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 md:bottom-6">
+      <div role="alert" className={`pointer-events-none fixed inset-x-0 ${clear} z-30 flex justify-center px-4 md:bottom-6`}>
         {tracker.unsaved && (
           <div className="card pop pointer-events-auto flex w-full max-w-md flex-col gap-3 p-4">
             <p className="flex items-start gap-2 text-sm">
@@ -244,7 +249,7 @@ export function Dashboard({
         <div className={arriving}><DesktopDashboard {...view} /></div>
       )}
 
-      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 md:bottom-6 flex justify-center px-4">
+      <div role="status" aria-live="polite" className={`pointer-events-none fixed inset-x-0 ${clear} z-50 flex justify-center px-4 md:bottom-6`}>
         {toast && !tracker.unsaved && (
           <CheerToast key={toast.id} cheer={toast} />
         )}

@@ -62,9 +62,9 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 **The problem:** Show at a glance whether I'm keeping up, without digging through skills one by one.
 
-**The approach:** The overall streak and a year-long heatmap sit at the top, with skill cards and recent sessions below. Skills with a goal get a progress ring.
+**The approach:** A grid of tiles, each about the size of what it holds. The overall streak and a year-long heatmap sit at the top, then what to practice next, the week in words and small skill cards. Recent sessions scroll inside their own tile, so a long history doesn't make the page longer. Skills with a goal get a progress ring.
 
-**Why:** Claude suggested leading with the streak instead of one featured skill, and I agreed. My bigger push was on layout. The first redesign felt like one responsive page, not something designed for each device. Phones now have their own version with tabs and a month calendar.
+**Why:** Claude suggested leading with the streak instead of one featured skill, and I agreed. My bigger push was on layout. The first redesign felt like one responsive page, not something designed for each device. Phones now have their own version with tabs and a month calendar. Later, with every feature in, each one had become another full-width row to scroll past, so I asked for a compact grid that uses the space at the top.
 
 ### Session logging
 
@@ -76,6 +76,7 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 ### Other design choices
 
+- **Floating bars.** Safari on iOS 26 lets a page run behind its own glass controls, and bars stuck to the edges looked clipped there. The navigation, the main button and pop-ups now float inside the page, and the demo notice is part of the top bar instead of a banner.
 - **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout, including the tab you were on.
 - **Things stay put.** Opening a dialog doesn't push the page sideways, calendars keep the same height every month, and refreshing keeps your place.
 - **Nothing waits on the database.** Every change shows right away. If one doesn't save, it's taken back and you can try again. An earlier version held the form open with "Saving…", and that felt worse.

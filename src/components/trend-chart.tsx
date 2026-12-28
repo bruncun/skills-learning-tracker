@@ -20,8 +20,8 @@ export function TrendChart({ buckets, unit, color, goal }: { buckets: Bucket[]; 
   };
 
   return (
-    <figure>
-      <div aria-hidden className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-xs text-text-secondary tabular-nums">
+    <figure className="flex flex-1 flex-col">
+      <div aria-hidden className="grid flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(9rem,1fr)_auto] gap-x-3 text-xs text-text-secondary tabular-nums">
         <div className="relative w-8">
           {scale.map((tick) => (
             <span key={tick} className="absolute right-0 translate-y-1/2" style={{ bottom: at(tick) }}>
@@ -29,7 +29,7 @@ export function TrendChart({ buckets, unit, color, goal }: { buckets: Bucket[]; 
             </span>
           ))}
         </div>
-        <div className="relative h-44">
+        <div className="relative">
           {scale.map((tick) => (
             <span key={tick} className={`absolute inset-x-0 border-t ${tick ? "border-border-subtle" : "border-border"}`} style={{ bottom: at(tick) }} />
           ))}

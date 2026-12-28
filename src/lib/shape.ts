@@ -43,7 +43,7 @@ export function parseShape(text = "{}"): Shape {
     return {
       ...shape,
       skills: Math.min(shape.skills, 60),
-      sessions: Math.min(shape.sessions, 7),
+      sessions: Math.min(shape.sessions, 13),
       todays: Math.min(shape.todays, 20),
       coach: { ...shape.coach },
       opened: { ...shape.opened, sessions: Math.min(shape.opened.sessions, 11) },

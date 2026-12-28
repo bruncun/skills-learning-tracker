@@ -142,6 +142,39 @@ test("the demo comes from the server until it is changed, then keeps the changes
   await expect(today).toHaveText(total!);
 });
 
+test("bars float clear of the screen's edges, at the bottom of the page too", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "about Safari on iPhones");
+  for (const path of ["/guest", "/guest?skill=skill-1"]) {
+    await page.goto(path);
+    // this browser doesn't call itself a phone, so the server sends the desktop page first
+    await expect(page.getByRole("banner")).toBeHidden();
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const { edges, covered } = await page.evaluate(() => {
+      const visible = [...document.querySelectorAll<HTMLElement>("body *")].filter((e) => e.checkVisibility());
+      const bars = visible.filter((e) => ["fixed", "sticky"].includes(getComputedStyle(e).position) && e.getBoundingClientRect().height > 1 && getComputedStyle(e).pointerEvents !== "none");
+      const top = Math.min(...bars.map((e) => e.getBoundingClientRect().top));
+      const last = Math.max(...visible.filter((e) => e.matches("main .card, main button")).map((e) => e.getBoundingClientRect().bottom));
+      return {
+        edges: bars.map((e) => e.getBoundingClientRect()).filter((b) => b.left < 8 || b.top < 8 || innerWidth - b.right < 8 || innerHeight - b.bottom < 8).length,
+        covered: last > top,
+      };
+    });
+    expect({ edges, covered }, path).toEqual({ edges: 0, covered: false });
+  }
+});
+
+test("a long history scrolls inside its tile", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones list one day at a time");
+  await page.goto("/guest");
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  const rows = page.getByRole("region", { name: "Recent sessions" }).getByRole("listitem");
+  const shown = await rows.count();
+  await page.getByRole("button", { name: "Show more" }).click();
+  expect(await rows.count()).toBeGreaterThan(shown);
+  expect(await height()).toBe(before);
+});
+
 test("forms open without the page going away", async ({ page }) => {
   await page.goto("/guest");
   await page.evaluate(() => {

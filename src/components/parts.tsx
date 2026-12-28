@@ -33,10 +33,10 @@ export function Logo() {
   );
 }
 
-export function ProgressRing({ value, color, label, children }: { value: number; color: string; label: string; children: React.ReactNode }) {
+export function ProgressRing({ value, color, label, size = "size-20 text-sm", children }: { value: number; color: string; label: string; size?: string; children: React.ReactNode }) {
   const percent = Math.min(100, Math.max(0, value * 100));
   return (
-    <div role="img" aria-label={label} className="relative size-20 shrink-0">
+    <div role="img" aria-label={label} className={`relative shrink-0 ${size}`}>
       <svg viewBox="0 0 36 36" className="size-full -rotate-90" aria-hidden>
         <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" stroke={color} opacity="0.18" />
         {/* always here, so a first session fills it from empty */}
@@ -54,7 +54,7 @@ export function ProgressRing({ value, color, label, children }: { value: number;
           className="ring-value"
         />
       </svg>
-      <div className="font-heading absolute inset-0 flex items-center justify-center text-sm font-bold">{children}</div>
+      <div className="font-heading absolute inset-0 flex items-center justify-center font-bold">{children}</div>
     </div>
   );
 }
@@ -64,10 +64,10 @@ export const FirstName = ({ name }: { name: string }) => <span data-mask={name ?
 
 export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; size?: string }) {
   return (
-    <p className="flex items-center gap-3">
+    <p className="flex items-center gap-2">
       <span className="relative text-streak">
         <Flame
-          className={`flare size-12 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"} ${streak.status === "at-risk" ? "opacity-60" : ""}`}
+          className={`flare size-11 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"} ${streak.status === "at-risk" ? "opacity-60" : ""}`}
           aria-hidden
         />
         <Burst level={streak.current} />
@@ -118,10 +118,10 @@ export function goalFor(skill: Skill, own: Session[], today: string): Goal | nul
   };
 }
 
-export function GoalRing({ goal, color, label }: { goal: Goal; color: string; label?: string }) {
+export function GoalRing({ goal, color, label, size }: { goal: Goal; color: string; label?: string; size?: string }) {
   const percent = Math.round(goal.ratio * 100);
   return (
-    <ProgressRing value={goal.ratio} color={color} label={label ?? `${percent}% of goal`}>
+    <ProgressRing value={goal.ratio} color={color} label={label ?? `${percent}% of goal`} size={size}>
       <span data-mask="text" className="tabular-nums"><CountUp value={percent} as="percent" /></span>
     </ProgressRing>
   );
@@ -131,7 +131,7 @@ export function Stat({ term, note, children }: { term: string; note?: React.Reac
   return (
     <div>
       <dt className="text-xs text-text-secondary">{term}{note}</dt>
-      <dd className="font-heading text-xl font-bold whitespace-nowrap tabular-nums @max-[17rem]:text-lg"><span data-mask="text">{children}</span></dd>
+      <dd className="font-heading text-lg font-bold whitespace-nowrap tabular-nums"><span data-mask="text">{children}</span></dd>
     </div>
   );
 }
@@ -144,29 +144,31 @@ export function SessionList({
   skills,
   today,
   onOpen,
+  className = "card overflow-hidden",
 }: {
   sessions: Session[];
   skills: Skill[];
   today: string;
   onOpen?: (session: Session) => void;
+  className?: string;
 }) {
   return (
-    <ul data-rows className="card divide-y divide-border-subtle overflow-hidden">
+    <ul data-rows className={`divide-y divide-border-subtle ${className}`}>
       {sessions.map((session) => {
         const skill = skills.find((s) => s.id === session.skill_id);
         return (
           <li key={session.id}>
-            <button type="button" onClick={onOpen && (() => onOpen(session))} className={`${ROW} flex min-h-19 items-center gap-3 p-3.5`}>
+            <button type="button" onClick={onOpen && (() => onOpen(session))} className={`${ROW} flex min-h-15 items-center gap-3 px-3.5 py-2`}>
               <span
                 aria-hidden
                 data-mask="shape"
-                className="font-heading flex size-10 shrink-0 items-center justify-center rounded-xl font-bold uppercase"
+                className="font-heading flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold uppercase"
                 style={{ background: `color-mix(in srgb, ${skill?.color} 20%, transparent)` }}
               >
                 {skill?.name.charAt(0)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold"><span data-mask="text">{skill?.name}</span></span>
+                <span className="block truncate text-[0.9375rem] font-semibold"><span data-mask="text">{skill?.name}</span></span>
                 {session.notes && <span className="block truncate text-sm text-text-secondary"><span data-mask="text">{session.notes}</span></span>}
               </span>
               <span className="shrink-0 text-right">
@@ -178,5 +180,20 @@ export function SessionList({
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * A list that can get long, in a tile that doesn't. Next to other tiles it takes the height of its
+ * row; on its own it stops growing after a few rows. Either way the rest scrolls inside.
+ */
+export function ScrollTile({ id, title, className = "", children }: { id: string; title: React.ReactNode; className?: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className={`card relative overflow-hidden ${className}`}>
+      <div className="flex max-h-[28rem] flex-col @min-[60rem]:absolute @min-[60rem]:inset-0 @min-[60rem]:max-h-none">
+        <h2 id={id} className="px-5 pt-4 pb-2 text-lg font-bold">{title}</h2>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-auto border-t border-border-subtle">{children}</div>
+      </div>
+    </section>
   );
 }

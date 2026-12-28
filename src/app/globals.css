@@ -52,6 +52,7 @@
   --radius-xl: 1rem;
 
   --container-content: 72rem;
+  --container-wide: 84rem; /* the dashboards, which have more to fit in */
 }
 /* Tailwind copies a shadow's value into each class, so these point at ones the theme can change */
 @theme inline {
@@ -149,7 +150,7 @@
 [data-level="2"] { background-image: radial-gradient(circle, var(--color-heatmap-mark) 0 34%, transparent 39%); }
 
 /* keeps what has focus clear of the bars at the top and bottom */
-html { scroll-padding-block: 5rem; }
+html { scroll-padding-block: 5.5rem 1rem; }
 @media (max-width: 767px) { html { scroll-padding-block: 1rem 10rem; } }
 
 /* everything is sized in rem, so this scales the layout along with the text */
@@ -166,9 +167,18 @@ html { scroll-padding-block: 5rem; }
   .btn-primary { border: 1px solid ButtonText; }
 }
 
+/*
+ * Safari on iOS 26 lets the page run behind its own glass bars, and colors their edges from this
+ * background or from anything fixed to an edge. So the page is one plain color at the top of a
+ * phone, and nothing fixed touches an edge: bars float inside the page instead.
+ */
 html { background: var(--color-bg-primary); }
 body {
-  background: var(--color-bg-primary) radial-gradient(60rem 30rem at 50% -10rem, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent) no-repeat;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); /* the notch, when a phone is on its side */
+  background: var(--color-bg-primary);
+  @media (min-width: 768px) {
+    background: var(--color-bg-primary) radial-gradient(60rem 30rem at 50% -10rem, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent) no-repeat;
+  }
   color: var(--color-text-primary);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
@@ -192,6 +202,25 @@ button:disabled { cursor: default; }
   border-radius: 1.25rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
+}
+
+/* bars that float over the page */
+@utility glass {
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(20px) saturate(180%);
+  :root[data-contrast="more"] & { border-color: var(--color-border); background: var(--color-surface); backdrop-filter: none; }
+  @media (prefers-reduced-transparency: reduce) { background: var(--color-surface); backdrop-filter: none; }
+}
+
+/* where a phone's floating bar sits: clear of every edge */
+@utility dock {
+  position: fixed;
+  z-index: 30;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: max(0.75rem, env(safe-area-inset-left));
 }
 
 /* the chosen part of a segmented control stands above its track in both themes */
@@ -274,7 +303,7 @@ button:disabled { cursor: default; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.96); } }
 @keyframes fade { from { opacity: 0; } }
-@keyframes sheet { from { transform: translateY(100%); } }
+@keyframes sheet { from { transform: translateY(calc(100% + 1rem)); } }
 @keyframes toast { from { opacity: 0; transform: translateY(1rem) scale(0.96); } }
 @keyframes light-cell { from { background-color: var(--color-heatmap-empty); color: var(--color-text-secondary); } }
 @keyframes draw { from { stroke-dashoffset: calc(var(--length) + 2); } } /* 2 more hides the line's round end */
