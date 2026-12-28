@@ -1,25 +1,28 @@
 "use client";
 
-import { useState } from "react";
-import type { Data, Tracker } from "./data";
-import { toDay } from "./dates";
+import { useMemo, useSyncExternalStore } from "react";
+import type { Tracker } from "./data";
 import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./edits";
-import { readGuest, writeGuest } from "./guest-store";
+import { DATA_KEY, readGuest, writeGuest } from "./guest-store";
 import { sampleData } from "./sample";
+import { useStored } from "./storage";
+import { neverChanges, useToday } from "./use-media";
+import type { Visitor } from "./visitor";
 
-/** The same interface as useTracker, kept in this tab instead of the database. */
-export function useGuestTracker(): Tracker {
-  const [practice, setPractice] = useState<Data>(() => readGuest() ?? sampleData(toDay(new Date())));
-
-  function change(edit: Edit) {
-    const next = edit(practice);
-    setPractice(next);
-    writeGuest(next);
-  }
+/**
+ * The same interface as useTracker, kept in this tab instead of the database. The server
+ * draws the untouched demo. Once it was changed, only the browser can.
+ */
+export function useGuestTracker(visitor: Pick<Visitor, "today" | "changedDemo">): Tracker {
+  const today = useToday(visitor.today);
+  const saved = useStored("session", DATA_KEY);
+  const practice = useMemo(() => (saved && readGuest(saved)) || sampleData(today), [saved, today]);
+  const ready = useSyncExternalStore(neverChanges, () => true, () => !visitor.changedDemo);
+  const change = (edit: Edit) => writeGuest(edit(practice));
 
   return {
     ...practice,
-    status: "ready",
+    status: ready ? "ready" : "loading",
     unsaved: null,
     reload: () => {},
     saveSkill: (input, id = crypto.randomUUID()) => change(putSkill(input, id)),

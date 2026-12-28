@@ -2,11 +2,10 @@
 
 import { CalendarDays, Layers, Plus, Sun } from "lucide-react";
 import { useState } from "react";
-import type { Tab } from "@/lib/before-paint";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
-import { saveTab, useTab } from "@/lib/tab";
+import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { NewSession } from "./new-session";
@@ -21,11 +20,8 @@ const TABS = [
   { id: "history", label: "History", icon: CalendarDays },
 ] as const satisfies readonly { id: Tab; label: string; icon: typeof Sun }[];
 
-/** `only` pins a tab, for the placeholder, which renders all three. */
-export function MobileDashboard(props: ViewProps & { only?: Tab }) {
-  const { name, skills, sessions, today, headline, streak } = props;
-  const openTab = useTab(props.tab ?? "today");
-  const tab = props.only ?? openTab;
+export function MobileDashboard(props: ViewProps) {
+  const { name, skills, sessions, today, headline, streak, tab } = props;
   const [day, setDay] = useState(today);
   const onDay = sessions.filter((s) => s.practiced_on === day);
   const todays = sessions.filter((s) => s.practiced_on === today);
@@ -39,7 +35,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
   );
 
   function go(next: Tab) {
-    saveTab(next);
+    props.onTab(next);
     window.scrollTo(0, 0);
   }
 

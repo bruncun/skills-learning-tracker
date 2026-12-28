@@ -1,19 +1,33 @@
-import { cookies } from "next/headers";
-import { parseTab, type Tab, VISITOR_COOKIE } from "./before-paint";
+import { cookies, headers } from "next/headers";
+import { DEMO_COOKIE, SHAPE_COOKIE, TAB_COOKIE, VISITOR_COOKIE } from "./cookies";
 import { toDay } from "./dates";
-import { parseShape, type Shape, SHAPE_COOKIE } from "./shape";
+import { parseShape, type Shape } from "./shape";
+import { parseTab, type Tab } from "./tab";
 
 /** What the server needs to draw the page as this browser would. */
-export type Visitor = { today: string; phone: boolean; tab: Tab; shape: Shape };
+export type Visitor = { today: string; phone: boolean; tab: Tab; shape: Shape; changedDemo: boolean };
 
-/** From cookies the browser keeps up to date (before-paint.ts, shape.ts). If it is wrong, the browser corrects the page. */
+/**
+ * From cookies the browser keeps up to date (cookies.ts). On a first
+ * visit there are none, so it goes by the request. If that is wrong, the browser corrects the page.
+ */
 export async function readVisitor(): Promise<Visitor> {
-  const jar = await cookies();
-  const [timeZone, phone, tab] = (jar.get(VISITOR_COOKIE)?.value ?? "").split("|");
-  return { today: todayIn(timeZone), phone: phone === "phone", tab: parseTab(tab), shape: parseShape(jar.get(SHAPE_COOKIE)?.value) };
+  const [jar, request] = await Promise.all([cookies(), headers()]);
+  const [timeZone, phone] = jar.get(VISITOR_COOKIE)?.value.split("|") ?? [
+    request.get("x-vercel-ip-timezone"),
+    /Mobi/.test(request.get("user-agent") ?? "") ? "phone" : "",
+  ];
+  const today = todayIn(timeZone);
+  return {
+    today,
+    phone: phone === "phone",
+    tab: parseTab(jar.get(TAB_COOKIE)?.value),
+    shape: parseShape(jar.get(SHAPE_COOKIE)?.value),
+    changedDemo: jar.get(DEMO_COOKIE)?.value === today,
+  };
 }
 
-function todayIn(timeZone: string) {
+function todayIn(timeZone?: string | null) {
   try {
     return new Intl.DateTimeFormat("en-CA", { timeZone: timeZone || "UTC" }).format();
   } catch {

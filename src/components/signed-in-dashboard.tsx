@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { signOut } from "@/lib/auth-actions";
 import { type Practice, useTracker } from "@/lib/data";
 import { forgetShape } from "@/lib/shape";
+import { useOpenSkill } from "@/lib/skill-url";
 import type { Visitor } from "@/lib/visitor";
 import { Dashboard } from "./dashboard";
 import { DashboardSkeleton } from "./skeleton";
@@ -18,7 +19,7 @@ async function leave() {
 /** For a session that has ended: its cookie has to go, or the sign-in page would lead back here. */
 export function SessionEnded({ visitor }: { visitor: Visitor }) {
   useEffect(() => void leave(), []);
-  return <DashboardSkeleton shape={visitor.shape} today={visitor.today} />;
+  return <DashboardSkeleton visitor={visitor} skillPage={useOpenSkill()[0] !== null} />;
 }
 
 export function SignedInDashboard({ practice, visitor }: { practice: Practice | null; visitor: Visitor }) {

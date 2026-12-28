@@ -40,7 +40,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 | Layer | Technology |
 | --- | --- |
 | Framework | Next.js 16 (App Router, Cache Components), React 19, TypeScript |
-| Rendering | Pages come from the server. The dashboard arrives with your practice already in it |
+| Rendering | Pages come from the server. The dashboard and the demo arrive already filled in |
 | Database | Neon Postgres through its Data API, with [row-level security](db/schema.sql) |
 | Authentication | Neon Auth |
 | Hosting | Vercel |

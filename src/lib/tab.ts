@@ -1,11 +1,8 @@
-import { parseTab, type Tab, TAB_KEY } from "./before-paint";
-import { store, useStored } from "./storage";
+import { setCookie, TAB_COOKIE } from "./cookies";
 
-// The phone layout's open tab. It survives a reload, and is also set on <html>
-// before the first paint so the placeholder can show the matching tab with CSS.
-export const useTab = (onServer: Tab) => parseTab(useStored("session", TAB_KEY, onServer));
+/** The phone layout's tabs. */
+export type Tab = "today" | "skills" | "history";
+export const parseTab = (tab?: string): Tab => (tab === "skills" || tab === "history" ? tab : "today");
 
-export function saveTab(tab: Tab) {
-  document.documentElement.dataset.tab = tab;
-  store("session", TAB_KEY, tab);
-}
+/** So the server draws the same tab after a reload. */
+export const saveTab = (tab: Tab) => setCookie(TAB_COOKIE, tab);

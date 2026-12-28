@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import type { Session } from "@/lib/data";
-import { addDays, mondayOf, UNKNOWN_DAY } from "@/lib/dates";
+import { addDays, mondayOf } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthAndYear } from "@/lib/format";
 import { LEVELS, level, total } from "@/lib/stats";
@@ -28,8 +28,6 @@ export function MonthCalendar({
     date.setUTCMonth(date.getUTCMonth() + by);
     setMonth(date.toISOString().slice(0, 7));
   };
-  // the placeholder is first drawn before the date is known
-  const unknown = today === UNKNOWN_DAY ? "shape" : undefined;
   // always six rows, so switching months never changes the height
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
 
@@ -39,7 +37,7 @@ export function MonthCalendar({
         <button type="button" aria-label="Previous month" className="btn w-11 px-0" onClick={() => shift(-1)}>
           <ChevronLeft className="size-5" />
         </button>
-        <h2 className="text-base font-bold" aria-live="polite" data-mask={unknown}>{monthAndYear(first)}</h2>
+        <h2 className="text-base font-bold" aria-live="polite">{monthAndYear(first)}</h2>
         <button type="button" aria-label="Next month" className="btn w-11 px-0 disabled:opacity-30" disabled={month >= today.slice(0, 7)} onClick={() => shift(1)}>
           <ChevronRight className="size-5" />
         </button>
@@ -63,7 +61,7 @@ export function MonthCalendar({
                 level(minutes) >= 2 ? "text-black" : ""
               } ${day === selected ? "ring-2 ring-text-primary" : day === today ? "ring-1 ring-accent" : ""}`}
             >
-              <span data-mask={unknown}>{Number(day.slice(8))}</span>
+              {Number(day.slice(8))}
             </button>
           );
         })}

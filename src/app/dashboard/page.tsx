@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SessionEnded, SignedInDashboard } from "@/components/signed-in-dashboard";
 import { DashboardSkeleton } from "@/components/skeleton";
@@ -12,24 +13,25 @@ export const metadata: Metadata = { title: "Dashboard" };
  * the placeholder takes this browser's own date and what it showed last time, or things
  * would move when the dashboard replaces it, so it can't be part of the static page.
  */
-export default function DashboardPage() {
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
     <Suspense>
-      <Visit />
+      <Visit searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Visit() {
+async function Visit({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   const visitor = await readVisitor();
   return (
-    <Suspense fallback={<DashboardSkeleton shape={visitor.shape} today={visitor.today} />}>
+    <Suspense fallback={<DashboardSkeleton visitor={visitor} skillPage={Boolean((await searchParams).skill)} />}>
       <Practice visitor={visitor} />
     </Suspense>
   );
 }
 
 async function Practice({ visitor }: { visitor: Visitor }) {
+  await connection(); // only for a real visit: a page fetched ahead stops at the placeholder
   const practice = await read().catch((error) => {
     console.error("Couldn't read practice:", error instanceof Error ? error.message : error);
     return null;

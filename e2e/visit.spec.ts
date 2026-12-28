@@ -128,3 +128,15 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
     await context.close();
   });
 }
+
+test("the demo comes from the server until it is changed, then keeps the changes", async ({ page }) => {
+  const sent = async () => (await page.request.get("/guest")).text();
+  await page.goto("/guest");
+  expect(await sent()).toContain("AI Engineering");
+  await logSession(page, "25m");
+  expect(await sent()).not.toContain("AI Engineering");
+  const today = thisWeek(page).first();
+  const total = await today.textContent();
+  await page.reload();
+  await expect(today).toHaveText(total!);
+});

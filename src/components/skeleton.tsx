@@ -1,10 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import type { Session, Skill } from "@/lib/data";
-import { addDays, toDay, UNKNOWN_DAY } from "@/lib/dates";
-import { FIRST_VISIT, type Shape } from "@/lib/shape";
-import { neverChanges } from "@/lib/use-media";
+import { addDays } from "@/lib/dates";
+import type { Visitor } from "@/lib/visitor";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { SkillPage } from "./skill-page";
@@ -21,11 +19,11 @@ const placeholderSession = (i: number, skill_id: string, practiced_on: string, n
 });
 
 /**
- * The real phone and desktop layouts with stand-in data, masked by CSS. CSS also
- * picks the layout, so it is right from the first paint.
+ * The real layout with stand-in data, masked by CSS. CSS also picks between phone
+ * and desktop, so that is right even on a first visit.
  */
-export function DashboardSkeleton({ shape = FIRST_VISIT, today: onServer = UNKNOWN_DAY, guest }: { shape?: Shape; today?: string; guest?: boolean }) {
-  const today = useSyncExternalStore(neverChanges, () => toDay(new Date()), () => onServer);
+export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visitor; skillPage: boolean; guest?: boolean }) {
+  const { shape, today, tab } = visitor;
 
   const skills: Skill[] = Array.from({ length: Math.max(1, shape.skills) }, (_, i) => ({
     id: `placeholder-${i}`,
@@ -54,6 +52,8 @@ export function DashboardSkeleton({ shape = FIRST_VISIT, today: onServer = UNKNO
     today,
     headline: shape.headline,
     streak: shape.streak,
+    tab,
+    onTab: noop,
     onAddSkill: noop,
     onEditSkill: noop,
     onLog: noop,
@@ -67,18 +67,7 @@ export function DashboardSkeleton({ shape = FIRST_VISIT, today: onServer = UNKNO
     <>
       <p className="sr-only" role="status">Loading your practice…</p>
       <div className="skeleton" inert aria-hidden>
-        <div className="skeleton-dashboard hidden md:block">
-          <DesktopDashboard {...view} />
-        </div>
-        <div className="skeleton-dashboard md:hidden">
-          {(["today", "skills", "history"] as const).map((tab) => (
-            <div key={tab} data-panel={tab}>
-              {/* keyed by date so the calendar restarts on the real month once it is known */}
-              <MobileDashboard key={today} {...view} only={tab} />
-            </div>
-          ))}
-        </div>
-        <div className="skeleton-skill">
+        {skillPage ? (
           <SkillPage
             {...view}
             skill={{ ...skills[0], goal_type: opened.goal, goal_hours: opened.goal && 5 }}
@@ -86,7 +75,16 @@ export function DashboardSkeleton({ shape = FIRST_VISIT, today: onServer = UNKNO
               placeholderSession(i, skills[0].id, longAgo, opened.notes ? undefined : null),
             )}
           />
-        </div>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DesktopDashboard {...view} />
+            </div>
+            <div className="md:hidden">
+              <MobileDashboard {...view} />
+            </div>
+          </>
+        )}
       </div>
     </>
   );

@@ -1,7 +1,7 @@
-import type { Tab } from "@/lib/before-paint";
 import type { Session, Skill } from "@/lib/data";
 import type { Streak } from "@/lib/streaks";
 import type { ActiveTimer } from "./timer";
+import type { Tab } from "@/lib/tab";
 
 /** What both the phone and desktop dashboards receive. */
 export type ViewProps = {
@@ -12,8 +12,9 @@ export type ViewProps = {
   sessions: Session[];
   today: string;
   headline: string;
-  /** The phone tab the server drew. */
-  tab?: Tab;
+  /** The open tab on a phone. */
+  tab: Tab;
+  onTab: (tab: Tab) => void;
   /** Over all skills. */
   streak: Streak;
   timer?: ActiveTimer;

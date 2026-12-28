@@ -2,16 +2,16 @@
 
 import { CircleCheck, CloudOff, Flame, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
-import { toDay, UNKNOWN_DAY } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/before-paint";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { openedShape, rememberShape } from "@/lib/shape";
-import { neverChanges, useMedia } from "@/lib/use-media";
+import { saveTab } from "@/lib/tab";
+import { useMedia, useToday } from "@/lib/use-media";
 import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
@@ -47,13 +47,13 @@ export function Dashboard({
   name: string;
   tracker: Tracker;
   guest?: boolean;
-  /** what the server drew the page for; not needed where only the browser draws it */
-  visitor?: Visitor;
+  visitor: Visitor;
   onSignOut: () => void;
 }) {
   const { skills, sessions } = tracker;
-  const phone = useMedia("(max-width: 767px)", visitor?.phone ?? false);
+  const phone = useMedia("(max-width: 767px)", visitor.phone);
   const [open, setOpen] = useState<Open>(null);
+  const [tab, setTab] = useState(visitor.tab); // here, so it survives a look at a skill page
   const [toast, setToast] = useState("");
   const [openSkillId, openSkill] = useOpenSkill();
   const opened = skills.find((s) => s.id === openSkillId);
@@ -61,7 +61,7 @@ export function Dashboard({
   const [logged, setLogged] = useState<Timer | null>(null); // finished, and its session is being saved
   const timer = storedTimer && logged && JSON.stringify(storedTimer) === JSON.stringify(logged) ? null : storedTimer;
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
-  const today = useSyncExternalStore(neverChanges, () => toDay(new Date()), () => visitor?.today ?? UNKNOWN_DAY);
+  const today = useToday(visitor.today);
   const streak = streakFor(sessions, today);
   const close = () => setOpen(null);
 
@@ -130,7 +130,7 @@ export function Dashboard({
     if (lost) window.history.replaceState(null, "", window.location.pathname);
   }, [lost]);
 
-  if (tracker.status === "loading") return <DashboardSkeleton shape={visitor?.shape} today={visitor?.today} />;
+  if (tracker.status === "loading") return <DashboardSkeleton visitor={visitor} skillPage={Boolean(openSkillId)} guest={guest} />;
 
   if (tracker.status === "failed") {
     return (
@@ -151,7 +151,11 @@ export function Dashboard({
     today,
     headline,
     streak,
-    tab: visitor?.tab,
+    tab,
+    onTab: (next) => {
+      setTab(next);
+      saveTab(next);
+    },
     timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
     onSignOut,
     onAddSkill: () => setOpen({ kind: "skill" }),

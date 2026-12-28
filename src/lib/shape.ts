@@ -1,9 +1,9 @@
+import { readCookie, setCookie, SHAPE_COOKIE, YEAR } from "./cookies";
 import type { Session, Skill } from "./data";
 import type { Streak } from "./streaks";
 
 // What was on screen last time, so the placeholder has the same shape. Kept in a
 // cookie, because the server draws the placeholder.
-export const SHAPE_COOKIE = "skilltrack-shape";
 
 export type Shape = {
   name: string;
@@ -46,17 +46,10 @@ export function parseShape(text = "{}"): Shape {
   }
 }
 
-export function rememberShape(shape: Partial<Shape>) {
-  const known = document.cookie.split("; ").find((cookie) => cookie.startsWith(`${SHAPE_COOKIE}=`));
-  const last = parseShape(known && decodeURIComponent(known.slice(SHAPE_COOKIE.length + 1)));
-  write(JSON.stringify({ ...last, ...shape }), 31_536_000);
-}
-export const forgetShape = () => write("", 0);
+export const rememberShape = (shape: Partial<Shape>) =>
+  setCookie(SHAPE_COOKIE, JSON.stringify({ ...parseShape(readCookie(SHAPE_COOKIE)), ...shape }), YEAR);
+export const forgetShape = () => setCookie(SHAPE_COOKIE, "", 0);
 
 export const openedShape = (skill: Skill, own: Session[]): Partial<Shape> => ({
   opened: { goal: skill.goal_type, sessions: own.length, notes: own.slice(0, 10).some((s) => s.notes) },
 });
-
-function write(text: string, maxAge: number) {
-  document.cookie = `${SHAPE_COOKIE}=${encodeURIComponent(text)};path=/;max-age=${maxAge};samesite=lax`;
-}
