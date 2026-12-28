@@ -2,13 +2,12 @@
 
 import { Plus, Share } from "lucide-react";
 import { useState } from "react";
-import { plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
 import { CountUp } from "./motion";
-import { Insights, NextUp } from "./next-up";
+import { YourWeek } from "./your-week";
 import { TopBar } from "./top-bar";
-import { EmptyCard, FirstName, SessionList, Stat, StreakCount, WeekDots } from "./parts";
+import { DayCount, EmptyCard, FirstName, SessionList, Stat, StreakCount, WeekDots } from "./parts";
 import { SkillCard } from "./skill-cards";
 import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
@@ -43,18 +42,16 @@ export function DesktopDashboard(props: ViewProps) {
           <dl className="col-span-2 grid grid-cols-4 gap-4 xl:col-span-1">
             <Stat term="This week"><CountUp value={total(thisWeek(sessions, today))} as="duration" /></Stat>
             <Stat term="All time"><CountUp value={total(sessions)} as="duration" /></Stat>
-            <Stat term="Best streak">{plural(streak.longest, "day")}</Stat>
+            <Stat term="Best streak"><DayCount days={streak.longest} /></Stat>
             <Stat term="Sessions"><CountUp value={sessions.length} /></Stat>
           </dl>
         </section>
 
-        <NextUp {...props} className="px-6 py-4" />
+        <YourWeek {...props} className="min-h-44 px-6 py-5" />
 
         <section aria-label="Practice calendar" className="card px-6 py-5">
           <Heatmap skills={skills} sessions={sessions} today={today} />
         </section>
-
-        <Insights {...props} className="px-6 py-5" />
 
         <div className="mt-2 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <section aria-labelledby="skills-title" className="flex flex-col gap-3">

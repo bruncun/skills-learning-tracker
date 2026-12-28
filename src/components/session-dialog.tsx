@@ -13,8 +13,6 @@ const PRESETS = [15, 30, 45, 60, 90];
 export function SessionDialog({
   skills,
   session,
-  reflect,
-  questionFor,
   defaultSkillId,
   timed,
   onSave,
@@ -23,9 +21,6 @@ export function SessionDialog({
 }: {
   skills: Skill[];
   session?: Session;
-  /** Opened to write the note. */
-  reflect?: boolean;
-  questionFor: (skill: Skill) => string;
   defaultSkillId?: string;
   /** Practice from the timer, to check before saving. Closing keeps the timer; discarding ends it. */
   timed?: { minutes: number; day: string; onDiscard: () => void };
@@ -39,11 +34,10 @@ export function SessionDialog({
   const [duration, setDuration] = useState(known ? formatDuration(known) : "");
   const [day, setDay] = useState(session?.practiced_on ?? timed?.day ?? today);
   const [notes, setNotes] = useState(session?.notes ?? "");
-  const [showNotes, setShowNotes] = useState(Boolean(session?.notes) || Boolean(reflect));
+  const [showNotes, setShowNotes] = useState(Boolean(session?.notes));
   const [tried, setTried] = useState(false);
   const durationInput = useRef<HTMLInputElement>(null);
   const minutes = parseDuration(duration);
-  const skill = skills.find((s) => s.id === skillId);
   const invalid = tried && !minutes;
 
   function submit(event: React.FormEvent) {
@@ -77,7 +71,7 @@ export function SessionDialog({
           <input
             ref={durationInput}
             id="duration"
-            autoFocus={!reflect}
+            autoFocus
             autoComplete="off"
             value={duration}
             onChange={(event) => setDuration(event.target.value)}
@@ -111,20 +105,18 @@ export function SessionDialog({
         <DateField value={day} today={today} onChange={setDay} />
 
         {showNotes ? (
-          <div>
-            <label htmlFor="notes" className="field-label">Notes</label>
-            <p id="notes-help" className="mb-2 text-sm text-text-secondary">{skill && questionFor(skill)}</p>
+          <label className="flex flex-col gap-2 text-sm font-semibold">
+            Notes
             <textarea
-              id="notes"
-              aria-describedby="notes-help"
               rows={3}
               maxLength={5000}
               autoFocus={!session?.notes}
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              className="field resize-none py-3"
+              placeholder="What clicked? What needs work?"
+              className="field resize-none py-3 font-normal"
             />
-          </div>
+          </label>
         ) : (
           <button type="button" className="-ml-3 min-h-11 self-start px-3 text-sm font-semibold text-accent hover:bg-bg-tertiary" onClick={() => setShowNotes(true)}>
             + Add a note

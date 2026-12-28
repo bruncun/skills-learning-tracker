@@ -24,7 +24,7 @@ describe("logging a session", () => {
   function open(props: Partial<React.ComponentProps<typeof SessionDialog>> = {}) {
     const onSave = vi.fn();
     const onClose = vi.fn();
-    render(<SessionDialog skills={skills} questionFor={({ name }) => `How was ${name}?`} onSave={onSave} onClose={onClose} {...props} />);
+    render(<SessionDialog skills={skills} onSave={onSave} onClose={onClose} {...props} />);
     return { onSave, onClose, user: userEvent.setup() };
   }
 
@@ -33,7 +33,6 @@ describe("logging a session", () => {
     await user.click(screen.getByLabelText("Spanish"));
     await user.type(screen.getByLabelText("How long?"), "1h 30m");
     await user.click(screen.getByRole("button", { name: "+ Add a note" }));
-    expect(screen.getByText("How was Spanish?")).toBeTruthy();
     await user.type(screen.getByLabelText("Notes"), "  Verbs  ");
     await user.click(screen.getByRole("button", { name: "Log 1h 30m" }));
     expect(onSave).toHaveBeenCalledWith({

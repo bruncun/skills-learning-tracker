@@ -68,7 +68,7 @@ export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; siz
         />
         <Burst level={streak.current} big={isMilestone(streak.current)} />
       </span>
-      <span data-mask="text" className={`bump font-heading font-bold tabular-nums ${size}`}>{streak.current}</span>
+      <span data-mask="text" className={`bump font-heading font-bold tabular-nums ${size}`}><CountUp value={streak.current} /></span>
       <span data-mask="text" className="self-end pb-1 text-text-secondary">{streak.current === 1 ? "day" : "days"}</span>
     </p>
   );
@@ -98,6 +98,9 @@ export function WeekDots({ sessions, today }: { sessions: Session[]; today: stri
   );
 }
 
+/** "8 days", counting when it changes. */
+export const DayCount = ({ days }: { days: number }) => <><CountUp value={days} /> {days === 1 ? "day" : "days"}</>;
+
 export type Goal = { done: number; ratio: number; text: string };
 
 export function goalFor(skill: Skill, own: Session[], today: string): Goal | null {
@@ -123,9 +126,9 @@ export function GoalRing({ goal, color, label }: { goal: Goal; color: string; la
 
 export function Stat({ term, note, children }: { term: string; note?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="min-w-0">
+    <div>
       <dt className="text-xs text-text-secondary">{term}{note}</dt>
-      <dd className="font-heading truncate text-xl font-bold tabular-nums"><span data-mask="text">{children}</span></dd>
+      <dd className="font-heading text-xl font-bold whitespace-nowrap tabular-nums"><span data-mask="text">{children}</span></dd>
     </div>
   );
 }

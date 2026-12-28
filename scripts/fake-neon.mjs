@@ -127,12 +127,12 @@ function claimSummary(request) {
 }
 
 const ai = ({ messages }) => {
-  const asked = messages.at(-1).content.split("\n");
-  const skills = asked.flatMap((line) => line.match(/^(.+): .+ in total, streak now /)?.[1] ?? []);
+  const fact = (name) => messages.at(-1).content.match(new RegExp(`^${name}: (.*)`, "m"))[1];
   const answer = {
-    week: `A made-up week about ${asked.length - asked.indexOf("Sessions, newest first:") - 1} sessions. ${asked[3]}`,
-    pattern: asked[4],
-    questions: Object.fromEntries(skills.map((name) => [name, `What did AI want to know about ${name}?`])),
+    week: `Made up by the stand-in. ${fact("Week")}`,
+    pattern: fact("Habit"),
+    nudge: fact("Streak at risk"),
+    questions: Object.fromEntries(JSON.parse(fact("Skills")).map((name) => [name, `What did AI want to know about ${name}?`])),
   };
   return { json: { choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }] } };
 };

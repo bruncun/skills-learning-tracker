@@ -8,14 +8,14 @@ import { readVisitor } from "@/lib/visitor";
 
 const DAY = 86_400;
 
-/** Has AI write about the person's practice. Only for people who turned it on, because it sends their notes to an AI service. */
+/** Has AI write about the person's practice. Their notes and name never leave the app. */
 export async function POST() {
   try {
     const session = await readSession({ extend: true });
     if (!session) return Response.json({ message: "Signed out" }, { status: 401 });
     const [data, { today }] = await Promise.all([readPractice(session), readVisitor()]);
     const practice = describePractice(data, today);
-    if (!practice) return Response.json({ message: "Too little practice" }, { status: 422 });
+    if (!practice) return Response.json({ message: "No recent practice" }, { status: 422 });
 
     const credential = (await headers()).get("x-vercel-oidc-token") ?? process.env.AI_GATEWAY_API_KEY;
     if (!credential) throw new Error("no credential for the AI gateway");

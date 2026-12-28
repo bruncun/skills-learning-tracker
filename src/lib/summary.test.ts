@@ -25,7 +25,7 @@ describe("asking for a summary", () => {
   let claim: string;
   let practice: ReturnType<typeof session>[];
   const gateway = vi.fn<(init: RequestInit) => Response>();
-  const coaching = { week: "Going well.", pattern: "You like Mondays.", questions: { a: "How were the scales?" } };
+  const coaching = { week: "Going well.", pattern: "You like Mondays.", nudge: "", questions: { a: "How were the scales?" } };
   const reply = (content = `\`\`\`json\n${JSON.stringify({ ...coaching, questions: { Guitar: "How were the scales?", Harp: "Not a skill of theirs" } })}\n\`\`\``, finish_reason = "stop") => Response.json({ choices: [{ finish_reason, message: { content } }] });
 
   beforeEach(() => {
@@ -47,12 +47,12 @@ describe("asking for a summary", () => {
     vi.restoreAllMocks();
   });
 
-  it("sends the practice without the name, only to services that don't train on it", async () => {
+  it("sends the practice without the name or notes, only to services that don't train on it", async () => {
     expect(await (await POST()).json()).toEqual(coaching);
     const init = gateway.mock.calls[0][0];
     expect(new Headers(init.headers).get("authorization")).toBe("Bearer vercel");
-    expect(init.body).toContain("Scales");
-    expect(init.body).not.toMatch(/Ada|Lovelace/);
+    expect(init.body).toContain("Guitar, 30m");
+    expect(init.body).not.toMatch(/Ada|Lovelace|Scales/);
     expect(JSON.parse(init.body as string).providerOptions.gateway.disallowPromptTraining).toBe(true);
   });
   it("writes once about the same practice, for each person", async () => {
@@ -71,8 +71,8 @@ describe("asking for a summary", () => {
     expect((await POST()).status).toBe(401);
     expect(gateway).not.toHaveBeenCalled();
   });
-  it("sends nothing while there is too little practice", async () => {
-    practice.pop();
+  it("sends nothing without recent practice", async () => {
+    practice = [session(28)];
     expect((await POST()).status).toBe(422);
     expect(gateway).not.toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe("asking for a summary", () => {
       .mockImplementationOnce(() => Response.json({}, { status: 500 }))
       .mockImplementationOnce(() => reply("{", "length"))
       .mockImplementationOnce(() => reply("Going well."))
-      .mockImplementationOnce(() => reply('{"week": "Going well."}'));
+      .mockImplementationOnce(() => reply('{"pattern": "You like Mondays."}'));
     expect((await POST()).status).toBe(502);
     expect((await POST()).status).toBe(502);
     expect((await POST()).status).toBe(502);

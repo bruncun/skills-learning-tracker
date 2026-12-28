@@ -1,6 +1,4 @@
 import type { Session, Skill } from "@/lib/data";
-import type { Insights } from "@/lib/insights";
-import type { Suggestion } from "@/lib/suggest";
 import type { Coach } from "@/lib/use-coach";
 import type { Streak } from "@/lib/streaks";
 import type { ActiveTimer } from "./timer";
@@ -20,10 +18,6 @@ export type ViewProps = {
   onTab: (tab: Tab) => void;
   /** Over all skills. */
   streak: Streak;
-  /** Null when every skill was practiced today. */
-  suggestion: Suggestion | null;
-  /** Null until there is enough practice to say anything. */
-  insights: Insights | null;
   coach: Coach;
   timer?: ActiveTimer;
   onAddSkill: () => void;

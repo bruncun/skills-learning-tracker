@@ -1,12 +1,23 @@
 "use client";
 
 import { CircleCheck, Flame, Target } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Cheer } from "@/lib/cheer";
 import { formatDuration } from "@/lib/duration";
 
-// Movement that answers something the person did. Nothing here plays when a page loads, and
-// with reduced motion every piece simply shows its end state.
+// Movement that answers something the person did. With reduced motion every piece simply
+// shows its end state.
+
+/** "arriving" while a page opens: its rings and calendar fill once, in CSS, from the first paint. */
+export function useArriving(ready = true) {
+  const [arriving, setArriving] = useState(true);
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => setArriving(false), 1500);
+    return () => clearTimeout(timer);
+  }, [ready]);
+  return arriving ? "arriving" : undefined;
+}
 
 const FORMATS = {
   number: String,
@@ -83,16 +94,16 @@ export function Burst({ level, big }: { level: number; big?: boolean }) {
 const ICONS = { plain: CircleCheck, streak: Flame, goal: Target };
 
 /** How long a message stays, in milliseconds. Its exit is part of this time. */
-export const stayFor = (cheer: Cheer) => (cheer.question ? 12000 : cheer.notes.length > 0 ? 6000 : 4000);
+export const stayFor = (cheer: Cheer) => (cheer.question ? 9000 : cheer.notes.length > 0 ? 6000 : 4000);
 
 /** The message after a change is made. */
-export function CheerToast({ cheer, onReflect }: { cheer: Cheer; onReflect: () => void }) {
+export function CheerToast({ cheer }: { cheer: Cheer }) {
   const Icon = ICONS[cheer.kind];
   const plain = cheer.kind === "plain";
   return (
     <div className="card toast flex max-w-md items-center gap-3 px-4 py-3 text-sm" style={{ "--stay": `${stayFor(cheer)}ms` } as React.CSSProperties}>
       {plain ? (
-        <Icon className="size-5 shrink-0 text-success" aria-hidden />
+        <Icon className="draw size-6 shrink-0 text-success" aria-hidden />
       ) : (
         <span className={`relative flex size-10 shrink-0 items-center justify-center rounded-full ${cheer.kind === "goal" ? "bg-accent/15 text-accent" : "bg-streak/20 text-streak"}`}>
           <Icon className={`flare size-6 ${cheer.kind === "streak" ? "fill-streak/30" : ""}`} aria-hidden />
@@ -102,14 +113,7 @@ export function CheerToast({ cheer, onReflect }: { cheer: Cheer; onReflect: () =
       <div>
         <p className="font-semibold">{cheer.title}</p>
         {cheer.notes.map((note) => <p key={note} className="text-text-secondary">{note}</p>)}
-        {cheer.question && (
-          <>
-            <p className="mt-1">{cheer.question}</p>
-            <button type="button" className="pointer-events-auto -mb-2 -ml-3 min-h-11 px-3 font-semibold text-accent hover:bg-bg-tertiary" onClick={onReflect}>
-              Write it down
-            </button>
-          </>
-        )}
+        {cheer.question && <p className="mt-1">{cheer.question}</p>}
       </div>
     </div>
   );

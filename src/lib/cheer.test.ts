@@ -44,7 +44,7 @@ describe("what is celebrated after logging", () => {
 
   it("celebrates passing a number of hours, once", () => {
     const hours = [session(0, "piano", 49.5 * 60)];
-    expect(log(hours)).toMatchObject({ kind: "goal", big: true, notes: ["You've now logged 50 hours of Piano, over 2 sessions."] });
+    expect(log(hours)).toMatchObject({ kind: "goal", big: true, notes: ["You've now logged 50 hours of Piano."] });
     expect(log([...hours, session(0)]).notes).toEqual([]);
   });
 

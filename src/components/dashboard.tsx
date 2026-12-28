@@ -5,8 +5,6 @@ import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { type Cheer, cheerFor } from "@/lib/cheer";
 import { releaseHeight } from "@/lib/before-paint";
-import { insightsFor } from "@/lib/insights";
-import { suggestNext } from "@/lib/suggest";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
@@ -18,7 +16,7 @@ import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
-import { CheerToast, stayFor } from "./motion";
+import { CheerToast, stayFor, useArriving } from "./motion";
 import { StartTimerDialog } from "./new-session";
 import { ExportDialog } from "./export-dialog";
 import { Problem } from "./problem";
@@ -34,7 +32,7 @@ import type { ViewProps } from "./views";
 
 type Open =
   | { kind: "skill"; skill?: Skill }
-  | { kind: "session"; session?: Session; reflect?: boolean; skillId?: string; timed?: { minutes: number; day: string } }
+  | { kind: "session"; session?: Session; skillId?: string; timed?: { minutes: number; day: string } }
   | { kind: "timer" }
   | { kind: "start" }
   | { kind: "share" }
@@ -61,8 +59,8 @@ export function Dashboard({
   const setOpen = (next: Open) => setForm({ id: (form?.id ?? 0) + 1, open: next, closing: false });
   const close = () => setForm((current) => current && { ...current, closing: true });
   const [tab, setTab] = useState(visitor.tab); // here, so it survives a look at a skill page
-  const [toast, setToast] = useState<(Cheer & { id: string; about: SessionInput }) | null>(null);
-  const [arriving, setArriving] = useState(true); // the rings fill once, as the page opens
+  const [toast, setToast] = useState<(Cheer & { id: string }) | null>(null);
+  const arriving = useArriving(tracker.status !== "loading");
   const [openSkillId, openSkill] = useOpenSkill();
   const opened = skills.find((s) => s.id === openSkillId);
   const storedTimer = useTimer();
@@ -70,9 +68,8 @@ export function Dashboard({
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = useToday(visitor.today);
   const streak = streakFor(sessions, today);
-  const suggestion = suggestNext(skills, sessions, today);
-  const insights = insightsFor(skills, sessions, today);
-  const { questionFor, ...coach } = useCoach(tracker, today, { on: visitor.coach, ready: tracker.status === "ready", guest });
+  const coach = useCoach(tracker, today, { ready: tracker.status === "ready", guest });
+  const says = { week: coach.week !== "", pattern: coach.pattern !== "", nudge: coach.nudge !== "" };
 
   useEffect(() => {
     if (!toast) return;
@@ -82,17 +79,9 @@ export function Dashboard({
 
   function saveSession(input: SessionInput, id?: string, finished?: Timer) {
     const cheer: Cheer = id ? { title: "Session updated", notes: [], kind: "plain" } : cheerFor(input, skills, sessions, today);
-    const skill = skills.find((s) => s.id === input.skill_id);
-    if (!id && !input.notes && skill) cheer.question = questionFor(skill);
-    setToast({ ...cheer, id: crypto.randomUUID(), about: input }); // a new id plays it again
+    if (!id) cheer.question = coach.questions[input.skill_id];
+    setToast({ ...cheer, id: crypto.randomUUID() }); // a new id plays it again
     tracker.saveSession(input, id, finished);
-  }
-
-  /** Opens the session that was just logged, to answer the question about it. */
-  function reflect({ skill_id, practiced_on, duration_minutes }: SessionInput) {
-    const session = sessions.find((s) => s.skill_id === skill_id && s.practiced_on === practiced_on && s.duration_minutes === duration_minutes && !s.notes);
-    setToast(null);
-    if (session) setOpen({ kind: "session", session, reflect: true });
   }
 
   function begin(skillId = skills.length === 1 ? skills[0].id : undefined) {
@@ -123,20 +112,17 @@ export function Dashboard({
       name,
       headline,
       streak: streakFor(sessions, today),
-      suggestion: suggestNext(skills, sessions, today) !== null,
-      insights: insightsFor(skills, sessions, today) !== null,
+      coach: { week: says.week, pattern: says.pattern, nudge: says.nudge },
       skills: skills.length,
       sessions: sessions.length,
       todays: sessions.filter((s) => s.practiced_on === today).length,
       streaks: skills.slice(0, 20).map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id), today).current > 0),
     });
-  }, [tracker.status, guest, name, headline, skills, sessions, today]);
+  }, [tracker.status, guest, name, headline, skills, sessions, today, says.week, says.pattern, says.nudge]);
 
   useEffect(() => {
     if (tracker.status === "loading") return;
     releaseHeight();
-    const timer = setTimeout(() => setArriving(false), 1500);
-    return () => clearTimeout(timer);
   }, [tracker.status]);
 
   useEffect(() => {
@@ -170,8 +156,6 @@ export function Dashboard({
     today,
     headline,
     streak,
-    suggestion,
-    insights,
     coach,
     tab,
     onTab: (next) => {
@@ -228,14 +212,14 @@ export function Dashboard({
       ) : opened ? (
         <SkillPage key={opened.id} {...view} skill={opened} />
       ) : phone ? (
-        <div className={arriving ? "arriving" : undefined}><MobileDashboard {...view} /></div>
+        <div className={arriving}><MobileDashboard {...view} /></div>
       ) : (
-        <div className={arriving ? "arriving" : undefined}><DesktopDashboard {...view} /></div>
+        <div className={arriving}><DesktopDashboard {...view} /></div>
       )}
 
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 md:bottom-6 flex justify-center px-4">
         {toast && !tracker.unsaved && (
-          <CheerToast key={toast.id} cheer={toast} onReflect={() => reflect(toast.about)} />
+          <CheerToast key={toast.id} cheer={toast} />
         )}
       </div>
 
@@ -257,8 +241,6 @@ export function Dashboard({
             <SessionDialog
               skills={skills}
               session={open.session}
-              reflect={open.reflect}
-              questionFor={questionFor}
               defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
               onClose={close}
               timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}

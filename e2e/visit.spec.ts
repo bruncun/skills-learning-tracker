@@ -114,8 +114,8 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
     const placeholder = await early.newPage();
     await placeholder.goto("/dashboard");
     // React's own script would put it on the page like this
-    await placeholder.locator(".skeleton").evaluate((element) => document.getElementById("B:0")!.replaceWith(...element.parentElement!.childNodes));
-    await expect(placeholder.locator(".skeleton")).toBeVisible();
+    await placeholder.locator(".skeleton[inert]").evaluate((element) => document.getElementById("B:0")!.replaceWith(...element.parentElement!.childNodes));
+    await expect(placeholder.locator(".skeleton[inert]")).toBeVisible();
 
     const layout = (on: Page) =>
       on.locator("h1, h2, dt, .lucide-flame.size-12, [data-day], main ul > li").filter({ visible: true }).evaluateAll((all) =>
@@ -155,56 +155,37 @@ test("forms open without the page going away", async ({ page }) => {
   await expect(page).not.toHaveTitle("flashed");
 });
 
-test("AI writes about the week only for someone who turned it on", async ({ page }) => {
+test("AI writes about the week, and the app does when it can't", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (request) => request.url().includes("/api/summary") && asked.push(request.url()));
-  const openInsights = async () => {
-    if (page.viewportSize()!.width >= 768) return;
-    const skills = page.getByRole("button", { name: "Skills", exact: true }); // on phones they are in this tab
-    await expect(async () => {
-      await skills.click();
-      await expect(skills).toHaveAttribute("aria-current", "page", { timeout: 500 });
-    }).toPass(); // the first tap can come before the page listens
-  };
-
+  const week = page.getByRole("region", { name: "Your week" }).filter({ visible: true });
   await page.goto("/guest");
-  await openInsights();
-  await expect(page.getByText("An example, written for this demo.")).toBeVisible();
-  expect(asked).toHaveLength(0);
+  await expect(week).toContainText(/You practiced \d days? (this|last) week/);
+  expect(asked).toHaveLength(0); // the demo sends nothing
 
-  await page.goto("/sign-in");
-  await page.getByLabel("Email").fill("demo@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("practice");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL("/dashboard");
-  await openInsights();
-  await expect(page.getByText(/^You practiced \d days? (this|last) week/).filter({ visible: true })).toBeVisible(); // the app's own words
-  expect(asked).toHaveLength(0);
-  await page.getByRole("button", { name: "Write it with AI" }).click();
-  await expect(page.getByText(/A made-up week about \d+ sessions/)).toBeVisible();
-  expect(asked).toHaveLength(1);
-
-  await page.reload(); // still there, without asking again
-  await openInsights();
-  await expect(page.getByText(/A made-up week about \d+ sessions/)).toBeVisible();
-  expect(asked).toHaveLength(1);
-  await page.getByRole("button", { name: "Turn AI off" }).click();
-  await page.reload();
-  await openInsights();
-  await expect(page.getByRole("button", { name: "Write it with AI" })).toBeVisible();
-  expect(asked).toHaveLength(1);
-});
-
-test("the question after a session leads to its note", async ({ page }) => {
   await signUp(page);
   await addSkill(page, "Piano");
+  const saved = sessionSaved(page);
   await logSession(page, "45m");
-  await page.getByRole("button", { name: "Write it down" }).click();
-  await expect(page.getByLabel("Notes")).toBeFocused();
-  await expect(page.getByLabel("Notes")).toHaveAccessibleDescription(/Piano.*\?$/);
-  await page.getByLabel("Notes").fill("The left hand");
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Session updated")).toBeVisible();
+  await expect(week).toContainText("You practiced 1 day this week, all of it Piano (45m).");
+  await saved;
+  await page.reload();
+  await expect(week).toContainText("Made up by the stand-in.");
+  await page.reload(); // still there, without asking again
+  await expect(week).toContainText("Made up by the stand-in.");
+  expect(asked).toHaveLength(1);
+
+  await page.evaluate(() => sessionStorage.clear());
+  await page.route("**/api/summary", (route) => route.abort());
+  await page.reload();
+  await expect(week.getByText("You practiced 1 day this week")).toBeVisible();
+  await expect(week).not.toContainText("stand-in");
+});
+
+test("a question follows a session", async ({ page }) => {
+  await page.goto("/guest");
+  await logSession(page, "45m");
+  await expect(page.getByText(/^What's one thing you learned in this .+ session\?$/)).toBeVisible();
 });
 
 test("a sharing card downloads in the chosen shape", async ({ page }) => {

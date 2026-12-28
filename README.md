@@ -30,9 +30,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Streaks.** One overall and one per skill, with an "at risk" state when you practiced yesterday but not yet today.
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
 - **Goals.** Weekly or total hours, shown as a progress ring.
-- **What to practice next.** One suggestion: a streak to keep, a weekly goal that's behind, or the skill that has waited longest.
-- **Practice insights.** A few sentences about your week: how often you practiced, what got the most time, and which streak is at risk. Below that, one habit from the last four weeks with something to try. AI can write them from your notes too, if you turn it on.
-- **A coach along the way.** After you log a session, the app asks a question about it, such as "What's one thing you learned in this Spanish session?" It also suggests what to practice next, says when you are one session from your longest streak, and celebrates milestones such as 50 hours of a skill.
+- **AI practice insights.** A summary of your week, a habit with something to try, a nudge when a streak is at risk, a question after each session, and a word when you reach an hours milestone.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
 - **Sharing cards.** Turn a week, a month, a streak or an hours milestone into a picture to post, in three looks and two shapes.
 - **Data export.** Download every session as CSV, or everything as JSON.
@@ -143,21 +141,22 @@ To be more trusting of the implementation.
 
 ### AI insights
 
-**What it does:** AI writes about your week, points out a habit with something to try, and prepares a question about each skill for after your next session.
+**What it does:** AI writes a summary of your week, points out a habit with something to try, encourages you when a streak is at risk, and asks a question after you log a session. Reaching an hours milestone, such as 50 hours of a skill, gets a message too.
 
 **How it works:**
 
-- The app works out every number, streak and milestone itself ([`coach.ts`](src/lib/coach.ts)). AI gets those facts with your recent notes, and is told not to add numbers of its own ([`summary.ts`](src/lib/summary.ts)). It can still get something wrong, and the page says so.
-- The app also writes a plain version of everything. You see that one when AI is off, fails or has reached its limit, so the page never has a hole in it.
-- It is off until you turn it on. After that it writes when you open the dashboard, and again when you ask. Your notes go only to providers that agree not to train on them. The demo shows a ready-made example and sends nothing.
+- The app works out the numbers ([`coach.ts`](src/lib/coach.ts)). AI gets those facts and your skills, days and times from the last four weeks, and turns them into words ([`summary.ts`](src/lib/summary.ts)). Your notes and name are never sent. The providers agree not to train on what they get.
+- The app also writes a plain version of everything. You see that one when AI fails or has reached its limit, and in the demo, which sends nothing. Milestone messages always come from the app, because they appear the moment you log.
 - I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
-- While AI writes, the panel holds its place, so little moves when the text arrives.
+- While AI writes, a placeholder of about the same size holds its place.
 
-**What came out of building it:** In a test with two short notes, the model described a difficulty that wasn't in them. Now it may only name one you wrote about. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
+**What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets facts instead of notes and may not add to them, though it can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
 
 ### Animations
 
-Movement answers something you did. Logging a session fills the goal ring, counts up the totals and lights today's flame, and a streak or goal gets sparks and a message. Rings and trend bars fill once when a page opens. None of it moves the layout or makes you wait, and it adds no animation library.
+**What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak or reaching a goal adds sparks. When a page opens, the calendar lights up in a wave and the rings and trend bars fill. Skill cards lift under the pointer and give a little when pressed.
+
+**How it works:** Mostly CSS, with a small component that counts numbers ([`motion.tsx`](src/components/motion.tsx)) and no animation library. Nothing else on the page shifts while they play, and nothing makes you wait. With reduced motion on, every change is instant.
 
 ### Sharing cards and data export
 
@@ -171,7 +170,7 @@ Movement answers something you did. Logging a session fills the goal ring, count
 | --- | --- | --- |
 | **Works for real users** | 5/5 | Live, with sign-up, sign-in and password reset all tried on real accounts |
 | **Data visualization quality** | 4/5 | Heatmap, goal rings, streaks and trend charts |
-| **Design-it-yourself features** | 4/5 | Both changed after real use, and the dashboard suggests what to practice next |
+| **Design-it-yourself features** | 4/5 | Both changed after real use. Nothing yet suggests what to practice next |
 | **Design quality** | 4/5 | Redesigned once, then polished over many rounds |
 | **Responsive design** | 4/5 | Separate phone and desktop layouts |
 | **Performance** | 4/5 | Fast on desktop and on a simulated slow phone |
@@ -200,6 +199,7 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 
 ### Areas for improvement
 
+- Suggest what to practice next, such as a skill whose streak is at risk.
 - Add a skip link, a text summary of the heatmap, and bigger heatmap squares on desktop.
 
 ## Known limitations
@@ -257,7 +257,7 @@ Only the AI Gateway key is a secret. The database's own rules protect the data.
 ```text
 src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo. Also the routes that save practice
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
-src/lib/         Data access, guest demo, streaks, suggestions, insights, timer, trends, dates, durations
+src/lib/         Data access, guest demo, streaks, AI insights, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants
 data/            Sample data from the challenge
 ```
