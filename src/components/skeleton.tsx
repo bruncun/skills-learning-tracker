@@ -33,10 +33,10 @@ export function rememberShape(shape: Partial<Shape>) {
 export const forgetShape = () => store("local", SHAPE_KEY, null);
 
 const noop = () => {};
-const placeholderSession = (i: number, skill_id: string, practiced_on: string): Session => ({
+const placeholderSession = (i: number, skill_id: string, practiced_on: string, duration_minutes: number): Session => ({
   id: `placeholder-${i}`,
   skill_id,
-  duration_minutes: 45,
+  duration_minutes,
   practiced_on,
   notes: "Placeholder notes",
   created_at: "",
@@ -63,9 +63,9 @@ export function DashboardSkeleton({ name = "", shape, guest, builtOn = UNKNOWN_D
     goal_hours: 5,
     created_at: "",
   }));
-  // out of sight of the charts, which start empty
+  // the charts and calendar start empty: these are too old for them, or have no minutes
   const longAgo = addDays(today, -400);
-  const sessions = (count: number, day = longAgo) => Array.from({ length: count }, (_, i) => placeholderSession(i, skills[i % skillRows].id, day));
+  const sessions = (count: number, day = longAgo, minutes = 45) => Array.from({ length: count }, (_, i) => placeholderSession(i, skills[i % skillRows].id, day, minutes));
   const view: ViewProps = {
     name,
     guest,
@@ -94,7 +94,7 @@ export function DashboardSkeleton({ name = "", shape, guest, builtOn = UNKNOWN_D
           {(["today", "skills", "history"] as const).map((tab) => (
             <div key={tab} data-panel={tab}>
               {/* keyed by date so the calendar restarts on the real month once it is known */}
-              <MobileDashboard key={today} {...view} sessions={tab === "history" ? sessions(todays, today) : view.sessions} only={tab} />
+              <MobileDashboard key={today} {...view} sessions={tab === "history" ? sessions(todays, today, 0) : view.sessions} only={tab} />
             </div>
           ))}
         </div>
