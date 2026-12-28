@@ -1,8 +1,8 @@
 import type { Data, Session, Skill } from "./data";
-import { addDays, daysBetween, mondayOf, weekday } from "./dates";
+import { addDays, daysBetween, weekday } from "./dates";
 import { formatDuration } from "./duration";
 import { longDay, monthAndYear, plural, shortDay, weekdayName } from "./format";
-import { MILESTONES, thisWeek, total } from "./stats";
+import { bySkill, daysOf, firstDay, lastDay, lastWeek, MILESTONES, ofSkill, thisWeek, total } from "./stats";
 import { streakFor } from "./streaks";
 
 // What a coach would say about someone's practice. The app writes a plain version of everything
@@ -27,26 +27,24 @@ const SESSIONS = 60; // the newest; keeps a request small, whatever someone logs
 const CLOSE = 600; // minutes before a milestone when AI gets to write about it
 const RESTING = 3; // days without a skill before it is worth a mention
 
-const ofSkill = (sessions: Session[], skill: Skill) => sessions.filter((s) => s.skill_id === skill.id);
 const recent = (sessions: Session[], today: string) => sessions.filter((s) => s.practiced_on > addDays(today, -DAYS) && s.practiced_on <= today);
-const daysIn = (sessions: Session[]) => new Set(sessions.map((s) => s.practiced_on)).size;
-const latest = (sessions: Session[]) => sessions.reduce((day, s) => (s.practiced_on > day ? s.practiced_on : day), "");
 
 /** "4 days of practice this week, most of it Spanish (3h 15m)." */
 function practiced(skills: Skill[], week: Session[], when: string) {
-  const [top, second] = skills
-    .map((skill) => ({ name: skill.name, minutes: total(ofSkill(week, skill)) }))
-    .sort((a, b) => b.minutes - a.minutes);
-  if (second?.minutes === top.minutes) return `${plural(daysIn(week), "day")} of practice ${when}, ${formatDuration(total(week))} in all.`;
+  const [top, second] = bySkill(skills, week).sort((a, b) => b.minutes - a.minutes);
+  const days = `${plural(daysOf(week).size, "day")} of practice ${when}`;
+  if (!top) return `${days}.`; // the skill was added somewhere else since the skills were read
+  if (second?.minutes === top.minutes) return `${days}, ${formatDuration(total(week))} in all.`;
+  const { name } = top.skill;
   const share = top.minutes / total(week);
-  const focus = share === 1 ? `all of it ${top.name}` : share > 0.5 ? `most of it ${top.name}` : `${top.name} most of all`;
-  return `${plural(daysIn(week), "day")} of practice ${when}, ${focus} (${formatDuration(top.minutes)}).`;
+  const focus = share === 1 ? `all of it ${name}` : share > 0.5 ? `most of it ${name}` : `${name} most of all`;
+  return `${days}, ${focus} (${formatDuration(top.minutes)}).`;
 }
 
 /** The skill with the longest streak that ends without practice today. */
 function atRisk({ skills, sessions }: Data, today: string) {
   return skills
-    .map((skill) => ({ skill, ...streakFor(ofSkill(sessions, skill), today) }))
+    .map((skill) => ({ skill, ...streakFor(ofSkill(sessions, skill.id), today) }))
     .filter(({ status, current }) => status === "at-risk" && current > 1)
     .sort((a, b) => b.current - a.current)[0];
 }
@@ -54,11 +52,11 @@ function atRisk({ skills, sessions }: Data, today: string) {
 /** A skill that has been left for a few days. A streak at risk is for the nudge. */
 function waiting(data: Data, today: string) {
   const [left] = data.skills
-    .map((skill) => ({ skill, sessions: recent(ofSkill(data.sessions, skill), today) }))
-    .filter(({ sessions }) => sessions.length > 1 && daysBetween(latest(sessions), today) >= RESTING)
+    .map((skill) => ({ skill, sessions: recent(ofSkill(data.sessions, skill.id), today) }))
+    .filter(({ sessions }) => sessions.length > 1 && daysBetween(lastDay(sessions), today) >= RESTING)
     .sort((a, b) => total(b.sessions) - total(a.sessions));
   if (!left) return "";
-  const last = latest(left.sessions);
+  const last = lastDay(left.sessions);
   return `${left.skill.name} has been waiting since ${daysBetween(last, today) < 7 ? weekdayName(last) : shortDay(last)}.`;
 }
 
@@ -66,13 +64,12 @@ function waiting(data: Data, today: string) {
 function weekInWords({ skills, sessions }: Data, today: string): string {
   const past = sessions.filter((s) => s.practiced_on <= today);
   if (past.length === 0) return "";
-  const monday = mondayOf(today);
   const week = thisWeek(past, today);
-  const lastWeek = past.filter((s) => s.practiced_on >= addDays(monday, -7) && s.practiced_on < monday);
-  if (week.length === 0 && lastWeek.length === 0) {
-    return `You last practiced on ${shortDay(latest(past))}. A short session today is enough to start again.`;
+  const before = lastWeek(past, today);
+  if (week.length === 0 && before.length === 0) {
+    return `You last practiced on ${shortDay(lastDay(past))}. A short session today is enough to start again.`;
   }
-  const summary = week.length > 0 ? practiced(skills, week, "this week") : practiced(skills, lastWeek, "last week");
+  const summary = week.length > 0 ? practiced(skills, week, "this week") : practiced(skills, before, "last week");
   return [summary, waiting({ skills, sessions: past }, today)].filter(Boolean).join(" ");
 }
 
@@ -81,7 +78,7 @@ function patternInWords({ sessions }: Data, today: string): string {
   if (own.length < ENOUGH) return "";
   // from Sunday, how many of the last four had practice
   const weekdays = [0, 0, 0, 0, 0, 0, 0];
-  for (const day of new Set(own.map((s) => s.practiced_on))) weekdays[weekday(day)]++;
+  for (const day of daysOf(own)) weekdays[weekday(day)]++;
   const weekend = (weekdays[0] + weekdays[6]) / 2;
   const workdays = weekdays.slice(1, 6).reduce((a, b) => a + b) / 5;
   if (weekend > workdays * 1.5) return "Weekends are when you practice most. A quick session midweek would make the gap shorter.";
@@ -108,14 +105,13 @@ export const coachingFor = (data: Data, today: string): Coaching => ({
 
 /** What AI gets about a stretch of time. */
 function describe(skills: Skill[], sessions: Session[]) {
-  const sum = (own: Session[]) => ({ days: daysIn(own), time: formatDuration(total(own)) });
-  const practiced = skills.map((skill) => [skill.name, ofSkill(sessions, skill)] as const).filter(([, own]) => own.length > 0);
-  return { ...sum(sessions), bySkill: Object.fromEntries(practiced.map(([name, own]) => [name, sum(own)])) };
+  const sum = (own: Session[]) => ({ days: daysOf(own).size, time: formatDuration(total(own)) });
+  return { ...sum(sessions), bySkill: Object.fromEntries(bySkill(skills, sessions).map(({ skill }) => [skill.name, sum(ofSkill(sessions, skill.id))])) };
 }
 
 /** What AI gets about a skill. */
 function describeSkill(skill: Skill, sessions: Session[], today: string) {
-  const own = ofSkill(sessions, skill);
+  const own = ofSkill(sessions, skill.id);
   if (own.length === 0) return { name: skill.name };
   const minutes = total(own);
   const { current, longest, status } = streakFor(own, today);
@@ -124,8 +120,8 @@ function describeSkill(skill: Skill, sessions: Session[], today: string) {
     name: skill.name,
     total: formatDuration(minutes),
     goal: skill.goal_type ? `${skill.goal_hours}h ${skill.goal_type === "weekly" ? "a week" : "in total"}` : undefined,
-    started: monthAndYear(own.reduce((day, s) => (s.practiced_on < day ? s.practiced_on : day), today)),
-    lastPracticed: longDay(latest(own)),
+    started: monthAndYear(firstDay(own)),
+    lastPracticed: longDay(lastDay(own)),
     streakDays: current,
     longestStreakDays: longest,
     streakEndsToday: status === "at-risk" && current > 1,
@@ -144,11 +140,10 @@ export function describePractice({ skills, sessions }: Data, today: string): str
   const past = sessions.filter((s) => s.practiced_on <= today);
   const own = recent(past, today);
   if (own.length === 0) return null;
-  const monday = mondayOf(today);
   const summary = {
     today: longDay(today),
     thisWeekSinceMonday: describe(skills, thisWeek(past, today)),
-    lastWeek: describe(skills, past.filter((s) => s.practiced_on >= addDays(monday, -7) && s.practiced_on < monday)),
+    lastWeek: describe(skills, lastWeek(past, today)),
     lastFourWeeks: describe(skills, own),
     streakToSave: atRisk({ skills, sessions: past }, today)?.skill.name, // the one "Practice next" shows
     skills: skills.map((skill) => describeSkill(skill, past, today)),

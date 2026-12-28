@@ -8,25 +8,9 @@ import type { Data } from "@/lib/data";
 import { download } from "@/lib/export";
 import { report } from "@/lib/report";
 import { neverChanges } from "@/lib/use-media";
-import { Modal } from "./ui";
+import { Choice, Modal } from "./ui";
 
 const KINDS: Record<Card["kind"], string> = { week: "Week", month: "Month", streak: "Streak", milestone: "Milestone" };
-
-function Choice<Value extends string>({ legend, options, value, onChange }: { legend: string; options: [Value, string][]; value: Value; onChange: (value: Value) => void }) {
-  return (
-    <fieldset>
-      <legend className="field-label max-md:sr-only">{legend}</legend>
-      <div className="flex gap-2">
-        {options.map(([option, label]) => (
-          <label key={option} className="chip flex-auto px-0">
-            <input type="radio" name={legend} className="sr-only" checked={option === value} onChange={() => onChange(option)} />
-            {label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
 
 const entries = <Key extends string, Value>(record: Record<Key, Value>) => Object.entries(record) as [Key, Value][];
 
@@ -93,24 +77,24 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
         </div>
 
         <div className="flex flex-col gap-3 md:gap-4">
-          <Choice legend="Card" options={kinds} value={card.kind} onChange={(kind) => setId(cards.find((c) => c.kind === kind)!.id)} />
+          <Choice tight legend="Card" options={kinds} value={card.kind} onChange={(kind) => setId(cards.find((c) => c.kind === kind)!.id)} />
           {same.length > 1 && <div className="relative">
             <select aria-label="Skill" value={card.id} onChange={(event) => setId(event.target.value)} className="field appearance-none truncate pr-10">
               {same.map((c) => <option key={c.id} value={c.id}>{c.big} {c.caption}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-text-secondary" aria-hidden />
           </div>}
-          <Choice legend="Look" options={entries(LOOKS)} value={look} onChange={setLook} />
-          <Choice legend="Shape" options={entries(SHAPES).map(([key, { label }]) => [key, label])} value={shape} onChange={setShape} />
+          <Choice tight legend="Look" options={entries(LOOKS)} value={look} onChange={setLook} />
+          <Choice tight legend="Shape" options={entries(SHAPES).map(([key, { label }]) => [key, label])} value={shape} onChange={setShape} />
           <div className="mt-auto flex gap-2">
+            <button type="button" className={`btn btn-lg flex-1 ${shares ? "btn-quiet" : "btn-primary"}`} onClick={() => send("download")}>
+              <Download className="size-4" aria-hidden /> Download
+            </button>
             {shares && (
               <button type="button" className="btn btn-primary btn-lg flex-1" onClick={() => send("share")}>
                 <Share className="size-4" aria-hidden /> Share
               </button>
             )}
-            <button type="button" className={`btn btn-lg flex-1 ${shares ? "btn-quiet" : "btn-primary"}`} onClick={() => send("download")}>
-              <Download className="size-4" aria-hidden /> Download
-            </button>
           </div>
           <p role="alert" className="text-sm text-error empty:hidden">{problem}</p>
         </div>

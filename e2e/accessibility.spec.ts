@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { chooseInAccountMenu, openLog } from "./helpers";
 
 const AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
@@ -15,12 +16,6 @@ const display = (page: Page, contrast: string, text: string) =>
     localStorage.setItem("skilltrack:contrast", c);
     localStorage.setItem("skilltrack:text", t);
   }, [contrast, text]);
-
-async function openLog(page: Page) {
-  await page.getByRole("button", { name: "New session" }).click();
-  await page.getByRole("menuitem", { name: "Log past session" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-}
 
 for (const theme of ["light", "dark"] as const) {
   for (const contrast of ["standard", "more"]) {
@@ -43,8 +38,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toBeHidden();
       for (const item of ["Accessibility", "Export your data"]) {
-        await page.getByRole("button", { name: "Account menu" }).click();
-        await page.getByRole("menuitem", { name: item }).click();
+        await chooseInAccountMenu(page, item);
         await expect(page.getByRole("dialog", { name: item })).toBeVisible();
         await check(item);
         await page.keyboard.press("Escape");
@@ -126,8 +120,7 @@ test("the year calendar works with a keyboard and says what it shows", async ({ 
 
 test("contrast and text size apply at once and stay after a reload", async ({ page }) => {
   await page.goto("/guest");
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menuitem", { name: "Accessibility" }).click();
+  await chooseInAccountMenu(page, "Accessibility");
   await page.getByText("High", { exact: true }).click();
   await page.getByText("Largest", { exact: true }).click();
   const html = page.locator("html");
@@ -176,8 +169,7 @@ test("reduced motion can be turned on", async ({ page }) => {
   await page.goto("/guest");
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-motion", "full");
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menuitem", { name: "Accessibility" }).click();
+  await chooseInAccountMenu(page, "Accessibility");
   await page.getByText("Reduced", { exact: true }).click();
   await expect(html).toHaveAttribute("data-motion", "reduced");
   const moving = await page.evaluate(() => document.getAnimations().length);
@@ -228,8 +220,7 @@ test("shortcuts stay out of the way of typing, and can be turned off", async ({ 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menuitem", { name: "Accessibility" }).click();
+  await chooseInAccountMenu(page, "Accessibility");
   await page.getByText("Off", { exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();

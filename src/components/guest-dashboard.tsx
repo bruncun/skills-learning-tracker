@@ -10,7 +10,6 @@ import { Dashboard } from "./dashboard";
 const SHAPE: Shape = {
   ...FIRST_VISIT,
   name: "Guest",
-  headline: "You've already practiced today.",
   skills: 6,
   sessions: 13,
   todays: 4,

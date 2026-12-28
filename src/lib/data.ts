@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { applyAll, type Change, describe, keepUnsaved, readUnsaved, replaces, send } from "./changes";
+import { apply, type Change, describe, keepUnsaved, readUnsaved, replaces, send, useChanges } from "./changes";
 import { clearClaim, readClaim } from "./guest-store";
 import { report } from "./report";
 import { PATIENCE, PRACTICE_PATH, save } from "./save";
@@ -85,7 +85,7 @@ export function useTracker(first: Practice | null): Tracker & { name: string } {
 
   const failed = useMemo(() => entries.filter((e) => e.state === "failed").map((e) => e.change), [entries]);
   const { skills, sessions } = useMemo(
-    () => applyAll(entries.filter((e) => e.state !== "failed").map((e) => e.change), stored),
+    () => entries.filter((e) => e.state !== "failed").map((e) => e.change).reduce<Data>(apply, stored),
     [stored, entries],
   );
 
@@ -131,7 +131,10 @@ export function useTracker(first: Practice | null): Tracker & { name: string } {
     void load();
   }, [load, update]);
 
-  const run = useCallback((change: Change) => {
+  const run = useCallback((made: Change) => {
+    // an edit to a row that hasn't reached the database adds it
+    const isNew = made.isNew || latest.current.some((e) => e.change.id === made.id && e.change.isNew && e.state !== "saved");
+    const change = { ...made, isNew };
     // a change that failed earlier must not come back over this one on a second try
     const replaced = latest.current.filter((e) => e.state === "failed" && replaces(change, e.change));
     update([...latest.current.filter((e) => !replaced.includes(e)), { change, state: "waiting" }]);
@@ -139,6 +142,7 @@ export function useTracker(first: Practice | null): Tracker & { name: string } {
     // one at a time and in order: a session may belong to a skill that is still being added
     queue.current = queue.current.then(() => attempt(change));
   }, [attempt, update]);
+  const changes = useChanges(run);
 
   // once it is known whose practice this is: what didn't get saved before a reload or signing in again
   useLayoutEffect(() => {
@@ -191,13 +195,6 @@ export function useTracker(first: Practice | null): Tracker & { name: string } {
       }
     : null;
 
-  /** New rows get their id here, so they can be used before they are saved. */
-  const target = (existing?: string) => ({
-    id: existing ?? crypto.randomUUID(),
-    at: new Date().toISOString(),
-    isNew: !existing || latest.current.some((e) => e.change.id === existing && e.change.isNew && e.state !== "saved"),
-  });
-
   return {
     name: stored.name,
     skills,
@@ -206,9 +203,6 @@ export function useTracker(first: Practice | null): Tracker & { name: string } {
     unsaved,
     finishing: entries.flatMap((e) => e.change.timer ?? []),
     reload: load,
-    saveSkill: (input, id) => run({ kind: "skill", input, ...target(id) }),
-    deleteSkill: (id) => run({ kind: "skill", input: null, ...target(id) }),
-    saveSession: (input, id, timer) => run({ kind: "session", input, timer, ...target(id) }),
-    deleteSession: (id) => run({ kind: "session", input: null, ...target(id) }),
+    ...changes,
   };
 }

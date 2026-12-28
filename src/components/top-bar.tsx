@@ -10,7 +10,8 @@ export const SignUp = () => (
 );
 
 /** Floats over the page. In the demo it also says so, and offers an account. */
-export function TopBar({ name, guest, timer, onStart, onLog, onDisplay, onExport, onSignOut }: Pick<ViewProps, "name" | "guest" | "timer" | "onDisplay" | "onExport" | "onSignOut"> & { onStart: () => void; onLog: () => void }) {
+export function TopBar({ onStart, onLog, ...props }: ViewProps & { onStart: () => void }) {
+  const { guest, timer } = props;
   return (
     <header className="@container sticky top-3 z-30 mx-auto w-full max-w-wide px-4 lg:px-6">
       <div className="glass-page -mx-2 flex min-h-14 items-center justify-between gap-4 rounded-[1.75rem] px-2 py-1">
@@ -22,7 +23,7 @@ export function TopBar({ name, guest, timer, onStart, onLog, onDisplay, onExport
           {timer && <TimerBar {...timer} className="bg-surface shadow-sm in-data-[contrast=more]:outline" />}
           {guest && <SignUp />}
           <NewSession timer={timer} onStart={onStart} onLog={onLog} />
-          <AccountMenu name={name} guest={guest} onDisplay={onDisplay} onExport={onExport} onSignOut={onSignOut} />
+          <AccountMenu {...props} />
         </div>
       </div>
     </header>

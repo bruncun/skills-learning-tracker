@@ -2,7 +2,7 @@
 
 import { Plus, Share } from "lucide-react";
 import { useState } from "react";
-import { total } from "@/lib/stats";
+import { onDay, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
 import { CountUp } from "./motion";
 import { NextUp } from "./next-up";
@@ -41,7 +41,7 @@ export function DesktopDashboard(props: ViewProps) {
             )}
             <StreakCount streak={streak} size="text-6xl leading-none" />
             <dl className="grid grid-cols-4 gap-2 @min-[60rem]:grid-cols-2 @min-[72rem]:grid-cols-[1.2fr_1fr_1.1fr_1fr]">
-              <Stat term="Today"><CountUp value={total(sessions.filter((s) => s.practiced_on === today))} as="duration" /></Stat>
+              <Stat term="Today"><CountUp value={total(onDay(sessions, today))} as="duration" /></Stat>
               <Stat term="All time"><CountUp value={total(sessions)} as="duration" /></Stat>
               <Stat term="Best streak"><DayCount days={streak.longest} /></Stat>
               <Stat term="Sessions"><CountUp value={sessions.length} /></Stat>

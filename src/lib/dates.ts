@@ -12,6 +12,9 @@ export function addDays(day: string, amount: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** This many days in a row, from the first on. */
+export const daysFrom = (first: string, count: number) => Array.from({ length: count }, (_, i) => addDays(first, i));
+
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 export function weekday(day: string): number {

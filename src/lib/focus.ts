@@ -26,3 +26,14 @@ export function focusOpener(opener: Element | null) {
   if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) opener.focus();
   else main()?.focus({ preventScroll: true });
 }
+
+/** Up and Down between the rows of a list marked `data-rows`. */
+export function moveInRows(event: Pick<KeyboardEvent, "key" | "preventDefault">) {
+  const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+  const list = step && document.activeElement?.closest("[data-rows]");
+  if (!list) return;
+  const rows = [...list.querySelectorAll("button")];
+  const next = rows[rows.indexOf(document.activeElement as HTMLButtonElement) + step];
+  event.preventDefault();
+  next?.focus();
+}

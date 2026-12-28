@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/summary/route";
 import { addDays, toDay } from "./dates";
+import { aSession, aSkill } from "./fixtures";
 
 const today = toDay(new Date());
-const skills = [{ id: "a", name: "Guitar", color: "#059669", goal_type: null, goal_hours: null, created_at: "" }];
-const session = (daysAgo: number, notes: string | null = null) => ({ id: String(daysAgo), skill_id: "a", duration_minutes: 30, practiced_on: addDays(today, -daysAgo), notes, created_at: "" });
+const skills = [aSkill({ name: "Guitar" })];
+const session = (daysAgo: number, notes: string | null = null) => aSession({ practiced_on: addDays(today, -daysAgo), notes });
 
 const cache = new Map<string, unknown>();
 vi.mock("next/cache", () => ({

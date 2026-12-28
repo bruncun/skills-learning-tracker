@@ -7,13 +7,13 @@ import { formatDuration } from "@/lib/duration";
 import { friendlyDay, longDay } from "@/lib/format";
 import { byMonth, byWeek, paceFor } from "@/lib/progress";
 import { onPlainClick } from "@/lib/skill-url";
-import { total } from "@/lib/stats";
+import { ofSkill, onDay, total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
 import { AccountMenu } from "./account-menu";
 import { Heatmap } from "./heatmap";
 import { MonthCalendar } from "./month-calendar";
 import { CountUp, useArriving } from "./motion";
-import { TimerBar } from "./timer";
+import { Dock } from "./timer";
 import { TopBar } from "./top-bar";
 import { TrendChart } from "./trend-chart";
 import { DayCount, Dot, EmptyCard, goalFor, GoalRing, Main, ROW, ScrollTile, Stat, tint } from "./parts";
@@ -23,7 +23,7 @@ import type { ViewProps } from "./views";
 /** Everything about one skill. The same page on phones and desktop, with a layout for each. */
 export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
   const { today, timer } = props;
-  const own = props.sessions.filter((s) => s.skill_id === skill.id);
+  const own = ofSkill(props.sessions, skill.id);
   const log = () => props.onLog(skill.id);
   const start = () => props.onStartTimer(skill.id);
   const back = onPlainClick(() => props.onOpenSkill(null));
@@ -55,7 +55,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
             <Pencil className="size-4" />
           </button>
           <div className="md:hidden">
-            <AccountMenu name={props.name} guest={props.guest} onDisplay={props.onDisplay} onExport={props.onExport} onSignOut={props.onSignOut} />
+            <AccountMenu {...props} />
           </div>
         </div>
 
@@ -86,13 +86,12 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
         )}
       </Main>
 
-      <div className="dock flex flex-col gap-2 md:hidden">
-        {timer && <TimerBar {...timer} className="glass h-13" />}
+      <Dock timer={timer}>
         <div className="glass grid grid-cols-2 gap-1.5 rounded-full p-1.5">
           {timerButton("btn-lg btn-pill")}
           {logButton("btn-lg btn-pill")}
         </div>
-      </div>
+      </Dock>
     </div>
   );
 }
@@ -186,7 +185,7 @@ function Goal({ skill, own, today, onEdit }: { skill: Skill; own: Session[]; tod
 function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen: (session: Session) => void }) {
   const [shown, setShown] = useState(12);
   const [day, setDay] = useState<string | null>(null);
-  const picked = day ? own.filter((s) => s.practiced_on === day) : own;
+  const picked = day ? onDay(own, day) : own;
   const more = picked.length > shown && <ShowMore className="md:mt-3" onClick={() => setShown(shown + 20)} />;
   const list = (className: string) => (
     <ul data-rows className={className}>

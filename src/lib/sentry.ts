@@ -8,6 +8,7 @@ import {
   init,
   linkedErrorsIntegration,
 } from "@sentry/browser";
+import { OPTIONS } from "./sentry-options";
 import { withoutQuery } from "./without-query";
 
 /** Password reset links carry a secret in the address, so no address keeps its query. */
@@ -22,11 +23,7 @@ export function send(dsn: string, error: Error, action: string, handled: boolean
   if (!getClient()) {
     init({
       dsn,
-      environment: process.env.NEXT_PUBLIC_VERCEL_ENV,
-      release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
-      // Named one by one to leave out the default that records clicks and requests:
-      // buttons are labelled with people's skill names.
-      defaultIntegrations: false,
+      ...OPTIONS,
       integrations: [
         eventFiltersIntegration(),
         linkedErrorsIntegration(),
@@ -34,7 +31,6 @@ export function send(dsn: string, error: Error, action: string, handled: boolean
         httpContextIntegration(),
       ],
       denyUrls: [/^(chrome|moz|safari(-web)?)-extension:/],
-      dataCollection: { userInfo: false, cookies: false, urlQueryParams: false, httpBodies: [] },
       beforeSend: scrub,
     });
   }

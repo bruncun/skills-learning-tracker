@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 import { DELETE, PATCH, POST } from "@/app/api/practice/[table]/route";
 import { GET } from "@/app/api/practice/route";
 import { type Practice, type Session, useTracker } from "./data";
+import { aSession, aSkill } from "./fixtures";
 import { parseTimer, setTimer } from "./timer";
 
 type Request = { table: string; method: string; row?: { id: string } };
@@ -18,15 +19,8 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ set: () => {} }),
 }));
 
-const guitar = { id: "guitar", name: "Guitar", color: "#059669", goal_type: null, goal_hours: null, created_at: "2026-01-01" };
-const session = (id: string): Session => ({
-  id,
-  skill_id: "guitar",
-  duration_minutes: 30,
-  practiced_on: "2026-03-18",
-  notes: null,
-  created_at: "2026-03-18T10:00:00Z",
-});
+const guitar = aSkill({ id: "guitar", name: "Guitar", created_at: "2026-01-01" });
+const session = (id: string) => aSession({ id, skill_id: "guitar", practiced_on: "2026-03-18", created_at: "2026-03-18T10:00:00Z" });
 const input = { skill_id: "guitar", duration_minutes: 45, practiced_on: "2026-03-19", notes: "Scales" };
 
 const timer = { skillId: "guitar", day: "2026-03-19", banked: 2_700_000, since: null };

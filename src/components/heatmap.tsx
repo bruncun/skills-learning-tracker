@@ -4,11 +4,11 @@ import { Check, ChevronDown } from "lucide-react";
 import { Select } from "radix-ui";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Session, Skill } from "@/lib/data";
-import { addDays, mondayOf } from "@/lib/dates";
+import { addDays, daysFrom, mondayOf } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthName, plural } from "@/lib/format";
 import { yearSummary } from "@/lib/progress";
-import { LEVELS, level, total } from "@/lib/stats";
+import { LEVELS, level, ofSkill, total } from "@/lib/stats";
 
 const WEEKS = 53;
 const ALL = "all";
@@ -25,6 +25,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
   };
   const scroller = useRef<HTMLDivElement>(null);
   const active = skills.some((s) => s.id === filter) ? filter : ALL;
+  const own = active === ALL ? sessions : ofSkill(sessions, active);
 
   // newest weeks first in view on narrow screens
   useLayoutEffect(() => {
@@ -32,10 +33,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
   }, []);
 
   const byDay = new Map<string, Session[]>();
-  for (const session of sessions) {
-    if (active !== ALL && session.skill_id !== active) continue;
-    byDay.set(session.practiced_on, [...(byDay.get(session.practiced_on) ?? []), session]);
-  }
+  for (const session of own) byDay.set(session.practiced_on, [...(byDay.get(session.practiced_on) ?? []), session]);
   const minutesOn = (day: string) => total(byDay.get(day) ?? []);
 
   function describe(day: string) {
@@ -107,8 +105,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
             ))}
           </div>
           <div role="group" aria-label="Practice by day. Arrow keys move between days." onKeyDown={move} className="grid grid-flow-col grid-cols-[repeat(53,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-[3px]">
-            {Array.from({ length: WEEKS * 7 }, (_, index) => {
-              const day = addDays(start, index);
+            {daysFrom(start, WEEKS * 7).map((day, index) => {
               if (day > today) return <span key={day} className="aspect-square" />;
               return (
                 <button
@@ -134,7 +131,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
       </div>
 
       {/* read out again when the filter changes. What it says is on the page already, in the totals and the squares */}
-      <p role="status" className="sr-only">{yearSummary(active === ALL ? sessions : sessions.filter((s) => s.skill_id === active), start, today)}</p>
+      <p role="status" className="sr-only">{yearSummary(own, start, today)}</p>
       {tip && (
         <p
           aria-hidden

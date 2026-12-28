@@ -79,28 +79,27 @@ export type NeonSession = NonNullable<Awaited<ReturnType<typeof readSession>>>;
 export const askData = ({ token }: NeonSession, path: string, init?: RequestInit) =>
   fetch(`${NEON_DATA_API_URL}/${path}`, { ...init, headers: { ...init?.headers, authorization: `Bearer ${token}` }, cache: "no-store", signal: patience() });
 
-/** Counts one more AI summary for today, unless the person or everyone together had too many. The limits are in db/schema.sql. */
-export async function claimSummary(session: NeonSession): Promise<"ok" | "person" | "everyone"> {
-  const answer = await askData(session, "rpc/claim_summary", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+/** Reads what it answers. Throws when it refuses. */
+async function readData<Answer>(session: NeonSession, path: string, init?: RequestInit): Promise<Answer> {
+  const answer = await askData(session, path, init);
   if (!answer.ok) throw new Error(`data API answered ${answer.status}`);
   return answer.json();
 }
+
+/** Counts one more AI summary for today, unless the person or everyone together had too many. The limits are in db/schema.sql. */
+export const claimSummary = (session: NeonSession) =>
+  readData<"ok" | "person" | "everyone">(session, "rpc/claim_summary", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 
 const PAGE = 1000;
 
 /** Everything the dashboard shows. */
 export async function readPractice(session: NeonSession): Promise<Practice> {
-  async function read<Row>(query: string): Promise<Row[]> {
-    const rows = await askData(session, query);
-    if (!rows.ok) throw new Error(`data API answered ${rows.status}`);
-    return rows.json();
-  }
-
   // in pages, so streaks and totals stay right past the API's row limit
   async function readSessions() {
     const rows: Practice["sessions"] = [];
     for (;;) {
-      const page = await read<Practice["sessions"][number]>(
+      const page = await readData<Practice["sessions"]>(
+        session,
         `sessions?select=id,skill_id,duration_minutes,practiced_on,notes,created_at&order=practiced_on.desc,created_at.desc,id&limit=${PAGE}&offset=${rows.length}`,
       );
       rows.push(...page);
@@ -109,10 +108,10 @@ export async function readPractice(session: NeonSession): Promise<Practice> {
   }
 
   const [skills, sessions, preferences] = await Promise.all([
-    read<Practice["skills"][number]>("skills?select=id,name,color,goal_type,goal_hours,created_at&order=created_at"),
+    readData<Practice["skills"]>(session, "skills?select=id,name,color,goal_type,goal_hours,created_at&order=created_at"),
     readSessions(),
     // the dashboard works without it
-    read<{ theme: NonNullable<Practice["theme"]> }>("preferences?select=theme").catch(() => []),
+    readData<{ theme: Practice["theme"] }[]>(session, "preferences?select=theme").catch(() => []),
   ]);
   return { id: session.id, name: session.name, skills, sessions, theme: preferences[0]?.theme ?? null };
 }
