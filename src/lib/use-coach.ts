@@ -53,5 +53,6 @@ export function useCoach({ skills, sessions }: Data, today: string, { ready, gue
   const later = { questions: { ...own.questions, ...written?.questions }, milestones: written?.milestones ?? {} };
   if (written?.practice !== practice || !written) return { ...own, ...later, status: writing ? "writing" : "app" };
   // only what the facts have, so AI can't add a streak or a habit that isn't there
-  return { week: written.week, pattern: own.pattern && (written.pattern || own.pattern), nudge: own.nudge && (written.nudge || own.nudge), ...later, status: "ai", late: written !== sent };
+  const patterns = Object.fromEntries(Object.entries(own.patterns).map(([id, pattern]) => [id, written.patterns[id] ?? pattern]));
+  return { week: written.week, patterns, nudge: own.nudge && (written.nudge || own.nudge), ...later, status: "ai", late: written !== sent };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Skill } from "./data";
 import { aSession, aSkill } from "./fixtures";
-import { byMonth, byWeek, paceFor, ticks } from "./progress";
+import { byMonth, byWeek, goalToSuggest, paceFor, ticks } from "./progress";
 import { clock, elapsed, parseTimer, pauseTimer, resumeTimer, startTimer, timerMinutes } from "./timer";
 
 const session = (practiced_on: string, duration_minutes: number) => aSession({ practiced_on, duration_minutes });
@@ -71,5 +71,14 @@ describe("paceFor", () => {
   it("doesn't guess without recent practice or a goal", () => {
     expect(paceFor(skill("total", 100), [session("2026-01-01", 600)], today)?.status).toBe("idle");
     expect(paceFor(skill(null, null), [], today)).toBeNull();
+  });
+});
+
+describe("a suggested goal", () => {
+  it("is the last four weeks' average to the half hour, once two of them have practice", () => {
+    expect(goalToSuggest([session("2026-03-18", 120), session("2026-03-10", 150)], "2026-03-19")).toBe(1);
+    expect(goalToSuggest([session("2026-03-18", 5), session("2026-03-10", 5)], "2026-03-19")).toBe(0.5);
+    expect(goalToSuggest([session("2026-03-18", 120), session("2026-03-17", 150)], "2026-03-19")).toBeNull();
+    expect(goalToSuggest([session("2026-03-18", 120), session("2026-01-10", 150)], "2026-03-19")).toBeNull();
   });
 });

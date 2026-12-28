@@ -24,8 +24,7 @@ describe("logging a session", () => {
     const { onSave, onClose, user } = open();
     await user.click(screen.getByLabelText("Spanish"));
     await user.type(screen.getByLabelText("How long?"), "1h 30m");
-    await user.click(screen.getByRole("button", { name: "Add a note" }));
-    await user.type(screen.getByLabelText("Notes"), "  Verbs  ");
+    await user.type(screen.getByLabelText("Note"), "  Verbs  ");
     await user.click(screen.getByRole("button", { name: "Log 1h 30m" }));
     expect(onSave).toHaveBeenCalledWith({
       skill_id: "spanish",
@@ -43,6 +42,17 @@ describe("logging a session", () => {
     expect(document.activeElement).toBe(screen.getByLabelText("How long?"));
     expect(onSave).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("asks the chosen skill's question, but not about a session that has a note", async () => {
+    const questions = { guitar: "How were the scales?", spanish: "Which words stuck?" };
+    const { user } = open({ questions });
+    expect(screen.getByLabelText("Note: How were the scales?")).toBeTruthy();
+    await user.click(screen.getByLabelText("Spanish"));
+    expect(screen.getByLabelText("Note: Which words stuck?")).toBeTruthy();
+    cleanup();
+    open({ questions, session: aSession({ skill_id: "guitar", notes: "Scales" }) });
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Note").value).toBe("Scales");
   });
 
   it("asks before deleting", async () => {

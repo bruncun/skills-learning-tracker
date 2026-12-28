@@ -1,7 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Session, SessionInput, Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
 import { formatDuration, parseDuration } from "@/lib/duration";
@@ -14,6 +13,7 @@ const PRESETS = [15, 30, 45, 60, 90];
 export function SessionDialog({
   skills,
   session,
+  questions = {},
   defaultSkillId,
   timed,
   onSave,
@@ -22,6 +22,8 @@ export function SessionDialog({
 }: {
   skills: Skill[];
   session?: Session;
+  /** By skill id: something to write a note about. */
+  questions?: Record<string, string>;
   defaultSkillId?: string;
   /** Practice from the timer, to check before saving. Closing keeps the timer; discarding ends it. */
   timed?: { minutes: number; day: string; onDiscard: () => void };
@@ -35,11 +37,16 @@ export function SessionDialog({
   const [duration, setDuration] = useState(known ? formatDuration(known) : "");
   const [day, setDay] = useState(session?.practiced_on ?? timed?.day ?? today);
   const [notes, setNotes] = useState(session?.notes ?? "");
-  const [showNotes, setShowNotes] = useState(Boolean(session?.notes));
   const [tried, setTried] = useState(false);
   const durationInput = useRef<HTMLInputElement>(null);
   const minutes = parseDuration(duration);
   const invalid = tried && !minutes;
+  const question = !session?.notes && questions[skillId];
+  const chosen = useRef<HTMLDivElement>(null);
+  // on phones the skills are one row that scrolls sideways
+  useEffect(() => {
+    chosen.current?.querySelector("label:has(:checked)")?.scrollIntoView({ block: "nearest", inline: "center" }); // newer browsers return a promise, which an effect can't
+  }, []);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -55,9 +62,9 @@ export function SessionDialog({
   return (
     <Modal title={session ? "Edit session" : timed ? "Log this session" : "Log past session"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="field-label">Skill</legend>
-          <div className="flex flex-wrap gap-2">
+          <div ref={chosen} className="flex gap-2 max-md:-mx-6 max-md:-my-1 max-md:overflow-x-auto max-md:px-6 max-md:py-1 max-md:[scrollbar-width:none] max-md:*:shrink-0 md:flex-wrap">
             {skills.map((skill) => (
               <RadioChip key={skill.id} name="skill" checked={skillId === skill.id} onChange={() => setSkillId(skill.id)}>
                 <Dot color={skill.color} className="size-2.5" />
@@ -104,28 +111,26 @@ export function SessionDialog({
           </p>
         </div>
 
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="note" className="field-label">{question ? <><span className="sr-only">Note: </span>{question}</> : "Note"}</label>
+            <span className="text-xs text-text-secondary">Optional</span>
+          </div>
+          <textarea
+            id="note"
+            rows={1}
+            maxLength={5000}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            placeholder="Add a note"
+            className="field field-sizing-content max-h-40 resize-none py-3"
+          />
+        </div>
+
         <DateField value={day} today={today} onChange={setDay} />
 
-        {showNotes ? (
-          <label>
-            <span className="field-label">Notes</span>
-            <textarea
-              rows={3}
-              maxLength={5000}
-              autoFocus={!session?.notes}
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="What clicked? What needs work?"
-              className="field resize-none py-3"
-            />
-          </label>
-        ) : (
-          <button type="button" className="btn btn-quiet btn-sm self-start" onClick={() => setShowNotes(true)}>
-            <Plus className="size-4" aria-hidden /> Add a note
-          </button>
-        )}
-
-        <div className="flex items-center justify-between gap-3">
+        {/* stays in view when the form is taller than the screen */}
+        <div className="sticky -bottom-6 -mx-6 -mb-6 flex items-center justify-between gap-3 bg-surface px-6 pt-1 pb-6">
           {onDelete && (
             <ConfirmButton
               label="Delete"

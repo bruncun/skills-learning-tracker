@@ -19,9 +19,9 @@ export type Shape = {
   /** whether there was a skill to suggest */
   suggestion: boolean;
   /** which parts the coach had something to say in */
-  coach: { week: boolean; pattern: boolean; nudge: boolean };
+  coach: { week: boolean; nudge: boolean };
   /** The skill page seen last. */
-  opened: { goal: Skill["goal_type"]; sessions: number; notes: boolean };
+  opened: { goal: Skill["goal_type"]; sessions: number; notes: boolean; pattern: boolean };
 };
 export const FIRST_VISIT: Shape = {
   name: "",
@@ -32,8 +32,8 @@ export const FIRST_VISIT: Shape = {
   streaks: [],
   streak: { current: 1, longest: 1, status: "active" },
   suggestion: true,
-  coach: { week: true, pattern: false, nudge: false },
-  opened: { goal: "weekly", sessions: 4, notes: true },
+  coach: { week: true, nudge: false },
+  opened: { goal: "weekly", sessions: 4, notes: true, pattern: false },
 };
 
 export function parseShape(text = "{}"): Shape {
@@ -57,6 +57,6 @@ export const rememberShape = (shape: Partial<Shape>) =>
   setCookie(SHAPE_COOKIE, JSON.stringify({ ...parseShape(readCookie(SHAPE_COOKIE)), ...shape }), YEAR);
 export const forgetShape = () => setCookie(SHAPE_COOKIE, "", 0);
 
-export const openedShape = (skill: Skill, own: Session[]): Partial<Shape> => ({
-  opened: { goal: skill.goal_type, sessions: own.length, notes: own.slice(0, 10).some((s) => s.notes) },
+export const openedShape = (skill: Skill, own: Session[], pattern: boolean): Partial<Shape> => ({
+  opened: { goal: skill.goal_type, sessions: own.length, notes: own.slice(0, 10).some((s) => s.notes), pattern },
 });

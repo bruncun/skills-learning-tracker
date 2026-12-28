@@ -30,7 +30,7 @@ export function NextUp({ suggestion, sessions, today, coach: { nudge, status }, 
           <Dot color={skill.color} />
           <span className="min-w-0 truncate"><span data-mask="text">{skill.name}</span></span>
         </p>
-        <p aria-busy={writing} className={`mt-1 text-sm text-pretty! text-text-secondary ${writing ? "skeleton" : ""} ${nudge && !guest ? "max-md:min-h-[2lh] max-md:@max-[21.5rem]:min-h-[3lh]" : ""}`}>
+        <p aria-busy={writing} className={`mt-1 text-sm text-pretty! text-text-secondary ${writing ? "skeleton" : ""} ${nudge && !guest ? "min-h-[3lh] max-md:@min-[21.5rem]:min-h-[2lh]" : ""}`}>
           <span aria-hidden={writing} data-mask="text">{nudge || reason}</span>
         </p>
       </div>

@@ -1,15 +1,17 @@
 "use client";
 
 import { ArrowLeft, Check, Flame, Pencil, Plus, Timer as TimerIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Session, Skill } from "@/lib/data";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, longDay } from "@/lib/format";
-import { byMonth, byWeek, paceFor } from "@/lib/progress";
+import { byMonth, byWeek, goalToSuggest, paceFor } from "@/lib/progress";
 import { onPlainClick } from "@/lib/skill-url";
 import { ofSkill, onDay, total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
+import { nudgeFor } from "@/lib/coach";
 import { AccountMenu } from "./account-menu";
+import { CoachText } from "./coach-text";
 import { Heatmap } from "./heatmap";
 import { MonthCalendar } from "./month-calendar";
 import { CountUp, useArriving } from "./motion";
@@ -24,6 +26,8 @@ import type { ViewProps } from "./views";
 export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
   const { today, timer } = props;
   const own = ofSkill(props.sessions, skill.id);
+  // the coach writes about the streak that "Practice next" shows
+  const nudge = (props.suggestion?.skill.id === skill.id && props.coach.status === "ai" && props.coach.nudge) || nudgeFor(skill, own, today);
   const log = () => props.onLog(skill.id);
   const start = () => props.onStartTimer(skill.id);
   const back = onPlainClick(() => props.onOpenSkill(null));
@@ -74,10 +78,10 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
         ) : (
           <div className="grid grid-cols-1 gap-3 md:gap-4 @min-[60rem]:grid-cols-12">
             <div className="grid grid-cols-1 gap-3 md:gap-4 @min-[42rem]:grid-cols-2 @min-[60rem]:col-span-4 @min-[60rem]:grid-cols-1 @min-[72rem]:col-span-3">
-              <Stats skill={skill} own={own} today={today} />
-              <Goal skill={skill} own={own} today={today} onEdit={() => props.onEditSkill(skill)} />
+              <Stats skill={skill} own={own} today={today} nudge={nudge} />
+              <Goal skill={skill} own={own} today={today} onEdit={() => props.onEditSkill(skill)} onSet={(hours) => props.onSetGoal(skill, hours)} />
             </div>
-            <Trend skill={skill} own={own} today={today} className="@min-[60rem]:col-span-8 @min-[72rem]:col-span-5" />
+            <Trend skill={skill} own={own} today={today} coach={props.coach} className="@min-[60rem]:col-span-8 @min-[72rem]:col-span-5" />
             <section aria-label="Practice calendar" className="card hidden min-w-0 px-6 py-4 md:block @min-[60rem]:col-span-8">
               <Heatmap skills={[skill]} sessions={own} today={today} filterable={false} />
             </section>
@@ -96,7 +100,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
   );
 }
 
-function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: string }) {
+function Stats({ skill, own, today, nudge }: { skill: Skill; own: Session[]; today: string; nudge?: string }) {
   const streak = streakFor(own, today);
   return (
     <section aria-label="Totals" className="card tinted flex flex-col justify-between gap-3 px-6 py-4" style={tint(skill.color)}>
@@ -115,11 +119,12 @@ function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: str
         <Stat term="Sessions"><CountUp value={own.length} /></Stat>
         <Stat term="Average session">{own.length ? <CountUp value={Math.round(total(own) / own.length)} as="duration" /> : "–"}</Stat>
       </dl>
+      {nudge && <p className="text-sm text-pretty! text-text-secondary"><span data-mask="text">{nudge}</span></p>}
     </section>
   );
 }
 
-function Trend({ skill, own, today, className }: { skill: Skill; own: Session[]; today: string; className: string }) {
+function Trend({ skill, own, today, coach, className }: { skill: Skill; own: Session[]; today: string; coach: ViewProps["coach"]; className: string }) {
   const [unit, setUnit] = useState<"week" | "month">("week");
   const buckets = unit === "week" ? byWeek(own, today) : byMonth(own, today);
   // the current one isn't over, so it would drag the average down
@@ -148,16 +153,19 @@ function Trend({ skill, own, today, className }: { skill: Skill; own: Session[];
         </fieldset>
       </div>
       <TrendChart key={unit} buckets={buckets} unit={unit} color={skill.color} goal={goal} />
+      {coach.patterns[skill.id] && <CoachText coach={coach} room="min-h-[3lh] @min-[42rem]:min-h-[2lh]">{coach.patterns[skill.id]}</CoachText>}
     </section>
   );
 }
 
-function Goal({ skill, own, today, onEdit }: { skill: Skill; own: Session[]; today: string; onEdit: () => void }) {
+function Goal({ skill, own, today, onEdit, onSet }: { skill: Skill; own: Session[]; today: string; onEdit: () => void; onSet: (hours: number) => void }) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const suggested = goalToSuggest(own, today);
   const goal = goalFor(skill, own, today);
   const pace = paceFor(skill, own, today);
   return (
     <section aria-labelledby="goal-title" className="card flex flex-col gap-3 px-6 py-4">
-      <h2 id="goal-title" className="text-lg font-medium">{skill.goal_type === "weekly" ? "Weekly goal" : "Goal"}</h2>
+      <h2 id="goal-title" ref={title} tabIndex={-1} className="text-lg font-medium outline-none">{skill.goal_type === "weekly" ? "Weekly goal" : "Goal"}</h2>
       {goal && pace ? (
         <div className="my-auto flex items-center gap-4">
           <GoalRing goal={goal} color={skill.color} size="size-16 text-sm" />
@@ -174,8 +182,24 @@ function Goal({ skill, own, today, onEdit }: { skill: Skill; own: Session[]; tod
         </div>
       ) : (
         <div className="my-auto flex flex-col items-start gap-3">
-          <p className="text-sm text-text-secondary">Aim for a few hours a week, or a big total to grow into.</p>
-          <button type="button" className="btn btn-quiet btn-sm" onClick={onEdit}>Set a goal</button>
+          <p className="text-sm text-text-secondary">
+            {suggested ? `Lately you practice about ${formatDuration(suggested * 60)} a week. Make that your goal?` : "Aim for a few hours a week, or a big total to grow into."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {suggested && (
+              <button
+                type="button"
+                className="btn btn-quiet btn-sm"
+                onClick={() => {
+                  onSet(suggested);
+                  title.current?.focus(); // this button goes away
+                }}
+              >
+                Set this goal
+              </button>
+            )}
+            <button type="button" className="btn btn-quiet btn-sm" onClick={onEdit}>{suggested ? "Choose another" : "Set a goal"}</button>
+          </div>
         </div>
       )}
     </section>

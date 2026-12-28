@@ -92,7 +92,7 @@ export function Burst({ level }: { level: number }) {
 }
 
 /** How long a message stays, in milliseconds. */
-export const stayFor = (cheer: Cheer) => (cheer.question ? 9000 : 4000);
+export const stayFor = (cheer: Cheer) => (cheer.milestone ? 9000 : 4000);
 
 /** The message after a change is made: a checkmark that draws itself, or a flame when a streak grew. */
 export function CheerToast({ cheer }: { cheer: Cheer }) {
@@ -110,7 +110,6 @@ export function CheerToast({ cheer }: { cheer: Cheer }) {
         <p className="font-semibold">{cheer.title}</p>
         {cheer.streak && <p className="text-text-secondary">{cheer.streak}</p>}
         {cheer.milestone && <p className="text-text-secondary">{cheer.milestone}</p>}
-        {cheer.question && <p className="mt-1">{cheer.question}</p>}
       </div>
     </div>
   );

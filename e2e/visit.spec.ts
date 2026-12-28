@@ -221,7 +221,7 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   page.on("request", (request) => request.url().includes("/api/summary") && asked.push(request.url()));
   const week = page.getByRole("region", { name: "Your week" }).filter({ visible: true });
   await page.goto("/guest");
-  await expect(week).toContainText(/\d days? of practice (this|last) week/);
+  await expect(week).toContainText(/last week/);
   expect(asked).toHaveLength(0); // the demo sends nothing
   // a streak that ends today is said once, where it can be kept
   await expect(page.getByRole("region", { name: "Practice next" }).filter({ visible: true })).toContainText(/Practice \w+ today/);
@@ -231,7 +231,7 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   await addSkill(page, "Piano");
   const saved = sessionSaved(page);
   await logSession(page, "45m");
-  await expect(week).toContainText("1 day of practice this week, all of it Piano (45m).");
+  await expect(week).toContainText("This is your first week.");
   await saved;
   await page.reload();
   await expect(week).toContainText("Made up by the stand-in.");
@@ -251,7 +251,7 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   await savedMore;
   await page.route("**/api/summary", (route) => route.abort());
   await page.reload();
-  await expect(week.getByText("1 day of practice this week")).toBeVisible();
+  await expect(week.getByText("This is your first week.")).toBeVisible();
   await expect(week).not.toContainText("stand-in");
 });
 
@@ -261,10 +261,10 @@ test("nothing moves when AI's words arrive, however long", async ({ page }) => {
   const asked = new Promise<void>((done) => (arrive = done));
   await page.route("**/api/summary", async (route) => {
     await asked;
-    await route.fulfill({ json: { week: words(ROOM.week), pattern: words(ROOM.pattern), nudge: words(ROOM.nudge), questions: {}, milestones: {} } });
+    await route.fulfill({ json: { week: words(ROOM.week), nudge: words(ROOM.nudge), patterns: {}, questions: {}, milestones: {} } });
   });
   const layout = () => page.locator("main h2, main li").filter({ visible: true }).evaluateAll((all) => all.map((element) => Math.round(element.getBoundingClientRect().y)));
-  const written = page.getByText("Written by AI").filter({ visible: true });
+  const written = page.getByRole("region", { name: "Your week" }).getByText(words(ROOM.week)).filter({ visible: true });
   await signUp(page, "demo"); // its own account, which AI has not written about yet
   await expect(written).toBeHidden();
   const before = await layout();
@@ -293,7 +293,7 @@ test("a milestone comes with what AI wrote ahead", async ({ page }) => {
     await saved;
   }
   await page.reload();
-  await expect(page.getByText("Written by AI").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Made up by the stand-in.").filter({ visible: true })).toBeVisible();
   await logSession(page, "6h");
   await expect(page.getByText(/^You've reached 50 hours of Piano\. Made up by the stand-in/)).toBeVisible();
 });
@@ -310,10 +310,27 @@ test("a session on another day is picked in the calendar", async ({ page }) => {
   await expect(page.getByRole("button", { name: /\b10\b/, pressed: true })).toBeVisible();
 });
 
-test("a question follows a session", async ({ page }) => {
+test("the note field asks a question of its own for each skill", async ({ page }) => {
   await page.goto("/guest");
-  await logSession(page, "45m");
-  await expect(page.getByText(/^What do you want to remember from this .+ session\?$/)).toBeVisible();
+  await openLog(page);
+  const form = page.getByRole("dialog");
+  const questionFor = async (skill: string) => {
+    await form.getByText(skill, { exact: true }).click();
+    return form.locator("label[for=note]").textContent();
+  };
+  expect(await questionFor("Spanish")).not.toBe(await questionFor("Guitar"));
+  await expect(page.getByRole("button", { name: "Log session", exact: true })).toBeInViewport({ ratio: 1 });
+});
+
+test("a skill's page has its habit, and a goal to start with", async ({ page }) => {
+  await page.goto("/guest");
+  await page.getByRole("link", { name: /^TypeScript/ }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("region", { name: "Trend" })).toContainText("You practice");
+  const goal = page.getByRole("region", { name: /goal/i });
+  await expect(goal).toContainText(/Lately you practice about .+ a week/);
+  await goal.getByRole("button", { name: "Set this goal" }).click();
+  await expect(goal.getByRole("heading", { name: "Weekly goal" })).toBeFocused();
+  await expect(goal).toContainText("this week");
 });
 
 test("a sharing card downloads in the chosen shape", async ({ page }) => {

@@ -25,13 +25,13 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 
 ### What it does
 
-- **Fast logging.** Pick a skill, tap a preset or type `45`, `1h 30m` or `1.5`, and save. Date and notes are there when you need them.
+- **Fast logging.** Pick a skill, tap a preset or type `45`, `1h 30m` or `1.5`, and save. The note and date are optional.
 - **Practice timer.** Start it for a skill and practice. It keeps going if you close the browser, and fills in the log when you finish.
 - **Streaks.** One overall and one per skill, with an "at risk" state when you practiced yesterday but not yet today.
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
-- **Goals.** Weekly or total hours, shown as a progress ring.
+- **Goals.** Weekly or total hours, shown as a progress ring. After a couple of weeks of practice, a skill without a goal suggests one based on how much you already do.
 - **What to practice next.** One suggestion: a streak to keep, a weekly goal that's behind, or the skill that has waited longest.
-- **AI practice insights.** A summary of your week, a habit with something to try, a nudge when a streak is at risk, a question after each session, and a word when you reach an hours milestone.
+- **AI practice insights.** A short summary of your week, a habit for each skill with something to try, a nudge when a streak is at risk, a question to answer in your notes, and a word when you reach an hours milestone.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
 - **Sharing cards.** Turn your week, your month, a 30 or 100 day streak, or 50 or 100 hours of a skill into a picture to post, in three looks and two shapes.
 - **Data export.** Download every session as CSV, or everything as JSON.
@@ -147,7 +147,7 @@ To be more trusting of the implementation.
 
 ### AI insights
 
-**What it does:** AI writes a summary of your week, points out a habit with something to try, encourages you when a streak is at risk, and asks a question after you log a session. Reaching 50 or 100 hours of a skill gets a message too, with something your history shows about how you got there.
+**What it does:** AI writes a short summary of your week that says what the numbers next to it don't, such as how you compare with this point last week. On each skill's page, it points out a habit under the trend chart, with something to try. It encourages you when a streak is at risk, and asks a question above the note field when you log a session. Each skill keeps its question for a week, so you can think about it while you practice. Reaching 50 or 100 hours of a skill gets a message too, with something your history shows about how you got there.
 
 **How it works:**
 
@@ -157,7 +157,7 @@ To be more trusting of the implementation.
 - I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
 - While AI writes, a placeholder holds its place. The tiles have room for the longest answer the app accepts, so nothing moves when it arrives. Until your practice changes, the same words come with the page for the rest of the day, without a wait.
 
-**What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets days and times instead of notes, and its numbers are checked against them. It can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
+**What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets days and times instead of notes, and its numbers are checked against them. It can still get something wrong. The sign-up page says that AI writes the insights and what it gets to see. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
 
 ### Accessibility-first
 

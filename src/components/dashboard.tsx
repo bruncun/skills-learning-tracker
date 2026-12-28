@@ -10,6 +10,7 @@ import { firstName } from "@/lib/format";
 import { releaseHeight } from "@/lib/before-paint";
 import { useShortcuts } from "@/lib/shortcuts";
 import { useOpenSkill } from "@/lib/skill-url";
+import { formatDuration } from "@/lib/duration";
 import { streakFor } from "@/lib/streaks";
 import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { openedShape, rememberShape } from "@/lib/shape";
@@ -79,7 +80,7 @@ export function Dashboard({
   const streak = useMemo(() => streakFor(sessions, today), [sessions, today]);
   const suggestion = useMemo(() => suggestNext(skills, sessions, today), [skills, sessions, today]);
   const coach = useCoach(tracker, today, { ready: tracker.status === "ready", guest, first: coaching });
-  const says = { week: coach.week !== "", pattern: coach.pattern !== "", nudge: coach.nudge !== "" };
+  const says = { week: coach.week !== "", nudge: coach.nudge !== "" };
 
   useEffect(() => {
     if (!toast) return;
@@ -89,7 +90,6 @@ export function Dashboard({
 
   function saveSession(input: SessionInput, id?: string, finished?: Timer) {
     const cheer: Cheer = id ? { title: "Session updated" } : cheerFor(input, skills, sessions, today, coach.milestones[input.skill_id]);
-    if (!id) cheer.question = coach.questions[input.skill_id];
     setToast({ ...cheer, id: crypto.randomUUID() }); // a new id plays it again
     tracker.saveSession(input, id, finished);
   }
@@ -123,21 +123,22 @@ export function Dashboard({
       headline,
       streak,
       suggestion: suggestion !== null,
-      coach: { week: says.week, pattern: says.pattern, nudge: says.nudge },
+      coach: { week: says.week, nudge: says.nudge },
       skills: skills.length,
       sessions: sessions.length,
       todays: onDay(sessions, today).length,
       streaks: skills.slice(0, 20).map((skill) => streakFor(ofSkill(sessions, skill.id), today).current > 0),
     });
-  }, [tracker.status, guest, name, headline, streak, suggestion, skills, sessions, today, says.week, says.pattern, says.nudge]);
+  }, [tracker.status, guest, name, headline, streak, suggestion, skills, sessions, today, says.week, says.nudge]);
 
   useEffect(() => {
     if (tracker.status !== "loading") releaseHeight();
   }, [tracker.status]);
 
+  const openedPattern = opened !== undefined && opened.id in coach.patterns;
   useEffect(() => {
-    if (opened && !guest) rememberShape(openedShape(opened, ofSkill(sessions, opened.id)));
-  }, [opened, guest, sessions]);
+    if (opened && !guest) rememberShape(openedShape(opened, ofSkill(sessions, opened.id), openedPattern));
+  }, [opened, guest, sessions, openedPattern]);
 
   function history() {
     if (phone && !opened) flushSync(() => setTab("history")); // on the page before looking for its first row
@@ -200,6 +201,10 @@ export function Dashboard({
     onSignOut,
     onAddSkill: () => setOpen({ kind: "skill" }),
     onEditSkill: (skill) => setOpen({ kind: "skill", skill }),
+    onSetGoal: ({ id, name, color }, hours) => {
+      tracker.saveSkill({ name, color, goal_type: "weekly", goal_hours: hours }, id);
+      setToast({ title: `Your goal for ${name}: ${formatDuration(hours * 60)} a week.`, id: crypto.randomUUID() });
+    },
     onLog: (skillId) => setOpen({ kind: "session", skillId }),
     onOpenSkill: openSkill,
     onStartTimer: begin,
@@ -249,6 +254,7 @@ export function Dashboard({
         <SessionDialog
           skills={skills}
           session={open.session}
+          questions={coach.questions}
           defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
           onClose={close}
           timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}

@@ -11,8 +11,6 @@ export type Cheer = {
   streak?: string;
   /** when it reached a number of hours */
   milestone?: string;
-  /** to think about after the session */
-  question?: string;
 };
 
 const historyOf = (own: Session[]) =>

@@ -25,6 +25,8 @@ export type ViewProps = {
   timer?: ActiveTimer;
   onAddSkill: () => void;
   onEditSkill: (skill: Skill) => void;
+  /** Hours a week. */
+  onSetGoal: (skill: Skill, hours: number) => void;
   onLog: (skillId?: string) => void;
   /** Null goes back to the dashboard. */
   onOpenSkill: (skillId: string | null) => void;

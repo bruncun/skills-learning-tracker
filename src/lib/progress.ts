@@ -71,6 +71,13 @@ export function paceFor(skill: Skill, own: Session[], today: string): Pace | nul
   return { status: "steady", label, text: `At your recent pace, you'll get there around ${when}.` };
 }
 
+/** A weekly goal in hours that someone already about reaches, to the half hour. Null until there are two weeks to go by. */
+export function goalToSuggest(own: Session[], today: string): number | null {
+  const weeks = byWeek(own, today, 4).filter((week) => week.minutes > 0);
+  if (weeks.length < 2) return null;
+  return Math.max(0.5, Math.round(weeks.reduce((sum, week) => sum + week.minutes, 0) / 4 / 30) / 2);
+}
+
 /** The heatmap in words. */
 export function yearSummary(sessions: Session[], from: string, today: string): string {
   const year = between(sessions, from, today);

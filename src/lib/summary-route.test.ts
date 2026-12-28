@@ -26,8 +26,8 @@ describe("asking for a summary", () => {
   let claim: string;
   let practice: ReturnType<typeof session>[];
   const gateway = vi.fn<(init: RequestInit) => Response>();
-  const coaching = { week: "Going well.", pattern: "You like Mondays.", nudge: "", questions: { a: "How were the scales?" }, milestones: { a: "Mostly short sessions." } };
-  const reply = (content = `\`\`\`json\n${JSON.stringify({ ...coaching, questions: { Guitar: "How were the scales?", Harp: "Not a skill of theirs" }, milestones: { Guitar: "Mostly short sessions." } })}\n\`\`\``, finish_reason = "stop") => Response.json({ choices: [{ finish_reason, message: { content } }] });
+  const coaching = { week: "Going well.", nudge: "", patterns: { a: "You like Mondays." }, questions: { a: "How were the scales?" }, milestones: { a: "Mostly short sessions." } };
+  const reply = (content = `\`\`\`json\n${JSON.stringify({ ...coaching, patterns: { Guitar: "You like Mondays." }, questions: { Guitar: "How were the scales?", Harp: "Not a skill of theirs" }, milestones: { Guitar: "Mostly short sessions." } })}\n\`\`\``, finish_reason = "stop") => Response.json({ choices: [{ finish_reason, message: { content } }] });
 
   beforeEach(() => {
     user = "ada";
@@ -67,6 +67,12 @@ describe("asking for a summary", () => {
     await POST();
     expect(gateway).toHaveBeenCalledTimes(3);
   });
+  it("keeps a week's questions when the practice changes", async () => {
+    await POST();
+    practice = [...practice, session(12)];
+    gateway.mockImplementation(() => reply(JSON.stringify({ ...coaching, week: "Going better.", questions: { Guitar: "What was new?" } })));
+    expect(await (await POST()).json()).toMatchObject({ week: "Going better.", questions: coaching.questions });
+  });
   it("sends nothing for someone who is signed out", async () => {
     user = null;
     expect((await POST()).status).toBe(401);
@@ -88,20 +94,20 @@ describe("asking for a summary", () => {
     expect((await POST()).status).toBe(429);
   });
   it("leaves out what has a number that isn't in the practice", async () => {
-    gateway.mockImplementationOnce(() => reply(JSON.stringify({ week: "2h 30m in all.", pattern: "You did 77 sessions.", nudge: "Try 15 minutes.", questions: { Guitar: "Ready for 99 more?" } })));
-    expect(await (await POST()).json()).toEqual({ week: "2h 30m in all.", pattern: "", nudge: "Try 15 minutes.", questions: {}, milestones: {} });
+    gateway.mockImplementationOnce(() => reply(JSON.stringify({ week: "2h 30m in all.", nudge: "Try 15 minutes.", patterns: { Guitar: "You did 77 sessions." }, questions: { Guitar: "Ready for 99 more?" } })));
+    expect(await (await POST()).json()).toEqual({ week: "2h 30m in all.", nudge: "Try 15 minutes.", patterns: {}, questions: {}, milestones: {} });
   });
   it("keeps the whole sentences that fit their tile", async () => {
     const long = "You like to start the week early and keep it going, one short session after another, until the weekend comes around.";
-    gateway.mockImplementation(() => reply(JSON.stringify({ ...coaching, week: `Going well. You start early. ${long}`, pattern: long })));
-    expect(await (await POST()).json()).toMatchObject({ week: "Going well. You start early.", pattern: "" });
+    gateway.mockImplementation(() => reply(JSON.stringify({ ...coaching, week: `Going well. You start early. ${long}`, patterns: { Guitar: long }, questions: { Guitar: long } })));
+    expect(await (await POST()).json()).toMatchObject({ week: "Going well. You start early.", patterns: {}, questions: {} });
   });
   it("fails when the gateway does or the answer can't be used, and can be asked again", async () => {
     gateway
       .mockImplementationOnce(() => Response.json({}, { status: 500 }))
       .mockImplementationOnce(() => reply("{", "length"))
       .mockImplementationOnce(() => reply("Going well."))
-      .mockImplementationOnce(() => reply('{"pattern": "You like Mondays."}'));
+      .mockImplementationOnce(() => reply('{"nudge": "You like Mondays."}'));
     expect((await POST()).status).toBe(502);
     expect((await POST()).status).toBe(502);
     expect((await POST()).status).toBe(502);

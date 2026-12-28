@@ -42,7 +42,6 @@ for (const theme of ["light", "dark"] as const) {
       }
       await page.goto("/guest");
       await openLog(page);
-      await page.getByRole("button", { name: "Add a note" }).click();
       await check("log a session");
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toBeHidden();
