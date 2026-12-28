@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { changeInWords, type Snapshot } from "./announce";
-import type { Session, Skill } from "./data";
+import { aSession, aSkill } from "./fixtures";
 
-const guitar: Skill = { id: "g", name: "Guitar", color: "#000", goal_type: null, goal_hours: null, created_at: "" };
-const session: Session = { id: "1", skill_id: "g", duration_minutes: 30, practiced_on: "2026-12-28", notes: null, created_at: "" };
+const guitar = aSkill({ id: "g", name: "Guitar" });
+const session = aSession({ skill_id: "g" });
 const now = 10_000_000;
 const start: Snapshot = { timer: null, skills: [guitar], sessions: [session], streak: 3 };
 const running = { skillId: "g", day: "2026-12-28", banked: 0, since: now };

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Session, Skill } from "./data";
 import { addDays } from "./dates";
+import { aSession, aSkill } from "./fixtures";
 import { suggestNext } from "./suggest";
 
 const today = "2026-03-19"; // a Thursday
-const skill = (id: string, weekly: number | null = null): Skill => ({ id, name: id, color: "#059669", goal_type: weekly ? "weekly" : null, goal_hours: weekly, created_at: "" });
-const on = (skill_id: string, daysAgo: number, duration_minutes = 30): Session => ({ id: `${skill_id}-${daysAgo}`, skill_id, duration_minutes, practiced_on: addDays(today, -daysAgo), notes: null, created_at: "" });
+const skill = (id: string, weekly: number | null = null) => aSkill({ id, goal_type: weekly ? "weekly" : null, goal_hours: weekly });
+const on = (skill_id: string, daysAgo: number, duration_minutes = 30) => aSession({ skill_id, duration_minutes, practiced_on: addDays(today, -daysAgo) });
 
 describe("suggestNext", () => {
   const next = (skills: Skill[], sessions: Session[]) => {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { coachingFor, describePractice } from "./coach";
-import type { Session, Skill } from "./data";
+import type { Session } from "./data";
 import { addDays } from "./dates";
+import { aSession, aSkill } from "./fixtures";
 
 const today = "2026-03-19"; // a Thursday
-const skill = (id: string): Skill => ({ id, name: id, color: "#059669", goal_type: null, goal_hours: null, created_at: "" });
-const skills = [skill("Spanish"), skill("Guitar")];
-const on = (skill_id: string, daysAgo: number, duration_minutes = 30, notes: string | null = null): Session => ({ id: `${skill_id}-${daysAgo}`, skill_id, duration_minutes, practiced_on: addDays(today, -daysAgo), notes, created_at: "" });
+const skills = [aSkill({ id: "Spanish" }), aSkill({ id: "Guitar" })];
+const on = (skill_id: string, daysAgo: number, duration_minutes = 30, notes: string | null = null) => aSession({ skill_id, duration_minutes, practiced_on: addDays(today, -daysAgo), notes });
 const days = (...ago: number[]) => ago.map((d) => on("Spanish", d));
 
 describe("the week", () => {
