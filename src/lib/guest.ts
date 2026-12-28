@@ -6,6 +6,7 @@ import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./e
 import { DATA_KEY, readGuest, writeGuest } from "./guest-store";
 import { sampleData } from "./sample";
 import { useStored } from "./storage";
+import { endTimer } from "./timer";
 import { neverChanges, useToday } from "./use-media";
 import type { Visitor } from "./visitor";
 
@@ -24,10 +25,14 @@ export function useGuestTracker(visitor: Pick<Visitor, "today" | "changedDemo">)
     ...practice,
     status: ready ? "ready" : "loading",
     unsaved: null,
+    finishing: [],
     reload: () => {},
     saveSkill: (input, id = crypto.randomUUID()) => change(putSkill(input, id)),
     deleteSkill: (id) => change(removeSkill(id)),
-    saveSession: async (input, id = crypto.randomUUID()) => change(putSession(input, id)),
+    saveSession: (input, id = crypto.randomUUID(), timer) => {
+      change(putSession(input, id));
+      if (timer) endTimer(timer);
+    },
     deleteSession: (id) => change(removeSession(id)),
   };
 }

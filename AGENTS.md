@@ -19,7 +19,7 @@ Browser commands need Chromium once: `npx playwright install chromium`.
 ## Rules
 
 - **Pushing to `main` updates the live site.** Work on a branch, and publish only when the owner has said yes to that release. Ask first about security settings too, such as Neon's trusted domains.
-- **Every change shows at once.** Forms close immediately and nothing waits for the database; a failed change is taken back and offered for another try. Add new kinds of change through `src/lib/edits.ts` and `run` in `src/lib/data.ts`. Only signing in, signing up and passwords wait for the server.
+- **Every change shows at once.** Forms close immediately and nothing waits for the database; a failed change is taken back and offered for another try. Add new kinds of change through `src/lib/edits.ts` and `src/lib/changes.ts`: a change is plain data, because it is kept in the tab until it is saved and has to survive a reload. Only signing in, signing up and passwords wait for the server.
 - **Pages render on the server.** `/dashboard` waits up to 300 ms for the practice and goes out complete. Only when the database is slower does a placeholder go first. To see it, sign up in `dev:fake` with an address that starts with `slow`. `/guest` sends the sample data, or the placeholder once someone has changed it. Add `"use client"` only where something needs the browser; `parts.tsx` is for pieces that don't. What the server can't know (time zone, phone or not, open tab, what was on screen last time) comes from cookies (`src/lib/cookies.ts`, read in `visitor.ts`).
 - **Only the server talks to Neon** (`src/lib/neon-server.ts`). The browser saves through `src/lib/save.ts`, and signs in through `src/lib/auth-actions.ts`.
 - **Signing in and out use a full page load.** Next.js keeps pages you leave in memory, and one person's practice must not stay there for the next.
@@ -28,7 +28,7 @@ Browser commands need Chromium once: `npx playwright install chromium`.
 - **The loading placeholder is the real layout with masked data.** After a layout change, check that nothing moves when the data arrives. Mask only what the user entered.
 - **Phone and desktop are separate designs** (`mobile-dashboard.tsx`, `desktop-dashboard.tsx`), not one page that shrinks.
 - **A practice date is the person's own calendar day**, a `YYYY-MM-DD` string. Use `src/lib/dates.ts`.
-- **When you catch an error,** call `report(cause, "what the person was doing")`. Never include what they typed.
+- **When you catch an error,** call `report(cause, "what the person was doing")`, or `reportOnServer` in server code. Never include what they typed.
 - **Access rules live in `db/schema.sql`.** Changing the file does not change the live database: that needs its own step and the owner's yes. Add a case to `db/schema.test.ts`.
 - **`scripts/fake-neon.mjs` imitates Neon.** Extend it when the app makes a new kind of request, and try sign-in changes against the real service as well.
 - **Every page uses `Main`** from `parts.tsx`, so the skip link has somewhere to go. Size in rem and lay out dashboards with container widths (`@min-[60rem]:`), so larger text fits. Colors need a high contrast value too (`globals.css`). `e2e/accessibility.spec.ts` checks all of this; add new pages and dialogs to it.

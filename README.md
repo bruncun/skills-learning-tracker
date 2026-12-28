@@ -153,9 +153,9 @@ To be more trusting of the implementation.
 | **Design-it-yourself features** | 4/5 | Both changed after real use. Nothing yet suggests what to practice next |
 | **Design quality** | 4/5 | Redesigned once, then polished over many rounds |
 | **Responsive design** | 4/5 | Separate phone and desktop layouts |
-| **Performance** | 4/5 | Fast on desktop, slower on a slow phone |
+| **Performance** | 4/5 | Fast on desktop and on a simulated slow phone |
 | **Accessibility** | 4/5 | 100 in Lighthouse, with high contrast and larger text. Not yet tried with a real screen reader |
-| **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes don't survive a reload |
+| **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes survive a reload, but not closing the tab |
 | **Code quality** | 4/5 | Checked and tested on every push, including full visits in a browser |
 | **Landing page** | 4/5 | Shows the app and links straight to the demo |
 | **Guest experience** | 5/5 | The real dashboard with sample data, one click away |
@@ -185,9 +185,8 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 
 ## Known limitations
 
-- On a simulated slow phone, the signed-in dashboard takes about 3.6 seconds to show your data.
-- Changes that haven't saved yet are lost if you reload, though the browser warns you first.
-- Streaks and totals are worked out in the browser from all of your sessions, which could get slow after years of heavy use.
+- Changes that haven't saved yet survive a reload or signing in again, but not closing the tab. The browser warns you first.
+- The dashboard loads all of your sessions, not a summary. On a simulated slow phone, a local build showed 3,000 of them in about a second and could be used after two.
 - The browser tests use a stand-in for Neon, so signing in against the real service is checked by hand.
 
 ## Running locally
