@@ -2,9 +2,9 @@ import { useMemo, useSyncExternalStore } from "react";
 import { toDay } from "./dates";
 import { readStored, store, useStored } from "./storage";
 
-// One practice timer per browser. It is stored as timestamps rather than a running
+// One practice timer per browser, and one for the demo, so trying it never replaces a real one. It is stored as timestamps rather than a running
 // count, so it survives a reload, a closed browser and a sleeping laptop.
-const KEY = "skilltrack:timer";
+const key = () => (typeof location !== "undefined" && location.pathname === "/guest" ? "skilltrack:guest-timer" : "skilltrack:timer");
 
 export type Timer = {
   skillId: string;
@@ -47,15 +47,15 @@ export function parseTimer(text: string | null): Timer | null {
   }
 }
 
-export const setTimer = (timer: Timer | null) => store("local", KEY, timer && JSON.stringify(timer));
+export const setTimer = (timer: Timer | null) => store("local", key(), timer && JSON.stringify(timer));
 
 /** Ends this timer, unless another one was started since. */
 export function endTimer(timer: Timer) {
-  if (readStored("local", KEY) === JSON.stringify(timer)) setTimer(null);
+  if (readStored("local", key()) === JSON.stringify(timer)) setTimer(null);
 }
 
 export function useTimer() {
-  const text = useStored("local", KEY);
+  const text = useStored("local", key());
   return useMemo(() => parseTimer(text), [text]);
 }
 

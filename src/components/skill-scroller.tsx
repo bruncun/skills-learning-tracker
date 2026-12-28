@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { isStill } from "@/lib/display";
 
 const ROWS = 3;
 
@@ -25,7 +26,7 @@ export function SkillScroller({ id, title, count, columns, action, className = "
   const width = `calc((100% - ${(columns - 1) * 0.5}rem) / ${columns}${more ? ` - ${columns > 1 ? 1.25 : 1.75}rem` : ""})`;
 
   const measure = ({ scrollLeft, clientWidth, scrollWidth }: HTMLElement) => setAt({ start: scrollLeft < 8, end: scrollLeft + clientWidth > scrollWidth - 8 });
-  const turn = (by: number) => list.current?.scrollBy({ left: by * list.current.clientWidth * 0.8, behavior: document.documentElement.dataset.motion === "full" ? "smooth" : "instant" });
+  const turn = (by: number) => list.current?.scrollBy({ left: by * list.current.clientWidth * 0.8, behavior: isStill() ? "instant" : "smooth" });
 
   // a new skill goes last, so show it
   const before = useRef(count);

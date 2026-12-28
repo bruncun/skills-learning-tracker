@@ -88,12 +88,35 @@ export function ConfirmButton({
 }
 
 /** One of a set of pills. */
-export function RadioChip({ children, ...input }: { name: string; checked: boolean; onChange: () => void; children: React.ReactNode }) {
+export function RadioChip({ children, className = "", ...input }: { name: string; checked: boolean; onChange: () => void; className?: string; children: React.ReactNode }) {
   return (
-    <label className="chip">
+    <label className={`chip ${className}`}>
       <input type="radio" className="sr-only" {...input} />
       {children}
     </label>
+  );
+}
+
+/** One answer out of a few, as pills in a row. In a `tight` one each is as wide as its word, and phones leave out the legend. */
+export function Choice<Value extends string>({ legend, options, value, onChange, tight, children }: {
+  legend: string;
+  options: readonly (readonly [Value, string])[];
+  value: Value;
+  onChange: (value: Value) => void;
+  tight?: boolean;
+  /** What a choice asks for next. */
+  children?: React.ReactNode;
+}) {
+  return (
+    <fieldset>
+      <legend className={`field-label ${tight ? "max-md:sr-only" : ""}`}>{legend}</legend>
+      <div className={tight ? "flex gap-2" : "grid auto-cols-fr grid-flow-col gap-2"}>
+        {options.map(([option, label]) => (
+          <RadioChip key={option} name={legend} checked={option === value} onChange={() => onChange(option)} className={tight ? "flex-auto px-0" : ""}>{label}</RadioChip>
+        ))}
+      </div>
+      {children}
+    </fieldset>
   );
 }
 

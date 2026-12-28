@@ -1,16 +1,18 @@
 "use client";
 
 import { CloudOff, Flame, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { type Cheer, cheerFor } from "@/lib/cheer";
+import { firstName } from "@/lib/format";
 import { releaseHeight } from "@/lib/before-paint";
 import { useShortcuts } from "@/lib/shortcuts";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { openedShape, rememberShape } from "@/lib/shape";
+import { ofSkill, onDay } from "@/lib/stats";
 import { saveTab } from "@/lib/tab";
 import { suggestNext } from "@/lib/suggest";
 import { useCoach } from "@/lib/use-coach";
@@ -70,8 +72,8 @@ export function Dashboard({
   const timer = tracker.finishing.some((t) => JSON.stringify(t) === JSON.stringify(storedTimer)) ? null : storedTimer;
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = useToday(visitor.today);
-  const streak = streakFor(sessions, today);
-  const suggestion = suggestNext(skills, sessions, today);
+  const streak = useMemo(() => streakFor(sessions, today), [sessions, today]);
+  const suggestion = useMemo(() => suggestNext(skills, sessions, today), [skills, sessions, today]);
   const coach = useCoach(tracker, today, { ready: tracker.status === "ready", guest });
   const says = { week: coach.week !== "", pattern: coach.pattern !== "", nudge: coach.nudge !== "" };
 
@@ -115,23 +117,22 @@ export function Dashboard({
     rememberShape({
       name,
       headline,
-      streak: streakFor(sessions, today),
-      suggestion: suggestNext(skills, sessions, today) !== null,
+      streak,
+      suggestion: suggestion !== null,
       coach: { week: says.week, pattern: says.pattern, nudge: says.nudge },
       skills: skills.length,
       sessions: sessions.length,
-      todays: sessions.filter((s) => s.practiced_on === today).length,
-      streaks: skills.slice(0, 20).map((skill) => streakFor(sessions.filter((s) => s.skill_id === skill.id), today).current > 0),
+      todays: onDay(sessions, today).length,
+      streaks: skills.slice(0, 20).map((skill) => streakFor(ofSkill(sessions, skill.id), today).current > 0),
     });
-  }, [tracker.status, guest, name, headline, skills, sessions, today, says.week, says.pattern, says.nudge]);
+  }, [tracker.status, guest, name, headline, streak, suggestion, skills, sessions, today, says.week, says.pattern, says.nudge]);
 
   useEffect(() => {
-    if (tracker.status === "loading") return;
-    releaseHeight();
+    if (tracker.status !== "loading") releaseHeight();
   }, [tracker.status]);
 
   useEffect(() => {
-    if (opened && !guest) rememberShape(openedShape(opened, sessions.filter((s) => s.skill_id === opened.id)));
+    if (opened && !guest) rememberShape(openedShape(opened, ofSkill(sessions, opened.id)));
   }, [opened, guest, sessions]);
 
   function history() {
@@ -143,8 +144,7 @@ export function Dashboard({
   }
 
   useShortcuts((key) => {
-    if (tracker.status !== "ready") return;
-    if (!skills.length) return;
+    if (tracker.status !== "ready" || !skills.length) return;
     const step = (by: number) => {
       const at = skills.findIndex((s) => s.id === openSkillId);
       openSkill(skills[at < 0 ? (by > 0 ? 0 : skills.length - 1) : (at + by + skills.length) % skills.length].id);
@@ -210,37 +210,11 @@ export function Dashboard({
       <Announcer timer={timer} skills={skills} sessions={sessions} streak={streak.current} />
       {view.timer ? <TimerTitle {...view.timer} /> : <PageTitle page={opened?.name ?? (guest ? "Demo" : "Dashboard")} />}
       <div role="alert" className={`pointer-events-none fixed inset-x-0 ${clear} z-30 flex justify-center px-4 md:bottom-6`}>
-        {tracker.unsaved && (
-          <div className="card pop pointer-events-auto flex w-full max-w-md flex-col gap-3 p-4">
-            <p className="flex items-start gap-2 text-sm">
-              <CloudOff className="mt-0.5 size-4 shrink-0 text-error" aria-hidden />
-              <span><strong className="font-semibold">{tracker.unsaved.message}</strong> Check your connection and try again.</span>
-            </p>
-            <div className="flex justify-end gap-2">
-              <button type="button" className="btn btn-bare" onClick={tracker.unsaved.discard}>Discard</button>
-              <button type="button" className="btn btn-primary" onClick={tracker.unsaved.retry}>Try again</button>
-            </div>
-          </div>
-        )}
+        {tracker.unsaved && <NotSaved {...tracker.unsaved} />}
       </div>
 
       {skills.length === 0 ? (
-        <Main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
-          <header className="flex items-center justify-between">
-            <Logo />
-            <AccountMenu name={name} guest={guest} onDisplay={view.onDisplay} onExport={view.onExport} onSignOut={view.onSignOut} />
-          </header>
-          <section className="my-auto flex flex-col items-center gap-4 py-12 text-center">
-            <span className="flex size-16 items-center justify-center rounded-full bg-accent-subtle text-accent">
-              <Flame className="size-8" aria-hidden />
-            </span>
-            <h1 className="text-2xl font-semibold">What are you learning, {name.split(" ")[0]}?</h1>
-            <p className="max-w-sm text-text-secondary">Start with one skill. You can always add more later.</p>
-            <button type="button" className="btn btn-primary" onClick={view.onAddSkill}>
-              <Plus className="size-4" aria-hidden /> Add your first skill
-            </button>
-          </section>
-        </Main>
+        <Welcome {...view} />
       ) : opened ? (
         <SkillPage key={opened.id} {...view} skill={opened} />
       ) : phone ? (
@@ -250,9 +224,7 @@ export function Dashboard({
       )}
 
       <div role="status" aria-live="polite" className={`pointer-events-none fixed inset-x-0 ${clear} z-50 flex justify-center px-4 md:bottom-6`}>
-        {toast && !tracker.unsaved && (
-          <CheerToast key={toast.id} cheer={toast} />
-        )}
+        {toast && !tracker.unsaved && <CheerToast key={toast.id} cheer={toast} />}
       </div>
 
       {open?.kind === "skill" && (
@@ -281,5 +253,42 @@ export function Dashboard({
         />
       )}
     </>
+  );
+}
+
+/** Before there is a skill. */
+function Welcome(props: ViewProps) {
+  return (
+    <Main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
+      <header className="flex items-center justify-between">
+        <Logo />
+        <AccountMenu {...props} />
+      </header>
+      <section className="my-auto flex flex-col items-center gap-4 py-12 text-center">
+        <span className="flex size-16 items-center justify-center rounded-full bg-accent-subtle text-accent">
+          <Flame className="size-8" aria-hidden />
+        </span>
+        <h1 className="text-2xl font-semibold">What are you learning, {firstName(props.name)}?</h1>
+        <p className="max-w-sm text-text-secondary">Start with one skill. You can always add more later.</p>
+        <button type="button" className="btn btn-primary" onClick={props.onAddSkill}>
+          <Plus className="size-4" aria-hidden /> Add your first skill
+        </button>
+      </section>
+    </Main>
+  );
+}
+
+function NotSaved({ message, retry, discard }: NonNullable<Tracker["unsaved"]>) {
+  return (
+    <div className="card pop pointer-events-auto flex w-full max-w-md flex-col gap-3 p-4">
+      <p className="flex items-start gap-2 text-sm">
+        <CloudOff className="mt-0.5 size-4 shrink-0 text-error" aria-hidden />
+        <span><strong className="font-semibold">{message}</strong> Check your connection and try again.</span>
+      </p>
+      <div className="flex justify-end gap-2">
+        <button type="button" className="btn btn-bare" onClick={discard}>Discard</button>
+        <button type="button" className="btn btn-primary" onClick={retry}>Try again</button>
+      </div>
+    </div>
   );
 }

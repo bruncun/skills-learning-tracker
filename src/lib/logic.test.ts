@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "./dates";
 import { formatDuration, parseDuration } from "./duration";
+import { firstLetter } from "./format";
 import { ownPractice } from "./guest-store";
 import { sampleData } from "./sample";
 import { streakFor } from "./streaks";
@@ -29,11 +30,17 @@ describe("streakFor", () => {
   });
 });
 
+describe("firstLetter", () => {
+  it("keeps an emoji whole", () => {
+    expect(["🎸 Bass", "👩‍💻 Code", " piano", ""].map(firstLetter)).toEqual(["🎸", "👩‍💻", "p", ""]);
+  });
+});
+
 describe("durations", () => {
-  it.each([["45", 45], ["1.5", 90], ["1h 30m", 90], ["2h", 120], ["90m", 90]])("parses %s", (input, minutes) => {
+  it.each([["45", 45], ["1.5", 90], ["1h 30m", 90], ["2h", 120], ["90m", 90], ["1h30", 90], ["1:30", 90], ["2 hours", 120], ["1 hr 5", 65], ["90 mins", 90]])("parses %s", (input, minutes) => {
     expect(parseDuration(input)).toBe(minutes);
   });
-  it.each(["", "0", "-5", "abc", "25h"])("rejects %j", (input) => {
+  it.each(["", "0", "-5", "abc", "25h", "1:75"])("rejects %j", (input) => {
     expect(parseDuration(input)).toBeNull();
   });
   it("formats", () => {

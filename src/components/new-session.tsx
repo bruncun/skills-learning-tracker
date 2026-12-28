@@ -2,8 +2,8 @@
 
 import { History, Plus, Timer as TimerIcon } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { useRef } from "react";
 import type { Session, Skill } from "@/lib/data";
+import { moveInRows } from "@/lib/focus";
 import type { ActiveTimer } from "./timer";
 import { Dot } from "./parts";
 import { MenuContent, Modal } from "./ui";
@@ -43,21 +43,12 @@ export function NewSession({ timer, onStart, onLog, floating }: { timer?: Active
  * One row is lit at a time, as in a menu: pointing at a row focuses it, and arrow keys move between rows.
  */
 export function StartTimerDialog({ skills, sessions, onStart, onClose }: { skills: Skill[]; sessions: Session[]; onStart: (skillId: string) => void; onClose: () => void }) {
-  const list = useRef<HTMLUListElement>(null);
   const recent = [...new Set(sessions.map((s) => s.skill_id))];
   const rank = (skill: Skill) => (recent.includes(skill.id) ? recent.indexOf(skill.id) : recent.length);
 
-  function move(event: React.KeyboardEvent) {
-    const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
-    if (!step || !list.current) return;
-    event.preventDefault();
-    const rows = [...list.current.querySelectorAll("button")];
-    rows[rows.indexOf(document.activeElement as HTMLButtonElement) + step]?.focus();
-  }
-
   return (
     <Modal title="Start timer" onClose={onClose}>
-      <ul ref={list} onKeyDown={move} className="-mx-3 flex flex-col">
+      <ul data-rows onKeyDown={moveInRows} className="-mx-3 flex flex-col">
         {[...skills].sort((a, b) => rank(a) - rank(b)).map((skill, i) => (
           <li key={skill.id}>
             <button

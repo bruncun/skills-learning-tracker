@@ -1,19 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type Card, cardsFor } from "./cards";
-import type { Data, Session, Skill } from "./data";
+import type { Data, Session } from "./data";
 import { addDays } from "./dates";
 import { toCsv, toJson } from "./export";
+import { aSession, aSkill } from "./fixtures";
 
 const today = "2026-03-19"; // a Thursday
-const skill = (id: string): Skill => ({ id, name: id, color: "#059669", goal_type: null, goal_hours: null, created_at: "2026-01-01" });
-const session = (skill_id: string, practiced_on: string, duration_minutes: number, notes: string | null = null): Session => ({
-  id: `${skill_id} ${practiced_on}`,
-  skill_id,
-  practiced_on,
-  duration_minutes,
-  notes,
-  created_at: "2026-01-01",
-});
+const skill = (id: string) => aSkill({ id });
+const session = (skill_id: string, practiced_on: string, duration_minutes: number, notes: string | null = null) => aSession({ skill_id, practiced_on, duration_minutes, notes });
 const card = (data: Data, id: string) => cardsFor(data, today).find((c) => c.id === id) as Card;
 
 describe("cardsFor", () => {
@@ -38,6 +32,8 @@ describe("cardsFor", () => {
     expect(streak(...run(today, 29))).toBeUndefined();
     expect(streak(...run("2026-03-18", 30))).toMatchObject({ title: "30-day streak reached", big: "30", dates: "Since Feb 17" });
     expect(streak(...run(today, 2), ...run("2026-03-10", 130))).toMatchObject({ title: "100-day streak reached", big: "130", dates: "Nov 1 – Mar 10" });
+    expect(streak(...run(today, 400)).dates).toBe("Since Feb 13, 2025");
+    expect(streak(...run("2026-03-10", 400)).dates).toBe("Feb 2025 – Mar 2026");
   });
 
   it("dates a milestone to the day it was reached, and stops counting there", () => {

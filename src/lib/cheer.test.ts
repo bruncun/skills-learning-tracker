@@ -1,19 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { cheerFor } from "./cheer";
-import type { Session, Skill } from "./data";
+import type { Session } from "./data";
 import { addDays } from "./dates";
+import { aSession, aSkill } from "./fixtures";
 
 const TODAY = "2026-12-27"; // a Sunday
-const piano: Skill = { id: "piano", name: "Piano", color: "#059669", goal_type: null, goal_hours: null, created_at: "" };
-const chess: Skill = { ...piano, id: "chess", name: "Chess" };
-const session = (daysAgo: number, skill_id = "piano", duration_minutes = 30): Session => ({
-  id: `${skill_id}-${daysAgo}`,
-  skill_id,
-  duration_minutes,
-  practiced_on: addDays(TODAY, -daysAgo),
-  notes: null,
-  created_at: "",
-});
+const piano = aSkill({ id: "piano", name: "Piano" });
+const chess = aSkill({ id: "chess", name: "Chess" });
+const session = (daysAgo: number, skill_id = "piano", duration_minutes = 30) => aSession({ skill_id, duration_minutes, practiced_on: addDays(TODAY, -daysAgo) });
 const run = (from: number, to: number, skill?: string) => Array.from({ length: to - from + 1 }, (_, i) => session(from + i, skill));
 const log = (before: Session[], added = session(0)) => cheerFor(added, [piano, chess], before, TODAY);
 

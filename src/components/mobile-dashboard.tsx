@@ -4,7 +4,7 @@ import { CalendarDays, Layers, Plus, Share, Sun } from "lucide-react";
 import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
-import { total } from "@/lib/stats";
+import { onDay, total } from "@/lib/stats";
 import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
@@ -12,7 +12,7 @@ import { CountUp } from "./motion";
 import { NextUp } from "./next-up";
 import { YourWeek } from "./your-week";
 import { NewSession } from "./new-session";
-import { TimerBar } from "./timer";
+import { Dock } from "./timer";
 import { EmptyCard, FirstName, Main, SessionList, Stat, StreakCount } from "./parts";
 import { SkillRow } from "./skill-row";
 import { SkillScroller } from "./skill-scroller";
@@ -28,8 +28,7 @@ const TABS = [
 export function MobileDashboard(props: ViewProps) {
   const { name, skills, sessions, today, headline, streak, tab } = props;
   const [day, setDay] = useState(today);
-  const onDay = sessions.filter((s) => s.practiced_on === day);
-  const todays = sessions.filter((s) => s.practiced_on === today);
+  const listed = onDay(sessions, day);
 
   function go(next: Tab) {
     props.onTab(next);
@@ -45,7 +44,7 @@ export function MobileDashboard(props: ViewProps) {
             {props.guest && <p className="text-xs text-text-secondary">Made-up data. Change anything.</p>}
           </div>
           {props.guest && <SignUp />}
-          <AccountMenu name={name} guest={props.guest} onDisplay={props.onDisplay} onExport={props.onExport} onSignOut={props.onSignOut} />
+          <AccountMenu {...props} />
         </div>
 
         {tab === "today" && (
@@ -56,9 +55,9 @@ export function MobileDashboard(props: ViewProps) {
                   <Share className="size-5" />
                 </button>
               )}
-              <div className="flex items-end justify-between pr-12">
+              <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pr-12">
                 <StreakCount streak={streak} size="text-5xl leading-none" />
-                <dl><Stat term="Today"><CountUp value={total(todays)} as="duration" /></Stat></dl>
+                <dl><Stat term="Today"><CountUp value={total(onDay(sessions, today))} as="duration" /></Stat></dl>
               </div>
               <p className="text-sm text-text-secondary">{headline}</p>
             </section>
@@ -96,10 +95,10 @@ export function MobileDashboard(props: ViewProps) {
             <MonthCalendar sessions={sessions} today={today} selected={day} onSelect={setDay} />
             <h2 className="mt-2 flex items-baseline justify-between text-lg font-medium">
               {friendlyDay(day, today)}
-              <span data-mask="text" className="text-sm font-medium text-text-secondary">{onDay.length ? formatDuration(total(onDay)) : ""}</span>
+              <span data-mask="text" className="text-sm font-medium text-text-secondary">{listed.length ? formatDuration(total(listed)) : ""}</span>
             </h2>
-            {onDay.length ? (
-              <SessionList sessions={onDay} skills={skills} today={today} onOpen={props.onOpenSession} />
+            {listed.length ? (
+              <SessionList sessions={listed} skills={skills} today={today} onOpen={props.onOpenSession} />
             ) : (
               <EmptyCard>No practice on this day.</EmptyCard>
             )}
@@ -107,27 +106,26 @@ export function MobileDashboard(props: ViewProps) {
         )}
       </Main>
 
-      {/* thumb-reach navigation, floating clear of the browser's own bar, with logging as the main action */}
-      <div className="dock flex flex-col gap-2">
-        {props.timer && <TimerBar {...props.timer} className="glass h-13" />}
+      {/* navigation within reach of a thumb, with logging as the main action */}
+      <Dock timer={props.timer}>
         <div className="flex gap-2">
-        <nav aria-label="Sections" className="glass grid flex-1 grid-cols-3 rounded-full p-1">
-          {TABS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-current={tab === id ? "page" : undefined}
-              onClick={() => go(id)}
-              className={`flex min-h-13.5 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-semibold -outline-offset-2 aria-[current]:picked ${tab === id ? "bg-accent/12 text-accent" : "text-text-secondary"}`}
-            >
-              <Icon className="size-5" aria-hidden />
-              {label}
-            </button>
-          ))}
-        </nav>
-        <NewSession floating timer={props.timer} onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
+          <nav aria-label="Sections" className="glass grid flex-1 grid-cols-3 rounded-full p-1">
+            {TABS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={tab === id ? "page" : undefined}
+                onClick={() => go(id)}
+                className={`flex min-h-13.5 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-semibold -outline-offset-2 aria-[current]:picked ${tab === id ? "bg-accent/12 text-accent" : "text-text-secondary"}`}
+              >
+                <Icon className="size-5" aria-hidden />
+                {label}
+              </button>
+            ))}
+          </nav>
+          <NewSession floating timer={props.timer} onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
         </div>
-      </div>
+      </Dock>
     </div>
   );
 }

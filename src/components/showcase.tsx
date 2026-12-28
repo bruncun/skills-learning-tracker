@@ -1,9 +1,11 @@
-import { addDays } from "@/lib/dates";
+import { Flame } from "lucide-react";
+import { addDays, daysFrom } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
+import { weekdayLetter } from "@/lib/format";
 import { sampleData } from "@/lib/sample";
-import { LEVELS, level, total } from "@/lib/stats";
+import { LEVELS, level, ofSkill, onDay, total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
-import { goalFor, GoalRing, SessionList, StreakCount, WeekDots } from "./parts";
+import { goalFor, GoalRing, SessionList, StreakCount } from "./parts";
 
 // The demo's own data on a fixed Sunday, so the server and the browser draw the same thing.
 const TODAY = "2026-12-27";
@@ -11,7 +13,7 @@ const WEEKS = 18;
 const { skills, sessions } = sampleData(TODAY);
 const goals = ["skill-1", "skill-6", "skill-4"].map((id) => {
   const skill = skills.find((s) => s.id === id)!;
-  return { skill, goal: goalFor(skill, sessions.filter((s) => s.skill_id === id), TODAY)! };
+  return { skill, goal: goalFor(skill, ofSkill(sessions, id), TODAY)! };
 });
 
 function Tile({ title, text, className, children }: { title: string; text: string; className: string; children: React.ReactNode }) {
@@ -34,17 +36,22 @@ export function Showcase() {
       <Tile title="Keep a streak going" text="Even ten minutes counts." className="tinted [--tint:var(--color-streak)] md:col-span-5">
         <div className="mx-auto flex max-w-xs flex-col items-center gap-5">
           <StreakCount streak={streakFor(sessions, TODAY)} size="text-7xl" />
-          <WeekDots sessions={sessions} today={TODAY} />
+          <div className="grid w-full grid-cols-7 gap-1.5 text-center text-xs text-text-secondary">
+            {daysFrom(addDays(TODAY, -6), 7).map((day) => (
+              <div key={day} className="flex flex-col items-center gap-1">
+                {weekdayLetter(day)}
+                <span className="flex aspect-square w-full max-w-9 items-center justify-center rounded-full bg-streak text-bg-primary"><Flame className="size-3.5 fill-current" /></span>
+              </div>
+            ))}
+          </div>
         </div>
       </Tile>
 
       <Tile title="See the days add up" text="Busy days stand out." className="md:col-span-7">
         <div className="grid grid-flow-col grid-cols-[repeat(18,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-1 md:gap-1.5">
-          {Array.from({ length: WEEKS * 7 }, (_, i) => {
-            const day = addDays(TODAY, i - WEEKS * 7 + 1);
-            const minutes = total(sessions.filter((s) => s.practiced_on === day));
-            return <span key={day} className={`aspect-square rounded-sm md:rounded-[5px] ${LEVELS[level(minutes)]}`} />;
-          })}
+          {daysFrom(addDays(TODAY, 1 - WEEKS * 7), WEEKS * 7).map((day) => (
+            <span key={day} className={`aspect-square rounded-sm md:rounded-[5px] ${LEVELS[level(total(onDay(sessions, day)))]}`} />
+          ))}
         </div>
       </Tile>
 

@@ -3,7 +3,7 @@
 import { Check, Minus, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Skill, SkillInput } from "@/lib/data";
-import { ConfirmButton, Modal, RadioChip, RequiredLabel } from "./ui";
+import { Choice, ConfirmButton, Modal, RequiredLabel } from "./ui";
 
 const COLORS = [
   ["#059669", "Emerald"],
@@ -21,6 +21,7 @@ const GOALS = [
   ["weekly", "Weekly"],
   ["total", "Total"],
 ] as const;
+type GoalType = (typeof GOALS)[number][0];
 
 /** So skills can be told apart by color without anyone choosing one. */
 const leastUsed = (taken: string[]) => {
@@ -44,18 +45,19 @@ export function SkillDialog({
 }) {
   const [name, setName] = useState(skill?.name ?? "");
   const [color, setColor] = useState(skill?.color ?? leastUsed(taken));
-  const [goal, setGoal] = useState<"" | "weekly" | "total">(skill?.goal_type ?? "");
+  const [goal, setGoal] = useState<GoalType>(skill?.goal_type ?? "");
   const [hours, setHours] = useState(String(skill?.goal_hours ?? ""));
   const [tried, setTried] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const hoursInput = useRef<HTMLInputElement>(null);
-  const validHours = Number(hours) >= 0.5 && Number(hours) <= 99999;
+  const most = goal === "weekly" ? 168 : 99999; // a week has no more
+  const validHours = Number(hours) >= 0.5 && Number(hours) <= most;
   const nameError = tried && !name.trim();
   const hoursError = tried && goal !== "" && !validHours;
   const step = goal === "weekly" ? 1 : 10;
-  const nudge = (by: number) => setHours(String(Math.min(99999, Math.max(0.5, (Number(hours) || 0) + by))));
+  const nudge = (by: number) => setHours(String(Math.min(most, Math.max(0.5, (Number(hours) || 0) + by))));
 
-  function chooseGoal(next: "" | "weekly" | "total") {
+  function chooseGoal(next: GoalType) {
     setGoal(next);
     if (next && !hours) setHours(next === "weekly" ? "5" : "100");
   }
@@ -117,13 +119,7 @@ export function SkillDialog({
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className="field-label">Goal</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {GOALS.map(([value, label]) => (
-              <RadioChip key={value} name="goal" checked={goal === value} onChange={() => chooseGoal(value)}>{label}</RadioChip>
-            ))}
-          </div>
+        <Choice legend="Goal" options={GOALS} value={goal} onChange={chooseGoal}>
           {goal && (
             <div className="rise mt-3 flex items-center gap-2">
               <button type="button" aria-label="Fewer hours" className="btn btn-quiet btn-lg btn-icon" onClick={() => nudge(-step)}>
@@ -150,8 +146,8 @@ export function SkillDialog({
               </button>
             </div>
           )}
-          {hoursError && <p id="goal-hours-error" role="alert" className="mt-2 text-sm text-error">Enter at least 0.5 hours.</p>}
-        </fieldset>
+          {hoursError && <p id="goal-hours-error" role="alert" className="mt-2 text-sm text-error">{Number(hours) > most ? `Enter at most ${most} hours.` : "Enter at least 0.5 hours."}</p>}
+        </Choice>
 
         <div className="flex items-center justify-between gap-3">
           {onDelete && (

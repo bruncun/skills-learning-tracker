@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { coachingFor, describePractice } from "./coach";
-import type { Session, Skill } from "./data";
+import type { Session } from "./data";
 import { addDays } from "./dates";
+import { aSession, aSkill } from "./fixtures";
 
 const today = "2026-03-19"; // a Thursday
-const skill = (id: string): Skill => ({ id, name: id, color: "#059669", goal_type: null, goal_hours: null, created_at: "" });
-const skills = [skill("Spanish"), skill("Guitar")];
-const on = (skill_id: string, daysAgo: number, duration_minutes = 30, notes: string | null = null): Session => ({ id: `${skill_id}-${daysAgo}`, skill_id, duration_minutes, practiced_on: addDays(today, -daysAgo), notes, created_at: "" });
+const skills = [aSkill({ id: "Spanish" }), aSkill({ id: "Guitar" })];
+const on = (skill_id: string, daysAgo: number, duration_minutes = 30, notes: string | null = null) => aSession({ skill_id, duration_minutes, practiced_on: addDays(today, -daysAgo), notes });
 const days = (...ago: number[]) => ago.map((d) => on("Spanish", d));
 
 describe("the week", () => {
@@ -16,6 +16,9 @@ describe("the week", () => {
     expect(week([on("Spanish", 0, 60), on("Spanish", 3, 75), on("Guitar", 1), on("Guitar", 2)])).toBe(
       "4 days of practice this week, most of it Spanish (2h 15m).", // Guitar's streak ends tonight, which the nudge says
     );
+  });
+  it("names no favorite when the time is shared", () => {
+    expect(week([on("Spanish", 0), on("Guitar", 1)])).toBe("2 days of practice this week, 1h in all.");
   });
   it("mentions a skill left for a few days", () => {
     expect(week([on("Spanish", 0), on("Guitar", 4), on("Guitar", 9)])).toBe("1 day of practice this week, all of it Spanish (30m). Guitar has been waiting since Sunday.");
@@ -70,6 +73,7 @@ describe("what AI reads", () => {
   });
   it("says which streak ends today and which milestone is close", () => {
     expect(read(days(1, 2)).skills).toMatchObject([{ streakEndsToday: true }, { name: "Guitar" }]);
+    expect(read([...days(1, 2), on("Guitar", 1), on("Guitar", 2), on("Guitar", 3)]).streakToSave).toBe("Guitar"); // the longest, as in "Practice next"
     const soon = (minutes: number) => read([on("Spanish", 0, 60), on("Spanish", 40, minutes)]).skills[0].milestoneSoon;
     expect([soon(2200), soon(2400), soon(3000)]).toEqual([undefined, 50, undefined]);
   });
