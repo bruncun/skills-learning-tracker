@@ -68,7 +68,7 @@ export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; siz
         />
         <Burst level={streak.current} big={isMilestone(streak.current)} />
       </span>
-      <span data-mask="text" className={`bump font-heading font-bold tabular-nums ${size}`}>{streak.current}</span>
+      <span data-mask="text" className={`bump font-heading font-bold tabular-nums ${size}`}><CountUp value={streak.current} /></span>
       <span data-mask="text" className="self-end pb-1 text-text-secondary">{streak.current === 1 ? "day" : "days"}</span>
     </p>
   );
@@ -97,6 +97,9 @@ export function WeekDots({ sessions, today }: { sessions: Session[]; today: stri
     </ol>
   );
 }
+
+/** "8 days", counting when it changes. */
+export const DayCount = ({ days }: { days: number }) => <><CountUp value={days} /> {days === 1 ? "day" : "days"}</>;
 
 export type Goal = { done: number; ratio: number; text: string };
 

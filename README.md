@@ -139,7 +139,9 @@ To be more trusting of the implementation.
 
 ### Animations
 
-Movement answers something you did. Logging a session fills the goal ring, counts up the totals and lights today's flame, and a streak or goal gets sparks and a message. Rings and trend bars fill once when a page opens. None of it moves the layout or makes you wait, and it adds no animation library.
+**What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak or reaching a goal adds sparks. When a page opens, the calendar lights up in a wave and the rings and trend bars fill. Skill cards lift under the pointer and give a little when pressed.
+
+**How it works:** Mostly CSS, with a small component that counts numbers ([`motion.tsx`](src/components/motion.tsx)) and no animation library. Nothing else on the page shifts while they play, and nothing makes you wait. With reduced motion on, every change is instant.
 
 ### Sharing cards and data export
 
