@@ -8,6 +8,7 @@ import { thisWeek, total } from "@/lib/stats";
 import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
+import { CountUp } from "./motion";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
 import { EmptyCard, FirstName, SessionList, StreakCount, WeekDots } from "./parts";
@@ -61,12 +62,12 @@ export function MobileDashboard(props: ViewProps) {
             </section>
             <dl className="grid grid-cols-2 gap-3">
               {[
-                ["Today", formatDuration(total(todays))],
-                ["This week", formatDuration(total(thisWeek(sessions, today)))],
-              ].map(([term, value]) => (
+                ["Today", total(todays)] as const,
+                ["This week", total(thisWeek(sessions, today))] as const,
+              ].map(([term, minutes]) => (
                 <div key={term} className="card p-4">
                   <dt className="text-sm text-text-secondary">{term}</dt>
-                  <dd className="font-heading text-2xl font-bold tabular-nums"><span data-mask="text">{value}</span></dd>
+                  <dd className="font-heading text-2xl font-bold tabular-nums"><span data-mask="text"><CountUp value={minutes} as="duration" /></span></dd>
                 </div>
               ))}
             </dl>

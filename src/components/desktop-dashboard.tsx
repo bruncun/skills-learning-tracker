@@ -2,10 +2,10 @@
 
 import { Plus, Share } from "lucide-react";
 import { useState } from "react";
-import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
+import { CountUp } from "./motion";
 import { TopBar } from "./top-bar";
 import { EmptyCard, FirstName, SessionList, Stat, StreakCount, WeekDots } from "./parts";
 import { SkillCard } from "./skill-cards";
@@ -40,10 +40,10 @@ export function DesktopDashboard(props: ViewProps) {
           </div>
           <WeekDots sessions={sessions} today={today} />
           <dl className="col-span-2 grid grid-cols-4 gap-4 xl:col-span-1">
-            <Stat term="This week">{formatDuration(total(thisWeek(sessions, today)))}</Stat>
-            <Stat term="All time">{formatDuration(total(sessions))}</Stat>
+            <Stat term="This week"><CountUp value={total(thisWeek(sessions, today))} as="duration" /></Stat>
+            <Stat term="All time"><CountUp value={total(sessions)} as="duration" /></Stat>
             <Stat term="Best streak">{plural(streak.longest, "day")}</Stat>
-            <Stat term="Sessions">{sessions.length}</Stat>
+            <Stat term="Sessions"><CountUp value={sessions.length} /></Stat>
           </dl>
         </section>
 
