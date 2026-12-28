@@ -170,7 +170,7 @@ To be more trusting of the implementation.
 - Color is never the only cue. Goal rings show a percentage, and calendar days have dots for how much you practiced.
 - Each day on the calendar reads out its date, time and skills, and a sentence sums up the year. Arrow keys move between days.
 - Focus moves to a skill's heading when you open it, and back to its card when you leave.
-- Every release is checked with axe in a real browser, in light, dark and high contrast ([`accessibility.spec.ts`](e2e/accessibility.spec.ts)).
+- Every push is checked with axe in a real browser, in light, dark and high contrast ([`accessibility.spec.ts`](e2e/accessibility.spec.ts)).
 
 ### Animations
 
@@ -196,7 +196,7 @@ To be more trusting of the implementation.
 | **Performance** | 4/5 | Fast on desktop and on a simulated slow phone |
 | **Accessibility** | 4/5 | 100 in Lighthouse, with settings for contrast, text size and motion. Not yet tried with a real screen reader |
 | **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes survive a reload, but not closing the tab |
-| **Code quality** | 4/5 | Checked and tested before every release, including full visits in a browser |
+| **Code quality** | 4/5 | Checked and tested on every push, including full visits in a browser |
 | **Landing page** | 4/5 | Shows the app and links straight to the demo |
 | **Guest experience** | 5/5 | The real dashboard with sample data, one click away |
 

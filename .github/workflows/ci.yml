@@ -1,7 +1,10 @@
-# A second look on a clean machine before a merge. `npm run release` runs the same checks before publishing.
 name: CI
 
-on: pull_request
+on:
+  push:
+  pull_request:
+    # pushes to this repository are already covered above; this is for forks
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -12,6 +15,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,5 +27,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run check -- --all
+      - run: npm run e2e
