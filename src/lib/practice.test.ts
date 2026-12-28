@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { Session, Skill } from "./data";
+import type { Skill } from "./data";
+import { aSession, aSkill } from "./fixtures";
 import { byMonth, byWeek, paceFor, ticks } from "./progress";
 import { clock, elapsed, parseTimer, pauseTimer, resumeTimer, startTimer, timerMinutes } from "./timer";
 
-const session = (practiced_on: string, duration_minutes: number): Session => ({ id: practiced_on, skill_id: "a", duration_minutes, practiced_on, notes: null, created_at: "" });
-const skill = (goal_type: Skill["goal_type"], goal_hours: number | null): Skill => ({ id: "a", name: "A", color: "#059669", goal_type, goal_hours, created_at: "" });
+const session = (practiced_on: string, duration_minutes: number) => aSession({ practiced_on, duration_minutes });
+const skill = (goal_type: Skill["goal_type"], goal_hours: number | null) => aSkill({ goal_type, goal_hours });
 
 describe("timer", () => {
   const start = new Date(2026, 2, 19, 23, 50).getTime();

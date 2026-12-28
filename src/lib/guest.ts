@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
+import { apply, type Change, useChanges } from "./changes";
 import type { Tracker } from "./data";
-import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./edits";
 import { DATA_KEY, readGuest, writeGuest } from "./guest-store";
 import { sampleData } from "./sample";
 import { useStored } from "./storage";
@@ -19,7 +19,10 @@ export function useGuestTracker(visitor: Pick<Visitor, "today" | "changedDemo">)
   const saved = useStored("session", DATA_KEY);
   const practice = useMemo(() => (saved && readGuest(saved)) || sampleData(today), [saved, today]);
   const ready = useSyncExternalStore(neverChanges, () => true, () => !visitor.changedDemo);
-  const change = (edit: Edit) => writeGuest(edit(practice));
+  const run = (change: Change) => {
+    writeGuest(apply(practice, change));
+    if (change.timer) endTimer(change.timer);
+  };
 
   return {
     ...practice,
@@ -27,12 +30,6 @@ export function useGuestTracker(visitor: Pick<Visitor, "today" | "changedDemo">)
     unsaved: null,
     finishing: [],
     reload: () => {},
-    saveSkill: (input, id = crypto.randomUUID()) => change(putSkill(input, id)),
-    deleteSkill: (id) => change(removeSkill(id)),
-    saveSession: (input, id = crypto.randomUUID(), timer) => {
-      change(putSession(input, id));
-      if (timer) endTimer(timer);
-    },
-    deleteSession: (id) => change(removeSession(id)),
+    ...useChanges(run),
   };
 }

@@ -67,6 +67,14 @@ export function TimerBar({ timer, skill, onOpen, onFinish, className = "" }: Act
   );
 }
 
+/** Floats at the bottom of a phone, clear of the browser's own bar: the running timer, and what the page puts below it. */
+export const Dock = ({ timer, children }: { timer?: ActiveTimer; children: React.ReactNode }) => (
+  <div className="dock flex flex-col gap-2 md:hidden">
+    {timer && <TimerBar {...timer} className="glass h-13" />}
+    {children}
+  </div>
+);
+
 export function TimerDialog({ timer, skill, today, onFinish, onClose }: { timer: Timer; skill: Skill; today: string; onFinish: () => void; onClose: () => void }) {
   const seconds = useSeconds(timer);
   const paused = timer.since === null;

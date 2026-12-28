@@ -1,6 +1,7 @@
-import type { Data, SessionInput, SkillInput } from "./data";
-import { type Edit, putSession, putSkill, removeSession, removeSkill } from "./edits";
+import { useMemo } from "react";
+import type { Data, SessionInput, SkillInput, Tracker } from "./data";
 import { save } from "./save";
+import { newestFirst } from "./stats";
 import { readStored, store } from "./storage";
 import type { Timer } from "./timer";
 
@@ -15,13 +16,36 @@ export type Change = {
   timer?: Timer;
 } & ({ kind: "skill"; input: SkillInput | null } | { kind: "session"; input: SessionInput | null }); // null removes it
 
-/** What it does to the data on screen. */
-export function editOf({ id, at, ...change }: Change): Edit {
-  if (change.kind === "skill") return change.input ? putSkill(change.input, id, at) : removeSkill(id);
-  return change.input ? putSession(change.input, id, at) : removeSession(id);
+/** Puts the row in place of the one with its id, which keeps its creation date, or adds it at the end. */
+function put<Row extends { id: string; created_at: string }>(rows: Row[], row: Row) {
+  if (!rows.some((r) => r.id === row.id)) return [...rows, row];
+  return rows.map((r) => (r.id === row.id ? { ...row, created_at: r.created_at } : r));
 }
 
-export const applyAll = (changes: Change[], data: Data) => changes.reduce((result, change) => editOf(change)(result), data);
+/**
+ * The data on screen with this change in it. Doing that twice is the same as once, so it
+ * doesn't matter whether freshly loaded data already includes it.
+ */
+export function apply({ skills, sessions }: Data, { kind, id, at, input }: Change): Data {
+  if (kind === "session") {
+    return { skills, sessions: input ? put(sessions, { ...input, id, created_at: at }).sort(newestFirst) : sessions.filter((s) => s.id !== id) };
+  }
+  if (input) return { sessions, skills: put(skills, { ...input, id, created_at: at }) };
+  return { skills: skills.filter((s) => s.id !== id), sessions: sessions.filter((s) => s.skill_id !== id) };
+}
+
+/** The ways to change something. New rows get their id here, so they can be used before they are saved. */
+export function useChanges(run: (change: Change) => void) {
+  return useMemo((): Pick<Tracker, "saveSkill" | "deleteSkill" | "saveSession" | "deleteSession"> => {
+    const target = (id?: string) => ({ id: id ?? crypto.randomUUID(), at: new Date().toISOString(), isNew: !id });
+    return {
+      saveSkill: (input, id) => run({ kind: "skill", input, ...target(id) }),
+      deleteSkill: (id) => run({ kind: "skill", input: null, ...target(id) }),
+      saveSession: (input, id, timer) => run({ kind: "session", input, timer, ...target(id) }),
+      deleteSession: (id) => run({ kind: "session", input: null, ...target(id) }),
+    };
+  }, [run]);
+}
 
 export function send({ kind, id, input, isNew }: Change) {
   const table = `${kind}s`;

@@ -35,7 +35,7 @@ function addsUp(text: string, practice: string) {
 }
 
 /** Reads the answer. What is missing, too long or has a number of its own is left out, and the app's words stay in its place. */
-export function readCoaching(answer: string, skills: Skill[], practice: string): Coaching {
+function readCoaching(answer: string, skills: Skill[], practice: string): Coaching {
   let parsed;
   try {
     parsed = JSON.parse(answer.slice(answer.indexOf("{"), answer.lastIndexOf("}") + 1)); // some models put it in a code block

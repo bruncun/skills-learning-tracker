@@ -2,21 +2,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
+import { aSession, aSkill } from "@/lib/fixtures";
 import { AuthForm } from "./auth-form";
 import { SessionDialog } from "./session-dialog";
 import { SkillDialog } from "./skill-dialog";
 
-const skill = (id: string, name: string): Skill => ({
-  id,
-  name,
-  color: "#059669",
-  goal_type: null,
-  goal_hours: null,
-  created_at: "2026-01-01",
-});
-const skills = [skill("guitar", "Guitar"), skill("spanish", "Spanish")];
+const skills = [aSkill({ id: "guitar", name: "Guitar" }), aSkill({ id: "spanish", name: "Spanish" })];
 
 afterEach(cleanup);
 
@@ -55,7 +47,7 @@ describe("logging a session", () => {
 
   it("asks before deleting", async () => {
     const onDelete = vi.fn();
-    const session = { id: "1", skill_id: "guitar", duration_minutes: 45, practiced_on: "2026-03-18", notes: null, created_at: "" };
+    const session = aSession({ skill_id: "guitar" });
     const { user } = open({ session, onDelete });
     await user.click(screen.getByRole("button", { name: "Delete" }));
     expect(onDelete).not.toHaveBeenCalled();
