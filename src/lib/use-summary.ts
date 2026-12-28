@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { report } from "./report";
 
-export type Summary = { status: "idle" | "writing" | "failed" | "done"; text: string; ask: () => void };
+export type Summary = { status: "idle" | "writing" | "failed" | "used-up" | "done"; text: string; ask: () => void };
 
 // Not made on the spot: the demo never sends anything anywhere.
 const EXAMPLE =
@@ -18,6 +18,7 @@ export function useSummary(guest?: boolean): Summary {
     setState({ status: "writing", text: "" });
     try {
       const answer = await fetch("/api/summary", { method: "POST" });
+      if (answer.status === 429) return setState({ status: "used-up", text: "" });
       if (!answer.ok) throw new Error(`summary answered ${answer.status}`);
       setState({ status: "done", text: (await answer.json()).text });
     } catch (cause) {

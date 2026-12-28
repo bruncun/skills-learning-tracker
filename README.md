@@ -137,7 +137,7 @@ To be more trusting of the implementation.
 
 ## Differentiators
 
-**AI insights.** The app works out the numbers itself, and AI only reads the notes. Your notes are sent when you press the button and never before, and only to providers that agree not to train on them. I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month, with one new summary per person a day. The demo shows a ready-made example and sends nothing.
+**AI insights.** The app works out the numbers itself, and AI only reads the notes. Your notes are sent when you press the button and never before, and only to providers that agree not to train on them. I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month, with one new summary per person a day and a daily limit for everyone together. The demo shows a ready-made example and sends nothing.
 
 The rest of the time went into three of the challenge's stretch goals: the practice timer, skill pages and the theme switch.
 
@@ -182,7 +182,7 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 
 - Changes that haven't saved yet survive a reload or signing in again, but not closing the tab. The browser warns you first.
 - The dashboard loads all of your sessions, not a summary. On a simulated slow phone, a local build showed 3,000 of them in about a second and could be used after two.
-- AI summaries stop until the next month if the free credit runs out.
+- Everyone together can ask for 40 AI summaries a day, and they stop until the next month if the free credit runs out. The rest of the app keeps working.
 - The browser tests use a stand-in for Neon, so signing in against the real service is checked by hand.
 
 ## Running locally

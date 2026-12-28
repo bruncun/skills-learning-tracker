@@ -118,6 +118,14 @@ function data(table, query, request, body) {
   return { status: 204 };
 }
 
+// up to three a day each, like claim_summary() in db/schema.sql
+function claimSummary(request) {
+  const account = accountOf((request.headers.authorization ?? "").replace(/^Bearer /, ""));
+  if (!account) return { status: 401, json: { message: "not signed in" } };
+  account.asked = (account.asked ?? 0) + 1;
+  return { json: account.asked > 3 ? "person" : "ok" };
+}
+
 const ai = ({ messages }) => ({
   json: { choices: [{ finish_reason: "stop", message: { content: `A made-up summary of ${messages.at(-1).content.split("\n").length} sessions.` } }] },
 });
@@ -132,6 +140,8 @@ createServer(async (request, response) => {
   if (table && request.method === "GET" && accountOf((request.headers.authorization ?? "").slice(7))?.user.email.startsWith("slow")) await new Promise((done) => setTimeout(done, 1000));
   const answer = table
     ? data(table, url.searchParams, request, body)
+    : url.pathname === "/data/rpc/claim_summary"
+      ? claimSummary(request)
     : url.pathname === "/ai/chat/completions"
       ? ai(body)
     : url.pathname.startsWith("/auth/") && auth(url.pathname.slice(5), request, body);

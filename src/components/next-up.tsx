@@ -1,5 +1,6 @@
 import { Check, Plus, Sparkles, Timer } from "lucide-react";
-import type { Insight } from "@/lib/insights";
+import { plural } from "@/lib/format";
+import { sessionsMissing } from "@/lib/insights";
 import { Dot, Stat } from "./parts";
 import { tint } from "./skill-cards";
 import type { ViewProps } from "./views";
@@ -44,7 +45,18 @@ export function NextUp({ suggestion, onStartTimer, onLog, className = "" }: Pick
   );
 }
 
-export function Insights({ insights, summary, guest, className = "" }: Pick<ViewProps, "summary" | "guest"> & { insights: Insight[]; className?: string }) {
+/** Says what is missing until there is enough practice, so people know the section exists. */
+export function Insights({ insights, summary, guest, sessions, today, className = "" }: Pick<ViewProps, "insights" | "summary" | "guest" | "sessions" | "today"> & { className?: string }) {
+  if (!insights) {
+    return (
+      <section aria-labelledby="insights-title" className={`card ${className}`}>
+        <h2 id="insights-title" className="mb-1 text-lg font-bold">Last four weeks</h2>
+        <p className="text-sm text-text-secondary">
+          <span data-mask="text">Log {plural(sessionsMissing(sessions, today), "more session")}</span> to see your habits here and have AI sum up your notes.
+        </p>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="insights-title" className={`card ${className}`}>
       <h2 id="insights-title" className="mb-3 text-lg font-bold">Last four weeks</h2>
@@ -62,8 +74,9 @@ export function Insights({ insights, summary, guest, className = "" }: Pick<View
             </>
           )}
           {summary.status === "failed" && <p className="mb-3 text-sm text-error">Couldn&apos;t write a summary. Try again later.</p>}
+          {summary.status === "used-up" && <p className="text-sm text-text-secondary">No more AI summaries for now. Try again another day.</p>}
         </div>
-        {summary.status !== "done" && (
+        {summary.status !== "done" && summary.status !== "used-up" && (
           <div className="flex flex-col items-start gap-x-4 gap-y-2 md:flex-row md:items-center">
             <button type="button" className="btn btn-quiet shrink-0" aria-disabled={summary.status === "writing"} onClick={summary.status === "writing" ? undefined : summary.ask}>
               <Sparkles className="size-4" aria-hidden /> {summary.status === "writing" ? "Writing…" : guest ? "See an example summary" : "Sum up my notes"}

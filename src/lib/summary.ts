@@ -3,8 +3,8 @@ import { addDays } from "./dates";
 import { longDay } from "./format";
 import { DAYS } from "./insights";
 
-// Vercel's AI Gateway, paid for by the credit it includes every month. Once that is used up
-// it refuses requests until the next month, so this can't cost anything unless credit is bought.
+// Vercel's AI Gateway, on the credit it includes every month. Once that is used up it refuses
+// requests until the next month. Never buy credit there: that ends the free one.
 const GATEWAY_URL = process.env.AI_GATEWAY_URL ?? "https://ai-gateway.vercel.sh/v1";
 const MODEL = "openai/gpt-oss-120b";
 
@@ -31,6 +31,13 @@ export function describePractice({ skills, sessions }: Pick<Practice, "skills" |
   return lines.length > 0 ? lines.join("\n") : null;
 }
 
+/** No summary because a limit was reached, not because something broke. */
+export class UsedUp extends Error {
+  constructor(readonly whose: "person" | "everyone" | "credit") {
+    super(`AI summaries used up: ${whose}`);
+  }
+}
+
 /** Throws when there is no summary to show. */
 export async function writeSummary(practice: string, credential: string): Promise<string> {
   const answer = await fetch(`${GATEWAY_URL}/chat/completions`, {
@@ -50,6 +57,7 @@ export async function writeSummary(practice: string, credential: string): Promis
     signal: AbortSignal.timeout(30_000),
     cache: "no-store",
   });
+  if (answer.status === 402) throw new UsedUp("credit");
   if (!answer.ok) throw new Error(`AI gateway answered ${answer.status}`);
   const [choice] = (await answer.json()).choices ?? [];
   const text = choice?.message?.content?.trim();

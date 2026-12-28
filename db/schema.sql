@@ -48,3 +48,39 @@ create policy own_preferences on public.preferences for all to authenticated
 
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.skills, public.sessions, public.preferences to authenticated;
+
+-- How many AI summaries were asked for today (UTC). Everyone shares one free credit, so there is
+-- a limit per person and one for all. Nobody can read or change this table: only the function does.
+create table public.summary_requests (
+  user_id text not null,
+  day date not null,
+  asked integer not null default 1,
+  primary key (user_id, day)
+);
+alter table public.summary_requests enable row level security;
+revoke all on public.summary_requests from public, authenticated;
+
+-- Counts one more request, unless that is too many. Says 'ok', or whose limit was reached: 'person' or 'everyone'.
+create function public.claim_summary() returns text
+  language plpgsql security definer set search_path = '' as $$
+declare
+  me text := auth.user_id();
+  today date := (now() at time zone 'utc')::date;
+begin
+  if me is null then
+    raise exception 'not signed in';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('claim_summary')); -- one at a time, so a burst can't slip past
+  delete from public.summary_requests where day < today;
+  if (select asked from public.summary_requests where user_id = me) >= 3 then
+    return 'person';
+  end if;
+  if (select sum(asked) from public.summary_requests) >= 40 then
+    return 'everyone';
+  end if;
+  insert into public.summary_requests as r (user_id, day) values (me, today)
+    on conflict (user_id, day) do update set asked = r.asked + 1;
+  return 'ok';
+end $$;
+revoke execute on function public.claim_summary() from public;
+grant execute on function public.claim_summary() to authenticated;

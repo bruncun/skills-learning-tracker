@@ -1,8 +1,8 @@
 import { unstable_cache } from "next/cache";
 import { headers } from "next/headers";
-import { readPractice, readSession } from "@/lib/neon-server";
+import { claimSummary, readPractice, readSession } from "@/lib/neon-server";
 import { reportOnServer } from "@/lib/report-server";
-import { describePractice, writeSummary } from "@/lib/summary";
+import { describePractice, UsedUp, writeSummary } from "@/lib/summary";
 import { readVisitor } from "@/lib/visitor";
 
 const DAY = 86_400;
@@ -18,10 +18,23 @@ export async function POST() {
 
     const credential = (await headers()).get("x-vercel-oidc-token") ?? process.env.AI_GATEWAY_API_KEY;
     if (!credential) throw new Error("no credential for the AI gateway");
-    // One a day for each person: asking again gets the same one, so nobody can use up everyone's credit.
-    const write = unstable_cache(() => writeSummary(practice, credential), ["summary", session.id, today], { revalidate: DAY });
+    // Asking again the same day gets the same one. Only a new one counts towards the limits.
+    const write = unstable_cache(
+      async () => {
+        const claim = await claimSummary(session);
+        if (claim !== "ok") throw new UsedUp(claim);
+        return writeSummary(practice, credential);
+      },
+      ["summary", session.id, today],
+      { revalidate: DAY },
+    );
     return Response.json({ text: await write() }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
+    if (error instanceof UsedUp) {
+      // for everyone at once it means heavy use, misuse or an empty credit, which the owner should hear about
+      if (error.whose !== "person") reportOnServer(error, "write a summary");
+      return Response.json({ message: "Used up" }, { status: 429 });
+    }
     reportOnServer(error, "write a summary");
     return Response.json({ message: "The summary couldn't be written." }, { status: 502 });
   }

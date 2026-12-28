@@ -8,6 +8,11 @@ export type Insight = { label: string; value: string; detail: string };
 export const DAYS = 28; // four of each weekday
 const ENOUGH = 5; // sessions, before a pattern means anything
 
+const inFourWeeks = (sessions: Session[], today: string) => sessions.filter((s) => s.practiced_on >= addDays(today, 1 - DAYS) && s.practiced_on <= today);
+
+/** How many more sessions it takes before there are insights. */
+export const sessionsMissing = (sessions: Session[], today: string) => Math.max(0, ENOUGH - inFourWeeks(sessions, today).length);
+
 /**
  * What the last four weeks say about someone's habits: always the same three facts, or
  * null while there is too little to go on.
@@ -15,7 +20,7 @@ const ENOUGH = 5; // sessions, before a pattern means anything
 export function insightsFor(skills: Skill[], sessions: Session[], today: string): Insight[] | null {
   const since = addDays(today, 1 - DAYS);
   const before = addDays(since, -DAYS);
-  const recent = sessions.filter((s) => s.practiced_on >= since && s.practiced_on <= today);
+  const recent = inFourWeeks(sessions, today);
   if (recent.length < ENOUGH) return null;
 
   const daysIn = (list: Session[]) => new Set(list.map((s) => s.practiced_on)).size;

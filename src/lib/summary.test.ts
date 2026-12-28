@@ -35,16 +35,19 @@ vi.mock("next/headers", () => ({
 
 describe("asking for a summary", () => {
   let user: string | null;
+  let claim: string;
   const gateway = vi.fn<(init: RequestInit) => Response>();
   const reply = (content: string, finish_reason = "stop") => Response.json({ choices: [{ finish_reason, message: { content } }] });
 
   beforeEach(() => {
     user = "ada";
+    claim = "ok";
     cache.clear();
     gateway.mockReset().mockImplementation(() => reply("Going well."));
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       if (url.includes("/get-session")) return Response.json(user && { user: { id: user, name: "Ada Lovelace" }, session: { token: "t" } });
+      if (url.includes("/rpc/claim_summary")) return Response.json(claim);
       if (url.includes("/chat/completions")) return gateway(init);
       return Response.json(url.includes("/skills") ? skills : url.includes("/sessions") ? [session(1, "Scales")] : []);
     });
@@ -75,8 +78,18 @@ describe("asking for a summary", () => {
     expect((await POST()).status).toBe(401);
     expect(gateway).not.toHaveBeenCalled();
   });
-  it("fails when the credit is used up or the answer is cut off, and can be asked again", async () => {
-    gateway.mockImplementationOnce(() => Response.json({}, { status: 402 })).mockImplementationOnce(() => reply("Going", "length"));
+  it("sends nothing once a limit is reached", async () => {
+    for (claim of ["person", "everyone"]) expect((await POST()).status).toBe(429);
+    expect(gateway).not.toHaveBeenCalled();
+    claim = "ok";
+    expect((await POST()).status).toBe(200);
+  });
+  it("says so when the credit is used up", async () => {
+    gateway.mockImplementationOnce(() => Response.json({}, { status: 402 }));
+    expect((await POST()).status).toBe(429);
+  });
+  it("fails when the gateway does or the answer is cut off, and can be asked again", async () => {
+    gateway.mockImplementationOnce(() => Response.json({}, { status: 500 })).mockImplementationOnce(() => reply("Going", "length"));
     expect((await POST()).status).toBe(502);
     expect((await POST()).status).toBe(502);
     expect((await POST()).status).toBe(200);

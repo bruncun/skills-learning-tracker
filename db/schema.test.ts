@@ -40,7 +40,7 @@ beforeAll(async () => {
   await db.exec(NEON_STUBS);
   await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
 });
-beforeEach(() => db.exec("truncate skills, sessions, preferences"));
+beforeEach(() => db.exec("truncate skills, sessions, preferences, summary_requests"));
 afterAll(() => db.close());
 
 describe("each person's data is private", () => {
@@ -128,5 +128,26 @@ describe("the database rejects bad data", () => {
     await addSession("ana", await addSkill("ana"));
     await as("ana", "delete from skills");
     expect((await as("ana", "select * from sessions")).rows).toHaveLength(0);
+  });
+});
+
+describe("AI summaries are limited", () => {
+  const claim = async (user: string | null) => (await as<{ claim_summary: string }>(user, "select claim_summary()")).rows[0].claim_summary;
+
+  it("to three requests a day for each person", async () => {
+    expect([await claim("ana"), await claim("ana"), await claim("ana"), await claim("ana")]).toEqual(["ok", "ok", "ok", "person"]);
+    expect(await claim("ben")).toBe("ok");
+  });
+  it("to forty a day for everyone, starting over the next day", async () => {
+    await db.exec("insert into summary_requests select 'user' || n, (now() at time zone 'utc')::date, 2 from generate_series(1, 20) n");
+    expect(await claim("ana")).toBe("everyone");
+    await db.exec("update summary_requests set day = day - 1");
+    expect(await claim("ana")).toBe("ok");
+  });
+  it("and nobody can read or reset the count", async () => {
+    await claim("ana");
+    await expect(as("ana", "select * from summary_requests")).rejects.toThrow(/permission denied/);
+    await expect(as("ana", "delete from summary_requests")).rejects.toThrow(/permission denied/);
+    await expect(claim(null)).rejects.toThrow(/permission denied/);
   });
 });

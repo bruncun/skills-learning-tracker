@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Session, Skill } from "./data";
 import { addDays } from "./dates";
-import { insightsFor } from "./insights";
+import { insightsFor, sessionsMissing } from "./insights";
 import { suggestNext } from "./suggest";
 
 const today = "2026-03-19"; // a Thursday
@@ -46,6 +46,7 @@ describe("insightsFor", () => {
   it("waits for enough recent practice", () => {
     expect(read(recent.slice(1))).toBeUndefined();
     expect(read([...recent.slice(1), on("a", 28)])).toBeUndefined();
+    expect(sessionsMissing([...recent.slice(1), on("a", 28)], today)).toBe(1);
   });
   it("sums up the last four weeks", () => {
     expect(read(recent)).toEqual(["4 of 28: In the last four weeks", "Thursday: 3 sessions in four weeks", "a: 56% of your practice"]);
