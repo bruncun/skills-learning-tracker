@@ -5,13 +5,14 @@ import { NextRequest } from "next/server";
 import { DELETE, PATCH, POST } from "@/app/api/practice/[table]/route";
 import { GET } from "@/app/api/practice/route";
 import { type Practice, type Session, useTracker } from "./data";
+import { parseTimer, setTimer } from "./timer";
 
 type Request = { table: string; method: string; row?: { id: string } };
 
 // What the database does with a change. Tests make it slow, or make it refuse.
 const respond = vi.fn<(request: Request) => Promise<Response>>();
 
-vi.mock("next/server", async (original) => ({ ...(await original<object>()), connection: async () => {} }));
+vi.mock("next/server", async (original) => ({ ...(await original<object>()), connection: async () => {}, after: () => {} }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "app.test" }),
   cookies: async () => ({ set: () => {} }),
@@ -27,6 +28,9 @@ const session = (id: string): Session => ({
   created_at: "2026-03-18T10:00:00Z",
 });
 const input = { skill_id: "guitar", duration_minutes: 45, practiced_on: "2026-03-19", notes: "Scales" };
+
+const timer = { skillId: "guitar", day: "2026-03-19", banked: 2_700_000, since: null };
+const storedTimer = () => parseTimer(localStorage.getItem("skilltrack:timer"));
 
 let stored: Session[];
 let skills: { id: string }[];
@@ -44,7 +48,7 @@ const answer = async ({ table, method, row }: Request) => {
 const neon = async (url: string, init?: RequestInit) => {
   const { pathname, searchParams: query } = new URL(url);
   if (pathname.endsWith("/get-session")) {
-    return Response.json(signedIn ? { user: { name: "Ada" }, session: { token: "opaque" } } : null, { headers: { "set-auth-jwt": "jwt" } });
+    return Response.json(signedIn ? { user: { id: "ada", name: "Ada" }, session: { token: "opaque" } } : null, { headers: { "set-auth-jwt": "jwt" } });
   }
   if (init?.method && init.method !== "GET") {
     const row = init.body ? JSON.parse(init.body as string) : undefined;
@@ -59,13 +63,20 @@ const neon = async (url: string, init?: RequestInit) => {
 const read = vi.fn(GET);
 const browser = async (path: string, init?: RequestInit) => {
   if (offline) throw new TypeError("Failed to fetch");
+  const { signal, ...rest } = init ?? {};
+  const tooLong = new Promise<never>((_, reject) => signal?.addEventListener("abort", () => reject(signal.reason as Error)));
+  return Promise.race([route(path, rest), tooLong]);
+};
+const route = async (path: string, init: RequestInit) => {
   const { pathname } = new URL(path, "https://app.test");
   if (pathname === "/api/practice") return read();
-  const change = { POST, PATCH, DELETE }[init!.method as "POST"];
+  const change = { POST, PATCH, DELETE }[init.method as "POST"];
   return change(new NextRequest(`https://app.test${path}`, init as never), { params: Promise.resolve({ table: pathname.split("/").at(-1)! }) });
 };
 
 beforeEach(() => {
+  sessionStorage.clear();
+  localStorage.clear();
   stored = [session("old")];
   skills = [guitar];
   offline = false;
@@ -78,7 +89,7 @@ afterEach(cleanup);
 
 const open = (first: Practice | null) => renderHook(() => useTracker(first)).result;
 /** As the page arrives, with what the server read. */
-const loaded = () => open({ name: "Ada", skills: [guitar], sessions: [...stored], theme: null });
+const loaded = () => open({ id: "ada", name: "Ada", skills: [guitar], sessions: [...stored], theme: null });
 /** Runs it, then lets every request it caused finish. */
 const settle = (run: () => unknown) => act(async () => (run(), await new Promise((done) => setTimeout(done, 20))));
 const ids = (sessions: Session[]) => sessions.map((s) => s.id);
@@ -99,7 +110,7 @@ describe("useTracker", () => {
       if (table === "sessions") stored.unshift(...(row as unknown as Session[]));
       return new Response(null, { status: 201 });
     });
-    const tracker = open({ name: "Ada", skills: [], sessions: [], theme: null });
+    const tracker = open({ id: "ada", name: "Ada", skills: [], sessions: [], theme: null });
     expect(tracker.current.status).toBe("loading");
     await settle(() => {});
     expect(ids(tracker.current.sessions)).toEqual(["demo", "old"]);
@@ -138,9 +149,9 @@ describe("useTracker", () => {
   it("shows every kind of change before the database answers", async () => {
     const tracker = loaded();
     respond.mockImplementation(() => new Promise(() => {}));
-    act(() => void tracker.current.saveSession(input));
+    act(() => tracker.current.saveSession(input));
     expect(tracker.current.sessions.map((s) => s.notes)).toEqual(["Scales", null]);
-    act(() => void tracker.current.saveSession({ ...input, notes: "Edited" }, "old"));
+    act(() => tracker.current.saveSession({ ...input, notes: "Edited" }, "old"));
     expect(tracker.current.sessions.map((s) => s.notes)).toEqual(["Scales", "Edited"]);
     act(() => tracker.current.deleteSession("old"));
     expect(tracker.current.sessions).toHaveLength(1);
@@ -158,7 +169,7 @@ describe("useTracker", () => {
     respond.mockImplementationOnce((request) => new Promise((resolve) => (finish = () => resolve(answer(request)))));
     act(() => tracker.current.saveSkill({ ...guitar, name: "Piano" }));
     const piano = tracker.current.skills.find((s) => s.name === "Piano")!;
-    act(() => void tracker.current.saveSession({ ...input, skill_id: piano.id }));
+    act(() => tracker.current.saveSession({ ...input, skill_id: piano.id }));
     await settle(() => {});
     const writes = () => respond.mock.calls.map(([r]) => r).filter((r) => r.method === "POST").map((r) => r.table);
     expect(writes()).toEqual(["skills"]);
@@ -169,35 +180,35 @@ describe("useTracker", () => {
 
   it("takes back a change that fails, and saves it once on a second try", async () => {
     const tracker = loaded();
-    const settled = vi.fn();
+    setTimer(timer);
     offline = true;
-    await settle(() => void tracker.current.saveSession(input).then(settled));
+    await settle(() => tracker.current.saveSession(input, undefined, timer));
     expect(ids(tracker.current.sessions)).toEqual(["old"]);
     expect(tracker.current.unsaved?.message).toBe("Couldn't save your session.");
-    expect(settled).not.toHaveBeenCalled();
+    expect([tracker.current.finishing, storedTimer()]).toEqual([[timer], timer]); // a closed tab would bring it back
 
     offline = false;
     await settle(() => tracker.current.unsaved!.retry());
     expect(tracker.current.unsaved).toBeNull();
     expect(tracker.current.sessions.map((s) => s.notes)).toEqual(["Scales", null]);
-    expect(settled).toHaveBeenCalledOnce();
+    expect([tracker.current.finishing, storedTimer()]).toEqual([[], null]);
     const sent = respond.mock.calls.map(([r]) => r).filter((r) => r.method === "POST").map((r) => r.row!.id);
     expect(new Set(sent).size).toBe(1); // the same id both times, so it can't be added twice
   });
 
   it("collects several failures, and lets go of them when discarded", async () => {
     const tracker = loaded();
-    const settled = vi.fn();
+    setTimer(timer);
     offline = true;
     await settle(() => {
-      void tracker.current.saveSession(input).then(settled);
+      tracker.current.saveSession({ ...input, skill_id: "piano" }, undefined, timer);
       tracker.current.deleteSkill("guitar");
     });
     expect(tracker.current.unsaved?.message).toBe("Couldn't save 2 changes.");
     expect(tracker.current.skills).toHaveLength(1); // the deleted skill is back
     await settle(() => tracker.current.unsaved!.discard());
     expect(tracker.current.unsaved).toBeNull();
-    expect(settled).toHaveBeenCalledOnce();
+    expect(storedTimer()).toBeNull();
   });
 
   it("offers another try when the database refuses", async () => {
@@ -214,7 +225,7 @@ describe("useTracker", () => {
       offline = true;
       return result;
     });
-    await settle(() => void tracker.current.saveSession(input));
+    await settle(() => tracker.current.saveSession(input));
     expect(tracker.current.unsaved).toBeNull();
     expect(tracker.current.sessions.map((s) => s.notes)).toEqual(["Scales", null]);
   });
@@ -224,11 +235,122 @@ describe("useTracker", () => {
     const before = [...stored];
     let finish = () => {};
     read.mockImplementationOnce(
-      () => new Promise((resolve) => (finish = () => resolve(Response.json({ name: "Ada", skills: [guitar], sessions: before, theme: null })))),
+      () => new Promise((resolve) => (finish = () => resolve(Response.json({ id: "ada", name: "Ada", skills: [guitar], sessions: before, theme: null })))),
     );
     await refocus();
-    act(() => void tracker.current.saveSession(input));
+    act(() => tracker.current.saveSession(input));
     await settle(() => finish());
     expect(tracker.current.sessions).toHaveLength(2);
+  });
+
+  describe("when an older change failed", () => {
+    const names = () => respond.mock.calls.map(([r]) => (r.row as { name?: string })?.name);
+    const edit = (name: string) => ({ ...guitar, name });
+
+    it("doesn't bring it back over a newer one", async () => {
+      const tracker = loaded();
+      offline = true;
+      await settle(() => tracker.current.saveSkill(edit("Older"), "guitar"));
+      offline = false;
+      await settle(() => tracker.current.saveSkill(edit("Newer"), "guitar"));
+      expect(tracker.current.unsaved).toBeNull();
+      expect(names()).toEqual(["Newer"]);
+    });
+
+    it("doesn't when the newer one was made before it failed", async () => {
+      const tracker = loaded();
+      respond.mockImplementationOnce(async () => new Response("{}", { status: 503 }));
+      await settle(() => {
+        tracker.current.saveSkill(edit("Older"), "guitar");
+        tracker.current.saveSkill(edit("Newer"), "guitar");
+      });
+      expect(tracker.current.unsaved).toBeNull();
+      expect(names()).toEqual(["Older", "Newer"]);
+    });
+
+    it("still adds a new skill when adding it failed but editing it didn't", async () => {
+      const tracker = loaded();
+      respond.mockImplementationOnce(async () => new Response("{}", { status: 503 }));
+      act(() => tracker.current.saveSkill(edit("Pino")));
+      const { id } = tracker.current.skills[1];
+      await settle(() => tracker.current.saveSkill(edit("Piano"), id));
+      expect(respond.mock.calls.map(([r]) => [r.method, r.row!.id])).toEqual([["POST", id], ["POST", id]]);
+      expect(tracker.current.skills.map((s) => s.name)).toContain("Piano");
+    });
+
+    it("lets go of a deleted skill's sessions", async () => {
+      const tracker = loaded();
+      offline = true;
+      await settle(() => tracker.current.saveSession(input));
+      offline = false;
+      await settle(() => tracker.current.deleteSkill("guitar"));
+      expect(tracker.current.unsaved).toBeNull();
+    });
+  });
+
+  describe("after a reload or signing in again", () => {
+    /** Logs a session once the sign-in has expired, then opens the page anew as someone. */
+    async function comeBack(as: string) {
+      const before = loaded();
+      signedIn = false;
+      await settle(() => before.current.saveSession(input, undefined, timer));
+      expect(before.current.status).toBe("signed-out");
+      cleanup();
+      signedIn = true;
+      const after = open({ id: as, name: "", skills: [guitar], sessions: [...stored], theme: null });
+      return after;
+    }
+
+    it("saves what was logged after the sign-in expired, once", async () => {
+      setTimer(timer);
+      const tracker = await comeBack("ada");
+      expect(tracker.current.sessions.map((s) => s.notes)).toEqual(["Scales", null]); // from the first paint
+      await settle(() => {});
+      expect(respond).toHaveBeenCalledOnce();
+      expect(storedTimer()).toBeNull();
+      cleanup();
+      loaded();
+      await settle(() => {});
+      expect(respond).toHaveBeenCalledOnce();
+    });
+
+    it("never gives it to someone else", async () => {
+      const tracker = await comeBack("ben");
+      await settle(() => {});
+      expect(ids(tracker.current.sessions)).toEqual(["old"]);
+      expect(respond).not.toHaveBeenCalled();
+      expect(sessionStorage.getItem("skilltrack:unsaved")).toBeNull();
+    });
+
+    it("lets go of what was discarded", async () => {
+      const before = loaded();
+      offline = true;
+      await settle(() => before.current.saveSession(input));
+      act(() => before.current.unsaved!.discard());
+      cleanup();
+      offline = false;
+      loaded();
+      await settle(() => {});
+      expect(respond).not.toHaveBeenCalled();
+    });
+  });
+
+  it("gives up on a save that never gets an answer, and goes on with the next", async () => {
+    const limits: AbortController[] = [];
+    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+      limits.push(new AbortController());
+      return limits.at(-1)!.signal;
+    });
+    const tracker = loaded();
+    respond.mockImplementationOnce(() => new Promise(() => {}));
+    await settle(() => {
+      tracker.current.saveSession(input);
+      tracker.current.saveSkill({ ...guitar, name: "Piano" });
+    });
+    expect(respond).toHaveBeenCalledOnce();
+    await settle(() => limits[0].abort(new DOMException("took too long", "TimeoutError")));
+    expect(tracker.current.unsaved?.message).toBe("Couldn't save your session.");
+    expect(respond).toHaveBeenCalledTimes(2);
+    vi.restoreAllMocks();
   });
 });

@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { headers } from "next/headers";
 import { readPractice, readSession } from "@/lib/neon-server";
+import { reportOnServer } from "@/lib/report-server";
 import { describePractice, writeSummary } from "@/lib/summary";
 import { readVisitor } from "@/lib/visitor";
 
@@ -21,7 +22,7 @@ export async function POST() {
     const write = unstable_cache(() => writeSummary(practice, credential), ["summary", session.id, today], { revalidate: DAY });
     return Response.json({ text: await write() }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
-    console.error("Couldn't write a summary:", error instanceof Error ? error.message : error);
+    reportOnServer(error, "write a summary");
     return Response.json({ message: "The summary couldn't be written." }, { status: 502 });
   }
 }

@@ -9,7 +9,7 @@ import { insightsFor } from "@/lib/insights";
 import { suggestNext } from "@/lib/suggest";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
-import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
+import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
 import { openedShape, rememberShape } from "@/lib/shape";
 import { saveTab } from "@/lib/tab";
 import { useSummary } from "@/lib/use-summary";
@@ -56,8 +56,7 @@ export function Dashboard({
   const [openSkillId, openSkill] = useOpenSkill();
   const opened = skills.find((s) => s.id === openSkillId);
   const storedTimer = useTimer();
-  const [logged, setLogged] = useState<Timer | null>(null); // finished, and its session is being saved
-  const timer = storedTimer && logged && JSON.stringify(storedTimer) === JSON.stringify(logged) ? null : storedTimer;
+  const timer = tracker.finishing.some((t) => JSON.stringify(t) === JSON.stringify(storedTimer)) ? null : storedTimer;
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = useToday(visitor.today);
   const streak = streakFor(sessions, today);
@@ -72,12 +71,10 @@ export function Dashboard({
     return () => clearTimeout(timer);
   }, [toast]);
 
-  async function saveSession(input: SessionInput, id?: string, finished?: Timer | null) {
+  function saveSession(input: SessionInput, id?: string, finished?: Timer) {
     const skill = skills.find((s) => s.id === input.skill_id)?.name;
     setToast(id ? "Session updated" : `Nice work! ${formatDuration(input.duration_minutes)} of ${skill} logged.`);
-    if (finished) setLogged(finished);
-    await tracker.saveSession(input, id);
-    if (finished) endTimer(finished); // kept until now, so a reload before it is saved brings the timer back
+    tracker.saveSession(input, id, finished);
   }
 
   function begin(skillId = skills.length === 1 ? skills[0].id : undefined) {
@@ -238,7 +235,7 @@ export function Dashboard({
           defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
           onClose={close}
           timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
-          onSave={(input) => saveSession(input, open.session?.id, open.timed && timer)}
+          onSave={(input) => saveSession(input, open.session?.id, (open.timed && timer) ?? undefined)}
           onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
         />
       )}

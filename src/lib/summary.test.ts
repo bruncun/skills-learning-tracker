@@ -27,6 +27,7 @@ vi.mock("next/cache", () => ({
     return cache.get(id);
   },
 }));
+vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: () => {} }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "app.test", "x-vercel-oidc-token": "vercel" }),
   cookies: async () => ({ set: () => {}, get: () => undefined }),

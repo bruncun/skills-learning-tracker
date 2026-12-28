@@ -183,3 +183,21 @@ test("a summary is written only when asked for", async ({ page }) => {
   await page.getByRole("button", { name: "Sum up my notes" }).click();
   await expect(page.getByText(/A made-up summary of \d+ sessions/)).toBeVisible();
 });
+
+test("what was logged after the sign-in expired is saved after signing in again", async ({ page, context }) => {
+  const email = await signUp(page);
+  await addSkill(page, "Piano");
+  await expect(page.getByRole("button", { name: "New session" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await context.addCookies([{ name: "__Secure-neon-auth.session_token", value: "ended", domain: "localhost", path: "/", secure: true, httpOnly: true }]);
+  await logSession(page, "45m");
+  await expect(page).toHaveURL("/sign-in"); // stays put if the browser asks whether to leave
+
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("long enough");
+  const saved = sessionSaved(page);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await saved;
+  await page.reload();
+  await expect(thisWeek(page).filter({ hasText: "45m" }).first()).toBeVisible();
+});

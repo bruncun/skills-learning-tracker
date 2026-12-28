@@ -8,6 +8,9 @@ const COOKIE_PREFIX = "__Secure-neon-auth";
 // Only these go along: the host adds its own x-forwarded-host, and Neon refuses any request that carries one.
 const REQUEST_HEADERS = ["origin", "referer", "user-agent", "x-forwarded-for"];
 
+// Without a limit, a request Neon never answers would hold up every change after it.
+const patience = () => AbortSignal.timeout(8_000);
+
 /** Asks Neon's auth service something for the person making this request. */
 export async function askAuth(path: string, body?: object) {
   const incoming = await headers();
@@ -28,6 +31,7 @@ export async function askAuth(path: string, body?: object) {
     body: body && JSON.stringify(body),
     redirect: "manual",
     cache: "no-store",
+    signal: patience(),
   });
 }
 
@@ -73,7 +77,7 @@ export type NeonSession = NonNullable<Awaited<ReturnType<typeof readSession>>>;
 
 /** Asks the database, with the person's own token, so row-level security decides what they get. */
 export const askData = ({ token }: NeonSession, path: string, init?: RequestInit) =>
-  fetch(`${NEON_DATA_API_URL}/${path}`, { ...init, headers: { ...init?.headers, authorization: `Bearer ${token}` }, cache: "no-store" });
+  fetch(`${NEON_DATA_API_URL}/${path}`, { ...init, headers: { ...init?.headers, authorization: `Bearer ${token}` }, cache: "no-store", signal: patience() });
 
 const PAGE = 1000;
 
@@ -103,5 +107,5 @@ export async function readPractice(session: NeonSession): Promise<Practice> {
     // the dashboard works without it
     read<{ theme: NonNullable<Practice["theme"]> }>("preferences?select=theme").catch(() => []),
   ]);
-  return { name: session.name, skills, sessions, theme: preferences[0]?.theme ?? null };
+  return { id: session.id, name: session.name, skills, sessions, theme: preferences[0]?.theme ?? null };
 }
