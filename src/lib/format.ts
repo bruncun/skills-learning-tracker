@@ -22,3 +22,4 @@ export const longDay = formatter({ weekday: "short", month: "short", day: "numer
 export const monthAndYear = formatter({ month: "long", year: "numeric" });
 export const monthName = formatter({ month: "short" });
 export const weekdayLetter = formatter({ weekday: "narrow" });
+export const weekdayName = formatter({ weekday: "long" });

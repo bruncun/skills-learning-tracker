@@ -16,6 +16,9 @@ export type Shape = {
   streaks: boolean[];
   /** the overall streak */
   streak: Streak;
+  /** whether there was a skill to suggest, and enough practice for insights */
+  suggestion: boolean;
+  insights: boolean;
   /** The skill page seen last. */
   opened: { goal: Skill["goal_type"]; sessions: number; notes: boolean };
 };
@@ -27,6 +30,8 @@ export const FIRST_VISIT: Shape = {
   todays: 0,
   streaks: [],
   streak: { current: 1, longest: 1, status: "active" },
+  suggestion: true,
+  insights: false,
   opened: { goal: "weekly", sessions: 4, notes: true },
 };
 

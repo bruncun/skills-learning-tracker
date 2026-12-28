@@ -115,11 +115,12 @@ export function GoalRing({ goal, color, label }: { goal: Goal; color: string; la
   );
 }
 
-export function Stat({ term, note, children }: { term: string; note?: React.ReactNode; children: React.ReactNode }) {
+export function Stat({ term, note, detail, children }: { term: string; note?: React.ReactNode; detail?: string; children: React.ReactNode }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="text-xs text-text-secondary">{term}{note}</dt>
-      <dd className="font-heading text-xl font-bold whitespace-nowrap tabular-nums"><span data-mask="text">{children}</span></dd>
+      <dd className="font-heading truncate text-xl font-bold tabular-nums"><span data-mask="text">{children}</span></dd>
+      {detail && <dd className="text-sm text-text-secondary"><span data-mask="text">{detail}</span></dd>}
     </div>
   );
 }

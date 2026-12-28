@@ -8,6 +8,7 @@ import { thisWeek, total } from "@/lib/stats";
 import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
+import { Insights, NextUp } from "./next-up";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
 import { EmptyCard, FirstName, SessionList, StreakCount, WeekDots } from "./parts";
@@ -54,6 +55,7 @@ export function MobileDashboard(props: ViewProps) {
               <p className="text-text-secondary">{headline}</p>
               <WeekDots sessions={sessions} today={today} />
             </section>
+            <NextUp {...props} className="p-4" />
             <dl className="grid grid-cols-2 gap-3">
               {[
                 ["Today", formatDuration(total(todays))],
@@ -75,6 +77,7 @@ export function MobileDashboard(props: ViewProps) {
             <p className="text-text-secondary">
               <span data-mask="text">{plural(skills.length, "skill")}</span> · <span data-mask="text">{formatDuration(total(sessions))}</span> practiced · best streak <span data-mask="text">{plural(streak.longest, "day")}</span>
             </p>
+            {props.insights && <Insights insights={props.insights} className="p-4" />}
             {skillRows}
             <button type="button" className="btn btn-quiet min-h-12" onClick={props.onAddSkill}>
               <Plus className="size-4" aria-hidden /> Add skill

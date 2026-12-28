@@ -52,6 +52,8 @@ export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visi
     today,
     headline: shape.headline,
     streak: shape.streak,
+    suggestion: shape.suggestion ? { skill: skills[0], reason: "Last practiced yesterday" } : null,
+    insights: shape.insights ? ["Days practiced", "Strongest day", "Most time on"].map((label) => ({ label, value: "Placeholder", detail: "Placeholder text" })) : null,
     tab,
     onTab: noop,
     onAddSkill: noop,

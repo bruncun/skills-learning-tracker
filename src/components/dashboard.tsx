@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { formatDuration } from "@/lib/duration";
 import { releaseHeight } from "@/lib/before-paint";
+import { insightsFor } from "@/lib/insights";
+import { suggestNext } from "@/lib/suggest";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { endTimer, pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
@@ -58,6 +60,8 @@ export function Dashboard({
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = useToday(visitor.today);
   const streak = streakFor(sessions, today);
+  const suggestion = suggestNext(skills, sessions, today);
+  const insights = insightsFor(skills, sessions, today);
   const close = () => setOpen(null);
 
   useEffect(() => {
@@ -101,6 +105,8 @@ export function Dashboard({
       name,
       headline,
       streak: streakFor(sessions, today),
+      suggestion: suggestNext(skills, sessions, today) !== null,
+      insights: insightsFor(skills, sessions, today) !== null,
       skills: skills.length,
       sessions: sessions.length,
       todays: sessions.filter((s) => s.practiced_on === today).length,
@@ -144,6 +150,8 @@ export function Dashboard({
     today,
     headline,
     streak,
+    suggestion,
+    insights,
     tab,
     onTab: (next) => {
       setTab(next);

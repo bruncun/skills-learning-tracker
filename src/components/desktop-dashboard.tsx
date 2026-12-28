@@ -6,6 +6,7 @@ import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
+import { Insights, NextUp } from "./next-up";
 import { TopBar } from "./top-bar";
 import { EmptyCard, FirstName, SessionList, Stat, StreakCount, WeekDots } from "./parts";
 import { SkillCard } from "./skill-cards";
@@ -40,9 +41,13 @@ export function DesktopDashboard(props: ViewProps) {
           </dl>
         </section>
 
+        <NextUp {...props} className="px-6 py-4" />
+
         <section aria-label="Practice calendar" className="card px-6 py-5">
           <Heatmap skills={skills} sessions={sessions} today={today} />
         </section>
+
+        {props.insights && <Insights insights={props.insights} className="px-6 py-5" />}
 
         <div className="mt-2 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <section aria-labelledby="skills-title" className="flex flex-col gap-3">

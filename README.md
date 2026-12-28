@@ -30,6 +30,8 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Streaks.** One overall and one per skill, with an "at risk" state when you practiced yesterday but not yet today.
 - **A year of practice.** A heatmap you can filter by skill on larger screens, and a tappable month calendar on phones.
 - **Goals.** Weekly or total hours, shown as a progress ring.
+- **What to practice next.** One suggestion: a streak to keep, a weekly goal that's behind, or the skill that has waited longest.
+- **Practice insights.** How many days you practiced in the last four weeks, your strongest day, and where most of the time went.
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
@@ -142,7 +144,7 @@ None of the challenge's four differentiators is finished yet. The time went into
 | --- | --- | --- |
 | **Works for real users** | 5/5 | Live, with sign-up, sign-in and password reset all tried on real accounts |
 | **Data visualization quality** | 4/5 | Heatmap, goal rings, streaks and trend charts |
-| **Design-it-yourself features** | 4/5 | Both changed after real use. Nothing yet suggests what to practice next |
+| **Design-it-yourself features** | 4/5 | Both changed after real use, and the dashboard suggests what to practice next |
 | **Design quality** | 4/5 | Redesigned once, then polished over many rounds |
 | **Responsive design** | 4/5 | Separate phone and desktop layouts |
 | **Performance** | 4/5 | Fast on desktop, slower on a slow phone |
@@ -171,7 +173,6 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 
 ### Areas for improvement
 
-- Suggest what to practice next, such as a skill whose streak is at risk.
 - Add a skip link, a text summary of the heatmap, and bigger heatmap squares on desktop.
 - Finish at least one differentiator.
 
@@ -229,7 +230,7 @@ None of these are secrets. The database's own rules protect the data.
 ```text
 src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo. Also the routes that save practice
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
-src/lib/         Data access, guest demo, streaks, timer, trends, dates, durations
+src/lib/         Data access, guest demo, streaks, suggestions, insights, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants
 data/            Sample data from the challenge
 ```
