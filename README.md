@@ -140,7 +140,7 @@ To be more trusting of the implementation.
 
 ### Accessibility-first
 
-**What it does:** Everything works from a keyboard, with single keys to log a session, move between skills and open your history. Screen readers hear when a session is logged or deleted, how it changed your streak, and what the timer is doing. The account menu has settings for contrast, text size, motion and shortcuts, and the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility) lists what works, how it is tested and the known gaps.
+**What it does:** You can do everything from a keyboard, with single keys to log a session, move between skills and open your history. Screen readers hear when a session is logged or deleted, how it changed your streak, and what the timer is doing. The account menu has settings for contrast, text size, motion and shortcuts, and the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility) says what works and how it is tested. The gaps still open are in [`docs/accessibility.md`](docs/accessibility.md).
 
 **How it works:**
 
@@ -199,8 +199,7 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 ### Areas for improvement
 
 - Suggest what to practice next, such as a skill whose streak is at risk.
-- Try the app with a real screen reader.
-- Make the desktop heatmap squares bigger. They only reach 24 pixels with the largest text.
+- Reach WCAG 2.2 level AA, starting with a pass through the app in VoiceOver. The open items are in [`docs/accessibility.md`](docs/accessibility.md).
 
 ## Known limitations
 

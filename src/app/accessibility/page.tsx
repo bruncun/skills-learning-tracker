@@ -5,7 +5,7 @@ import { Logo, Main } from "@/components/parts";
 
 export const metadata: Metadata = {
   title: "Accessibility",
-  description: "Contrast, text size, motion and shortcut settings, what works with a keyboard or screen reader, and what doesn't yet.",
+  description: "Contrast, text size, motion and shortcut settings, what works with a keyboard or screen reader, and how it is tested.",
 };
 
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
@@ -56,17 +56,6 @@ export default function AccessibilityPage() {
               "High contrast raises text to at least 7 to 1 and gives fields, buttons and calendar days clear outlines.",
               "Reduced motion makes every change instant. It is also on when your system asks for it.",
               "Nothing depends on color alone. Goal rings have a percentage, and calendar days have dots for how much you practiced.",
-            ]}
-          />
-        </Part>
-
-        <Part title="Known gaps">
-          <List
-            items={[
-              "Days on the year calendar are smaller than 24 pixels unless the text size is Largest. The same sessions are listed below it.",
-              "On the trend chart, exact numbers show when you point at a bar or use a screen reader, but not from the keyboard.",
-              "Outside high contrast, the outlines of form fields are faint.",
-              "It hasn't been tried with a real screen reader yet, only with tests of what one is given.",
             ]}
           />
         </Part>
