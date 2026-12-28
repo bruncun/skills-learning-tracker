@@ -1,4 +1,4 @@
 #!/bin/sh
 # Lint, types and unit tests before anything leaves this machine (about 10 seconds).
-# A git hook, because cloud agents often start without .claude/settings.json.
+# A git hook, because cloud threads in a Claude project never run the hooks in .claude/settings.json.
 exec npm run --silent check

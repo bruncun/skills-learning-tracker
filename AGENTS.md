@@ -4,7 +4,7 @@ A practice journal: Next.js 16 on Vercel, with Neon for the database and account
 
 ## Commands
 
-In a new checkout, run `npm ci` first. It also turns on the check that runs before every push.
+Start by merging `origin/main` if it has moved, then run `npm ci`. That also turns on the check that runs before every push.
 
 | Command | Use it to |
 | --- | --- |
