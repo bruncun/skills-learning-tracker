@@ -28,7 +28,7 @@ export type ViewProps = {
   onOpenSession: (session: Session) => void;
   /** Undefined until there is practice to put on a card. */
   onShare?: () => void;
-  /** Contrast and text size. */
+  /** Contrast, text size, motion and shortcuts. */
   onDisplay: () => void;
   onExport: () => void;
   onSignOut: () => void;

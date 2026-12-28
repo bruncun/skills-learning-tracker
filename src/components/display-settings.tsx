@@ -1,30 +1,41 @@
 "use client";
 
-import { CONTRASTS, TEXT_SIZES, useContrast, useTextSize } from "@/lib/display";
+import { CONTRASTS, MOTIONS, SHORTCUT_CHOICES, TEXT_SIZES, useContrast, useMotion, useShortcutChoice, useTextSize } from "@/lib/display";
+import { SHORTCUTS } from "@/lib/shortcuts";
 import { RadioChip } from "./ui";
 
-/** Contrast and text size. Each choice shows at once. */
+function Setting<T extends string>({ legend, options, choice: [chosen, choose] }: { legend: string; options: readonly (readonly [T, string])[]; choice: readonly [T, (value: T) => void] }) {
+  return (
+    <fieldset>
+      <legend className="field-label">{legend}</legend>
+      <div className="grid auto-cols-fr grid-flow-col gap-2">
+        {options.map(([value, label]) => (
+          <RadioChip key={value} name={legend} checked={chosen === value} onChange={() => choose(value)}>{label}</RadioChip>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Each choice applies at once. */
 export function DisplaySettings() {
-  const [contrast, setContrast] = useContrast();
-  const [text, setText] = useTextSize();
+  const shortcuts = useShortcutChoice();
   return (
     <div className="flex flex-col gap-5">
-      <fieldset>
-        <legend className="field-label">Contrast</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {CONTRASTS.map(([value, label]) => (
-            <RadioChip key={value} name="contrast" checked={contrast === value} onChange={() => setContrast(value)}>{label}</RadioChip>
+      <Setting legend="Contrast" options={CONTRASTS} choice={useContrast()} />
+      <Setting legend="Text size" options={TEXT_SIZES} choice={useTextSize()} />
+      <Setting legend="Motion" options={MOTIONS} choice={useMotion()} />
+      <Setting legend="Keyboard shortcuts" options={SHORTCUT_CHOICES} choice={shortcuts} />
+      {shortcuts[0] === "on" && (
+        <dl aria-label="Shortcuts in the app" className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm max-md:hidden">
+          {SHORTCUTS.map(([key, does]) => (
+            <div key={key} className="flex items-center gap-3">
+              <dt><kbd className="font-heading flex size-7 items-center justify-center rounded-md border border-border font-bold uppercase">{key}</kbd></dt>
+              <dd className="text-text-secondary">{does}</dd>
+            </div>
           ))}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend className="field-label">Text size</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {TEXT_SIZES.map(([value, label]) => (
-            <RadioChip key={value} name="text-size" checked={text === value} onChange={() => setText(value)}>{label}</RadioChip>
-          ))}
-        </div>
-      </fieldset>
+        </dl>
+      )}
     </div>
   );
 }

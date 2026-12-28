@@ -1,4 +1,5 @@
 import { THEME_KEY } from "./before-paint";
+import { isStill } from "./display";
 import { save } from "./save";
 import { readStored, store, useStored } from "./storage";
 
@@ -10,8 +11,7 @@ const parse = (saved: string | null): Theme => (saved === "light" || saved === "
 export function showTheme(theme: Theme) {
   if (theme === parse(readStored("local", THEME_KEY))) return;
   const change = () => store("local", THEME_KEY, theme); // the script in before-paint.ts hears this and switches
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (still || !document.startViewTransition) change();
+  if (isStill() || !document.startViewTransition) change();
   else document.startViewTransition(change);
 }
 

@@ -108,6 +108,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
                   key={day}
                   type="button"
                   data-day={day}
+                  data-level={level(minutesOn(day))}
                   tabIndex={day === focused ? 0 : -1}
                   aria-label={describe(day)}
                   onFocus={(event) => show(day, event.currentTarget)}
@@ -129,7 +130,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
         <p role="status"><span data-mask="text">{yearSummary(active === ALL ? sessions : sessions.filter((s) => s.skill_id === active), start, today)}</span></p>
         <p aria-hidden className="flex shrink-0 items-center gap-1">
           Less
-          {LEVELS.map((color) => <span key={color} className={`size-3 rounded-[3px] ${color}`} />)}
+          {LEVELS.map((color, i) => <span key={color} data-level={i} className={`size-3 rounded-[3px] ${color}`} />)}
           More
         </p>
       </div>

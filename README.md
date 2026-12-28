@@ -35,9 +35,9 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Data export.** Download every session as CSV, or everything as JSON.
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
-- **Small celebrations.** Extending a streak or reaching a goal sets off a few sparks, and totals count up to their new value. All of it is off if your device asks for reduced motion.
+- **Small celebrations.** Extending a streak or reaching a goal sets off a few sparks, and totals count up to their new value. All of it is off if you or your device ask for reduced motion.
 - **Light and dark themes.** Follow the system setting, or pick one.
-- **High contrast and larger text.** Both are in the account menu and on the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility), which also lists what works and what doesn't yet.
+- **Accessibility settings.** High contrast, larger text, less motion, and keyboard shortcuts you can turn off.
 
 ### Tech stack
 
@@ -140,14 +140,16 @@ To be more trusting of the implementation.
 
 ### Accessibility-first
 
-Beyond working with a keyboard and a screen reader:
+**What it does:** Everything works from a keyboard, with single keys to log a session, run the timer, move between skills and open your history. Screen readers hear when a session is logged or deleted, how it changed your streak, and what the timer is doing. The account menu has settings for contrast, text size, motion and shortcuts, and the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility) lists what works, how it is tested and the known gaps.
 
-- A high contrast mode with text at 7 to 1 or better. It follows the system setting until you choose.
-- Three text sizes that scale the whole layout.
-- The year calendar summed up in a sentence, and arrow keys to move through it.
-- Focus that follows you: to a skill's heading when you open it, and back to its card when you leave.
-- An accessibility page with the settings, what works and the known gaps.
-- Automated accessibility checks in a browser on every push, in light, dark and high contrast.
+**How it works:**
+
+- High contrast brings text to 7 to 1 or better (WCAG AAA). Contrast and motion follow the system until you choose.
+- Sizes are in `rem` and the dashboards respond to their own width, so larger text changes the layout instead of breaking it.
+- Color is never the only cue. Goal rings show a percentage, and calendar days have dots for how much you practiced.
+- Each day on the calendar reads out its date, time and skills, and a sentence sums up the year. Arrow keys move between days.
+- Focus moves to a skill's heading when you open it, and back to its card when you leave.
+- Every push is checked with axe in a real browser, in light, dark and high contrast ([`accessibility.spec.ts`](e2e/accessibility.spec.ts)).
 
 ### Animations
 
@@ -169,7 +171,7 @@ Movement answers something you did. Logging a session fills the goal ring, count
 | **Design quality** | 4/5 | Redesigned once, then polished over many rounds |
 | **Responsive design** | 4/5 | Separate phone and desktop layouts |
 | **Performance** | 4/5 | Fast on desktop and on a simulated slow phone |
-| **Accessibility** | 4/5 | 100 in Lighthouse, with high contrast and larger text. Not yet tried with a real screen reader |
+| **Accessibility** | 4/5 | 100 in Lighthouse, with settings for contrast, text size and motion. Not yet tried with a real screen reader |
 | **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes survive a reload, but not closing the tab |
 | **Code quality** | 4/5 | Checked and tested on every push, including full visits in a browser |
 | **Landing page** | 4/5 | Shows the app and links straight to the demo |

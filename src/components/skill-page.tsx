@@ -210,7 +210,7 @@ function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen
         {picked.length === 0 ? (
           <EmptyCard>No practice on this day.</EmptyCard>
         ) : (
-          <ul className="card divide-y divide-border-subtle overflow-hidden">
+          <ul data-rows className="card divide-y divide-border-subtle overflow-hidden">
             {picked.slice(0, shown).map((session) => (
               <li key={session.id}>
                 <button

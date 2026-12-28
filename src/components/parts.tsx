@@ -12,7 +12,7 @@ import { Burst, CountUp } from "./motion";
 
 /** Every page's main part. The skip link lands here, clear of the bar that stays at the top. */
 export function Main({ className, children }: { className: string; children: React.ReactNode }) {
-  return <main id="main" tabIndex={-1} className={`scroll-mt-20 outline-none ${className}`}>{children}</main>;
+  return <main id="main" tabIndex={-1} className={`outline-none ${className}`}>{children}</main>;
 }
 
 /** A skill's color, next to its name. */
@@ -150,7 +150,7 @@ export function SessionList({
   onOpen?: (session: Session) => void;
 }) {
   return (
-    <ul className="card divide-y divide-border-subtle overflow-hidden">
+    <ul data-rows className="card divide-y divide-border-subtle overflow-hidden">
       {sessions.map((session) => {
         const skill = skills.find((s) => s.id === session.skill_id);
         return (

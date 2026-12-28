@@ -58,11 +58,15 @@ export function MonthCalendar({
               aria-pressed={day === selected}
               aria-label={`${longDay(day)}: ${minutes ? formatDuration(minutes) : "no practice"}`}
               onClick={() => onSelect(day)}
-              className={`flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
+              className={`relative flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
                 ["", "", "text-black", "text-heatmap-ink"][level(minutes)]
               } ${day === selected ? "ring-2 ring-text-primary" : day === today ? "ring-1 ring-accent" : ""}`}
             >
               {Number(day.slice(8))}
+              {/* one to three dots, so the amount doesn't rest on color */}
+              <span aria-hidden className="absolute inset-x-0 bottom-1.5 flex justify-center gap-0.5">
+                {Array.from({ length: level(minutes) }, (_, i) => <i key={i} className="size-1 rounded-full bg-current forced-color-adjust-none" />)}
+              </span>
             </button>
           );
         })}

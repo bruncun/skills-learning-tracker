@@ -1,6 +1,6 @@
 "use client";
 
-import { Contrast, Download, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
+import { Accessibility, Download, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { setTheme, type Theme, useTheme } from "@/lib/theme";
@@ -35,7 +35,7 @@ export function AccountMenu({ name, guest, onDisplay, onExport, onSignOut }: Pic
           ))}
         </DropdownMenu.RadioGroup>
         <DropdownMenu.Item onSelect={onDisplay} className="menu-item gap-2">
-          <Contrast className="size-4" aria-hidden /> Contrast and text size
+          <Accessibility className="size-4" aria-hidden /> Accessibility
         </DropdownMenu.Item>
         <DropdownMenu.Item onSelect={onExport} className="menu-item gap-2">
           <Download className="size-4" aria-hidden /> Export your data

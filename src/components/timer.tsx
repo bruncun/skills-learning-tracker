@@ -10,7 +10,7 @@ import { ConfirmButton, Modal } from "./ui";
 
 export type ActiveTimer = { timer: Timer; skill: Skill; onOpen: () => void; onFinish: () => void };
 
-const toggle = (timer: Timer) => setTimer(timer.since === null ? resumeTimer(timer) : pauseTimer(timer));
+export const toggle = (timer: Timer) => setTimer(timer.since === null ? resumeTimer(timer) : pauseTimer(timer));
 
 /** Names the browser tab after what is open. Opening a skill asks the server for nothing, so its name is set here. */
 export function PageTitle({ page }: { page: string }) {

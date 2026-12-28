@@ -3,6 +3,7 @@
 import { CircleCheck, Flame, Target } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Cheer } from "@/lib/cheer";
+import { isStill } from "@/lib/display";
 import { formatDuration } from "@/lib/duration";
 
 // Movement that answers something the person did. Nothing here plays when a page loads, and
@@ -27,7 +28,7 @@ export function CountUp({ value, as = "number" }: { value: number; as?: keyof ty
   useLayoutEffect(() => {
     const from = shown.current;
     if (from === value) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isStill()) {
       shown.current = value;
       return;
     }

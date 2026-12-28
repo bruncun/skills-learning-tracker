@@ -5,7 +5,7 @@ import { Logo, Main } from "@/components/parts";
 
 export const metadata: Metadata = {
   title: "Accessibility",
-  description: "Contrast and text size settings, what works with a keyboard or screen reader, and what doesn't yet.",
+  description: "Contrast, text size, motion and shortcut settings, what works with a keyboard or screen reader, and what doesn't yet.",
 };
 
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
@@ -33,7 +33,7 @@ export default function AccessibilityPage() {
         <div>
           <h1 className="text-3xl font-bold">Accessibility</h1>
           <p className="mt-2 text-text-secondary">
-            SkillTrack is meant to work for everyone, including with a keyboard, a screen reader, bigger text or stronger colors. The aim is WCAG 2.2, level AA.
+            SkillTrack is meant to work for everyone, including with a keyboard, a screen reader, bigger text, stronger colors or less movement. The aim is WCAG 2.2, level AA.
           </p>
         </div>
 
@@ -48,11 +48,14 @@ export default function AccessibilityPage() {
         <Part title="What works">
           <List
             items={[
-              "Every action works from a keyboard. The first Tab on each page offers a link past the menus.",
+              "Every action works from a keyboard. The first Tab on each page offers a link past the menus, and focus follows you between pages and dialogs.",
+              "Single keys log a session, run the timer, move between skills and jump to your history. Up and Down move through a list of sessions.",
               "On the year calendar, arrow keys move by day and week, Page Up and Page Down by four weeks, and Home and End go to the first day and today.",
-              "The calendar and the trend chart are also there as text for screen readers.",
+              "Screen readers hear when a session is logged or deleted, how it changed your streak, and when the timer starts, pauses or stops.",
+              "Each calendar day reads out its date, time and skills. The calendar also has a summary, and the trend chart has a table.",
               "High contrast raises text to at least 7 to 1 and gives fields, buttons and calendar days clear outlines.",
-              "Animations stay off if your system asks for less motion.",
+              "Reduced motion makes every change instant. It follows your system until you choose.",
+              "Nothing depends on color alone. Goal rings have a percentage, and calendar days have dots for how much you practiced.",
             ]}
           />
         </Part>
@@ -62,8 +65,17 @@ export default function AccessibilityPage() {
             items={[
               "Days on the year calendar are smaller than 24 pixels unless the text size is Largest. The same sessions are listed below it.",
               "Outside high contrast, the outlines of form fields are faint.",
-              "Exact numbers on the trend chart show when you point at a bar or use a screen reader, but not from the keyboard.",
-              "Automated tests check every release, including keyboard use. It hasn't been tried with a real screen reader yet.",
+              "It hasn't been tried with a real screen reader yet, only with tests of what one is given.",
+            ]}
+          />
+        </Part>
+
+        <Part title="How it is tested">
+          <List
+            items={[
+              "Every change is checked in a real browser with axe, in light, dark and high contrast, on phone and desktop sizes.",
+              "The same tests use the keyboard for logging, moving between skills, the calendar and dialogs, and check what is announced.",
+              "Every page and the log form are checked for cut-off text at the largest size.",
             ]}
           />
         </Part>
