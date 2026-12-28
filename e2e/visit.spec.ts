@@ -161,6 +161,10 @@ test("a sharing card downloads in the chosen shape", async ({ page }) => {
   await page.getByText("Streak", { exact: true }).click();
   await expect(page.getByRole("img", { name: /^My streak.*8 days in a row/ })).toBeVisible();
   await page.getByText("Wide", { exact: true }).click();
+  const card = (await page.locator("canvas").boundingBox())!;
+  const box = (await page.locator("canvas").locator("..").boundingBox())!;
+  expect(card.width / card.height).toBeCloseTo(1200 / 675, 1);
+  expect(card.y >= box.y && card.y + card.height <= box.y + box.height && card.width <= box.width).toBe(true);
   const downloading = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download" }).click();
   const file = await downloading;

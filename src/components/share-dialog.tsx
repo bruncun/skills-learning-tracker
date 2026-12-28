@@ -67,14 +67,22 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
     }
   }
 
+  const ratio = SHAPES[shape].width / SHAPES[shape].height;
   const kinds = entries(KINDS).filter(([kind]) => cards.some((c) => c.kind === kind));
 
   return (
     <Modal title="Share your progress" onClose={onClose} wide>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-6">
         {/* the same size for every card, so the controls stay put */}
-        <div className="flex h-[clamp(10rem,92dvh-26rem,20rem)] items-center justify-center rounded-xl bg-bg-tertiary p-3 md:h-104 md:p-5">
-          <canvas ref={canvas} role="img" aria-label={describeCard(card)} className="max-h-full max-w-full rounded-lg shadow-lg" />
+        <div className="flex h-(--box) items-center justify-center rounded-xl bg-bg-tertiary p-(--pad) [--box:clamp(10rem,92dvh-26rem,20rem)] [--pad:0.75rem] md:[--box:26rem] md:[--pad:1.25rem]">
+          {/* sized from the box's height: iPhones ignore max-height on a canvas until the page next changes */}
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={describeCard(card)}
+            style={{ aspectRatio: ratio, width: `min(100%, (var(--box) - 2 * var(--pad)) * ${ratio})` }}
+            className="rounded-lg shadow-lg"
+          />
         </div>
 
         <div className="flex flex-col gap-3 md:gap-4">
