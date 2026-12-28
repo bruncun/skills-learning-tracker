@@ -5,7 +5,7 @@ import type { Session, SessionInput, Skill } from "@/lib/data";
 import { toDay } from "@/lib/dates";
 import { formatDuration, parseDuration } from "@/lib/duration";
 import { DateField } from "./date-field";
-import { ConfirmButton, Modal } from "./ui";
+import { ConfirmButton, Dot, Modal, RadioChip } from "./ui";
 
 const PRESETS = [15, 30, 45, 60, 90];
 
@@ -54,20 +54,19 @@ export function SessionDialog({
     <Modal title={session ? "Edit session" : timed ? "Log this session" : "Log past session"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Skill</legend>
+          <legend className="field-label">Skill</legend>
           <div className="flex flex-wrap gap-2">
             {skills.map((skill) => (
-              <label key={skill.id} className="chip">
-                <input type="radio" name="skill" className="sr-only" checked={skillId === skill.id} onChange={() => setSkillId(skill.id)} />
-                <span aria-hidden className="size-2.5 rounded-full" style={{ background: skill.color }} />
+              <RadioChip key={skill.id} name="skill" checked={skillId === skill.id} onChange={() => setSkillId(skill.id)}>
+                <Dot color={skill.color} className="size-2.5" />
                 {skill.name}
-              </label>
+              </RadioChip>
             ))}
           </div>
         </fieldset>
 
         <div>
-          <label htmlFor="duration" className="mb-2 block text-sm font-semibold">How long?</label>
+          <label htmlFor="duration" className="field-label">How long?</label>
           <input
             ref={durationInput}
             id="duration"

@@ -9,8 +9,9 @@ import { saveTab, type Tab, useTab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { NewSession } from "./new-session";
-import { SessionList, SkillRow, StreakCount, WeekDots } from "./parts";
+import { FirstName, SessionList, SkillRow, StreakCount, WeekDots } from "./parts";
 import { TimerBar } from "./timer";
+import { EmptyCard } from "./ui";
 import type { ViewProps } from "./views";
 
 const TABS = [
@@ -45,7 +46,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
     <div>
       <main className="flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">{tab === "today" ? <>Hi, <span data-mask={name ? undefined : "text"}>{name.split(" ")[0] || "there"}</span></> : tab === "skills" ? "Skills" : "History"}</h1>
+          <h1 className="text-2xl font-bold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
           <AccountMenu name={name} guest={props.guest} onSignOut={props.onSignOut} />
         </div>
 
@@ -94,7 +95,7 @@ export function MobileDashboard(props: ViewProps & { only?: Tab }) {
             {onDay.length ? (
               <SessionList sessions={onDay} skills={skills} today={today} onOpen={props.onOpenSession} />
             ) : (
-              <p className="card p-6 text-center text-text-secondary">No practice on this day.</p>
+              <EmptyCard>No practice on this day.</EmptyCard>
             )}
           </>
         )}

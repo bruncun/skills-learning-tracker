@@ -6,8 +6,9 @@ import { formatDuration } from "@/lib/duration";
 import { plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
-import { SessionList, SkillCard, Stat, StreakCount, WeekDots } from "./parts";
+import { FirstName, SessionList, SkillCard, Stat, StreakCount, WeekDots } from "./parts";
 import { TopBar } from "./top-bar";
+import { EmptyCard, ShowMore } from "./ui";
 import type { ViewProps } from "./views";
 
 export function DesktopDashboard(props: ViewProps) {
@@ -20,7 +21,7 @@ export function DesktopDashboard(props: ViewProps) {
 
       <main className="mx-auto flex w-full max-w-content flex-col gap-5 px-8 py-8">
         <div>
-          <h1 className="text-2xl font-bold">Hello, <span data-mask={name ? undefined : "text"}>{name.split(" ")[0] || "there"}</span></h1>
+          <h1 className="text-2xl font-bold">Hello, <FirstName name={name} /></h1>
           <p className="text-text-secondary">{headline}</p>
         </div>
 
@@ -60,13 +61,11 @@ export function DesktopDashboard(props: ViewProps) {
           <section aria-labelledby="history-title" className="flex flex-col gap-3">
             <h2 id="history-title" className="flex min-h-11 items-center text-xl font-bold">Recent sessions</h2>
             {sessions.length === 0 ? (
-              <p className="card p-6 text-center text-text-secondary">No sessions yet. Practice a little, then log it here.</p>
+              <EmptyCard>No sessions yet. Practice a little, then log it here.</EmptyCard>
             ) : (
               <SessionList sessions={sessions.slice(0, shown)} skills={skills} today={today} onOpen={props.onOpenSession} />
             )}
-            {sessions.length > shown && (
-              <button type="button" className="btn btn-quiet self-center" onClick={() => setShown(shown + 20)}>Show more</button>
-            )}
+            {sessions.length > shown && <ShowMore onClick={() => setShown(shown + 20)} />}
           </section>
         </div>
       </main>

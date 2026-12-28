@@ -3,7 +3,7 @@
 import { Check, Minus, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Skill, SkillInput } from "@/lib/data";
-import { ConfirmButton, Modal } from "./ui";
+import { ConfirmButton, Modal, RadioChip } from "./ui";
 
 const COLORS = [
   ["#059669", "Emerald"],
@@ -71,7 +71,7 @@ export function SkillDialog({
     <Modal title={skill ? "Edit skill" : "New skill"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <div>
-          <label htmlFor="skill-name" className="mb-2 block text-sm font-semibold">What are you learning?</label>
+          <label htmlFor="skill-name" className="field-label">What are you learning?</label>
           <input
             ref={nameInput}
             id="skill-name"
@@ -89,7 +89,7 @@ export function SkillDialog({
         </div>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Color</legend>
+          <legend className="field-label">Color</legend>
           <div className="flex flex-wrap justify-between gap-1">
             {COLORS.map(([value, label]) => (
               <label key={value} className="flex size-11 cursor-pointer items-center justify-center">
@@ -108,13 +108,10 @@ export function SkillDialog({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Goal</legend>
+          <legend className="field-label">Goal</legend>
           <div className="grid grid-cols-3 gap-2">
             {GOALS.map(([value, label]) => (
-              <label key={value} className="chip">
-                <input type="radio" name="goal" className="sr-only" checked={goal === value} onChange={() => chooseGoal(value)} />
-                {label}
-              </label>
+              <RadioChip key={value} name="goal" checked={goal === value} onChange={() => chooseGoal(value)}>{label}</RadioChip>
             ))}
           </div>
           {goal && (

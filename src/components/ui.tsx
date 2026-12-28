@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { AlertDialog, Dialog } from "radix-ui";
+import { AlertDialog, Dialog, DropdownMenu } from "radix-ui";
 import { useState } from "react";
 
 const overlay = "fade fixed inset-0 z-40 bg-black/60 backdrop-blur-sm";
@@ -27,7 +27,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
               <Dialog.Title className="font-heading text-xl font-bold">{title}</Dialog.Title>
               <Dialog.Close
                 aria-label="Close"
-                className="flex size-11 items-center justify-center rounded-full text-text-secondary hover:bg-bg-tertiary"
+                className="round-button text-text-secondary hover:bg-bg-tertiary"
               >
                 <X className="size-5" />
               </Dialog.Close>
@@ -59,7 +59,7 @@ export function ConfirmButton({
       <AlertDialog.Trigger
         type="button"
         aria-label={icon ? label : undefined}
-        className={icon ? "flex size-11 shrink-0 items-center justify-center rounded-full text-text-secondary -outline-offset-2 hover:bg-error/10 hover:text-error" : "btn text-error hover:bg-error/10"}
+        className={icon ? "round-button text-text-secondary -outline-offset-2 hover:bg-error/10 hover:text-error" : "btn text-error hover:bg-error/10"}
       >
         {icon ?? label}
       </AlertDialog.Trigger>
@@ -79,6 +79,33 @@ export function ConfirmButton({
     </AlertDialog.Root>
   );
 }
+
+/** A skill's color, next to its name. */
+export function Dot({ color, className = "size-3" }: { color: string; className?: string }) {
+  return <span aria-hidden data-mask="shape" className={`shrink-0 rounded-full ${className}`} style={{ background: color }} />;
+}
+
+/** One of a set of pills. */
+export function RadioChip({ children, ...input }: { name: string; checked: boolean; onChange: () => void; children: React.ReactNode }) {
+  return (
+    <label className="chip">
+      <input type="radio" className="sr-only" {...input} />
+      {children}
+    </label>
+  );
+}
+
+export function MenuContent({ children }: { children: React.ReactNode }) {
+  return (
+    <DropdownMenu.Portal>
+      <DropdownMenu.Content align="end" sideOffset={8} className="card pop z-50 min-w-48 p-1.5">{children}</DropdownMenu.Content>
+    </DropdownMenu.Portal>
+  );
+}
+
+export const EmptyCard = ({ children }: { children: string }) => <p className="card p-6 text-center text-text-secondary">{children}</p>;
+
+export const ShowMore = ({ onClick }: { onClick: () => void }) => <button type="button" className="btn btn-quiet self-center" onClick={onClick}>Show more</button>;
 
 export function Logo() {
   return (

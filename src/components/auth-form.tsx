@@ -110,7 +110,7 @@ export function AuthForm({
               const error = errors[field.name];
               return (
                 <div key={field.name}>
-                  <label htmlFor={field.name} className="mb-2 block text-sm font-semibold">{field.label}</label>
+                  <label htmlFor={field.name} className="field-label">{field.label}</label>
                   <div className="relative">
                     <input
                       id={field.name}

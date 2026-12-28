@@ -80,7 +80,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
                   <Select.Item
                     key={skill.id}
                     value={skill.id}
-                    className="flex min-h-11 items-center justify-between gap-4 rounded-lg px-3 text-sm outline-none data-highlighted:bg-bg-tertiary"
+                    className="menu-item justify-between gap-4"
                   >
                     <Select.ItemText>{skill.name}</Select.ItemText>
                     <Select.ItemIndicator><Check className="size-4 text-accent" /></Select.ItemIndicator>

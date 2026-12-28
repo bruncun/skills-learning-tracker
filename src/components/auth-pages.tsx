@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { claimGuestPractice, clearClaim } from "@/lib/guest-store";
 import { AuthForm } from "./auth-form";
 
+const EMAIL = { name: "email", label: "Email", type: "email", autoComplete: "email" } as const;
+
 export function SignIn() {
   const router = useRouter();
   return (
@@ -12,7 +14,7 @@ export function SignIn() {
       intro="Good to see you again."
       submitLabel="Sign in"
       fields={[
-        { name: "email", label: "Email", type: "email", autoComplete: "email" },
+        EMAIL,
         { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
       ]}
       links={[
@@ -39,7 +41,7 @@ export function SignUp() {
       submitLabel="Sign up"
       fields={[
         { name: "name", label: "Name", type: "text", autoComplete: "name" },
-        { name: "email", label: "Email", type: "email", autoComplete: "email" },
+        EMAIL,
         { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
       ]}
       links={[{ href: "/sign-in", label: "Already have an account? Sign in" }]}
@@ -67,7 +69,7 @@ export function ForgotPassword() {
       title="Reset your password"
       intro="We'll email you a link to choose a new one."
       submitLabel="Email me a reset link"
-      fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]}
+      fields={[EMAIL]}
       links={[{ href: "/sign-in", label: "Back to sign in" }]}
       onSubmit={async ({ email }) => {
         const { neon } = await import("@/lib/neon");

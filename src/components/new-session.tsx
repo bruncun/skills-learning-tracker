@@ -5,7 +5,7 @@ import { DropdownMenu } from "radix-ui";
 import { useRef } from "react";
 import type { Session, Skill } from "@/lib/data";
 import type { ActiveTimer } from "./timer";
-import { Modal } from "./ui";
+import { Dot, MenuContent, Modal } from "./ui";
 
 /** The main button. It asks the one thing that decides the rest: practicing now, or already done? */
 export function NewSession({ timer, onStart, onLog, floating }: { timer?: ActiveTimer; onStart: () => void; onLog: () => void; floating?: boolean }) {
@@ -26,15 +26,13 @@ export function NewSession({ timer, onStart, onLog, floating }: { timer?: Active
           <span className="btn btn-primary"><Plus className="size-4" strokeWidth={3} aria-hidden /> New session</span>
         </DropdownMenu.Trigger>
       )}
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={8} className="card pop z-50 min-w-48 p-1.5">
-          {choices.map(({ label, icon: Icon, onSelect }) => (
-            <DropdownMenu.Item key={label} onSelect={onSelect} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-sm font-medium outline-none data-highlighted:bg-bg-tertiary">
-              <Icon className="size-4 text-accent" aria-hidden /> {label}
-            </DropdownMenu.Item>
-          ))}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
+      <MenuContent>
+        {choices.map(({ label, icon: Icon, onSelect }) => (
+          <DropdownMenu.Item key={label} onSelect={onSelect} className="menu-item gap-2.5 font-medium">
+            <Icon className="size-4 text-accent" aria-hidden /> {label}
+          </DropdownMenu.Item>
+        ))}
+      </MenuContent>
     </DropdownMenu.Root>
   );
 }
@@ -71,7 +69,7 @@ export function StartTimerDialog({ skills, sessions, onStart, onClose }: { skill
               }}
               className="group flex min-h-14 w-full items-center gap-3 px-3 text-left outline-2 outline-transparent focus:bg-bg-tertiary"
             >
-              <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: skill.color }} />
+              <Dot color={skill.color} />
               <span className="min-w-0 flex-1 truncate font-semibold">{skill.name}</span>
               <TimerIcon className="size-5 shrink-0 text-text-secondary group-focus:text-accent" aria-hidden />
             </button>
