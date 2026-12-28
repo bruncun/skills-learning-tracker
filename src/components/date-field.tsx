@@ -10,7 +10,7 @@ import { friendlyDay, longDay } from "@/lib/format";
 
 const toDate = (day: string) => new Date(`${day}T12:00:00`);
 
-const CHIP = "chip flex-auto px-2.5 whitespace-nowrap min-[22.5rem]:px-4";
+const CHIP = "chip flex-auto px-2.5 whitespace-nowrap @min-[19.3rem]:px-4";
 
 export function DateField({ value, today, onChange }: { value: string; today: string; onChange: (day: string) => void }) {
   const [open, setOpen] = useState(false);
@@ -20,8 +20,8 @@ export function DateField({ value, today, onChange }: { value: string; today: st
   return (
     <fieldset>
       <legend className="field-label">Date</legend>
-      {/* one row on every phone: the chips share the width, and the icon gives way on the narrowest */}
-      <div className="flex gap-2">
+      {/* one row on every phone, unless the text is enlarged: the chips share the width, and the icon gives way on the narrowest */}
+      <div className="flex gap-2 @max-[17rem]:flex-wrap">
         {[today, yesterday].map((day) => (
           <button key={day} type="button" aria-pressed={value === day} className={CHIP} onClick={() => onChange(day)}>
             {friendlyDay(day, today)}
@@ -29,7 +29,7 @@ export function DateField({ value, today, onChange }: { value: string; today: st
         ))}
         <Popover.Root open={open} onOpenChange={setOpen}>
           <Popover.Trigger type="button" aria-pressed={other} className={CHIP}>
-            <CalendarDays className="size-4 shrink-0 max-[22.5rem]:hidden" aria-hidden />
+            <CalendarDays className="size-4 shrink-0 @max-[19.3rem]:hidden" aria-hidden />
             {other ? friendlyDay(value, today) : "Another day"}
           </Popover.Trigger>
           <Popover.Portal>

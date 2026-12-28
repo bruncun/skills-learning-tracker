@@ -12,15 +12,17 @@ export type ActiveTimer = { timer: Timer; skill: Skill; onOpen: () => void; onFi
 
 const toggle = (timer: Timer) => setTimer(timer.since === null ? resumeTimer(timer) : pauseTimer(timer));
 
+/** Names the browser tab after what is open. Opening a skill asks the server for nothing, so its name is set here. */
+export function PageTitle({ page }: { page: string }) {
+  useEffect(() => {
+    document.title = `${page} · Skills Learning Tracker`;
+  }, [page]);
+  return null;
+}
+
 /** Puts the time in the browser tab, so a glance is enough while the app is in the background. */
 export function TimerTitle({ timer, skill }: { timer: Timer; skill: Skill }) {
   const seconds = useSeconds(timer);
-  useEffect(() => {
-    const title = document.title;
-    return () => {
-      document.title = title;
-    };
-  }, []);
   useEffect(() => {
     document.title = `${timer.since === null ? "Paused " : ""}${clock(seconds)} · ${skill.name}`;
   }, [timer, seconds, skill.name]);

@@ -6,6 +6,7 @@ import type { Session } from "@/lib/data";
 import { addDays, mondayOf } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthAndYear } from "@/lib/format";
+import { monthSummary } from "@/lib/progress";
 import { LEVELS, level, total } from "@/lib/stats";
 
 /** The phone calendar: one month with tappable days. */
@@ -37,7 +38,7 @@ export function MonthCalendar({
         <button type="button" aria-label="Previous month" className="btn w-11 px-0" onClick={() => shift(-1)}>
           <ChevronLeft className="size-5" />
         </button>
-        <h2 className="text-base font-bold" aria-live="polite">{monthAndYear(first)}</h2>
+        <h2 className="text-base font-bold" aria-live="polite">{monthAndYear(first)}<span className="sr-only">: {monthSummary(sessions, month)}</span></h2>
         <button type="button" aria-label="Next month" className="btn w-11 px-0 disabled:opacity-30" disabled={month >= today.slice(0, 7)} onClick={() => shift(1)}>
           <ChevronRight className="size-5" />
         </button>
@@ -58,7 +59,7 @@ export function MonthCalendar({
               aria-label={`${longDay(day)}: ${minutes ? formatDuration(minutes) : "no practice"}`}
               onClick={() => onSelect(day)}
               className={`flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
-                level(minutes) >= 2 ? "text-black" : ""
+                ["", "", "text-black", "text-heatmap-ink"][level(minutes)]
               } ${day === selected ? "ring-2 ring-text-primary" : day === today ? "ring-1 ring-accent" : ""}`}
             >
               {Number(day.slice(8))}

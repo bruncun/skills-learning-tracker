@@ -1,10 +1,12 @@
 "use client";
 
-import { LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
+import { Contrast, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
+import { useState } from "react";
 import { setTheme, type Theme, useTheme } from "@/lib/theme";
-import { MenuContent } from "./ui";
+import { DisplaySettings } from "./display-settings";
+import { MenuContent, Modal } from "./ui";
 
 const THEMES = [
   ["system", "System", Monitor],
@@ -14,7 +16,9 @@ const THEMES = [
 
 export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: boolean; onSignOut: () => void }) {
   const theme = useTheme();
+  const [display, setDisplay] = useState(false);
   return (
+    <>
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger aria-label="Account menu" className="font-heading round-button bg-bg-tertiary font-bold uppercase">
         {name.trim().charAt(0)}
@@ -27,12 +31,15 @@ export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: 
               key={value}
               value={value}
               onSelect={(event) => event.preventDefault()}
-              className="flex min-h-14 min-w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-text-secondary outline-none data-highlighted:text-text-primary data-highlighted:ring-2 data-highlighted:ring-border data-[state=checked]:bg-raised data-[state=checked]:text-text-primary data-[state=checked]:shadow-sm"
+              className="flex min-h-14 min-w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-text-secondary outline-none data-highlighted:text-text-primary data-highlighted:ring-2 data-highlighted:ring-border data-[state=checked]:bg-raised data-[state=checked]:picked data-[state=checked]:text-text-primary data-[state=checked]:shadow-sm"
             >
               <Icon className="size-4" aria-hidden /> {label}
             </DropdownMenu.RadioItem>
           ))}
         </DropdownMenu.RadioGroup>
+        <DropdownMenu.Item onSelect={() => setDisplay(true)} className="menu-item gap-2">
+          <Contrast className="size-4" aria-hidden /> Contrast and text size
+        </DropdownMenu.Item>
         {guest && (
           <DropdownMenu.Item asChild className="menu-item gap-2">
             <Link href="/sign-up"><UserPlus className="size-4" aria-hidden /> Create an account</Link>
@@ -43,5 +50,14 @@ export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: 
         </DropdownMenu.Item>
       </MenuContent>
     </DropdownMenu.Root>
+    {display && (
+      <Modal title="Contrast and text size" onClose={() => setDisplay(false)}>
+        <DisplaySettings />
+        <p className="mt-5 text-sm text-text-secondary">
+          Kept in this browser. <Link href="/accessibility" className="font-semibold text-accent underline">More about accessibility</Link>
+        </p>
+      </Modal>
+    )}
+    </>
   );
 }

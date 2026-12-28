@@ -7,7 +7,7 @@ import { plural } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import { Heatmap } from "./heatmap";
 import { TopBar } from "./top-bar";
-import { EmptyCard, FirstName, SessionList, Stat, StreakCount, WeekDots } from "./parts";
+import { EmptyCard, FirstName, Main, SessionList, Stat, StreakCount, WeekDots } from "./parts";
 import { SkillCard } from "./skill-cards";
 import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
@@ -20,19 +20,19 @@ export function DesktopDashboard(props: ViewProps) {
     <div>
       <TopBar {...props} onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
 
-      <main className="mx-auto flex w-full max-w-content flex-col gap-5 px-8 py-8">
+      <Main className="@container mx-auto flex w-full max-w-content flex-col gap-5 px-8 py-8">
         <div>
           <h1 className="text-2xl font-bold">Hello, <FirstName name={name} /></h1>
           <p className="text-text-secondary">{headline}</p>
         </div>
 
-        <section aria-label="Streak" className="card grid grid-cols-[12rem_16rem] items-center justify-between gap-x-10 gap-y-5 xl:grid-cols-[12rem_16rem_32rem] xl:gap-x-8 bg-linear-to-r from-streak/15 to-transparent to-40% px-6 py-5">
+        <section aria-label="Streak" className="card grid grid-cols-[12rem_minmax(0,16rem)] items-center justify-between gap-x-10 gap-y-5 @min-[67rem]:grid-cols-[12rem_16rem_32rem] @min-[67rem]:gap-x-8 bg-linear-to-r from-streak/15 to-transparent to-40% px-6 py-5">
           <div>
             <p className="text-sm font-semibold text-text-secondary">Current streak</p>
             <StreakCount streak={streak} size="text-5xl" />
           </div>
           <WeekDots sessions={sessions} today={today} />
-          <dl className="col-span-2 grid grid-cols-4 gap-4 xl:col-span-1">
+          <dl className="col-span-2 grid grid-cols-4 gap-4 @min-[67rem]:col-span-1">
             <Stat term="This week">{formatDuration(total(thisWeek(sessions, today)))}</Stat>
             <Stat term="All time">{formatDuration(total(sessions))}</Stat>
             <Stat term="Best streak">{plural(streak.longest, "day")}</Stat>
@@ -44,7 +44,7 @@ export function DesktopDashboard(props: ViewProps) {
           <Heatmap skills={skills} sessions={sessions} today={today} />
         </section>
 
-        <div className="mt-2 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="mt-2 grid grid-cols-1 items-start gap-5 @min-[60rem]:grid-cols-[minmax(0,1fr)_22rem]">
           <section aria-labelledby="skills-title" className="flex flex-col gap-3">
             <div className="flex min-h-11 items-center justify-between">
               <h2 id="skills-title" className="text-xl font-bold">Skills</h2>
@@ -69,7 +69,7 @@ export function DesktopDashboard(props: ViewProps) {
             {sessions.length > shown && <ShowMore onClick={() => setShown(shown + 20)} />}
           </section>
         </div>
-      </main>
+      </Main>
     </div>
   );
 }

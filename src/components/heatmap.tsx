@@ -7,6 +7,7 @@ import type { Session, Skill } from "@/lib/data";
 import { addDays, mondayOf } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthName, plural } from "@/lib/format";
+import { yearSummary } from "@/lib/progress";
 import { LEVELS, level, total } from "@/lib/stats";
 
 const WEEKS = 53;
@@ -47,10 +48,10 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
   // one tab stop for the grid; arrow keys move between days
   function move(event: React.KeyboardEvent) {
     if (event.key === "Escape") setTip(null);
-    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[event.key];
-    if (!step) return;
+    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7, PageUp: -28, PageDown: 28 }[event.key];
+    const next = event.key === "Home" ? start : event.key === "End" ? today : step && addDays(focused, step);
+    if (!next) return;
     event.preventDefault();
-    const next = addDays(focused, step);
     if (next < start || next > today) return;
     setFocused(next);
     scroller.current?.querySelector<HTMLButtonElement>(`[data-day="${next}"]`)?.focus();
@@ -90,7 +91,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
       </div>
 
       <div ref={scroller} className="overflow-x-auto p-1">
-        <div className="min-w-[38rem]">
+        <div className="heatmap-width">
           <div aria-hidden className="mb-1.5 grid grid-cols-[repeat(53,minmax(0,1fr))] gap-[3px] text-xs text-text-secondary">
             {weeks.map((week, i) => (
               <span key={week} className="whitespace-nowrap">
@@ -98,7 +99,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
               </span>
             ))}
           </div>
-          <div onKeyDown={move} className="grid grid-flow-col grid-cols-[repeat(53,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-[3px]">
+          <div role="group" aria-label="Practice by day. Arrow keys move between days." onKeyDown={move} className="grid grid-flow-col grid-cols-[repeat(53,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-[3px]">
             {Array.from({ length: WEEKS * 7 }, (_, index) => {
               const day = addDays(start, index);
               if (day > today) return <span key={day} className="aspect-square" />;
@@ -123,11 +124,15 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
         </div>
       </div>
 
-      <p aria-hidden className="mt-2 flex items-center justify-end gap-1 text-xs text-text-secondary">
-        Less
-        {LEVELS.map((color) => <span key={color} className={`size-3 rounded-[3px] ${color}`} />)}
-        More
-      </p>
+      <div className="mt-2 flex items-center justify-between gap-6 text-xs text-text-secondary">
+        {/* read out again when the filter changes */}
+        <p role="status"><span data-mask="text">{yearSummary(active === ALL ? sessions : sessions.filter((s) => s.skill_id === active), start, today)}</span></p>
+        <p aria-hidden className="flex shrink-0 items-center gap-1">
+          Less
+          {LEVELS.map((color) => <span key={color} className={`size-3 rounded-[3px] ${color}`} />)}
+          More
+        </p>
+      </div>
       {tip && (
         <p
           aria-hidden

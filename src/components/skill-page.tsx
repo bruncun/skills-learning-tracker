@@ -15,7 +15,7 @@ import { MonthCalendar } from "./month-calendar";
 import { TimerBar } from "./timer";
 import { TopBar } from "./top-bar";
 import { TrendChart } from "./trend-chart";
-import { Dot, EmptyCard, goalFor, GoalRing, ROW, Stat } from "./parts";
+import { Dot, EmptyCard, goalFor, GoalRing, Main, ROW, Stat } from "./parts";
 import { tint } from "./skill-cards";
 import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
@@ -43,7 +43,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
       <div className="hidden md:block">
         <TopBar {...props} onStart={start} onLog={log} />
       </div>
-      <main className={`mx-auto flex w-full max-w-content flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:gap-5 md:px-8 md:py-8 ${timer ? "pb-44" : "pb-28"}`}>
+      <Main className={`@container mx-auto flex w-full max-w-content flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:gap-5 md:px-8 md:py-8 ${timer ? "pb-44" : "pb-28"}`}>
         <div className="flex items-center justify-between md:hidden">
           <a href="?" onClick={back} aria-label="Back to dashboard" className="btn -ml-2 w-11 px-0"><ArrowLeft className="size-5" /></a>
           <AccountMenu name={props.name} guest={props.guest} onSignOut={props.onSignOut} />
@@ -80,7 +80,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
           </section>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="grid grid-cols-1 gap-4 md:gap-5 @min-[60rem]:grid-cols-[minmax(0,1fr)_22rem]">
               <Trend skill={skill} own={own} today={today} />
               <Goal skill={skill} own={own} today={today} onEdit={() => props.onEditSkill(skill)} />
             </div>
@@ -90,7 +90,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
             <History own={own} today={today} onOpen={props.onOpenSession} />
           </>
         )}
-      </main>
+      </Main>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
         {timer && <TimerBar {...timer} className="absolute inset-x-4 -top-14" />}
@@ -106,7 +106,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
 function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: string }) {
   const streak = streakFor(own, today);
   return (
-    <section aria-label="Totals" className="card grid grid-cols-1 items-center gap-x-10 gap-y-5 p-5 md:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]" style={tint(skill.color)}>
+    <section aria-label="Totals" className="card grid grid-cols-1 items-center gap-x-10 gap-y-5 p-5 md:px-6 @min-[60rem]:grid-cols-[14rem_minmax(0,1fr)]" style={tint(skill.color)}>
       <div>
         <p className="text-sm font-semibold text-text-secondary">Total practice</p>
         <p className="font-heading text-5xl font-bold tabular-nums"><span data-mask="text" className="inline-block">{formatDuration(total(own))}</span></p>
@@ -147,7 +147,7 @@ function Trend({ skill, own, today }: { skill: Skill; own: Session[]; today: str
         <fieldset className="flex shrink-0 rounded-xl bg-bg-tertiary p-1">
           <legend className="sr-only">Show practice by</legend>
           {(["week", "month"] as const).map((value) => (
-            <label key={value} className="flex min-h-9 cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-text-secondary has-checked:bg-raised has-checked:text-text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent">
+            <label key={value} className="flex min-h-9 cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-text-secondary has-checked:bg-raised has-checked:picked has-checked:text-text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent">
               <input type="radio" name="trend" className="sr-only" checked={unit === value} onChange={() => setUnit(value)} />
               {value === "week" ? "Weeks" : "Months"}
             </label>
@@ -166,13 +166,13 @@ function Goal({ skill, own, today, onEdit }: { skill: Skill; own: Session[]; tod
     <section aria-labelledby="goal-title" className="card flex flex-col gap-4 p-5 md:px-6">
       <h2 id="goal-title" className="text-lg font-bold">{skill.goal_type === "weekly" ? "Weekly goal" : "Goal"}</h2>
       {goal && pace ? (
-        <div className="my-auto flex items-center gap-5 lg:flex-col lg:text-center">
-          <div className="lg:my-2 lg:scale-125">
+        <div className="my-auto flex items-center gap-5 @min-[60rem]:flex-col @min-[60rem]:text-center">
+          <div className="@min-[60rem]:my-2 @min-[60rem]:scale-125">
             <GoalRing goal={goal} color={skill.color} />
           </div>
           <div className="min-w-0">
             <p className="font-semibold"><span data-mask="text">{goal.text}</span></p>
-            <p className={`flex items-center gap-1 text-sm font-semibold lg:justify-center ${pace.status === "reached" || pace.status === "on-pace" ? "text-accent" : pace.status === "behind" ? "text-warning" : "text-text-secondary"}`}>
+            <p className={`flex items-center gap-1 text-sm font-semibold @min-[60rem]:justify-center ${pace.status === "reached" || pace.status === "on-pace" ? "text-accent" : pace.status === "behind" ? "text-warning" : "text-text-secondary"}`}>
               <span data-mask="text" className="inline-flex items-center gap-1">
                 {pace.status === "reached" && <Check className="size-4" strokeWidth={3} aria-hidden />}
                 {pace.label}
@@ -182,7 +182,7 @@ function Goal({ skill, own, today, onEdit }: { skill: Skill; own: Session[]; tod
           </div>
         </div>
       ) : (
-        <div className="my-auto flex flex-col items-start gap-3 lg:items-center lg:text-center">
+        <div className="my-auto flex flex-col items-start gap-3 @min-[60rem]:items-center @min-[60rem]:text-center">
           <p className="text-sm text-text-secondary">Aim for a few hours a week, or a big total to grow into.</p>
           <button type="button" className="btn btn-quiet" onClick={onEdit}>Set a goal</button>
         </div>

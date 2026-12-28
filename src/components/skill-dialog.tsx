@@ -3,7 +3,7 @@
 import { Check, Minus, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Skill, SkillInput } from "@/lib/data";
-import { ConfirmButton, Modal, RadioChip } from "./ui";
+import { ConfirmButton, Modal, RadioChip, RequiredLabel } from "./ui";
 
 const COLORS = [
   ["#059669", "Emerald"],
@@ -71,10 +71,11 @@ export function SkillDialog({
     <Modal title={skill ? "Edit skill" : "New skill"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <div>
-          <label htmlFor="skill-name" className="field-label">What are you learning?</label>
+          <RequiredLabel htmlFor="skill-name">What are you learning?</RequiredLabel>
           <input
             ref={nameInput}
             id="skill-name"
+            required
             autoFocus
             autoComplete="off"
             maxLength={60}
@@ -98,7 +99,7 @@ export function SkillDialog({
                 <span
                   aria-hidden
                   style={{ background: value }}
-                  className="flex size-8 items-center justify-center rounded-full ring-text-primary ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+                  className="flex size-8 forced-color-adjust-none items-center justify-center rounded-full ring-text-primary ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
                 >
                   {color === value && <Check className="size-4 text-white" strokeWidth={3} />}
                 </span>
@@ -123,6 +124,7 @@ export function SkillDialog({
                 <span className="sr-only">Goal in hours</span>
                 <input
                   ref={hoursInput}
+                  required
                   inputMode="decimal"
                   value={hours}
                   onChange={(event) => setHours(event.target.value.replace(",", "."))}

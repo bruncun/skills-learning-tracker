@@ -34,6 +34,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
 - **Light and dark themes.** Follow the system setting, or pick one.
+- **High contrast and larger text.** Both are in the account menu and on the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility), which also lists what works and what doesn't yet.
 
 ### Tech stack
 
@@ -134,7 +135,14 @@ To be more trusting of the implementation.
 
 ## Differentiators
 
-None of the challenge's four differentiators is finished yet. The time went into three of its stretch goals: the practice timer, skill pages and the theme switch.
+**Accessibility-first.** Beyond working with a keyboard and a screen reader:
+
+- A high contrast mode with text at 7 to 1 or better. It follows the system setting until you choose.
+- Three text sizes that scale the whole layout.
+- The year calendar summed up in a sentence, and arrow keys to move through it.
+- Focus that follows you: to a skill's heading when you open it, and back to its card when you leave.
+- An accessibility page with the settings, what works and the known gaps.
+- Automated accessibility checks in a browser on every push, in light, dark and high contrast.
 
 ## Self-assessment
 
@@ -146,7 +154,7 @@ None of the challenge's four differentiators is finished yet. The time went into
 | **Design quality** | 4/5 | Redesigned once, then polished over many rounds |
 | **Responsive design** | 4/5 | Separate phone and desktop layouts |
 | **Performance** | 4/5 | Fast on desktop, slower on a slow phone |
-| **Accessibility** | 4/5 | 100 in Lighthouse, but no skip link, and the desktop heatmap squares are small |
+| **Accessibility** | 4/5 | 100 in Lighthouse, with high contrast and larger text. Not yet tried with a real screen reader |
 | **Edge case handling** | 4/5 | Empty, loading and error states, and failed saves can be tried again. Unsaved changes don't survive a reload |
 | **Code quality** | 4/5 | Checked and tested on every push, including full visits in a browser |
 | **Landing page** | 4/5 | Shows the app and links straight to the demo |
@@ -172,8 +180,8 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 ### Areas for improvement
 
 - Suggest what to practice next, such as a skill whose streak is at risk.
-- Add a skip link, a text summary of the heatmap, and bigger heatmap squares on desktop.
-- Finish at least one differentiator.
+- Try the app with a real screen reader.
+- Make the desktop heatmap squares bigger. They only reach 24 pixels with the largest text.
 
 ## Known limitations
 
@@ -227,7 +235,7 @@ None of these are secrets. The database's own rules protect the data.
 ### Where things are
 
 ```text
-src/app/         Pages: landing, sign-in, sign-up, password reset, dashboard, guest demo. Also the routes that save practice
+src/app/         Pages: landing, accessibility, sign-in, sign-up, password reset, dashboard, guest demo. Also the routes that save practice
 src/components/  Dashboards, dialogs, heatmap, calendar, loading placeholder
 src/lib/         Data access, guest demo, streaks, timer, trends, dates, durations
 db/schema.sql    Tables, access rules and grants

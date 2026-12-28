@@ -21,8 +21,8 @@ import { SessionDialog } from "./session-dialog";
 import { DashboardSkeleton } from "./skeleton";
 import { SkillDialog } from "./skill-dialog";
 import { SkillPage } from "./skill-page";
-import { TimerDialog, TimerTitle } from "./timer";
-import { Logo } from "./parts";
+import { PageTitle, TimerDialog, TimerTitle } from "./timer";
+import { Logo, Main } from "./parts";
 import type { ViewProps } from "./views";
 
 type Open =
@@ -161,7 +161,7 @@ export function Dashboard({
 
   return (
     <>
-      {view.timer && <TimerTitle {...view.timer} />}
+      {view.timer ? <TimerTitle {...view.timer} /> : <PageTitle page={opened?.name ?? (guest ? "Demo" : "Dashboard")} />}
       <div role="alert" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 md:bottom-6">
         {tracker.unsaved && (
           <div className="card pop pointer-events-auto flex w-full max-w-md flex-col gap-3 p-4">
@@ -178,7 +178,7 @@ export function Dashboard({
       </div>
 
       {skills.length === 0 ? (
-        <main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
+        <Main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
           <header className="flex items-center justify-between">
             <Logo />
             <AccountMenu name={name} guest={guest} onSignOut={view.onSignOut} />
@@ -193,7 +193,7 @@ export function Dashboard({
               <Plus className="size-4" strokeWidth={3} aria-hidden /> Add your first skill
             </button>
           </section>
-        </main>
+        </Main>
       ) : opened ? (
         <SkillPage key={opened.id} {...view} skill={opened} />
       ) : phone ? (

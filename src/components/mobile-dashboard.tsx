@@ -10,7 +10,7 @@ import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
-import { EmptyCard, FirstName, SessionList, StreakCount, WeekDots } from "./parts";
+import { EmptyCard, FirstName, Main, SessionList, StreakCount, WeekDots } from "./parts";
 import { SkillRow } from "./skill-cards";
 import type { ViewProps } from "./views";
 
@@ -41,7 +41,7 @@ export function MobileDashboard(props: ViewProps) {
 
   return (
     <div>
-      <main className="flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
+      <Main className="@container flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
           <AccountMenu name={name} guest={props.guest} onSignOut={props.onSignOut} />
@@ -61,7 +61,7 @@ export function MobileDashboard(props: ViewProps) {
               ].map(([term, value]) => (
                 <div key={term} className="card p-4">
                   <dt className="text-sm text-text-secondary">{term}</dt>
-                  <dd className="font-heading text-2xl font-bold tabular-nums"><span data-mask="text">{value}</span></dd>
+                  <dd className="font-heading text-2xl font-bold whitespace-nowrap tabular-nums @max-[19rem]:text-xl"><span data-mask="text">{value}</span></dd>
                 </div>
               ))}
             </dl>
@@ -96,7 +96,7 @@ export function MobileDashboard(props: ViewProps) {
             )}
           </>
         )}
-      </main>
+      </Main>
 
       {/* thumb-reach navigation, with logging as the main action */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
@@ -112,7 +112,7 @@ export function MobileDashboard(props: ViewProps) {
               type="button"
               aria-current={tab === id ? "page" : undefined}
               onClick={() => go(id)}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold -outline-offset-4 ${tab === id ? "text-accent" : "text-text-secondary"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold -outline-offset-4 aria-[current]:picked ${tab === id ? "text-accent" : "text-text-secondary"}`}
             >
               <Icon className="size-6" aria-hidden />
               {label}

@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useLayoutEffect, useRef } from "react";
+import { focusHeading } from "./focus";
 
 // A skill's page is /dashboard?skill=<id>. It is a real address (back, reload and
 // bookmarks work), but opening it needs no request: the practice is already loaded.
@@ -22,8 +23,13 @@ export function useOpenSkill() {
   const previous = useRef(id);
   useLayoutEffect(() => {
     if (previous.current === id) return;
+    const from = previous.current;
     previous.current = id;
     window.scrollTo({ top: id ? 0 : dashboardPlace.current, behavior: "instant" });
+    // what was clicked is gone, so go to the new heading, or back to the skill that was open
+    const card = !id && from && document.querySelector<HTMLElement>(`main a[href="${CSS.escape(skillUrl(from))}"]`);
+    if (card) card.focus({ preventScroll: true });
+    else focusHeading();
   }, [id]);
 
   const open = useCallback((next: string | null) => {
