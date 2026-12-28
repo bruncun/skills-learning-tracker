@@ -42,8 +42,8 @@ export function TrendChart({ buckets, unit, color, goal }: { buckets: Bucket[]; 
                 className="relative flex items-end justify-center"
               >
                 <span
-                  className={`w-3/5 max-w-6 rounded-t-[4px] motion-safe:transition-[height,opacity] motion-safe:duration-300 ${hovered !== null && hovered !== i ? "opacity-45" : ""}`}
-                  style={{ height: at(minutes), minHeight: minutes ? 3 : 0, background: `light-dark(${color}, color-mix(in srgb, ${color} 78%, white))` }}
+                  className={`grow-up w-3/5 max-w-6 rounded-t-[4px] motion-safe:transition-[height,opacity] motion-safe:duration-300 ${hovered !== null && hovered !== i ? "opacity-45" : ""}`}
+                  style={{ animationDelay: `${i * 20}ms`, height: at(minutes), minHeight: minutes ? 3 : 0, background: `light-dark(${color}, color-mix(in srgb, ${color} 78%, white))` }}
                 />
                 {hovered === i && (
                   <span
