@@ -14,7 +14,7 @@ import { YourWeek } from "./your-week";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
 import { EmptyCard, FirstName, Main, SessionList, Stat, StreakCount } from "./parts";
-import { SkillRow, SkillTile } from "./skill-cards";
+import { SkillRow } from "./skill-row";
 import { SkillScroller } from "./skill-scroller";
 import { SignUp } from "./top-bar";
 import type { ViewProps } from "./views";
@@ -50,7 +50,7 @@ export function MobileDashboard(props: ViewProps) {
 
         {tab === "today" && (
           <>
-            <section aria-label="Streak" className="card relative flex flex-col gap-3 tinted p-4 [--tint:var(--color-streak)]">
+            <section aria-label="Streak" className="card relative flex flex-col gap-3 bright p-4">
               {props.onShare && (
                 <button type="button" aria-label="Share your progress" className="btn btn-bare btn-icon absolute top-1.5 right-1.5" onClick={props.onShare}>
                   <Share className="size-5" />
@@ -66,13 +66,13 @@ export function MobileDashboard(props: ViewProps) {
             <YourWeek {...props} className="p-4" />
             <SkillScroller
               id="skills-title"
-              title="Tap a skill to log"
+              title="Skills"
               count={skills.length}
-              columns={[2, 2]}
-              className="p-4 pt-3"
+              columns={1}
+              className="p-4 pt-3 pb-2"
               action={<button type="button" className="btn btn-quiet btn-sm" onClick={() => go("skills")}>See all</button>}
             >
-              {skills.map((skill) => <SkillTile key={skill.id} {...props} skill={skill} />)}
+              {skills.map((skill) => <SkillRow key={skill.id} {...props} skill={skill} />)}
             </SkillScroller>
           </>
         )}
@@ -82,7 +82,7 @@ export function MobileDashboard(props: ViewProps) {
             <p className="text-text-secondary">
               <span data-mask="text">{plural(skills.length, "skill")}</span> · <span data-mask="text">{formatDuration(total(sessions))}</span> practiced · best streak <span data-mask="text">{plural(streak.longest, "day")}</span>
             </p>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="card p-1.5">
               {skills.map((skill) => <SkillRow key={skill.id} {...props} skill={skill} />)}
             </ul>
             <button type="button" className="btn btn-quiet" onClick={props.onAddSkill}>

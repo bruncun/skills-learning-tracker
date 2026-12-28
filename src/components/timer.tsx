@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import type { Skill } from "@/lib/data";
 import { friendlyDay } from "@/lib/format";
 import { clock, pauseTimer, resumeTimer, setTimer, type Timer, useSeconds } from "@/lib/timer";
-import { Dot } from "./parts";
+import { Dot, tint } from "./parts";
 import { ConfirmButton, Modal } from "./ui";
 
 export type ActiveTimer = { timer: Timer; skill: Skill; onOpen: () => void; onFinish: () => void };
@@ -54,7 +54,7 @@ export function TimerBar({ timer, skill, onOpen, onFinish, className = "" }: Act
       <button type="button" onClick={onOpen} aria-label={`Open the ${skill.name} timer`} className="flex min-h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-2 pl-3 max-md:min-h-11 text-left -outline-offset-2">
         <Dot color={skill.color} className={`size-2.5 ${paused ? "opacity-40" : "motion-safe:animate-pulse"}`} />
         <span className="max-w-32 truncate text-sm font-medium">{skill.name}</span>
-        <span role="timer" className={`font-heading ml-auto font-semibold tabular-nums ${paused ? "text-text-secondary" : ""}`}>{clock(seconds)}</span>
+        <span role="timer" className={`font-heading ml-auto font-semibold tabular-nums ${paused ? "opacity-70" : ""}`}>{clock(seconds)}</span>
       </button>
       <button type="button" onClick={() => toggle(timer)} aria-label={paused ? "Resume timer" : "Pause timer"} className="btn btn-bare btn-sm btn-icon btn-pill">
         {paused ? <Play className="size-4 fill-current" /> : <Pause className="size-4 fill-current" />}
@@ -72,12 +72,12 @@ export function TimerDialog({ timer, skill, today, onFinish, onClose }: { timer:
   const paused = timer.since === null;
   return (
     <Modal title="Practice timer" onClose={onClose}>
-      <div className="card tinted mb-3 flex flex-col items-center gap-1 px-4 py-8 text-center" style={{ "--tint": skill.color } as React.CSSProperties}>
+      <div className="card vivid mb-3 flex flex-col items-center gap-1 px-4 py-8 text-center" style={tint(skill.color)}>
         <p className="flex max-w-full items-center gap-2 font-semibold">
-          <Dot color={skill.color} />
+          <Dot color="currentColor" />
           <span className="truncate">{skill.name}</span>
         </p>
-        <p role="timer" className={`font-heading text-7xl font-semibold tabular-nums ${paused ? "text-text-secondary" : ""}`}>{clock(seconds)}</p>
+        <p role="timer" className={`font-heading text-7xl font-semibold tabular-nums ${paused ? "opacity-70" : ""}`}>{clock(seconds)}</p>
         <p className="text-sm text-text-secondary">
           {paused ? "Paused" : "Running. You can close this, it keeps going."}
           {timer.day !== today && ` Started ${friendlyDay(timer.day, today).toLowerCase()}.`}

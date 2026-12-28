@@ -258,6 +258,7 @@ export function Dashboard({
       {open?.kind === "skill" && (
         <SkillDialog
           skill={open.skill}
+          taken={skills.map((skill) => skill.color)}
           onClose={close}
           onSave={(input) => tracker.saveSkill(input, open.skill?.id)}
           onDelete={open.skill && (() => tracker.deleteSkill(open.skill!.id))}

@@ -16,8 +16,7 @@ import { CountUp, useArriving } from "./motion";
 import { TimerBar } from "./timer";
 import { TopBar } from "./top-bar";
 import { TrendChart } from "./trend-chart";
-import { DayCount, Dot, EmptyCard, goalFor, GoalRing, Main, ROW, ScrollTile, Stat } from "./parts";
-import { tint } from "./skill-cards";
+import { DayCount, Dot, EmptyCard, goalFor, GoalRing, Main, ROW, ScrollTile, Stat, tint } from "./parts";
 import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
 
@@ -101,7 +100,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
 function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: string }) {
   const streak = streakFor(own, today);
   return (
-    <section aria-label="Totals" className="card tinted flex flex-col justify-between gap-3 px-5 py-4" style={tint(skill.color)}>
+    <section aria-label="Totals" className="card vivid flex flex-col justify-between gap-3 px-5 py-4" style={tint(skill.color)}>
       <div>
         <p className="text-sm font-semibold text-text-secondary">Total practice</p>
         <p className="font-heading text-3xl font-semibold tabular-nums"><span data-mask="text" className="inline-block"><CountUp value={total(own)} as="duration" /></span></p>
@@ -109,7 +108,7 @@ function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: str
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
         <Stat term="Streak" note={streak.status === "at-risk" && <span className="font-semibold text-warning"> · at risk</span>}>
           <span className="inline-flex items-center gap-1.5">
-            <Flame className={`size-4 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"}`} aria-hidden />
+            <Flame className={`size-4 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak text-streak"}`} aria-hidden />
             <span><DayCount days={streak.current} /></span>
           </span>
         </Stat>
@@ -193,7 +192,7 @@ function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen
     <ul data-rows className={className}>
       {picked.slice(0, shown).map((session) => (
         <li key={session.id}>
-          <button type="button" onClick={() => onOpen(session)} className={`${ROW} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 px-2 py-2`}>
+          <button type="button" onClick={() => onOpen(session)} className={`${ROW} grid w-full -outline-offset-2 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 px-2 py-2`}>
             <span className="text-[0.9375rem] font-medium"><span data-mask="text" title={longDay(session.practiced_on)}>{friendlyDay(session.practiced_on, today)}</span></span>
             <span className="font-heading text-right font-medium tabular-nums"><span data-mask="text">{formatDuration(session.duration_minutes)}</span></span>
             {session.notes && <span className="col-span-2 line-clamp-2 text-sm text-text-secondary"><span data-mask="text">{session.notes}</span></span>}

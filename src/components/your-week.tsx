@@ -26,7 +26,7 @@ export function YourWeek({ coach: { week, pattern, status }, skills, sessions, t
           <dt className="sr-only">This week</dt>
           <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums"><span data-mask="text"><CountUp value={total(thisWeek(sessions, today))} as="duration" /></span></dd>
           <dt className="mt-1 flex items-center gap-1.5 text-xs text-text-secondary">
-            <span aria-hidden className="size-2.5 rounded-[3px] bg-text-primary/12 in-data-[contrast=more]:border in-data-[contrast=more]:border-border" /> Last week
+            <span aria-hidden className="size-2.5 rounded-[3px] bg-accent/20 in-data-[contrast=more]:border in-data-[contrast=more]:border-border" /> Last week
           </dt>
           <dd className="text-sm font-medium"><span data-mask="text">{lastWeek ? formatDuration(lastWeek) : "None"}</span></dd>
         </dl>

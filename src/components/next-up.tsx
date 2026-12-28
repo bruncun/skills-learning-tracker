@@ -1,7 +1,6 @@
 import { Check, Plus, Timer } from "lucide-react";
-import { tint } from "./skill-cards";
+import { tint } from "./parts";
 import type { ViewProps } from "./views";
-
 
 /**
  * What to practice next. When a streak ends today, the coach says why instead: both pick the skill
@@ -10,13 +9,13 @@ import type { ViewProps } from "./views";
 export function NextUp({ suggestion, coach: { nudge, status }, guest, onStartTimer, onLog, className = "" }: Pick<ViewProps, "suggestion" | "coach" | "guest" | "onStartTimer" | "onLog"> & { className?: string }) {
   if (!suggestion) {
     return (
-      <section aria-label="Practice next" className={`card flex flex-col justify-center gap-3 ${className}`}>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent">
+      <section aria-label="Practice next" className={`card vivid flex flex-col justify-center gap-3 ${className}`} style={tint("#059669")}>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-text-primary text-(--solid)">
           <Check className="size-5" strokeWidth={3} aria-hidden />
         </span>
         <div className="min-w-0">
           <p className="font-semibold"><span data-mask="text">All done for today</span></p>
-          <p className="text-sm text-text-secondary"><span data-mask="text">You&apos;ve practiced every skill.</span></p>
+          <p className="text-sm"><span data-mask="text">You&apos;ve practiced every skill.</span></p>
         </div>
       </section>
     );
@@ -26,9 +25,9 @@ export function NextUp({ suggestion, coach: { nudge, status }, guest, onStartTim
   return (
     <section aria-labelledby="next-title" className={`card vivid flex flex-col justify-between gap-3 ${className}`} style={tint(skill.color)}>
       <div className="min-w-0">
-        <h2 id="next-title" className="text-sm font-medium text-white/85 in-[.skeleton]:text-text-secondary">Practice next</h2>
+        <h2 id="next-title" className="text-sm font-medium">Practice next</h2>
         <p className="font-heading mt-1 truncate text-xl font-semibold"><span data-mask="text">{skill.name}</span></p>
-        <p aria-busy={writing} className={`mt-1 text-sm text-pretty! text-white/90 ${writing ? "skeleton" : ""} ${nudge && !guest ? "max-md:min-h-[2lh] max-md:@max-[21.5rem]:min-h-[3lh]" : ""}`}>
+        <p aria-busy={writing} className={`mt-1 text-sm text-pretty! ${writing ? "skeleton" : ""} ${nudge && !guest ? "max-md:min-h-[2lh] max-md:@max-[21.5rem]:min-h-[3lh]" : ""}`}>
           <span aria-hidden={writing} data-mask="text">{nudge || reason}</span>
         </p>
       </div>

@@ -16,16 +16,19 @@ export function Main({ className, children }: { className: string; children: Rea
 
 /** A skill's color, next to its name. */
 export function Dot({ color, className = "size-3" }: { color: string; className?: string }) {
-  return <span aria-hidden data-mask="shape" className={`shrink-0 rounded-full forced-color-adjust-none ${className}`} style={{ background: color }} />;
+  return <span aria-hidden data-mask="shape" className={`dot shrink-0 rounded-full forced-color-adjust-none ${className}`} style={{ background: color }} />;
 }
+
+/** A skill's color, for `solid` and for tiles that are `vivid`. */
+export const tint = (color?: string) => ({ "--tint": color }) as React.CSSProperties;
 
 /** A skill's first letter on its color. */
 export const Initial = ({ skill, className }: { skill?: Skill; className: string }) => (
   <span
     aria-hidden
     data-mask="shape"
-    className={`font-heading flex shrink-0 items-center justify-center font-semibold uppercase ${className}`}
-    style={{ background: `color-mix(in srgb, ${skill?.color} 16%, transparent)` }}
+    className={`font-heading solid flex shrink-0 items-center justify-center rounded-full font-semibold uppercase ${className}`}
+    style={tint(skill?.color)}
   >
     {skill?.name.charAt(0)}
   </span>
@@ -50,7 +53,7 @@ export function ProgressRing({ value, color, label, size = "size-20 text-sm", ch
   return (
     <div role="img" aria-label={label} className={`relative shrink-0 ${size}`}>
       <svg viewBox="0 0 36 36" className="size-full -rotate-90" aria-hidden>
-        <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" stroke={color} opacity="0.18" />
+        <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" stroke={color} opacity="0.22" />
         {/* always here, so a first session fills it from empty */}
         <circle
           cx="18"
@@ -79,7 +82,7 @@ export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; siz
     <p className="flex items-center gap-2">
       <span className="relative text-streak">
         <Flame
-          className={`flare size-11 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"} ${streak.status === "at-risk" ? "opacity-60" : ""}`}
+          className={`flare size-11 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak text-streak"} ${streak.status === "at-risk" ? "opacity-60" : ""}`}
           aria-hidden
         />
         <Burst level={streak.current} />
@@ -148,8 +151,8 @@ export function Stat({ term, note, children }: { term: string; note?: React.Reac
   );
 }
 
-/** A button that fills a row of a card's list. */
-export const ROW = "w-full rounded-lg text-left -outline-offset-2 hover:bg-text-primary/4";
+/** A row of a tile's list, the same for skills and sessions. It has the tile's color until it is pointed at. */
+export const ROW = "rounded-lg text-left hover:bg-text-primary/5 motion-safe:transition-colors";
 
 export function SessionList({
   sessions,
@@ -170,8 +173,8 @@ export function SessionList({
         const skill = skills.find((s) => s.id === session.skill_id);
         return (
           <li key={session.id}>
-            <button type="button" onClick={onOpen && (() => onOpen(session))} className={`${ROW} flex min-h-14 items-center gap-3 px-2 py-2`}>
-              <Initial skill={skill} className="size-9 rounded-full text-sm" />
+            <button type="button" onClick={onOpen && (() => onOpen(session))} className={`${ROW} flex min-h-14 w-full -outline-offset-2 items-center gap-3 px-2 py-2`}>
+              <Initial skill={skill} className="perk size-10" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[0.9375rem] font-medium"><span data-mask="text">{skill?.name}</span></span>
                 {session.notes && <span className="block truncate text-sm text-text-secondary"><span data-mask="text">{session.notes}</span></span>}

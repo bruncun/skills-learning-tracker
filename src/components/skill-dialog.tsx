@@ -22,19 +22,28 @@ const GOALS = [
   ["total", "Total"],
 ] as const;
 
+/** So skills can be told apart by color without anyone choosing one. */
+const leastUsed = (taken: string[]) => {
+  const uses = (color: string) => taken.filter((other) => other === color).length;
+  return COLORS.map(([color]) => color).reduce((best, color) => (uses(color) < uses(best) ? color : best));
+};
+
 export function SkillDialog({
   skill,
+  taken = [],
   onSave,
   onDelete,
   onClose,
 }: {
   skill?: Skill;
+  /** the colors of the other skills */
+  taken?: string[];
   onSave: (input: SkillInput) => void;
   onDelete?: () => void;
   onClose: () => void;
 }) {
   const [name, setName] = useState(skill?.name ?? "");
-  const [color, setColor] = useState(skill?.color ?? COLORS[0][0]);
+  const [color, setColor] = useState(skill?.color ?? leastUsed(taken));
   const [goal, setGoal] = useState<"" | "weekly" | "total">(skill?.goal_type ?? "");
   const [hours, setHours] = useState(String(skill?.goal_hours ?? ""));
   const [tried, setTried] = useState(false);

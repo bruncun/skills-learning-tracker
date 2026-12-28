@@ -65,6 +65,7 @@
   --shadow-lg: var(--shadow-lg);
 }
 :root {
+  --strength: 82%; /* how much of a skill's color is left in a solid fill. The rest is black */
   color-scheme: light;
   --shadow-sm: 0 1px 3px rgba(26,29,26,0.06);
   --shadow-md: 0 4px 8px -1px rgba(26,29,26,0.08), 0 2px 4px -2px rgba(26,29,26,0.04);
@@ -126,6 +127,7 @@
   --color-heatmap-mark: #064e3b;
   --picked: underline;
   --focus-width: 3px;
+  --strength: 48%;
 }
 :root[data-contrast="more"][data-theme="dark"] {
   --color-canvas: #000000;
@@ -212,25 +214,39 @@ button:disabled { cursor: default; }
     /* shadows hardly show on dark, so what floats is a shade lighter than the tiles */
     :root[data-theme="dark"]:not([data-contrast="more"]) & { --color-surface: #222722; }
   }
-  /* a tile that stands out, in the color of --tint */
-  &.tinted { background: light-dark(color-mix(in srgb, var(--tint) 10%, var(--color-surface)), color-mix(in srgb, var(--tint) 7%, var(--color-surface))); }
-  /* the one tile to act on: the full color, dark enough for white text on every skill's color */
+  /* solid tiles set the text colors too, so whatever is put on them can be read */
+  &:is(.vivid, .bright) {
+    background: var(--solid);
+    color: var(--color-text-primary);
+    & .btn-primary { background: var(--color-text-primary); color: var(--solid); &:hover { background: color-mix(in srgb, var(--color-text-primary) 88%, var(--solid)); } }
+    & .btn-quiet { background: rgb(0 0 0 / 0.2); &:hover { background: rgb(0 0 0 / 0.32); } }
+    & :focus-visible { outline-color: currentColor; }
+  }
+  /* the color of --tint, with white text */
   &.vivid {
-    background: color-mix(in srgb, var(--tint) var(--vivid, 66%), black);
-    color: white;
-    :root[data-contrast="more"] & { --vivid: 48%; }
-    & .btn-primary { background: white; color: #1a1d1a; &:hover { background: #e8e8e3; } }
-    & .btn-quiet { background: rgb(255 255 255 / 0.16); &:hover { background: rgb(255 255 255 / 0.26); } }
-    & :focus-visible { outline-color: white; }
+    --solid: color-mix(in srgb, var(--tint) var(--strength), black);
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #ffffff;
+    --color-text-tertiary: rgb(255 255 255 / 0.6);
+    --color-warning: #ffffff;
+    --color-streak: #fcd34d;
+  }
+  /* the streak's own amber, with black text */
+  &.bright {
+    --solid: #fbbf24;
+    --color-bg-primary: #ffffff;
+    --color-text-primary: #1a1d1a;
+    --color-text-secondary: #3d2c04;
+    --color-text-tertiary: #7a5a0c;
+    --color-streak: #c2410c;
   }
 }
 
-/* a card inside a tile */
-@utility subtile {
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-text-primary) 4%, var(--color-surface));
-  :root[data-contrast="more"] & { border: 1px solid var(--color-border-subtle); }
-  @media (forced-colors: active) { border: 1px solid; }
+/* a skill's color, dark enough for white text on all eight */
+@utility solid {
+  background: color-mix(in srgb, var(--tint) var(--strength), black);
+  color: white;
+  forced-color-adjust: none;
 }
 
 /* behind a dialog: enough to set the page back, not to black it out */
@@ -367,7 +383,7 @@ button:disabled { cursor: default; }
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  border: 1px solid transparent; /* only the chosen one has an outline */
+  border: 1px solid transparent; /* for high contrast */
   background: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
   padding-inline: 1rem;
   font-size: 0.875rem;
@@ -375,8 +391,9 @@ button:disabled { cursor: default; }
   &:hover { background: color-mix(in srgb, var(--color-text-primary) 10%, transparent); }
   :where(:root[data-contrast="more"]) & { border-color: var(--color-border); }
   &:has(:checked), &[aria-pressed="true"] {
-    border-color: var(--color-accent);
-    background: var(--color-accent-subtle);
+    background: var(--color-accent);
+    color: var(--color-bg-primary);
+    & .dot { background: currentColor !important; }
     text-decoration: var(--picked, none) 2px;
     text-underline-offset: 3px;
   }
@@ -401,17 +418,6 @@ button:disabled { cursor: default; }
 }
 @keyframes halo { from { opacity: 0.6; transform: scale(0.6); } to { opacity: 0; transform: scale(1.7); } }
 
-/* a second choice on a card. Always there without a mouse, and for the keyboard */
-@media (hover: hover) {
-  .subtile:not(:hover, :focus-within) .show-on-hover { width: 0; opacity: 0; }
-}
-:root[data-contrast="more"] .subtile .show-on-hover { width: 2.25rem; opacity: 1; }
-
-/* a skill's card rises under the pointer and gives when its link or row is pressed, not its small buttons */
-@media (hover: hover) {
-  .lift:hover { box-shadow: var(--shadow-md); }
-}
-
 .sparks { display: none; }
 
 :root[data-motion="full"] {
@@ -429,11 +435,9 @@ button:disabled { cursor: default; }
 
   .ring-value { transition: stroke-dasharray 700ms cubic-bezier(0.22, 1, 0.36, 1); }
   .arriving .lit { animation: light-cell 450ms ease-out backwards; }
-  .lift { transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 220ms; }
-  @media (hover: hover) {
-    .lift:hover { transform: translateY(-3px) scale(1.012); }
-  }
-  .lift:has(> button:active, h3 a:active) { transform: scale(0.985); }
+  /* a row's picture answers the pointer. The row keeps its size, so nothing around it moves */
+  .perk { transition: scale 220ms cubic-bezier(0.34, 1.8, 0.64, 1); }
+  @media (hover: hover) { li:hover > .perk, li > button:hover > .perk { scale: 1.12; } }
   /* the circle goes round, then the check follows */
   .draw :is(circle, path) { stroke-dasharray: var(--length) 100; animation: draw 450ms 250ms ease-out backwards; }
   .draw circle { --length: 63; }
@@ -519,9 +523,10 @@ button:disabled { cursor: default; }
 .skeleton [data-mask="text"] { border-radius: 0.375rem; }
 .skeleton [data-mask] * { visibility: hidden; }
 .skeleton .card[style] { --tint: var(--color-surface) !important; }
-.skeleton .vivid { background: var(--color-surface); color: inherit; }
+.skeleton .vivid { background: var(--color-surface); }
 .skeleton .vivid button { visibility: hidden; }
 .vivid .skeleton [data-mask] { background: rgb(255 255 255 / 0.2) !important; }
+.skeleton .bright [data-mask] { background: rgb(0 0 0 / 0.12) !important; }
 :root[data-motion="full"] {
   .skeleton [data-mask] { animation: breathe 1.6s ease-in-out infinite; }
 }

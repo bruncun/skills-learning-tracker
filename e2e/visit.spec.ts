@@ -188,6 +188,14 @@ test("more skills go to the side, not down the page", async ({ page, isMobile })
     await expect(page.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
   }
   expect(await height()).toBe(before);
+  // sideways only, and pointing at one moves nothing
+  const list = page.getByRole("region", { name: "Skills" }).getByRole("list");
+  const size = () => list.evaluate((el) => [el.scrollHeight - el.clientHeight, el.getBoundingClientRect().height, getComputedStyle(el).overflowY]);
+  const still = await size();
+  expect(still[0]).toBe(0);
+  await list.getByRole("listitem").last().hover();
+  await page.waitForTimeout(300);
+  expect(await size()).toEqual(still);
   await page.getByRole("button", { name: "Earlier skills" }).click();
   await expect(page.getByRole("main").getByRole("link", { name: "Spanish" })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("button", { name: "Earlier skills" })).toBeDisabled();
@@ -237,11 +245,6 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
 });
 
 test("nothing moves when AI's words arrive, however long", async ({ page }) => {
-  await page.goto("/sign-in");
-  await page.getByLabel("Email").fill("demo@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("practice");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL("/dashboard");
   const words = (length: number) => "You kept a steady rhythm across several skills and one of them took most of your time while two others waited for their turn at the weekend, as they did before.".slice(0, length);
   let arrive = () => {};
   const asked = new Promise<void>((done) => (arrive = done));
@@ -251,8 +254,11 @@ test("nothing moves when AI's words arrive, however long", async ({ page }) => {
   });
   const layout = () => page.locator("main h2, main li").filter({ visible: true }).evaluateAll((all) => all.map((element) => Math.round(element.getBoundingClientRect().y)));
   const written = page.getByText("Written by AI").filter({ visible: true });
-  await page.evaluate(() => sessionStorage.clear());
-  await page.reload();
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill("demo@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("practice");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/dashboard");
   await expect(written).toBeHidden();
   const before = await layout();
   arrive();

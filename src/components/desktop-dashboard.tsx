@@ -9,7 +9,7 @@ import { NextUp } from "./next-up";
 import { YourWeek } from "./your-week";
 import { TopBar } from "./top-bar";
 import { DayCount, FirstName, Main, ScrollTile, SessionList, Stat, StreakCount } from "./parts";
-import { SkillCard } from "./skill-cards";
+import { SkillRow } from "./skill-row";
 import { SkillScroller } from "./skill-scroller";
 import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
@@ -26,10 +26,10 @@ export function DesktopDashboard(props: ViewProps) {
     <div className="pt-3">
       <TopBar {...props} onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
 
-      <Main className="@container mx-auto w-full max-w-wide px-4 pt-3 pb-4 lg:px-6">
+      <Main className="@container mx-auto w-full max-w-wide px-4 py-3 lg:px-6">
         {/* today first, then the week, then the year */}
         <div className="grid grid-cols-2 gap-4 @min-[60rem]:grid-cols-12 @min-[60rem]:grid-rows-[auto_auto_1fr]">
-          <section aria-label="Streak" className="card relative col-span-2 flex flex-col justify-between gap-4 tinted px-5 py-4 [--tint:var(--color-streak)] @min-[60rem]:col-span-4">
+          <section aria-label="Streak" className="card relative col-span-2 flex flex-col justify-between gap-4 bright px-5 py-4 @min-[60rem]:col-span-4">
             <div className="pr-10">
               <h1 className="text-xl font-semibold">Hello, <FirstName name={name} /></h1>
               <p className="text-sm text-text-secondary">{headline}</p>
@@ -57,11 +57,11 @@ export function DesktopDashboard(props: ViewProps) {
             id="skills-title"
             title="Skills"
             count={skills.length}
-            columns={[2, 3]}
-            className="col-span-2 px-5 pt-3 pb-4 @min-[60rem]:col-span-8"
+            columns={2}
+            className="col-span-2 px-5 pt-3 pb-3 @min-[60rem]:col-span-8"
             action={<button type="button" className="btn btn-quiet btn-sm" onClick={props.onAddSkill}><Plus className="size-4" aria-hidden /> Add skill</button>}
           >
-            {skills.map((skill) => <SkillCard key={skill.id} {...props} skill={skill} />)}
+            {skills.map((skill) => <SkillRow key={skill.id} {...props} skill={skill} />)}
           </SkillScroller>
 
           <ScrollTile id="history-title" title="Recent sessions" className="col-span-2 @min-[60rem]:col-span-4 @min-[60rem]:col-start-9 @min-[60rem]:row-span-2 @min-[60rem]:row-start-2 @min-[60rem]:min-h-[24rem]">

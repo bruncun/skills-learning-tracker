@@ -76,7 +76,7 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 ### Other design choices
 
-- **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now plain shapes on a slightly darker page. The color goes to what matters most: the streak, the week's chart and, strongest of all, what to practice next. Menus and dialogs keep a soft shadow, because they really do sit above the page.
+- **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now flat shapes with no lines around them, and the energy comes from solid color: amber for the streak, and each skill's own color for what to practice next, the week's chart, its rows and its page. Skills and sessions are the same kind of row, so they look and behave alike. Menus and dialogs keep a soft shadow, because they really do sit above the page.
 - **One set of buttons.** They had grown into many shapes and sizes. Now actions are rounded rectangles, choices are pills, and everything in the floating bars is round.
 - **One place for a streak at risk.** "Your week" and "Practice next" both warned about it. Now only "Practice next" does, with the buttons to act on it.
 - **Floating bars.** Safari on iOS 26 lets a page run behind its own glass controls, and bars stuck to the edges looked clipped there. The navigation, the main button and pop-ups now float inside the page, and the demo notice is part of the top bar instead of a banner.
@@ -174,7 +174,7 @@ To be more trusting of the implementation.
 
 ### Animations
 
-**What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak shows a flame with sparks instead. When a page opens, the calendar lights up in a wave. Skill cards lift under the pointer and give a little when pressed.
+**What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak shows a flame with sparks instead. When a page opens, the calendar lights up in a wave. A skill's or session's round picture grows a little under the pointer, and the row keeps its size, so nothing around it moves.
 
 **How it works:** Mostly CSS, with a small component that counts numbers ([`motion.tsx`](src/components/motion.tsx)) and no animation library. Nothing else on the page shifts while they play, and nothing makes you wait. With reduced motion on, every change is instant.
 
