@@ -30,7 +30,6 @@ import { SkillDialog } from "./skill-dialog";
 import { SkillPage } from "./skill-page";
 import { PageTitle, TimerDialog, TimerTitle } from "./timer";
 import { Logo, Main } from "./parts";
-import { ModalOpen } from "./ui";
 import type { ViewProps } from "./views";
 
 type Open =
@@ -40,7 +39,8 @@ type Open =
   | { kind: "start" }
   | { kind: "share" }
   | { kind: "display" }
-  | { kind: "export" };
+  | { kind: "export" }
+  | null;
 
 export function Dashboard({
   name,
@@ -57,11 +57,8 @@ export function Dashboard({
 }) {
   const { skills, sessions } = tracker;
   const phone = useMedia("(max-width: 767px)", visitor.phone);
-  // a closed form stays here while it slides away; `id` gives each opening a form of its own
-  const [form, setForm] = useState<{ id: number; open: Open; closing: boolean } | null>(null);
-  const open = form?.open;
-  const setOpen = (next: Open) => setForm({ id: (form?.id ?? 0) + 1, open: next, closing: false });
-  const close = () => setForm((current) => current && { ...current, closing: true });
+  const [open, setOpen] = useState<Open>(null);
+  const close = () => setOpen(null);
   const [tab, setTab] = useState(visitor.tab); // here, so it survives a look at a skill page
   const [toast, setToast] = useState<(Cheer & { id: string }) | null>(null);
   const arriving = useArriving(tracker.status !== "loading");
@@ -80,7 +77,7 @@ export function Dashboard({
   }, [toast]);
 
   function saveSession(input: SessionInput, id?: string, finished?: Timer) {
-    const cheer: Cheer = id ? { title: "Session updated", notes: [], kind: "plain" } : cheerFor(input, skills, sessions, today);
+    const cheer: Cheer = id ? { title: "Session updated" } : cheerFor(input, skills, sessions, today);
     setToast({ ...cheer, id: crypto.randomUUID() }); // a new id plays it again
     tracker.saveSession(input, id, finished);
   }
@@ -243,33 +240,29 @@ export function Dashboard({
         )}
       </div>
 
-      {form && open && (
-        <ModalOpen key={form.id} value={!form.closing}>
-          {open.kind === "skill" && (
-            <SkillDialog
-              skill={open.skill}
-              onClose={close}
-              onSave={(input) => tracker.saveSkill(input, open.skill?.id)}
-              onDelete={open.skill && (() => tracker.deleteSkill(open.skill!.id))}
-            />
-          )}
-          {open.kind === "share" && <ShareDialog skills={skills} sessions={sessions} today={today} onClose={close} />}
-          {open.kind === "display" && <DisplayDialog onClose={close} />}
-          {open.kind === "export" && <ExportDialog skills={skills} sessions={sessions} today={today} onClose={close} />}
-          {open.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
-          {open.kind === "timer" && view.timer && <TimerDialog {...view.timer} today={today} onClose={close} />}
-          {open.kind === "session" && (
-            <SessionDialog
-              skills={skills}
-              session={open.session}
-              defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
-              onClose={close}
-              timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
-              onSave={(input) => saveSession(input, open.session?.id, (open.timed && timer) ?? undefined)}
-              onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
-            />
-          )}
-        </ModalOpen>
+      {open?.kind === "skill" && (
+        <SkillDialog
+          skill={open.skill}
+          onClose={close}
+          onSave={(input) => tracker.saveSkill(input, open.skill?.id)}
+          onDelete={open.skill && (() => tracker.deleteSkill(open.skill!.id))}
+        />
+      )}
+      {open?.kind === "share" && <ShareDialog skills={skills} sessions={sessions} today={today} onClose={close} />}
+      {open?.kind === "display" && <DisplayDialog onClose={close} />}
+      {open?.kind === "export" && <ExportDialog skills={skills} sessions={sessions} today={today} onClose={close} />}
+      {open?.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
+      {open?.kind === "timer" && view.timer && <TimerDialog {...view.timer} today={today} onClose={close} />}
+      {open?.kind === "session" && (
+        <SessionDialog
+          skills={skills}
+          session={open.session}
+          defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
+          onClose={close}
+          timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
+          onSave={(input) => saveSession(input, open.session?.id, (open.timed && timer) ?? undefined)}
+          onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
+        />
       )}
     </>
   );
