@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
+import { ROOM } from "../src/lib/summary";
 
 /** Fresh account each time, so tests never see each other's data. */
 async function signUp(page: Page, prefix = "") {
@@ -216,6 +217,41 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   await page.reload();
   await expect(week.getByText("1 day of practice this week")).toBeVisible();
   await expect(week).not.toContainText("stand-in");
+});
+
+test("nothing moves when AI's words arrive, however long", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill("demo@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("practice");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/dashboard");
+  const words = (length: number) => "You kept a steady rhythm across several skills and one of them took most of your time while two others waited for their turn at the weekend, as they did before.".slice(0, length);
+  let arrive = () => {};
+  const asked = new Promise<void>((done) => (arrive = done));
+  await page.route("**/api/summary", async (route) => {
+    await asked;
+    await route.fulfill({ json: { week: words(ROOM.week), pattern: words(ROOM.pattern), nudge: words(ROOM.nudge), questions: {}, milestones: {} } });
+  });
+  const layout = () => page.locator("main h2, main li").filter({ visible: true }).evaluateAll((all) => all.map((element) => Math.round(element.getBoundingClientRect().y)));
+  const written = page.getByText("Written by AI").filter({ visible: true });
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await expect(written).toBeHidden();
+  const before = await layout();
+  arrive();
+  await expect(written).toBeVisible();
+  expect(await layout()).toEqual(before);
+});
+
+test("the demo says so, with a timer running too", async ({ page }) => {
+  await page.goto("/guest");
+  const notice = page.getByText("Made-up data. Change anything.").filter({ visible: true });
+  await expect(notice).toBeVisible();
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Start timer" }).click();
+  await page.getByRole("button", { name: "Start a Spanish timer" }).filter({ visible: true }).last().click();
+  await expect(page.getByRole("button", { name: "Finish and log" })).toBeVisible();
+  await expect(notice).toBeVisible();
 });
 
 test("a milestone comes with what AI wrote ahead", async ({ page }) => {

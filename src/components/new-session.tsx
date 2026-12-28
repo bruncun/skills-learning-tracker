@@ -20,11 +20,11 @@ export function NewSession({ timer, onStart, onLog, floating }: { timer?: Active
     <DropdownMenu.Root modal={false}>
       {floating ? (
         <DropdownMenu.Trigger aria-label="New session" className="shrink-0 rounded-full">
-          <span className="btn btn-primary size-16 rounded-full px-0"><Plus className="size-7" strokeWidth={2.5} /></span>
+          <span className="btn btn-primary btn-pill size-16 px-0"><Plus className="size-7" /></span>
         </DropdownMenu.Trigger>
       ) : (
         <DropdownMenu.Trigger className="shrink-0 rounded-full">
-          <span className="btn btn-primary rounded-full"><Plus className="size-4" strokeWidth={3} aria-hidden /> New session</span>
+          <span className="btn btn-primary btn-pill"><Plus className="size-4" aria-hidden /> New session</span>
         </DropdownMenu.Trigger>
       )}
       <MenuContent>

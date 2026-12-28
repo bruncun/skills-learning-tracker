@@ -33,8 +33,8 @@ export function DesktopDashboard(props: ViewProps) {
               <p className="text-sm text-text-secondary">{headline}</p>
             </div>
             {props.onShare && (
-              <button type="button" aria-label="Share your progress" className="round-button absolute top-2 right-2 text-text-secondary hover:bg-text-primary/6" onClick={props.onShare}>
-                <Share className="size-4.5" />
+              <button type="button" aria-label="Share your progress" className="btn btn-bare btn-sm btn-icon absolute top-2.5 right-2.5" onClick={props.onShare}>
+                <Share className="size-4" />
               </button>
             )}
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
@@ -56,12 +56,13 @@ export function DesktopDashboard(props: ViewProps) {
           {/* takes the whole row until there is a week to write about */}
           <NextUp {...props} className={`px-5 py-4 ${props.coach.week ? "@min-[60rem]:col-span-3" : "col-span-2 @min-[60rem]:col-span-8"}`} />
 
-          <YourWeek {...props} className="min-h-36 px-5 py-4 @min-[60rem]:col-span-5" />
+          {/* as tall as the longest that AI may write (ROOM in summary.ts), so its words don't push the skills down */}
+          <YourWeek {...props} className={`px-5 py-4 @min-[60rem]:col-span-5 ${props.guest ? "min-h-36" : "min-h-[15.75rem] @min-[60rem]:min-h-[14.25rem] @min-[72rem]:min-h-[11.5rem]"}`} />
 
           <section aria-labelledby="skills-title" className="col-span-2 flex flex-col gap-1.5 @min-[60rem]:col-span-8">
             <div className="flex min-h-9 items-center justify-between">
               <h2 id="skills-title" className="text-base font-semibold">Skills</h2>
-              <button type="button" className="btn btn-quiet min-h-9 rounded-lg px-3 text-sm font-medium" onClick={props.onAddSkill}>
+              <button type="button" className="btn btn-quiet btn-sm" onClick={props.onAddSkill}>
                 <Plus className="size-4" aria-hidden /> Add skill
               </button>
             </div>

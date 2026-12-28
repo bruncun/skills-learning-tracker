@@ -117,7 +117,7 @@ export function SkillDialog({
           </div>
           {goal && (
             <div className="rise mt-3 flex items-center gap-2">
-              <button type="button" aria-label="Fewer hours" className="btn btn-quiet size-12 px-0" onClick={() => nudge(-step)}>
+              <button type="button" aria-label="Fewer hours" className="btn btn-quiet btn-lg btn-icon" onClick={() => nudge(-step)}>
                 <Minus className="size-4" />
               </button>
               <label className="relative flex-1">
@@ -136,7 +136,7 @@ export function SkillDialog({
                   {goal === "weekly" ? "hours a week" : "hours total"}
                 </span>
               </label>
-              <button type="button" aria-label="More hours" className="btn btn-quiet size-12 px-0" onClick={() => nudge(step)}>
+              <button type="button" aria-label="More hours" className="btn btn-quiet btn-lg btn-icon" onClick={() => nudge(step)}>
                 <Plus className="size-4" />
               </button>
             </div>
@@ -156,7 +156,7 @@ export function SkillDialog({
               }}
             />
           )}
-          <button type="submit" className="btn btn-primary min-h-12 flex-1">
+          <button type="submit" className="btn btn-primary btn-lg flex-1">
             {skill ? "Save changes" : "Add skill"}
           </button>
         </div>

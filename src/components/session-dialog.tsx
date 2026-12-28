@@ -120,7 +120,7 @@ export function SessionDialog({
             />
           </label>
         ) : (
-          <button type="button" className="btn btn-quiet self-start px-4 text-sm font-medium" onClick={() => setShowNotes(true)}>
+          <button type="button" className="btn btn-quiet btn-sm self-start" onClick={() => setShowNotes(true)}>
             <Plus className="size-4" aria-hidden /> Add a note
           </button>
         )}
@@ -148,7 +148,7 @@ export function SessionDialog({
               }}
             />
           )}
-          <button type="submit" className="btn btn-primary min-h-12 flex-1">
+          <button type="submit" className="btn btn-primary btn-lg flex-1">
             {session ? "Save changes" : minutes ? `Log ${formatDuration(minutes)}` : "Log session"}
           </button>
         </div>

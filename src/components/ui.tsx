@@ -34,9 +34,9 @@ export function Modal({ title, wide, onClose, children }: { title: string; wide?
               <Dialog.Title className="font-heading text-lg font-semibold">{title}</Dialog.Title>
               <Dialog.Close
                 aria-label="Close"
-                className="round-button text-text-secondary btn-quiet"
+                className="btn btn-quiet btn-sm btn-icon"
               >
-                <X className="size-5" />
+                <X className="size-4" />
               </Dialog.Close>
             </div>
             {children}
@@ -77,7 +77,7 @@ export function ConfirmButton({
           <AlertDialog.Description className="mt-2 text-sm text-text-secondary">{body}</AlertDialog.Description>
           <div className="mt-6 flex justify-end gap-2">
             <AlertDialog.Cancel className="btn btn-quiet">Keep it</AlertDialog.Cancel>
-            <AlertDialog.Action className="btn bg-error text-bg-primary" onClick={onConfirm}>
+            <AlertDialog.Action className="btn btn-danger" onClick={onConfirm}>
               {label}
             </AlertDialog.Action>
           </div>
@@ -112,7 +112,7 @@ export function ShowMore({ onClick, className = "" }: { onClick: () => void; cla
     flushSync(onClick);
     list?.children[before]?.querySelector("button")?.focus({ preventScroll: true });
   }
-  return <button type="button" className={`btn btn-quiet self-center text-sm ${className}`} onClick={show}>Show more</button>;
+  return <button type="button" className={`btn btn-quiet btn-sm self-center ${className}`} onClick={show}>Show more</button>;
 }
 
 /** The label of a field that has to be filled in. The input's own `required` tells screen readers. */

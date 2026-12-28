@@ -217,7 +217,7 @@ export function Dashboard({
               <span><strong className="font-semibold">{tracker.unsaved.message}</strong> Check your connection and try again.</span>
             </p>
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn text-text-secondary hover:bg-text-primary/6" onClick={tracker.unsaved.discard}>Discard</button>
+              <button type="button" className="btn btn-bare" onClick={tracker.unsaved.discard}>Discard</button>
               <button type="button" className="btn btn-primary" onClick={tracker.unsaved.retry}>Try again</button>
             </div>
           </div>
@@ -237,7 +237,7 @@ export function Dashboard({
             <h1 className="text-2xl font-semibold">What are you learning, {name.split(" ")[0]}?</h1>
             <p className="max-w-sm text-text-secondary">Start with one skill. You can always add more later.</p>
             <button type="button" className="btn btn-primary" onClick={view.onAddSkill}>
-              <Plus className="size-4" strokeWidth={3} aria-hidden /> Add your first skill
+              <Plus className="size-4" aria-hidden /> Add your first skill
             </button>
           </section>
         </Main>

@@ -77,6 +77,7 @@ Claude wrote the code and suggested many of the starting points. These are the c
 ### Other design choices
 
 - **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now plain shapes on a slightly darker page, and only two of them have a color. Menus and dialogs keep a soft shadow, because they really do sit above the page.
+- **One set of buttons.** They had grown into many shapes and sizes. Now actions are rounded rectangles, choices are pills, and everything in the floating bars is round.
 - **One place for a streak at risk.** "Your week" and "Practice next" both warned about it. Now only "Practice next" does, with the buttons to act on it.
 - **Floating bars.** Safari on iOS 26 lets a page run behind its own glass controls, and bars stuck to the edges looked clipped there. The navigation, the main button and pop-ups now float inside the page, and the demo notice is part of the top bar instead of a banner.
 - **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout, including the tab you were on.
@@ -154,7 +155,7 @@ To be more trusting of the implementation.
 - Text with a number that isn't in your data is dropped, and the app's own words take its place.
 - The app also writes a plain version of everything. You see that one when AI fails or has reached its limit, and in the demo, which sends nothing. The hours in a milestone message are counted by the app. AI writes the insight after them ahead of time, once a skill is within 10 hours, so it is there the moment you log.
 - I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
-- While AI writes, a placeholder of about the same size holds its place.
+- While AI writes, a placeholder holds its place. The tiles have room for the longest answer the app accepts, so nothing moves when it arrives.
 
 **What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets days and times instead of notes, and its numbers are checked against them. It can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
 

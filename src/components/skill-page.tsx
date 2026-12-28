@@ -35,7 +35,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
   );
   const logButton = (className = "") => (
     <button type="button" className={`btn btn-primary ${className}`} onClick={log}>
-      <Plus className="size-4" strokeWidth={3} aria-hidden /> Log session
+      <Plus className="size-4" aria-hidden /> Log session
     </button>
   );
 
@@ -46,13 +46,13 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
       </div>
       <Main className={`@container mx-auto flex w-full max-w-wide flex-col gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:gap-4 md:py-4 lg:px-6 ${timer ? "pb-44" : "pb-28"}`}>
         <div className="flex items-center gap-2">
-          <a href="?" onClick={back} aria-label="Back to dashboard" className="btn btn-quiet w-11 shrink-0 px-0"><ArrowLeft className="size-5" /></a>
+          <a href="?" onClick={back} aria-label="Back to dashboard" className="btn btn-quiet btn-icon"><ArrowLeft className="size-5" /></a>
           <h1 className="flex min-w-0 flex-1 items-center gap-2.5 text-xl font-semibold">
             <Dot color={skill.color} className="size-3.5" />
             <span data-mask="text" className="min-w-0 break-words">{skill.name}</span>
           </h1>
           {timerButton("max-md:hidden")}
-          <button type="button" aria-label={`Edit ${skill.name}`} className="btn btn-quiet w-11 shrink-0 px-0" onClick={() => props.onEditSkill(skill)}>
+          <button type="button" aria-label={`Edit ${skill.name}`} className="btn btn-quiet btn-icon" onClick={() => props.onEditSkill(skill)}>
             <Pencil className="size-4" />
           </button>
           <div className="md:hidden">
@@ -88,10 +88,10 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
       </Main>
 
       <div className="dock flex flex-col gap-2 md:hidden">
-        {timer && <TimerBar {...timer} className="h-13 pr-1" />}
+        {timer && <TimerBar {...timer} className="glass h-13 pr-1" />}
         <div className="glass grid grid-cols-2 gap-1.5 rounded-full p-1.5">
-          {timerButton("min-h-12 rounded-full")}
-          {logButton("min-h-12 rounded-full")}
+          {timerButton("btn-lg btn-pill")}
+          {logButton("btn-lg btn-pill")}
         </div>
       </div>
     </div>
@@ -177,7 +177,7 @@ function Goal({ skill, own, today, onEdit }: { skill: Skill; own: Session[]; tod
       ) : (
         <div className="my-auto flex flex-col items-start gap-3">
           <p className="text-sm text-text-secondary">Aim for a few hours a week, or a big total to grow into.</p>
-          <button type="button" className="btn btn-quiet" onClick={onEdit}>Set a goal</button>
+          <button type="button" className="btn btn-quiet btn-sm" onClick={onEdit}>Set a goal</button>
         </div>
       )}
     </section>
@@ -209,7 +209,7 @@ function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen
         <MonthCalendar sessions={own} today={today} selected={day} onSelect={(next) => setDay(next === day ? null : next)} />
         <div className="mt-1 flex min-h-11 items-center justify-between gap-3">
           <h2 className="text-base font-semibold">{day ? friendlyDay(day, today) : "History"}</h2>
-          {day && <button type="button" className="btn btn-quiet text-sm" onClick={() => setDay(null)}>Show all</button>}
+          {day && <button type="button" className="btn btn-quiet btn-sm" onClick={() => setDay(null)}>Show all</button>}
         </div>
         {picked.length === 0 ? <EmptyCard>No practice on this day.</EmptyCard> : list("card p-2")}
         {more}

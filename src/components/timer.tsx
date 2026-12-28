@@ -50,7 +50,7 @@ export function TimerBar({ timer, skill, onOpen, onFinish, className = "" }: Act
   const seconds = useSeconds(timer);
   const paused = timer.since === null;
   return (
-    <div role="group" aria-label={`${skill.name} timer, ${paused ? "paused" : "running"}`} className={`fade flex min-w-0 items-center glass rounded-full ${className}`}>
+    <div role="group" aria-label={`${skill.name} timer, ${paused ? "paused" : "running"}`} className={`fade flex min-w-0 items-center rounded-full ${className}`}>
       <button type="button" onClick={onOpen} aria-label={`Open the ${skill.name} timer`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-2 pl-4 text-left -outline-offset-2">
         <Dot color={skill.color} className={`size-2.5 ${paused ? "opacity-40" : "motion-safe:animate-pulse"}`} />
         <span className="max-w-32 truncate text-sm font-medium">{skill.name}</span>
@@ -72,7 +72,7 @@ export function TimerDialog({ timer, skill, today, onFinish, onClose }: { timer:
   const paused = timer.since === null;
   return (
     <Modal title="Practice timer" onClose={onClose}>
-      <div className="flex flex-col items-center gap-1 pb-8 text-center">
+      <div className="card tinted mb-3 flex flex-col items-center gap-1 px-4 py-8 text-center" style={{ "--tint": skill.color } as React.CSSProperties}>
         <p className="flex max-w-full items-center gap-2 font-semibold">
           <Dot color={skill.color} />
           <span className="truncate">{skill.name}</span>
@@ -84,11 +84,11 @@ export function TimerDialog({ timer, skill, today, onFinish, onClose }: { timer:
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn btn-quiet min-h-12" onClick={() => toggle(timer)}>
+        <button type="button" className="btn btn-quiet btn-lg" onClick={() => toggle(timer)}>
           {paused ? <Play className="size-4 fill-current" aria-hidden /> : <Pause className="size-4 fill-current" aria-hidden />}
           {paused ? "Resume" : "Pause"}
         </button>
-        <button type="button" className="btn btn-primary min-h-12" onClick={onFinish}>Finish and log</button>
+        <button type="button" className="btn btn-primary btn-lg" onClick={onFinish}>Finish and log</button>
       </div>
       <div className="mt-3 flex justify-center">
         <DiscardTimer timer={timer} skill={skill} onDiscard={onClose} />

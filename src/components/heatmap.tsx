@@ -70,8 +70,8 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
           More
         </p>
         {filterable && <Select.Root value={active} onValueChange={setFilter}>
-          <Select.Trigger aria-label="Filter heatmap by skill" className="rounded-lg">
-            <span className="btn btn-quiet min-h-9 rounded-lg px-3 text-sm font-medium">
+          <Select.Trigger aria-label="Filter heatmap by skill" className="rounded-[0.625rem]">
+            <span className="btn btn-quiet btn-sm">
             {/* named here so the label is there on the first paint, not filled in after the list mounts */}
             <Select.Value>{skills.find((skill) => skill.id === active)?.name ?? "All skills"}</Select.Value>
             <Select.Icon><ChevronDown className="size-4" /></Select.Icon>

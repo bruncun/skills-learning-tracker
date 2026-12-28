@@ -43,10 +43,10 @@ export function SkillCard(props: SkillProps) {
         </h3>
         {/* with a mouse, the timer shows when it can be used */}
         <div className="relative flex shrink-0">
-          <button type="button" aria-label={`Start a ${skill.name} timer`} className="btn size-9 min-h-9 px-0 text-text-secondary show-on-hover hover:bg-text-primary/6" onClick={() => props.onStartTimer(skill.id)}>
+          <button type="button" aria-label={`Start a ${skill.name} timer`} className="btn btn-bare btn-sm btn-icon show-on-hover" onClick={() => props.onStartTimer(skill.id)}>
             <Timer className="size-4" />
           </button>
-          <button type="button" aria-label={`Log ${skill.name}`} className="btn size-9 min-h-9 px-0 text-text-secondary hover:bg-text-primary/6" onClick={() => props.onLog(skill.id)}>
+          <button type="button" aria-label={`Log ${skill.name}`} className="btn btn-bare btn-sm btn-icon" onClick={() => props.onLog(skill.id)}>
             <Plus className="size-4" />
           </button>
         </div>
@@ -93,7 +93,7 @@ export function SkillTile(props: SkillProps) {
           {streak.current > 0 && <span className="sr-only">{`${streak.current}-day streak${streak.status === "at-risk" ? ", at risk" : ""}`}</span>}
         </span>
       </button>
-      <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} aria-label={`${skill.name} details`} className="btn absolute top-1 right-1 w-11 px-0 text-text-secondary">
+      <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} aria-label={`${skill.name} details`} className="btn btn-bare btn-icon absolute top-1 right-1">
         <ChevronRight className="size-5" />
       </a>
     </li>
@@ -119,7 +119,7 @@ export function SkillRow(props: SkillProps) {
           )}
         </span>
       </button>
-      <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} aria-label={`${skill.name} details`} className="btn w-11 px-0 text-text-secondary">
+      <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} aria-label={`${skill.name} details`} className="btn btn-bare btn-icon">
         <ChevronRight className="size-5" />
       </a>
     </li>

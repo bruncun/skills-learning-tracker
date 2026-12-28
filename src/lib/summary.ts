@@ -6,14 +6,16 @@ import type { Skill } from "./data";
 const GATEWAY_URL = process.env.AI_GATEWAY_URL ?? "https://ai-gateway.vercel.sh/v1";
 const MODEL = "openai/gpt-oss-120b";
 const LONGEST = 400; // characters; anything longer isn't what was asked for
+// what the tiles keep room for, so nothing moves when these arrive (e2e/visit.spec.ts)
+export const ROOM = { week: 150, pattern: 110, nudge: 80 };
 
 const INSTRUCTIONS = `You are a supportive coach for someone who keeps a practice journal. You get a summary of their practice as JSON, then their recent sessions.
 
 Answer with JSON only, in this shape: {"week": "", "pattern": "", "nudge": "", "questions": {"<skill name>": ""}, "milestones": {"<skill name>": ""}}
 
-"week": what stands out about their week, at most 40 words. If this week has just started, look at last week too. Leave a streak that ends today to "nudge".
-"pattern": something you notice in how they practice, and one suggestion that follows from it, at most 30 words. Look at anything in the data: days, session lengths, gaps, balance between skills, goals, changes from week to week. Pick what is most useful to them.
-"nudge": if a skill has "streakEndsToday", a reason to practice it today, at most 25 words. Otherwise empty.
+"week": what stands out about their week, at most 22 words. If this week has just started, look at last week too. Leave a streak that ends today to "nudge".
+"pattern": something you notice in how they practice, and one suggestion that follows from it, at most 16 words. Look at anything in the data: days, session lengths, gaps, balance between skills, goals, changes from week to week. Pick what is most useful to them.
+"nudge": if a skill has "streakEndsToday", a reason to practice it today, at most 12 words. Otherwise empty.
 "questions": for every skill, one short question to reflect on right after a session. It can be about anything worth thinking about in that skill: what was hard, what changed, how it felt, what to try next. Ask something different for each skill.
 "milestones": for every skill with "milestoneSoon", one sentence of at most 25 words that they read on the day they reach those hours, right after the app says how many. Give an insight into how they got there. Don't repeat the hours, count sessions or say it is still coming.
 
@@ -41,12 +43,23 @@ export function readCoaching(answer: string, skills: Skill[], practice: string):
     throw new Error("the AI answer isn't JSON"); // not the parser's own message, which quotes the answer
   }
   const usable = (value: unknown): value is string => typeof value === "string" && value.trim() !== "" && value.length <= LONGEST && addsUp(value, practice);
-  const text = (value: unknown) => (usable(value) ? value : "");
+  // whole sentences, as many as fit
+  const text = (value: unknown, room: number) => {
+    if (!usable(value)) return "";
+    let kept = "";
+    for (const sentence of value.trim().split(/(?<=[.!?])\s+/)) {
+      const longer = kept ? `${kept} ${sentence}` : sentence;
+      if (longer.length > room) break;
+      kept = longer;
+    }
+    return kept;
+  };
   const bySkill = (texts?: Record<string, unknown>) =>
     Object.fromEntries(skills.map(({ id, name }) => [id, texts?.[name]] as const).filter((entry): entry is [string, string] => usable(entry[1])));
   const { week, pattern, nudge, questions, milestones } = parsed;
-  if (!text(week)) throw new Error("the AI answer has no usable summary");
-  return { week, pattern: text(pattern), nudge: text(nudge), questions: bySkill(questions), milestones: bySkill(milestones) };
+  const summary = text(week, ROOM.week);
+  if (!summary) throw new Error("the AI answer has no usable summary");
+  return { week: summary, pattern: text(pattern, ROOM.pattern), nudge: text(nudge, ROOM.nudge), questions: bySkill(questions), milestones: bySkill(milestones) };
 }
 
 /** Throws when there is nothing to show. */

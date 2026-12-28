@@ -94,7 +94,7 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
           </div>}
           <Choice legend="Look" options={entries(LOOKS)} value={look} onChange={setLook} />
           <Choice legend="Shape" options={entries(SHAPES).map(([key, { label }]) => [key, label])} value={shape} onChange={setShape} />
-          <button type="button" className="btn btn-primary mt-auto min-h-12" onClick={save}>
+          <button type="button" className="btn btn-primary btn-lg mt-auto" onClick={save}>
             <Download className="size-4" aria-hidden /> Download
           </button>
           <p role="alert" className="text-sm text-error empty:hidden">{problem}</p>

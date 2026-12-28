@@ -43,7 +43,7 @@ export function MobileDashboard(props: ViewProps) {
             <h1 className="text-xl font-semibold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
             {props.guest && <p className="text-xs text-text-secondary">Made-up data. Change anything.</p>}
           </div>
-          {props.guest && <SignUp className="rounded-full" />}
+          {props.guest && <SignUp />}
           <AccountMenu name={name} guest={props.guest} onDisplay={props.onDisplay} onExport={props.onExport} onSignOut={props.onSignOut} />
         </div>
 
@@ -51,7 +51,7 @@ export function MobileDashboard(props: ViewProps) {
           <>
             <section aria-label="Streak" className="card relative flex flex-col gap-3 tinted p-4 [--tint:var(--color-streak)]">
               {props.onShare && (
-                <button type="button" aria-label="Share your progress" className="round-button absolute top-1.5 right-1.5 text-text-secondary" onClick={props.onShare}>
+                <button type="button" aria-label="Share your progress" className="btn btn-bare btn-icon absolute top-1.5 right-1.5" onClick={props.onShare}>
                   <Share className="size-5" />
                 </button>
               )}
@@ -91,7 +91,7 @@ export function MobileDashboard(props: ViewProps) {
             <ul className="flex flex-col gap-2.5">
               {skills.map((skill) => <SkillRow key={skill.id} {...props} skill={skill} />)}
             </ul>
-            <button type="button" className="btn btn-quiet min-h-12" onClick={props.onAddSkill}>
+            <button type="button" className="btn btn-quiet" onClick={props.onAddSkill}>
               <Plus className="size-4" aria-hidden /> Add skill
             </button>
           </>
@@ -115,7 +115,7 @@ export function MobileDashboard(props: ViewProps) {
 
       {/* thumb-reach navigation, floating clear of the browser's own bar, with logging as the main action */}
       <div className="dock flex flex-col gap-2">
-        {props.timer && <TimerBar {...props.timer} className="h-13 pr-1" />}
+        {props.timer && <TimerBar {...props.timer} className="glass h-13 pr-1" />}
         <div className="flex gap-2">
         <nav aria-label="Sections" className="glass grid flex-1 grid-cols-3 rounded-full p-1">
           {TABS.map(({ id, label, icon: Icon }) => (

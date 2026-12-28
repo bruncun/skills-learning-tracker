@@ -5,8 +5,8 @@ import { Showcase } from "@/components/showcase";
 function Actions() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
-      <Link href="/sign-up" className="btn btn-primary min-h-12 sm:min-w-44">Sign up</Link>
-      <Link href="/guest" prefetch className="btn btn-quiet min-h-12 bg-surface sm:min-w-44">Try as guest</Link>
+      <Link href="/sign-up" className="btn btn-primary btn-lg sm:min-w-44">Sign up</Link>
+      <Link href="/guest" prefetch className="btn btn-quiet btn-lg sm:min-w-44">Try as guest</Link>
     </div>
   );
 }

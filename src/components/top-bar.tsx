@@ -5,8 +5,8 @@ import { TimerBar } from "./timer";
 import { Logo } from "./parts";
 import type { ViewProps } from "./views";
 
-export const SignUp = ({ className = "" }: { className?: string }) => (
-  <Link href="/sign-up" className={`btn shrink-0 px-4 text-sm text-accent hover:bg-accent/10 in-data-[contrast=more]:border ${className}`}>Sign up</Link>
+export const SignUp = () => (
+  <Link href="/sign-up" className="btn btn-pill shrink-0 text-accent hover:bg-accent/10 in-data-[contrast=more]:border">Sign up</Link>
 );
 
 /** Floats over the page. In the demo it also says so, and offers an account. */
@@ -16,11 +16,11 @@ export function TopBar({ name, guest, timer, onStart, onLog, onDisplay, onExport
       <div className="glass-page -mx-2 flex min-h-14 items-center justify-between gap-4 rounded-[1.75rem] px-2 py-1">
         <div className="flex min-w-0 items-center gap-4">
           <Logo />
-          {guest && !timer && <p className="hidden text-sm text-text-secondary @min-[62rem]:block">This data is made up, so change anything you like.</p>}
+          {guest && <p className="hidden truncate text-sm text-text-secondary @min-[62rem]:block">Made-up data. Change anything.</p>}
         </div>
         <div className="flex min-w-0 items-center gap-2">
-          {timer && <TimerBar {...timer} />}
-          {guest && <SignUp className="rounded-full" />}
+          {timer && <TimerBar {...timer} className="bg-surface in-data-[contrast=more]:outline" />}
+          {guest && <SignUp />}
           <NewSession timer={timer} onStart={onStart} onLog={onLog} />
           <AccountMenu name={name} guest={guest} onDisplay={onDisplay} onExport={onExport} onSignOut={onSignOut} />
         </div>

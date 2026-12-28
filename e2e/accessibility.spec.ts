@@ -79,6 +79,8 @@ test("the first Tab offers a way past the menus", async ({ page }) => {
 test("a skill's page has its own title, and focus follows", async ({ page }) => {
   await page.goto("/guest");
   await expect(page).toHaveTitle("Demo · Skills Learning Tracker");
+  // Playwright's phone doesn't say it is one, so it gets the desktop page first
+  if (page.viewportSize()!.width < 768) await expect(page.getByRole("banner")).toBeHidden();
   const link = page.getByRole("main").locator('a[href="?skill=skill-1"]');
   const name = "Spanish";
   await link.press("Enter");

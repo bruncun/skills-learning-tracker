@@ -3,13 +3,13 @@ import { Dot } from "./parts";
 import { tint } from "./skill-cards";
 import type { ViewProps } from "./views";
 
-const BUTTON = "btn btn-quiet flex-1 px-2 text-sm";
+const BUTTON = "btn btn-quiet btn-sm flex-1";
 
 /**
  * What to practice next. When a streak ends today, the coach says why instead: both pick the skill
  * with the longest one. Stays in place when there is nothing left to suggest, so the page doesn't move.
  */
-export function NextUp({ suggestion, coach: { nudge, status }, onStartTimer, onLog, className = "" }: Pick<ViewProps, "suggestion" | "coach" | "onStartTimer" | "onLog"> & { className?: string }) {
+export function NextUp({ suggestion, coach: { nudge, status }, guest, onStartTimer, onLog, className = "" }: Pick<ViewProps, "suggestion" | "coach" | "guest" | "onStartTimer" | "onLog"> & { className?: string }) {
   if (!suggestion) {
     return (
       <section aria-label="Practice next" className={`card flex flex-col justify-center gap-3 ${className}`}>
@@ -33,7 +33,7 @@ export function NextUp({ suggestion, coach: { nudge, status }, onStartTimer, onL
           <Dot color={skill.color} />
           <span className="min-w-0 truncate"><span data-mask="text">{skill.name}</span></span>
         </p>
-        <p aria-busy={writing} className={`mt-0.5 text-sm text-pretty! text-text-secondary ${writing ? "skeleton" : ""}`}>
+        <p aria-busy={writing} className={`mt-0.5 text-sm text-pretty! text-text-secondary ${writing ? "skeleton" : ""} ${nudge && !guest ? "max-md:min-h-[4lh] max-md:@max-[21.5rem]:min-h-[5lh]" : ""}`}>
           <span aria-hidden={writing} data-mask="text">{nudge || reason}</span>
         </p>
       </div>

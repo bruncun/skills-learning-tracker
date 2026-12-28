@@ -284,21 +284,52 @@ button:disabled { cursor: default; }
   transition: background-color 150ms, transform 150ms, border-color 150ms;
   /* a button that opens a menu puts this on a span inside: the menu is anchored to the button, so only the face may move */
   &:active { transform: scale(0.97); }
+  /* inside a tile, next to small text. Full height for fingers */
+  &.btn-sm {
+    border-radius: 0.625rem; padding-inline: 0.75rem; font-size: 0.8125rem;
+    @media (pointer: fine) { min-height: 2.25rem; }
+  }
+  /* the last step of a form */
+  &.btn-lg { min-height: 3rem; }
+  /* square, for an icon alone */
+  &.btn-icon { width: 2.75rem; flex-shrink: 0; padding-inline: 0; @media (pointer: fine) { &.btn-sm { width: 2.25rem; } } &.btn-lg { width: 3rem; } }
+  /* in the bars, where everything is round */
+  &.btn-pill { border-radius: 9999px; }
 }
 
+/* the one main action of a page or dialog */
 @utility btn-primary {
   background: var(--color-accent);
   color: var(--color-bg-primary);
   &:hover { background: var(--color-accent-hover); }
+  & svg { stroke-width: 2.5; }
 }
 
+@utility btn-danger {
+  background: var(--color-error);
+  color: var(--color-bg-primary);
+  &:hover { background: color-mix(in srgb, var(--color-error) 88%, var(--color-text-primary)); }
+}
+
+/* every other action. One step from what it sits on: a small tile on the page, a soft fill on a tile or bar */
 @utility btn-quiet {
-  background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
-  &:hover { background: color-mix(in srgb, var(--color-text-primary) 11%, transparent); }
+  background: var(--color-surface);
+  &:hover { background: color-mix(in srgb, var(--color-text-primary) 11%, var(--color-surface)); } /* 6% is the color of the page */
+  :is(.card, .glass) & {
+    background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+    &:hover { background: color-mix(in srgb, var(--color-text-primary) 11%, transparent); }
+  }
   :root[data-contrast="more"] & { border: 1px solid var(--color-border); }
   @media (forced-colors: active) { border: 1px solid; }
 }
 
+/* no fill until it is pointed at: icons that repeat on tiles, and ways out */
+@utility btn-bare {
+  color: var(--color-text-secondary);
+  &:hover { background: color-mix(in srgb, var(--color-text-primary) 6%, transparent); }
+}
+
+/* only in the bars */
 @utility round-button { @apply flex size-11 shrink-0 items-center justify-center rounded-full; }
 @utility menu-item { @apply flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-highlighted:bg-text-primary/6; }
 @utility field-label { @apply mb-2 block text-sm font-medium text-text-secondary; }
@@ -428,6 +459,7 @@ button:disabled { cursor: default; }
   --rdp-day-height: 2.5rem;
   --rdp-day_button-width: 2.375rem;
   --rdp-day_button-height: 2.375rem;
+  --rdp-day_button-border-radius: 0.5rem;
 }
 .rdp-selected .rdp-day_button {
   border: 0;
@@ -436,7 +468,7 @@ button:disabled { cursor: default; }
 }
 .rdp-selected { font-size: inherit; }
 .rdp-month_caption.rdp-month_caption { font-size: 1rem; font-weight: 600; }
-.rdp-chevron.rdp-chevron { fill: var(--color-accent); }
+.rdp-chevron.rdp-chevron { fill: var(--color-text-secondary); }
 
 /* quiet scrollbars; phones get none, like a native app */
 * {
