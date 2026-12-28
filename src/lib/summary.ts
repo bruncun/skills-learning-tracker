@@ -11,7 +11,7 @@ const INSTRUCTIONS = `You are a supportive coach for someone who keeps a practic
 
 Answer with JSON only, in this shape: {"week": "", "pattern": "", "nudge": "", "questions": {"<skill name>": ""}, "milestones": {"<skill name>": ""}}
 
-"week": what stands out about their week, at most 40 words. If this week has just started, look at last week too.
+"week": what stands out about their week, at most 40 words. If this week has just started, look at last week too. Leave a streak that ends today to "nudge".
 "pattern": something you notice in how they practice, and one suggestion that follows from it, at most 30 words. Look at anything in the data: days, session lengths, gaps, balance between skills, goals, changes from week to week. Pick what is most useful to them.
 "nudge": if a skill has "streakEndsToday", a reason to practice it today, at most 25 words. Otherwise empty.
 "questions": for every skill, one short question to reflect on right after a session. It can be about anything worth thinking about in that skill: what was hard, what changed, how it felt, what to try next. Ask something different for each skill.

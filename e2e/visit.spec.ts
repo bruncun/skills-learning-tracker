@@ -195,6 +195,9 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   await page.goto("/guest");
   await expect(week).toContainText(/\d days? of practice (this|last) week/);
   expect(asked).toHaveLength(0); // the demo sends nothing
+  // a streak that ends today is said once, where it can be kept
+  await expect(page.getByRole("region", { name: "Practice next" }).filter({ visible: true })).toContainText(/Practice \w+ today/);
+  await expect(week).not.toContainText("streak");
 
   await signUp(page);
   await addSkill(page, "Piano");

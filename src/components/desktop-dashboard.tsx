@@ -27,13 +27,13 @@ export function DesktopDashboard(props: ViewProps) {
 
       <Main className="@container mx-auto w-full max-w-wide px-4 py-4 lg:px-6">
         <div className="grid grid-cols-2 gap-4 @min-[60rem]:grid-cols-12 @min-[60rem]:grid-rows-[auto_auto_1fr]">
-          <section aria-label="Streak" className="card relative col-span-2 flex flex-col justify-between gap-3 bg-linear-to-br from-streak/15 to-transparent to-60% px-5 py-4 @min-[60rem]:col-span-5 @min-[72rem]:col-span-4">
+          <section aria-label="Streak" className="card relative col-span-2 flex flex-col justify-between gap-4 tinted px-5 py-4 [--tint:var(--color-streak)] @min-[60rem]:col-span-5 @min-[72rem]:col-span-4">
             <div className="pr-10">
-              <h1 className="text-xl font-bold">Hello, <FirstName name={name} /></h1>
+              <h1 className="text-xl font-semibold">Hello, <FirstName name={name} /></h1>
               <p className="text-sm text-text-secondary">{headline}</p>
             </div>
             {props.onShare && (
-              <button type="button" aria-label="Share your progress" className="round-button absolute top-2 right-2 text-text-secondary hover:bg-bg-tertiary" onClick={props.onShare}>
+              <button type="button" aria-label="Share your progress" className="round-button absolute top-2 right-2 text-text-secondary hover:bg-text-primary/6" onClick={props.onShare}>
                 <Share className="size-4.5" />
               </button>
             )}
@@ -56,12 +56,12 @@ export function DesktopDashboard(props: ViewProps) {
           {/* takes the whole row until there is a week to write about */}
           <NextUp {...props} className={`px-5 py-4 ${props.coach.week ? "@min-[60rem]:col-span-3" : "col-span-2 @min-[60rem]:col-span-8"}`} />
 
-          <YourWeek {...props} className="min-h-40 px-5 py-4 @min-[60rem]:col-span-5" />
+          <YourWeek {...props} className="min-h-36 px-5 py-4 @min-[60rem]:col-span-5" />
 
           <section aria-labelledby="skills-title" className="col-span-2 flex flex-col gap-1.5 @min-[60rem]:col-span-8">
             <div className="flex min-h-9 items-center justify-between">
-              <h2 id="skills-title" className="text-lg font-bold">Skills</h2>
-              <button type="button" className="btn btn-quiet min-h-9 px-3 text-sm" onClick={props.onAddSkill}>
+              <h2 id="skills-title" className="text-base font-semibold">Skills</h2>
+              <button type="button" className="btn -mr-3 min-h-9 px-3 text-sm text-text-secondary hover:bg-text-primary/6" onClick={props.onAddSkill}>
                 <Plus className="size-4" aria-hidden /> Add skill
               </button>
             </div>
@@ -78,7 +78,7 @@ export function DesktopDashboard(props: ViewProps) {
             ) : (
               <SessionList sessions={sessions.slice(0, shown)} skills={skills} today={today} onOpen={props.onOpenSession} className="" />
             )}
-            {sessions.length > shown && <ShowMore onClick={() => setShown(shown + 20)} />}
+            {sessions.length > shown && <ShowMore className="mt-3" onClick={() => setShown(shown + 20)} />}
           </ScrollTile>
         </div>
       </Main>

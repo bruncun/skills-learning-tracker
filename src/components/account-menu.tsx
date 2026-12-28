@@ -17,7 +17,7 @@ export function AccountMenu({ name, guest, onDisplay, onExport, onSignOut }: Pic
   const theme = useTheme();
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger aria-label="Account menu" className="font-heading round-button bg-bg-tertiary font-bold uppercase">
+      <DropdownMenu.Trigger aria-label="Account menu" className="font-heading round-button bg-bg-tertiary font-semibold uppercase">
         {name.trim().charAt(0)}
       </DropdownMenu.Trigger>
       <MenuContent>

@@ -101,13 +101,13 @@ export function MenuContent({ children }: { children: React.ReactNode }) {
 }
 
 /** Goes right after its list. Focus moves to the first row it adds, because the button may be gone by then. */
-export function ShowMore({ onClick }: { onClick: () => void }) {
+export function ShowMore({ onClick, className = "" }: { onClick: () => void; className?: string }) {
   function show({ currentTarget: { previousElementSibling: list } }: React.MouseEvent) {
     const before = list?.children.length ?? 0;
     flushSync(onClick);
     list?.children[before]?.querySelector("button")?.focus({ preventScroll: true });
   }
-  return <button type="button" className="btn btn-quiet self-center" onClick={show}>Show more</button>;
+  return <button type="button" className={`btn btn-quiet self-center text-sm ${className}`} onClick={show}>Show more</button>;
 }
 
 /** The label of a field that has to be filled in. The input's own `required` tells screen readers. */

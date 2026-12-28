@@ -31,7 +31,7 @@ function Tile({ title, text, className, children }: { title: string; text: strin
 export function Showcase() {
   return (
     <ul className="grid gap-4 md:grid-cols-12 md:gap-5">
-      <Tile title="Keep a streak going" text="Even ten minutes counts." className="bg-linear-to-b from-streak/15 to-transparent to-70% md:col-span-5">
+      <Tile title="Keep a streak going" text="Even ten minutes counts." className="tinted [--tint:var(--color-streak)] md:col-span-5">
         <div className="mx-auto flex max-w-xs flex-col items-center gap-5">
           <StreakCount streak={streakFor(sessions, TODAY)} size="text-7xl" />
           <WeekDots sessions={sessions} today={TODAY} />
@@ -63,7 +63,7 @@ export function Showcase() {
       </Tile>
 
       <Tile title="Log it and move on" text="Add a note if you like." className="md:col-span-5">
-        <SessionList sessions={sessions.slice(0, 2)} skills={skills} today={TODAY} />
+        <SessionList sessions={sessions.slice(0, 2)} skills={skills} today={TODAY} className="-mx-2" />
       </Tile>
     </ul>
   );

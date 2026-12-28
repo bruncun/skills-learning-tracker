@@ -76,6 +76,8 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 ### Other design choices
 
+- **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now plain shapes on a slightly darker page, and only two of them have a color.
+- **One place for a streak at risk.** "Your week" and "Practice next" both warned about it. Now only "Practice next" does, with the buttons to act on it.
 - **Floating bars.** Safari on iOS 26 lets a page run behind its own glass controls, and bars stuck to the edges looked clipped there. The navigation, the main button and pop-ups now float inside the page, and the demo notice is part of the top bar instead of a banner.
 - **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout, including the tab you were on.
 - **Things stay put.** Opening a dialog doesn't push the page sideways, calendars keep the same height every month, and refreshing keeps your place.

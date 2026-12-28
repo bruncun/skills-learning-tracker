@@ -40,7 +40,7 @@ export function MobileDashboard(props: ViewProps) {
       <Main className={`@container flex flex-col gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] ${props.timer ? "pb-44" : "pb-28"}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
+            <h1 className="text-xl font-semibold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
             {props.guest && <p className="text-xs text-text-secondary">Made-up data. Change anything.</p>}
           </div>
           {props.guest && <SignUp className="rounded-full" />}
@@ -49,7 +49,7 @@ export function MobileDashboard(props: ViewProps) {
 
         {tab === "today" && (
           <>
-            <section aria-label="Streak" className="card relative flex flex-col gap-3 bg-linear-to-br from-streak/20 to-transparent to-70% p-4">
+            <section aria-label="Streak" className="card relative flex flex-col gap-3 tinted p-4 [--tint:var(--color-streak)]">
               {props.onShare && (
                 <button type="button" aria-label="Share your progress" className="round-button absolute top-1.5 right-1.5 text-text-secondary" onClick={props.onShare}>
                   <Share className="size-5" />
@@ -68,14 +68,14 @@ export function MobileDashboard(props: ViewProps) {
                   ["Today", total(todays)] as const,
                   ["This week", total(thisWeek(sessions, today))] as const,
                 ].map(([term, minutes]) => (
-                  <div key={term} className="card px-4 py-2.5">
+                  <div key={term} className="card flex flex-col justify-center px-4 py-2.5">
                     <dt className="text-xs text-text-secondary">{term}</dt>
-                    <dd className="font-heading text-lg font-bold whitespace-nowrap tabular-nums"><span data-mask="text"><CountUp value={minutes} as="duration" /></span></dd>
+                    <dd className="font-heading text-lg font-semibold whitespace-nowrap tabular-nums"><span data-mask="text"><CountUp value={minutes} as="duration" /></span></dd>
                   </div>
                 ))}
               </dl>
             </div>
-            <h2 className="mt-1 text-base font-bold">Tap a skill to log</h2>
+            <h2 className="mt-1 text-base font-semibold">Tap a skill to log</h2>
             <ul className="grid grid-cols-2 gap-3 @max-[19rem]:grid-cols-1">
               {skills.map((skill) => <SkillTile key={skill.id} {...props} skill={skill} />)}
             </ul>
@@ -100,7 +100,7 @@ export function MobileDashboard(props: ViewProps) {
         {tab === "history" && (
           <>
             <MonthCalendar sessions={sessions} today={today} selected={day} onSelect={setDay} />
-            <h2 className="mt-2 flex items-baseline justify-between text-lg font-bold">
+            <h2 className="mt-2 flex items-baseline justify-between text-base font-semibold">
               {friendlyDay(day, today)}
               <span data-mask="text" className="text-sm font-medium text-text-secondary">{onDay.length ? formatDuration(total(onDay)) : ""}</span>
             </h2>

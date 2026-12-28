@@ -19,11 +19,23 @@ export function Dot({ color, className = "size-3" }: { color: string; className?
   return <span aria-hidden data-mask="shape" className={`shrink-0 rounded-full forced-color-adjust-none ${className}`} style={{ background: color }} />;
 }
 
+/** A skill's first letter on its color. */
+export const Initial = ({ skill, className }: { skill?: Skill; className: string }) => (
+  <span
+    aria-hidden
+    data-mask="shape"
+    className={`font-heading flex shrink-0 items-center justify-center font-semibold uppercase ${className}`}
+    style={{ background: `color-mix(in srgb, ${skill?.color} 16%, transparent)` }}
+  >
+    {skill?.name.charAt(0)}
+  </span>
+);
+
 export const EmptyCard = ({ children }: { children: string }) => <p className="card p-6 text-center text-text-secondary">{children}</p>;
 
 export function Logo() {
   return (
-    <span className="font-heading inline-flex items-center gap-2.5 text-lg font-bold">
+    <span className="font-heading inline-flex items-center gap-2.5 text-lg font-semibold">
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
         <rect width="32" height="32" rx="9" fill="var(--color-accent)" />
         <path d="M16 8a8 8 0 1 1-7.6 10.5" fill="none" stroke="var(--color-bg-primary)" strokeWidth="3.5" strokeLinecap="round" />
@@ -54,7 +66,7 @@ export function ProgressRing({ value, color, label, size = "size-20 text-sm", ch
           className="ring-value"
         />
       </svg>
-      <div className="font-heading absolute inset-0 flex items-center justify-center font-bold">{children}</div>
+      <div className="font-heading absolute inset-0 flex items-center justify-center font-semibold">{children}</div>
     </div>
   );
 }
@@ -72,7 +84,7 @@ export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; siz
         />
         <Burst level={streak.current} />
       </span>
-      <span data-mask="text" className={`font-heading font-bold tabular-nums ${size}`}><CountUp value={streak.current} /></span>
+      <span data-mask="text" className={`font-heading font-semibold tabular-nums ${size}`}><CountUp value={streak.current} /></span>
       <span data-mask="text" className="self-end pb-1 text-text-secondary">{streak.current === 1 ? "day" : "days"}</span>
     </p>
   );
@@ -89,7 +101,7 @@ export function WeekDots({ sessions, today }: { sessions: Session[]; today: stri
             <span
               data-mask="shape"
               className={`flex aspect-square w-full max-w-9 items-center justify-center rounded-full border motion-safe:transition-colors motion-safe:duration-300 ${
-                done ? "border-streak bg-streak text-bg-primary" : day === today ? "border-dashed border-streak" : "border-border"
+                done ? "border-streak bg-streak text-bg-primary" : day === today ? "border-dashed border-streak" : "border-transparent bg-text-primary/6 in-data-[contrast=more]:border-border"
               }`}
             >
               <Flame className={`light-up size-3.5 fill-current ${done ? "" : "scale-0"}`} aria-hidden />
@@ -131,20 +143,20 @@ export function Stat({ term, note, children }: { term: string; note?: React.Reac
   return (
     <div>
       <dt className="text-xs text-text-secondary">{term}{note}</dt>
-      <dd className="font-heading text-lg font-bold whitespace-nowrap tabular-nums"><span data-mask="text">{children}</span></dd>
+      <dd className="font-heading text-lg font-semibold whitespace-nowrap tabular-nums"><span data-mask="text">{children}</span></dd>
     </div>
   );
 }
 
-/** A button that fills a row of a card's list, and follows the card's corners. */
-export const ROW = "w-full rounded-none text-left -outline-offset-2 hover:bg-bg-tertiary/50 [li:first-child_&]:rounded-t-[1.1875rem] [li:last-child_&]:rounded-b-[1.1875rem]";
+/** A button that fills a row of a card's list. */
+export const ROW = "w-full rounded-lg text-left -outline-offset-2 hover:bg-bg-tertiary/50";
 
 export function SessionList({
   sessions,
   skills,
   today,
   onOpen,
-  className = "card overflow-hidden",
+  className = "card p-1.5",
 }: {
   sessions: Session[];
   skills: Skill[];
@@ -153,27 +165,20 @@ export function SessionList({
   className?: string;
 }) {
   return (
-    <ul data-rows className={`divide-y divide-border-subtle ${className}`}>
+    <ul data-rows className={className}>
       {sessions.map((session) => {
         const skill = skills.find((s) => s.id === session.skill_id);
         return (
           <li key={session.id}>
-            <button type="button" onClick={onOpen && (() => onOpen(session))} className={`${ROW} flex min-h-15 items-center gap-3 px-3.5 py-2`}>
-              <span
-                aria-hidden
-                data-mask="shape"
-                className="font-heading flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold uppercase"
-                style={{ background: `color-mix(in srgb, ${skill?.color} 20%, transparent)` }}
-              >
-                {skill?.name.charAt(0)}
-              </span>
+            <button type="button" onClick={onOpen && (() => onOpen(session))} className={`${ROW} flex min-h-14 items-center gap-3 px-2 py-2`}>
+              <Initial skill={skill} className="size-9 rounded-full text-sm" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[0.9375rem] font-semibold"><span data-mask="text">{skill?.name}</span></span>
+                <span className="block truncate text-[0.9375rem] font-medium"><span data-mask="text">{skill?.name}</span></span>
                 {session.notes && <span className="block truncate text-sm text-text-secondary"><span data-mask="text">{session.notes}</span></span>}
               </span>
               <span className="shrink-0 text-right">
-                <span className="font-heading block font-bold tabular-nums"><span data-mask="text">{formatDuration(session.duration_minutes)}</span></span>
-                <span className="block text-sm text-text-secondary"><span data-mask="text">{friendlyDay(session.practiced_on, today)}</span></span>
+                <span className="font-heading block font-medium tabular-nums"><span data-mask="text">{formatDuration(session.duration_minutes)}</span></span>
+                <span className="block text-xs text-text-secondary"><span data-mask="text">{friendlyDay(session.practiced_on, today)}</span></span>
               </span>
             </button>
           </li>
@@ -191,8 +196,8 @@ export function ScrollTile({ id, title, className = "", children }: { id: string
   return (
     <section aria-labelledby={id} className={`card relative overflow-hidden ${className}`}>
       <div className="flex max-h-[28rem] flex-col @min-[60rem]:absolute @min-[60rem]:inset-0 @min-[60rem]:max-h-none">
-        <h2 id={id} className="px-5 pt-4 pb-2 text-lg font-bold">{title}</h2>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-auto border-t border-border-subtle">{children}</div>
+        <h2 id={id} className="px-5 pt-4 pb-1.5 text-base font-semibold">{title}</h2>
+        <div className="mr-1 ml-3 flex min-h-0 flex-1 flex-col overflow-y-auto mask-b-from-[calc(100%-1.5rem)] pr-2 pb-5">{children}</div>
       </div>
     </section>
   );

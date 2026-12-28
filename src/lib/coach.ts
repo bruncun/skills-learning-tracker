@@ -50,11 +50,8 @@ function atRisk({ skills, sessions }: Data, today: string) {
     .sort((a, b) => b.current - a.current)[0];
 }
 
-/** The streak at risk, or else a skill that has been left for a few days. */
+/** A skill that has been left for a few days. A streak at risk is for the nudge. */
 function waiting(data: Data, today: string) {
-  const risky = atRisk(data, today);
-  if (risky) return `${risky.skill.name} was last practiced yesterday, so its streak ends tonight without a session.`;
-
   const [left] = data.skills
     .map((skill) => ({ skill, sessions: recent(ofSkill(data.sessions, skill), today) }))
     .filter(({ sessions }) => sessions.length > 1 && daysBetween(latest(sessions), today) >= RESTING)

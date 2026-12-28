@@ -61,8 +61,14 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
 
   return (
     <div className="min-w-0">
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">Your past year</h2>
+      <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">Your past year</h2>
+        <div className="flex items-center gap-4">
+        <p aria-hidden className="flex shrink-0 items-center gap-1 text-xs text-text-secondary">
+          Less
+          {LEVELS.map((color, i) => <span key={color} data-level={i} className={`size-3 rounded-[3px] ${color}`} />)}
+          More
+        </p>
         {filterable && <Select.Root value={active} onValueChange={setFilter}>
           <Select.Trigger aria-label="Filter heatmap by skill" className="rounded-lg">
             <span className="btn btn-quiet min-h-9 rounded-lg px-3 text-sm font-medium">
@@ -88,6 +94,7 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
             </Select.Content>
           </Select.Portal>
         </Select.Root>}
+        </div>
       </div>
 
       <div ref={scroller} className="overflow-x-auto p-1">
@@ -126,15 +133,8 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
         </div>
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-6 text-xs text-text-secondary">
-        {/* read out again when the filter changes */}
-        <p role="status"><span data-mask="text">{yearSummary(active === ALL ? sessions : sessions.filter((s) => s.skill_id === active), start, today)}</span></p>
-        <p aria-hidden className="flex shrink-0 items-center gap-1">
-          Less
-          {LEVELS.map((color, i) => <span key={color} data-level={i} className={`size-3 rounded-[3px] ${color}`} />)}
-          More
-        </p>
-      </div>
+      {/* read out again when the filter changes. What it says is on the page already, in the totals and the squares */}
+      <p role="status" className="sr-only">{yearSummary(active === ALL ? sessions : sessions.filter((s) => s.skill_id === active), start, today)}</p>
       {tip && (
         <p
           aria-hidden
