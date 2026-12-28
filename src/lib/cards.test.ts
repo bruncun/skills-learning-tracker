@@ -41,6 +41,12 @@ describe("cardsFor", () => {
     expect(cardsFor({ ...data, sessions: run(today, 5) }, today).some((c) => c.id === "streak-best")).toBe(false);
   });
 
+  it("says when a streak has passed 30 or 100 days", () => {
+    const title = (length: number) =>
+      card({ skills: [skill("Piano")], sessions: Array.from({ length }, (_, i) => session("Piano", addDays(today, -i), 30)) }, "streak-current").title;
+    expect([29, 30, 99, 130].map(title)).toEqual(["My streak", "30-day streak reached", "30-day streak reached", "100-day streak reached"]);
+  });
+
   it("dates a milestone to the day it was reached, and stops counting there", () => {
     const data = { skills: [skill("Piano")], sessions: [session("Piano", today, 60), session("Piano", "2026-03-10", 400), session("Piano", "2026-03-01", 240)] };
     expect(card(data, "milestone-Piano")).toMatchObject({ big: "10h", dates: "Mar 10, 2026", details: [{ value: "2" }, { value: "2" }, { value: "5h 20m" }] });

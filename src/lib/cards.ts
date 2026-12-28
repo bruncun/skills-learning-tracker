@@ -33,6 +33,7 @@ export type Card = {
 };
 
 const MILESTONES = [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]; // hours
+const STREAKS = [30, 100, 365]; // days
 const MONTHS = 6;
 
 const daysOf = (sessions: Session[]) => new Set(sessions.map((s) => s.practiced_on));
@@ -112,11 +113,12 @@ function streakCard({ skills, sessions }: Data, name: string, end: string, lengt
   const start = addDays(end, 1 - length);
   const own = sessions.filter((s) => s.practiced_on >= start && s.practiced_on <= end);
   const running = end >= addDays(today, -1);
+  const reached = STREAKS.findLast((days) => length >= days);
   return {
     kind: "streak",
     id: running ? "streak-current" : "streak-best",
     name: `${name}: ${plural(length, "day")}`,
-    title: running ? "My streak" : "My best streak",
+    title: reached ? `${reached}-day streak reached` : running ? "My streak" : "My best streak",
     dates: running ? `Since ${shortDay(start)}` : `${shortDay(start)} – ${shortDay(end)}`,
     big: String(length),
     caption: "days in a row",

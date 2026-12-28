@@ -153,8 +153,8 @@ export function drawCard(canvas: HTMLCanvasElement, card: Card, look: Look, form
 
 function header(ctx: Ctx, card: Card, paint: Paint, font: Fonts, { x, y, w }: Box, oneLine: boolean) {
   const size = oneLine ? 44 : 36;
-  write(ctx, card.title, x, y + size * 0.8, font.heading(size), paint.text);
-  if (oneLine) write(ctx, card.dates, x + w, y + size * 0.8, font.body(34), paint.quiet, w / 2, "right");
+  write(ctx, card.title, x, y + size * 0.8, font.heading(size), paint.text, oneLine ? w * 0.62 : w);
+  if (oneLine) write(ctx, card.dates, x + w, y + size * 0.8, font.body(34), paint.quiet, w * 0.36, "right");
   else write(ctx, card.dates, x, y + size * 0.8 + 42, font.body(26), paint.quiet, w);
 }
 

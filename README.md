@@ -143,7 +143,7 @@ Movement answers something you did. Logging a session fills the goal ring, count
 
 ### Sharing cards and data export
 
-**What it does:** "Share" on the dashboard makes a picture of a week, a month, a streak or a milestone such as 50 hours of one skill. You see it before you download it. There are light, dark and bold looks, in a square for Instagram (1080 × 1080) and a wide shape for X and LinkedIn (1200 × 675). "Export your data" in the account menu saves a CSV or JSON file.
+**What it does:** "Share" on the dashboard makes a picture of a week, a month, a streak or a milestone such as 50 hours of one skill. A streak card says so once you pass 30 or 100 days. You see the card before you download it. There are light, dark and bold looks, in a square for Instagram (1080 × 1080) and a wide shape for X and LinkedIn (1200 × 675). "Export your data" in the account menu saves a CSV or JSON file.
 
 **How it works:** The browser draws each card on a canvas ([`card-canvas.ts`](src/lib/card-canvas.ts)). What a card says is worked out separately ([`cards.ts`](src/lib/cards.ts)), so that part can be tested without drawing. Nothing is uploaded and there are no public links. A picture leaves the device only when you share it, and session notes are never on it.
 
