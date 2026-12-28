@@ -1,9 +1,9 @@
 "use client";
 
-import { CircleCheck, CloudOff, Flame, Plus } from "lucide-react";
+import { CloudOff, Flame, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
-import { formatDuration } from "@/lib/duration";
+import { type Cheer, cheerFor } from "@/lib/cheer";
 import { releaseHeight } from "@/lib/before-paint";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
@@ -15,6 +15,7 @@ import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
+import { CheerToast, stayFor } from "./motion";
 import { StartTimerDialog } from "./new-session";
 import { Problem } from "./problem";
 import { SessionDialog } from "./session-dialog";
@@ -23,14 +24,14 @@ import { SkillDialog } from "./skill-dialog";
 import { SkillPage } from "./skill-page";
 import { TimerDialog, TimerTitle } from "./timer";
 import { Logo } from "./parts";
+import { ModalOpen } from "./ui";
 import type { ViewProps } from "./views";
 
 type Open =
   | { kind: "skill"; skill?: Skill }
   | { kind: "session"; session?: Session; skillId?: string; timed?: { minutes: number; day: string } }
   | { kind: "timer" }
-  | { kind: "start" }
-  | null;
+  | { kind: "start" };
 
 export function Dashboard({
   name,
@@ -47,9 +48,14 @@ export function Dashboard({
 }) {
   const { skills, sessions } = tracker;
   const phone = useMedia("(max-width: 767px)", visitor.phone);
-  const [open, setOpen] = useState<Open>(null);
+  // a closed form stays here while it slides away; `id` gives each opening a form of its own
+  const [form, setForm] = useState<{ id: number; open: Open; closing: boolean } | null>(null);
+  const open = form?.open;
+  const setOpen = (next: Open) => setForm({ id: (form?.id ?? 0) + 1, open: next, closing: false });
+  const close = () => setForm((current) => current && { ...current, closing: true });
   const [tab, setTab] = useState(visitor.tab); // here, so it survives a look at a skill page
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<(Cheer & { id: string }) | null>(null);
+  const [arriving, setArriving] = useState(true); // the rings fill once, as the page opens
   const [openSkillId, openSkill] = useOpenSkill();
   const opened = skills.find((s) => s.id === openSkillId);
   const storedTimer = useTimer();
@@ -57,17 +63,16 @@ export function Dashboard({
   const timedSkill = skills.find((s) => s.id === timer?.skillId);
   const today = useToday(visitor.today);
   const streak = streakFor(sessions, today);
-  const close = () => setOpen(null);
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 4000);
+    const timer = setTimeout(() => setToast(null), stayFor(toast));
     return () => clearTimeout(timer);
   }, [toast]);
 
   function saveSession(input: SessionInput, id?: string, finished?: Timer) {
-    const skill = skills.find((s) => s.id === input.skill_id)?.name;
-    setToast(id ? "Session updated" : `Nice work! ${formatDuration(input.duration_minutes)} of ${skill} logged.`);
+    const cheer: Cheer = id ? { title: "Session updated", notes: [], kind: "plain" } : cheerFor(input, skills, sessions, today);
+    setToast({ ...cheer, id: crypto.randomUUID() }); // a new id plays it again
     tracker.saveSession(input, id, finished);
   }
 
@@ -84,12 +89,13 @@ export function Dashboard({
     setOpen({ kind: "session", skillId: timer.skillId, timed: { minutes: timerMinutes(timer), day: timer.day } });
   }
 
+  // each fits on one line on a phone, so logging a session doesn't move what's below
   const headline = sessions.length === 0
-    ? "Log your first session to start a streak."
+    ? "Log a session to start a streak."
     : streak.status === "active"
       ? "You've already practiced today."
       : streak.status === "at-risk"
-        ? "Nothing logged yet today. Your streak's still safe."
+        ? "Practice today to keep your streak."
         : "Log a session to start a new streak.";
 
   useEffect(() => {
@@ -108,6 +114,8 @@ export function Dashboard({
   useEffect(() => {
     if (tracker.status === "loading") return;
     releaseHeight();
+    const timer = setTimeout(() => setArriving(false), 1500);
+    return () => clearTimeout(timer);
   }, [tracker.status]);
 
   useEffect(() => {
@@ -194,39 +202,41 @@ export function Dashboard({
       ) : opened ? (
         <SkillPage key={opened.id} {...view} skill={opened} />
       ) : phone ? (
-        <MobileDashboard {...view} />
+        <div className={arriving ? "arriving" : undefined}><MobileDashboard {...view} /></div>
       ) : (
-        <DesktopDashboard {...view} />
+        <div className={arriving ? "arriving" : undefined}><DesktopDashboard {...view} /></div>
       )}
 
-      <div role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 md:bottom-6 flex justify-center px-4">
+      <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 md:bottom-6 flex justify-center px-4">
         {toast && !tracker.unsaved && (
-          <p className="card pop flex items-center gap-2 px-4 py-3 text-sm font-semibold">
-            <CircleCheck className="size-5 text-success" aria-hidden /> {toast}
-          </p>
+          <CheerToast key={toast.id} cheer={toast} />
         )}
       </div>
 
-      {open?.kind === "skill" && (
-        <SkillDialog
-          skill={open.skill}
-          onClose={close}
-          onSave={(input) => tracker.saveSkill(input, open.skill?.id)}
-          onDelete={open.skill && (() => tracker.deleteSkill(open.skill!.id))}
-        />
-      )}
-      {open?.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
-      {open?.kind === "timer" && view.timer && <TimerDialog {...view.timer} today={today} onClose={close} />}
-      {open?.kind === "session" && (
-        <SessionDialog
-          skills={skills}
-          session={open.session}
-          defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
-          onClose={close}
-          timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
-          onSave={(input) => saveSession(input, open.session?.id, (open.timed && timer) ?? undefined)}
-          onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
-        />
+      {form && open && (
+        <ModalOpen key={form.id} value={!form.closing}>
+          {open.kind === "skill" && (
+            <SkillDialog
+              skill={open.skill}
+              onClose={close}
+              onSave={(input) => tracker.saveSkill(input, open.skill?.id)}
+              onDelete={open.skill && (() => tracker.deleteSkill(open.skill!.id))}
+            />
+          )}
+          {open.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
+          {open.kind === "timer" && view.timer && <TimerDialog {...view.timer} today={today} onClose={close} />}
+          {open.kind === "session" && (
+            <SessionDialog
+              skills={skills}
+              session={open.session}
+              defaultSkillId={open.skillId ?? sessions[0]?.skill_id}
+              onClose={close}
+              timed={open.timed && { ...open.timed, onDiscard: () => setTimer(null) }}
+              onSave={(input) => saveSession(input, open.session?.id, (open.timed && timer) ?? undefined)}
+              onDelete={open.session && (() => tracker.deleteSession(open.session!.id))}
+            />
+          )}
+        </ModalOpen>
       )}
     </>
   );

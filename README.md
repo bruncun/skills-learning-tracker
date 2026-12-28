@@ -33,6 +33,7 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 - **A page for each skill.** Totals, streaks, a weekly or monthly trend, progress toward its goal, and its full history.
 - **Guest demo.** The real dashboard with sample data, kept in your browser tab. If you sign up from there, any practice you logged comes with you.
 - **Private accounts.** Email sign-up, sign-in and password reset. Each person can only read and change their own data.
+- **Small celebrations.** Extending a streak or reaching a goal sets off a few sparks, and totals count up to their new value. All of it is off if your device asks for reduced motion.
 - **Light and dark themes.** Follow the system setting, or pick one.
 
 ### Tech stack
@@ -134,7 +135,7 @@ To be more trusting of the implementation.
 
 ## Differentiators
 
-None of the challenge's four differentiators is finished yet. The time went into three of its stretch goals: the practice timer, skill pages and the theme switch.
+**Animations.** Movement answers something you did. Logging a session fills the goal ring, counts up the totals and lights today's flame, and a streak or goal gets sparks and a message. Rings and trend bars fill once when a page opens. None of it moves the layout or makes you wait, and it adds no animation library.
 
 ## Self-assessment
 
@@ -173,7 +174,6 @@ I'm most proud of how much more productive my AI collaboration workflow has beco
 
 - Suggest what to practice next, such as a skill whose streak is at risk.
 - Add a skip link, a text summary of the heatmap, and bigger heatmap squares on desktop.
-- Finish at least one differentiator.
 
 ## Known limitations
 

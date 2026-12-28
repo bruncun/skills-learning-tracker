@@ -154,6 +154,31 @@ test("forms open without the page going away", async ({ page }) => {
   await expect(page).not.toHaveTitle("flashed");
 });
 
+test("extending a streak is celebrated, without moving the page or logging twice", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await signUp(page);
+  await addSkill(page, "Piano");
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await page.getByLabel("How long?").fill("45m");
+  await page.getByRole("button", { name: "Yesterday" }).click();
+  await page.getByRole("button", { name: "Log 45m" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const streak = page.getByRole("region", { name: "Streak" });
+  const before = await streak.boundingBox();
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await page.getByLabel("How long?").fill("1h");
+  // a second Enter arrives while the form is on its way out
+  await page.getByLabel("How long?").press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status").getByText("2 days in a row.")).toBeVisible();
+  await expect(thisWeek(page).filter({ hasText: /^(1h|1h 45m)$/ }).first()).toBeVisible(); // counted up to
+  await expect(page.getByRole("button", { name: /Piano.*1h.*Today/ })).toHaveCount(test.info().project.name === "desktop" ? 1 : 0);
+  expect(await streak.boundingBox()).toEqual(before);
+});
+
 test("what was logged after the sign-in expired is saved after signing in again", async ({ page, context }) => {
   const email = await signUp(page);
   await addSkill(page, "Piano");

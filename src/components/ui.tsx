@@ -2,21 +2,26 @@
 
 import { X } from "lucide-react";
 import { AlertDialog, Dialog, DropdownMenu } from "radix-ui";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 
 const overlay = "fade fixed inset-0 z-40 bg-black/60 backdrop-blur-sm";
+
+/** False while a form is on its way out. It takes no more input then, so nothing is sent twice. */
+export const ModalOpen = createContext(true);
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   // Read before the form's first field takes focus, so closing can hand it back.
   const [opener] = useState(() => document.activeElement);
+  const open = useContext(ModalOpen);
   return (
-    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
+    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className={overlay} />
         {/* a bottom sheet on phones, a centered card on larger screens */}
         <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4">
           <Dialog.Content
             aria-describedby={undefined}
+            inert={!open}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               if (opener instanceof HTMLElement) opener.focus();
