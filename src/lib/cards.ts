@@ -20,8 +20,6 @@ export type Visual =
 export type Card = {
   kind: "week" | "month" | "streak" | "milestone";
   id: string;
-  /** In the list to choose from. */
-  name: string;
   title: string;
   dates: string;
   big: string;
@@ -32,7 +30,7 @@ export type Card = {
   details: { label: string; value: string; color?: string }[];
 };
 
-const MONTHS = 6;
+const STREAKS = [30, 100]; // days
 
 const daysOf = (sessions: Session[]) => new Set(sessions.map((s) => s.practiced_on));
 
@@ -50,14 +48,12 @@ function bySkill(skills: Skill[], sessions: Session[]): Card["details"] {
   ];
 }
 
-function weekCard({ skills, sessions }: Data, monday: string, name: string): Card | null {
+function weekCard({ skills, sessions }: Data, monday: string): Card {
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const own = sessions.filter((s) => s.practiced_on >= days[0] && s.practiced_on <= days[6]);
-  if (!own.length) return null;
   return {
     kind: "week",
-    id: `week-${monday}`,
-    name,
+    id: "week",
     title: "My week",
     dates: `${shortDay(days[0])} – ${shortDay(days[6])}`,
     big: formatDuration(total(own)),
@@ -82,8 +78,7 @@ function monthCard({ skills, sessions }: Data, month: string, today: string): Ca
   for (let day = first; day.startsWith(month); day = addDays(day, 1)) days.push(day);
   return {
     kind: "month",
-    id: `month-${month}`,
-    name: monthAndYear(first),
+    id: "month",
     title: "My month",
     dates: monthAndYear(first),
     big: formatDuration(total(own)),
@@ -104,18 +99,22 @@ function longestEnds(practiced: Set<string>, length: number) {
     while (run < length && practiced.has(addDays(day, -run))) run++;
     if (run === length) return day;
   }
-  return null;
+  throw new Error("No run of that length");
 }
 
-function streakCard({ skills, sessions }: Data, name: string, end: string, length: number, today: string): Card {
+/** The longest streak, once it is an achievement. It stays one after the streak ends. */
+function streakCard({ skills, sessions }: Data, today: string): Card | null {
+  const { longest: length } = streakFor(sessions, today);
+  const reached = STREAKS.findLast((days) => length >= days);
+  if (!reached) return null;
+  const end = longestEnds(daysOf(sessions), length);
   const start = addDays(end, 1 - length);
   const own = sessions.filter((s) => s.practiced_on >= start && s.practiced_on <= end);
   const running = end >= addDays(today, -1);
   return {
     kind: "streak",
-    id: running ? "streak-current" : "streak-best",
-    name: `${name}: ${plural(length, "day")}`,
-    title: running ? "My streak" : "My best streak",
+    id: "streak",
+    title: `${reached}-day streak reached`,
     dates: running ? `Since ${shortDay(start)}` : `${shortDay(start)} – ${shortDay(end)}`,
     big: String(length),
     caption: "days in a row",
@@ -128,10 +127,10 @@ function streakCard({ skills, sessions }: Data, name: string, end: string, lengt
   };
 }
 
-/** The highest milestone reached, for one skill or for everything. */
-function milestoneCard(sessions: Session[], skill?: Skill): Card | null {
+/** The highest milestone a skill has reached. */
+function milestoneCard(sessions: Session[], skill: Skill): Card | null {
   const own = sessions
-    .filter((s) => !skill || s.skill_id === skill.id)
+    .filter((s) => s.skill_id === skill.id)
     .sort((a, b) => a.practiced_on.localeCompare(b.practiced_on));
   const hours = milestoneBetween(0, total(own));
   if (!hours) return null;
@@ -149,13 +148,12 @@ function milestoneCard(sessions: Session[], skill?: Skill): Card | null {
   const reached = points[points.length - 1].day;
   return {
     kind: "milestone",
-    id: `milestone-${skill?.id ?? "all"}`,
-    name: `${hours} hours ${skill ? `of ${skill.name}` : "in total"}`,
+    id: `milestone-${skill.id}`,
     title: "Milestone reached",
     dates: longDay(reached).replace(/^\w+, /, ""),
     big: `${hours}h`,
-    caption: skill ? `of ${skill.name}` : "of practice",
-    color: skill?.color,
+    caption: `of ${skill.name}`,
+    color: skill.color,
     visual: { type: "climb", points },
     details: [
       { label: "Sessions", value: String(count) },
@@ -165,22 +163,16 @@ function milestoneCard(sessions: Session[], skill?: Skill): Card | null {
   };
 }
 
-/** Every card there is something to show for. Someone with any practice always has a month. */
+/** The latest week and month with practice, and each achievement reached. */
 export function cardsFor(data: Data, today: string): Card[] {
   const { skills, sessions } = data;
-  const monday = mondayOf(today);
-  const months = [...new Set(sessions.map((s) => s.practiced_on.slice(0, 7)))].sort().reverse().slice(0, MONTHS);
-  const streak = streakFor(sessions, today);
-  const bestEnds = streak.longest > Math.max(1, streak.current) ? longestEnds(daysOf(sessions), streak.longest) : null;
-
+  if (!sessions.length) return [];
+  const latest = sessions.reduce((day, s) => (s.practiced_on > day ? s.practiced_on : day), "");
   return [
-    weekCard(data, monday, "This week"),
-    weekCard(data, addDays(monday, -7), "Last week"),
-    ...months.map((month) => monthCard(data, month, today)),
-    streak.current > 1 ? streakCard(data, "Current streak", streak.status === "active" ? today : addDays(today, -1), streak.current, today) : null,
-    bestEnds ? streakCard(data, "Best streak", bestEnds, streak.longest, today) : null,
+    weekCard(data, mondayOf(latest)),
+    monthCard(data, latest.slice(0, 7), today),
+    streakCard(data, today),
     ...skills.map((skill) => milestoneCard(sessions, skill)),
-    skills.length > 1 ? milestoneCard(sessions) : null,
   ].filter((card) => card !== null);
 }
 

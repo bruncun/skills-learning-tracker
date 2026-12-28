@@ -7,7 +7,7 @@ export function thisWeek(sessions: Session[], today: string) {
   return sessions.filter((s) => s.practiced_on >= monday);
 }
 
-export const MILESTONES = [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]; // hours
+export const MILESTONES = [50, 100]; // hours of one skill
 /** The highest milestone passed on the way from one total to another, in minutes. */
 export const milestoneBetween = (before: number, after: number) => MILESTONES.findLast((hours) => before < hours * 60 && after >= hours * 60);
 
