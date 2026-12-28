@@ -57,8 +57,8 @@ export default defineConfig([
         "error",
         {
           paths: [
-            { name: "next/dynamic", message: "While a part loads, React replaces the whole page with the nearest fallback. Import it normally." },
-            { name: "react", importNames: ["lazy"], message: "While a part loads, React replaces the whole page with the nearest fallback. Import it normally." },
+            { name: "next/dynamic", message: "While a part loads, React replaces everything up to the nearest Suspense, often the whole page. Import it normally, or give it its own Suspense and disable this line." },
+            { name: "react", importNames: ["lazy"], message: "While a part loads, React replaces everything up to the nearest Suspense, often the whole page. Import it normally, or give it its own Suspense and disable this line." },
           ],
         },
       ],
