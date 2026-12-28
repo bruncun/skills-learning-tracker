@@ -5,13 +5,9 @@ import { SHORTCUTS_KEY } from "./before-paint";
 /** Single keys for the things people do most. They can be turned off, because speech input and slips can press them by accident. */
 export const SHORTCUTS = [
   ["l", "Log a session"],
-  ["t", "Start or open the timer"],
-  ["p", "Pause or resume the timer"],
   ["]", "Next skill"],
   ["[", "Previous skill"],
-  ["d", "Dashboard"],
   ["h", "Session history"],
-  ["?", "These settings"],
 ] as const;
 export type Shortcut = (typeof SHORTCUTS)[number][0];
 

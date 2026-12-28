@@ -49,12 +49,12 @@ export default function AccessibilityPage() {
           <List
             items={[
               "Every action works from a keyboard. The first Tab on each page offers a link past the menus, and focus follows you between pages and dialogs.",
-              "Single keys log a session, run the timer, move between skills and jump to your history. Up and Down move through a list of sessions.",
-              "On the year calendar, arrow keys move by day and week, Page Up and Page Down by four weeks, and Home and End go to the first day and today.",
+              "Single keys log a session, move between skills and jump to your history. They can be turned off. Up and Down move through a list of sessions.",
+              "On the year calendar, arrow keys move by day and week.",
               "Screen readers hear when a session is logged or deleted, how it changed your streak, and when the timer starts, pauses or stops.",
               "Each calendar day reads out its date, time and skills. The calendar also has a summary, and the trend chart has a table.",
               "High contrast raises text to at least 7 to 1 and gives fields, buttons and calendar days clear outlines.",
-              "Reduced motion makes every change instant. It follows your system until you choose.",
+              "Reduced motion makes every change instant. It is also on when your system asks for it.",
               "Nothing depends on color alone. Goal rings have a percentage, and calendar days have dots for how much you practiced.",
             ]}
           />
@@ -64,6 +64,7 @@ export default function AccessibilityPage() {
           <List
             items={[
               "Days on the year calendar are smaller than 24 pixels unless the text size is Largest. The same sessions are listed below it.",
+              "On the trend chart, exact numbers show when you point at a bar or use a screen reader, but not from the keyboard.",
               "Outside high contrast, the outlines of form fields are faint.",
               "It hasn't been tried with a real screen reader yet, only with tests of what one is given.",
             ]}
@@ -78,12 +79,6 @@ export default function AccessibilityPage() {
               "Every page and the log form are checked for cut-off text at the largest size.",
             ]}
           />
-        </Part>
-
-        <Part title="Something in your way?">
-          <p className="text-text-secondary">
-            <a href="https://github.com/bruncun/skills-learning-tracker/issues" className="font-semibold text-accent underline">Report it on GitHub</a>, with the page you were on and what you use to browse.
-          </p>
         </Part>
       </Main>
     </div>

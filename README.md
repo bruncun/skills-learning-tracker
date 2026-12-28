@@ -140,11 +140,11 @@ To be more trusting of the implementation.
 
 ### Accessibility-first
 
-**What it does:** Everything works from a keyboard, with single keys to log a session, run the timer, move between skills and open your history. Screen readers hear when a session is logged or deleted, how it changed your streak, and what the timer is doing. The account menu has settings for contrast, text size, motion and shortcuts, and the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility) lists what works, how it is tested and the known gaps.
+**What it does:** Everything works from a keyboard, with single keys to log a session, move between skills and open your history. Screen readers hear when a session is logged or deleted, how it changed your streak, and what the timer is doing. The account menu has settings for contrast, text size, motion and shortcuts, and the [accessibility page](https://skills-learning-tracker.vercel.app/accessibility) lists what works, how it is tested and the known gaps.
 
 **How it works:**
 
-- High contrast brings text to 7 to 1 or better (WCAG AAA). Contrast and motion follow the system until you choose.
+- High contrast brings text to 7 to 1 or better (WCAG AAA). High contrast and reduced motion are also on when the system asks for them.
 - Sizes are in `rem` and the dashboards respond to their own width, so larger text changes the layout instead of breaking it.
 - Color is never the only cue. Goal rings show a percentage, and calendar days have dots for how much you practiced.
 - Each day on the calendar reads out its date, time and skills, and a sentence sums up the year. Arrow keys move between days.

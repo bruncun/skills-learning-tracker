@@ -6,7 +6,6 @@ import { store, useStored } from "./storage";
 
 export const CONTRASTS = [
   ["system", "System"],
-  ["standard", "Standard"],
   ["more", "High"],
 ] as const;
 export const TEXT_SIZES = [
@@ -16,7 +15,6 @@ export const TEXT_SIZES = [
 ] as const;
 export const MOTIONS = [
   ["system", "System"],
-  ["full", "Full"],
   ["reduced", "Reduced"],
 ] as const;
 export const SHORTCUT_CHOICES = [

@@ -116,12 +116,10 @@ test("the year calendar works with a keyboard and says what it shows", async ({ 
 
   const days = calendar.locator("[data-day]");
   await days.last().focus();
-  await page.keyboard.press("Home");
-  await expect(days.first()).toBeFocused();
-  await page.keyboard.press("PageDown");
-  await expect(days.nth(28)).toBeFocused();
-  await page.keyboard.press("End");
-  await expect(days.last()).toBeFocused();
+  await page.keyboard.press("ArrowUp"); // the day before
+  await expect(days.nth(-2)).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(days.nth(-9)).toBeFocused();
 });
 
 test("contrast and text size apply at once and stay after a reload", async ({ page }) => {
@@ -138,7 +136,7 @@ test("contrast and text size apply at once and stay after a reload", async ({ pa
   }
 });
 
-test("high contrast follows the system until it is chosen", async ({ page }) => {
+test("high contrast is on when the system asks for it", async ({ page }) => {
   await page.emulateMedia({ contrast: "more" });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
@@ -171,7 +169,7 @@ test("the largest text fits", async ({ page, isMobile }) => {
   expect(day!.width).toBeGreaterThanOrEqual(24);
 });
 
-test("reduced motion can be chosen, and follows the system until then", async ({ page }) => {
+test("reduced motion can be turned on", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/guest");
   const html = page.locator("html");
@@ -205,7 +203,9 @@ test("log, move between skills and read history without a mouse", async ({ page 
   await expect(heading).toHaveText("Guitar");
   await page.keyboard.press("[");
   await expect(heading).toHaveText("Spanish");
-  await page.keyboard.press("d");
+  await page.goBack();
+  await page.goBack();
+  await page.goBack();
   await expect(heading).toHaveText(/Guest/);
 
   await page.keyboard.press("h");
@@ -220,13 +220,14 @@ test("shortcuts stay out of the way of typing, and can be turned off", async ({ 
   await page.goto("/guest");
   await page.waitForLoadState("networkidle");
   await page.keyboard.press("l");
-  await page.getByLabel("How long?").press("t");
-  await expect(page.getByLabel("How long?")).toHaveValue("t");
+  await page.getByLabel("How long?").press("h");
+  await expect(page.getByLabel("How long?")).toHaveValue("h");
   await expect(page.getByRole("dialog")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 
-  await page.keyboard.press("?");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Accessibility" }).click();
   await page.getByText("Off", { exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
@@ -238,15 +239,15 @@ test("the timer and deleted sessions are announced", async ({ page }) => {
   await page.goto("/guest?skill=skill-1");
   await page.waitForLoadState("networkidle");
   const said = page.locator("[data-announcer]");
-  await page.keyboard.press("t");
+  await page.getByRole("button", { name: "Start timer" }).filter({ visible: true }).first().click();
   await expect(said).toHaveText("Spanish timer started.");
-  await page.keyboard.press("t"); // opens it: the page behind is hidden, the announcements aren't
+  await page.getByRole("button", { name: "Open the Spanish timer" }).filter({ visible: true }).click(); // the page behind is hidden, the announcements aren't
   await page.getByRole("dialog").getByRole("button", { name: "Pause" }).click();
   await expect(said).toHaveText("Spanish timer paused at under a minute.");
   expect(await said.evaluate((element) => Boolean(element.closest("[aria-hidden=true], [inert]")))).toBe(false);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
-  await page.keyboard.press("p");
+  await page.getByRole("button", { name: "Resume timer" }).filter({ visible: true }).click();
   await expect(said).toHaveText(/running again/);
 
   await page.keyboard.press("h");
@@ -254,14 +255,4 @@ test("the timer and deleted sessions are announced", async ({ page }) => {
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(said).toHaveText(/^Session deleted\./);
-});
-
-test("the trend chart reads one bar at a time from the keyboard", async ({ page }) => {
-  await page.goto("/guest?skill=skill-1");
-  const chart = page.getByRole("group", { name: /^Practice per week/ });
-  await chart.focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(chart.getByRole("status")).toHaveText(/^This week so far: /);
-  await page.keyboard.press("ArrowLeft");
-  await expect(chart.getByRole("status")).toHaveText(/^\w+ \d+ – \w+ \d+: /);
 });

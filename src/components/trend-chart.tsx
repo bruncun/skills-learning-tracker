@@ -21,22 +21,6 @@ export function TrendChart({ buckets, unit, color, goal }: { buckets: Bucket[]; 
 
   return (
     <figure>
-      {/* screen readers have the table below; this reads one bar at a time from the keyboard */}
-      <div
-        role="group"
-        tabIndex={0}
-        aria-label={`Practice per ${unit}. Left and right arrows show each one.`}
-        onKeyDown={(event) => {
-          const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-          if (event.key === "Escape") setHovered(null);
-          if (!step) return;
-          event.preventDefault();
-          setHovered(hovered === null ? last : Math.min(last, Math.max(0, hovered + step)));
-        }}
-        onBlur={() => setHovered(null)}
-        className="rounded-xl outline-offset-4"
-      >
-      <p role="status" className="sr-only">{hovered !== null && `${name(hovered)}: ${buckets[hovered].minutes ? formatDuration(buckets[hovered].minutes) : "no practice"}`}</p>
       <div aria-hidden className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-xs text-text-secondary tabular-nums">
         <div className="relative w-8">
           {scale.map((tick) => (
@@ -86,7 +70,6 @@ export function TrendChart({ buckets, unit, color, goal }: { buckets: Bucket[]; 
             return <span key={start} className="flex justify-center whitespace-nowrap">{label ? monthName(start) : ""}</span>;
           })}
         </div>
-      </div>
       </div>
       <table className="sr-only">
         <caption>Practice per {unit}{goal ? `, with a goal of ${formatDuration(goal)}` : ""}</caption>

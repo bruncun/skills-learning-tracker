@@ -56,7 +56,6 @@ export function AuthPage({ title, intro, links, children }: {
                 {link.label}
               </Link>
             ))}
-            <Link href="/accessibility" className="flex min-h-11 items-center text-text-secondary hover:text-text-primary">Accessibility</Link>
           </nav>
         </div>
       </Main>

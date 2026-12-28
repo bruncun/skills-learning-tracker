@@ -48,10 +48,10 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
   // one tab stop for the grid; arrow keys move between days
   function move(event: React.KeyboardEvent) {
     if (event.key === "Escape") setTip(null);
-    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7, PageUp: -28, PageDown: 28 }[event.key];
-    const next = event.key === "Home" ? start : event.key === "End" ? today : step && addDays(focused, step);
-    if (!next) return;
+    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[event.key];
+    if (!step) return;
     event.preventDefault();
+    const next = addDays(focused, step);
     if (next < start || next > today) return;
     setFocused(next);
     scroller.current?.querySelector<HTMLButtonElement>(`[data-day="${next}"]`)?.focus();

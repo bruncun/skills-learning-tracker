@@ -28,7 +28,7 @@ import { ShareDialog } from "./share-dialog";
 import { DashboardSkeleton } from "./skeleton";
 import { SkillDialog } from "./skill-dialog";
 import { SkillPage } from "./skill-page";
-import { PageTitle, TimerDialog, TimerTitle, toggle } from "./timer";
+import { PageTitle, TimerDialog, TimerTitle } from "./timer";
 import { Logo, Main } from "./parts";
 import { ModalOpen } from "./ui";
 import type { ViewProps } from "./views";
@@ -139,18 +139,14 @@ export function Dashboard({
 
   useShortcuts((key) => {
     if (tracker.status !== "ready") return;
-    if (key === "?") return setOpen({ kind: "display" });
     if (!skills.length) return;
     const step = (by: number) => {
       const at = skills.findIndex((s) => s.id === openSkillId);
       openSkill(skills[at < 0 ? (by > 0 ? 0 : skills.length - 1) : (at + by + skills.length) % skills.length].id);
     };
     if (key === "l") setOpen({ kind: "session", skillId: opened?.id });
-    if (key === "t") begin(opened?.id);
-    if (key === "p" && timer && timedSkill) toggle(timer);
     if (key === "]") step(1);
     if (key === "[") step(-1);
-    if (key === "d" && opened) openSkill(null);
     if (key === "h") history();
   });
 
