@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Layers, Plus, Sun } from "lucide-react";
+import { CalendarDays, Layers, Plus, Share, Sun } from "lucide-react";
 import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
@@ -8,6 +8,7 @@ import { thisWeek, total } from "@/lib/stats";
 import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
+import { CountUp } from "./motion";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
 import { EmptyCard, FirstName, Main, SessionList, StreakCount, WeekDots } from "./parts";
@@ -44,24 +45,29 @@ export function MobileDashboard(props: ViewProps) {
       <Main className="@container flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
-          <AccountMenu name={name} guest={props.guest} onSignOut={props.onSignOut} />
+          <AccountMenu name={name} guest={props.guest} onDisplay={props.onDisplay} onExport={props.onExport} onSignOut={props.onSignOut} />
         </div>
 
         {tab === "today" && (
           <>
-            <section aria-label="Streak" className="card flex flex-col items-center gap-4 bg-linear-to-b from-streak/20 to-transparent to-70% p-6 text-center">
+            <section aria-label="Streak" className="card relative flex flex-col items-center gap-4 bg-linear-to-b from-streak/20 to-transparent to-70% p-6 text-center">
+              {props.onShare && (
+                <button type="button" aria-label="Share your progress" className="round-button absolute top-2 right-2 text-text-secondary" onClick={props.onShare}>
+                  <Share className="size-5" />
+                </button>
+              )}
               <StreakCount streak={streak} size="text-7xl" />
               <p className="text-text-secondary">{headline}</p>
               <WeekDots sessions={sessions} today={today} />
             </section>
             <dl className="grid grid-cols-2 gap-3">
               {[
-                ["Today", formatDuration(total(todays))],
-                ["This week", formatDuration(total(thisWeek(sessions, today)))],
-              ].map(([term, value]) => (
+                ["Today", total(todays)] as const,
+                ["This week", total(thisWeek(sessions, today))] as const,
+              ].map(([term, minutes]) => (
                 <div key={term} className="card p-4">
                   <dt className="text-sm text-text-secondary">{term}</dt>
-                  <dd className="font-heading text-2xl font-bold whitespace-nowrap tabular-nums @max-[19rem]:text-xl"><span data-mask="text">{value}</span></dd>
+                  <dd className="font-heading text-2xl font-bold whitespace-nowrap tabular-nums @max-[19rem]:text-xl"><span data-mask="text"><CountUp value={minutes} as="duration" /></span></dd>
                 </div>
               ))}
             </dl>

@@ -2,28 +2,33 @@
 
 import { X } from "lucide-react";
 import { AlertDialog, Dialog, DropdownMenu } from "radix-ui";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { flushSync } from "react-dom";
 import { findOpener, focusOpener } from "@/lib/focus";
 
 const overlay = "fade fixed inset-0 z-40 bg-black/60 backdrop-blur-sm";
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+/** False while a form is on its way out. It takes no more input then, so nothing is sent twice. */
+export const ModalOpen = createContext(true);
+
+export function Modal({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: React.ReactNode }) {
   // Read before the form's first field takes focus, so closing can hand it back.
   const [opener] = useState(findOpener);
+  const open = useContext(ModalOpen);
   return (
-    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
+    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className={overlay} />
         {/* a bottom sheet on phones, a centered card on larger screens */}
         <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4">
           <Dialog.Content
             aria-describedby={undefined}
+            inert={!open}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               focusOpener(opener);
             }}
-            className="card sheet @container max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-b-[1.25rem]"
+            className={`card sheet @container max-h-[92dvh] w-full overflow-y-auto rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-b-[1.25rem] ${wide ? "max-md:max-w-md md:max-w-3xl" : "max-w-md"}`}
           >
             <div className="mb-5 flex items-center justify-between gap-4">
               <Dialog.Title className="font-heading text-xl font-bold">{title}</Dialog.Title>

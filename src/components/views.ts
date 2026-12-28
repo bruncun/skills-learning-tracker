@@ -26,5 +26,10 @@ export type ViewProps = {
   /** Without a skill, asks which one. */
   onStartTimer: (skillId?: string) => void;
   onOpenSession: (session: Session) => void;
+  /** Undefined until there is practice to put on a card. */
+  onShare?: () => void;
+  /** Contrast and text size. */
+  onDisplay: () => void;
+  onExport: () => void;
   onSignOut: () => void;
 };

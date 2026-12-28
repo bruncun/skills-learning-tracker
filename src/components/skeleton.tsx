@@ -60,6 +60,9 @@ export function DashboardSkeleton({ visitor, skillPage, guest }: { visitor: Visi
     onOpenSkill: noop,
     onStartTimer: noop,
     onOpenSession: noop,
+    onShare: shape.sessions > 0 ? noop : undefined,
+    onDisplay: noop,
+    onExport: noop,
     onSignOut: noop,
   };
 

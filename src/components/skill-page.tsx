@@ -12,6 +12,7 @@ import { streakFor } from "@/lib/streaks";
 import { AccountMenu } from "./account-menu";
 import { Heatmap } from "./heatmap";
 import { MonthCalendar } from "./month-calendar";
+import { CountUp } from "./motion";
 import { TimerBar } from "./timer";
 import { TopBar } from "./top-bar";
 import { TrendChart } from "./trend-chart";
@@ -39,14 +40,14 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
   );
 
   return (
-    <div>
+    <div className="arriving">
       <div className="hidden md:block">
         <TopBar {...props} onStart={start} onLog={log} />
       </div>
       <Main className={`@container mx-auto flex w-full max-w-content flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:gap-5 md:px-8 md:py-8 ${timer ? "pb-44" : "pb-28"}`}>
         <div className="flex items-center justify-between md:hidden">
           <a href="?" onClick={back} aria-label="Back to dashboard" className="btn -ml-2 w-11 px-0"><ArrowLeft className="size-5" /></a>
-          <AccountMenu name={props.name} guest={props.guest} onSignOut={props.onSignOut} />
+          <AccountMenu name={props.name} guest={props.guest} onDisplay={props.onDisplay} onExport={props.onExport} onSignOut={props.onSignOut} />
         </div>
 
         <div>
@@ -109,7 +110,7 @@ function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: str
     <section aria-label="Totals" className="card grid grid-cols-1 items-center gap-x-10 gap-y-5 p-5 md:px-6 @min-[60rem]:grid-cols-[14rem_minmax(0,1fr)]" style={tint(skill.color)}>
       <div>
         <p className="text-sm font-semibold text-text-secondary">Total practice</p>
-        <p className="font-heading text-5xl font-bold tabular-nums"><span data-mask="text" className="inline-block">{formatDuration(total(own))}</span></p>
+        <p className="font-heading text-5xl font-bold tabular-nums"><span data-mask="text" className="inline-block"><CountUp value={total(own)} as="duration" /></span></p>
       </div>
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat term="Current streak" note={streak.status === "at-risk" && <span className="font-semibold text-warning"> · at risk</span>}>
@@ -119,7 +120,7 @@ function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: str
           </span>
         </Stat>
         <Stat term="Best streak">{plural(streak.longest, "day")}</Stat>
-        <Stat term="Sessions">{own.length}</Stat>
+        <Stat term="Sessions"><CountUp value={own.length} /></Stat>
         <Stat term="Average session">{own.length ? formatDuration(Math.round(total(own) / own.length)) : "–"}</Stat>
       </dl>
     </section>

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 
 /** Fresh account each time, so tests never see each other's data. */
@@ -152,6 +153,61 @@ test("forms open without the page going away", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Log past session" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page).not.toHaveTitle("flashed");
+});
+
+test("a sharing card downloads in the chosen shape", async ({ page }) => {
+  await page.goto("/guest");
+  await page.getByRole("button", { name: /^Share/ }).click();
+  await page.getByText("Streak", { exact: true }).click();
+  await expect(page.getByRole("img", { name: /^My streak.*8 days in a row/ })).toBeVisible();
+  await page.getByText("Wide", { exact: true }).click();
+  const card = (await page.locator("canvas").boundingBox())!;
+  const box = (await page.locator("canvas").locator("..").boundingBox())!;
+  expect(card.width / card.height).toBeCloseTo(1200 / 675, 1);
+  expect(card.y >= box.y && card.y + card.height <= box.y + box.height && card.width <= box.width).toBe(true);
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download" }).click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe("streak-current-wide.png");
+  const png = await readFile(await file.path());
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 675]);
+});
+
+test("practice exports as a spreadsheet file", async ({ page }) => {
+  await signUp(page);
+  await addSkill(page, "Piano");
+  await logSession(page, "45m");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Export your data" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: /CSV/ }).click();
+  const csv = await readFile(await (await downloading).path(), "utf8");
+  expect(csv).toMatch(/^\uFEFFDate,Skill,Minutes,Notes\r\n\d{4}-\d{2}-\d{2},Piano,45,\r\n$/);
+});
+
+test("extending a streak is celebrated, without moving the page or logging twice", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await signUp(page);
+  await addSkill(page, "Piano");
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await page.getByLabel("How long?").fill("45m");
+  await page.getByRole("button", { name: "Yesterday" }).click();
+  await page.getByRole("button", { name: "Log 45m" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const streak = page.getByRole("region", { name: "Streak" });
+  const before = await streak.boundingBox();
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Log past session" }).click();
+  await page.getByLabel("How long?").fill("1h");
+  // a second Enter arrives while the form is on its way out
+  await page.getByLabel("How long?").press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status").getByText("2 days in a row.")).toBeVisible();
+  await expect(thisWeek(page).filter({ hasText: /^(1h|1h 45m)$/ }).first()).toBeVisible(); // counted up to
+  await expect(page.getByRole("button", { name: /Piano.*1h.*Today/ })).toHaveCount(test.info().project.name === "desktop" ? 1 : 0);
+  expect(await streak.boundingBox()).toEqual(before);
 });
 
 test("what was logged after the sign-in expired is saved after signing in again", async ({ page, context }) => {

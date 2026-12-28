@@ -41,6 +41,20 @@ for (const theme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "+ Add a note" }).click();
       await check("log a session");
       await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+      for (const item of ["Contrast and text size", "Export your data"]) {
+        await page.getByRole("button", { name: "Account menu" }).click();
+        await page.getByRole("menuitem", { name: item }).click();
+        await expect(page.getByRole("dialog", { name: item })).toBeVisible();
+        await check(item);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toBeHidden();
+      }
+      await page.getByRole("button", { name: /^Share/ }).filter({ visible: true }).first().click();
+      await expect(page.getByRole("dialog", { name: "Share your progress" })).toBeVisible();
+      await check("share");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
       if (await page.getByRole("navigation", { name: "Sections" }).isVisible()) {
         await page.getByRole("button", { name: "History", exact: true }).click();
         await check("history");

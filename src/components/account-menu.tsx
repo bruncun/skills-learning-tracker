@@ -1,12 +1,11 @@
 "use client";
 
-import { Contrast, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
+import { Contrast, Download, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
-import { useState } from "react";
 import { setTheme, type Theme, useTheme } from "@/lib/theme";
-import { DisplaySettings } from "./display-settings";
-import { MenuContent, Modal } from "./ui";
+import { MenuContent } from "./ui";
+import type { ViewProps } from "./views";
 
 const THEMES = [
   ["system", "System", Monitor],
@@ -14,11 +13,9 @@ const THEMES = [
   ["dark", "Dark", Moon],
 ] as const;
 
-export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: boolean; onSignOut: () => void }) {
+export function AccountMenu({ name, guest, onDisplay, onExport, onSignOut }: Pick<ViewProps, "name" | "guest" | "onDisplay" | "onExport" | "onSignOut">) {
   const theme = useTheme();
-  const [display, setDisplay] = useState(false);
   return (
-    <>
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger aria-label="Account menu" className="font-heading round-button bg-bg-tertiary font-bold uppercase">
         {name.trim().charAt(0)}
@@ -37,8 +34,11 @@ export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: 
             </DropdownMenu.RadioItem>
           ))}
         </DropdownMenu.RadioGroup>
-        <DropdownMenu.Item onSelect={() => setDisplay(true)} className="menu-item gap-2">
+        <DropdownMenu.Item onSelect={onDisplay} className="menu-item gap-2">
           <Contrast className="size-4" aria-hidden /> Contrast and text size
+        </DropdownMenu.Item>
+        <DropdownMenu.Item onSelect={onExport} className="menu-item gap-2">
+          <Download className="size-4" aria-hidden /> Export your data
         </DropdownMenu.Item>
         {guest && (
           <DropdownMenu.Item asChild className="menu-item gap-2">
@@ -50,14 +50,5 @@ export function AccountMenu({ name, guest, onSignOut }: { name: string; guest?: 
         </DropdownMenu.Item>
       </MenuContent>
     </DropdownMenu.Root>
-    {display && (
-      <Modal title="Contrast and text size" onClose={() => setDisplay(false)}>
-        <DisplaySettings />
-        <p className="mt-5 text-sm text-text-secondary">
-          Kept in this browser. <Link href="/accessibility" className="font-semibold text-accent underline">More about accessibility</Link>
-        </p>
-      </Modal>
-    )}
-    </>
   );
 }
