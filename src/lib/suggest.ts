@@ -2,7 +2,7 @@ import type { Session, Skill } from "./data";
 import { daysBetween } from "./dates";
 import { formatDuration } from "./duration";
 import { paceFor } from "./progress";
-import { newestFirst, thisWeek, total } from "./stats";
+import { lastDay, ofSkill, thisWeek, total } from "./stats";
 import { streakFor } from "./streaks";
 
 export type Suggestion = { skill: Skill; reason: string };
@@ -16,8 +16,8 @@ const RUSTY = 7; // days without a skill before it is worth a reminder
  */
 export function suggestNext(skills: Skill[], sessions: Session[], today: string): Suggestion | null {
   const waiting = skills.flatMap((skill) => {
-    const own = sessions.filter((s) => s.skill_id === skill.id).sort(newestFirst);
-    const idle = own.length ? daysBetween(own[0].practiced_on, today) : Infinity;
+    const own = ofSkill(sessions, skill.id);
+    const idle = own.length ? daysBetween(lastDay(own), today) : Infinity;
     if (idle <= 0) return [];
 
     const streak = streakFor(own, today).current;

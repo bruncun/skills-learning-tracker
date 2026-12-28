@@ -2,7 +2,7 @@ import type { Session, Skill } from "./data";
 import { addDays, daysBetween, mondayOf, weekday } from "./dates";
 import { formatDuration } from "./duration";
 import { monthAndYear, monthLong, plural } from "./format";
-import { thisWeek, total } from "./stats";
+import { between, daysOf, firstDay, thisWeek, total } from "./stats";
 
 export type Bucket = { start: string; minutes: number };
 
@@ -61,7 +61,7 @@ export function paceFor(skill: Skill, own: Session[], today: string): Pace | nul
   const recent = total(own.filter((s) => s.practiced_on >= since));
   if (!recent) return { status: "idle", label: "Paused", text: `${formatDuration(left)} to go. Log a session to see when you'll get there.` };
   // a skill started two weeks ago is judged on two weeks, not four
-  const first = own.reduce((day, s) => (s.practiced_on < day ? s.practiced_on : day), today);
+  const first = firstDay(own);
   const weeks = first > since ? Math.max(1, daysBetween(first, today) / 7) : 4;
   const weekly = recent / weeks;
   const weeksLeft = left / weekly;
@@ -71,18 +71,16 @@ export function paceFor(skill: Skill, own: Session[], today: string): Pace | nul
   return { status: "steady", label, text: `At your recent pace, you'll get there around ${when}.` };
 }
 
-const practiceDays = (sessions: Session[]) => new Set(sessions.map((s) => s.practiced_on)).size;
-
 /** The heatmap in words. */
 export function yearSummary(sessions: Session[], from: string, today: string): string {
-  const year = sessions.filter((s) => s.practiced_on >= from && s.practiced_on <= today);
+  const year = between(sessions, from, today);
   if (!year.length) return "No practice in the past year.";
   const busiest = byMonth(year, today).reduce((best, month) => (month.minutes >= best.minutes ? month : best));
-  return `You practiced on ${plural(practiceDays(year), "day")}, ${formatDuration(total(year))} in all. Your busiest month was ${monthLong(busiest.start)}.`;
+  return `You practiced on ${plural(daysOf(year).size, "day")}, ${formatDuration(total(year))} in all. Your busiest month was ${monthLong(busiest.start)}.`;
 }
 
 /** A month of the phone calendar in words. The month is "YYYY-MM". */
 export function monthSummary(sessions: Session[], month: string): string {
   const own = sessions.filter((s) => s.practiced_on.startsWith(month));
-  return own.length ? `practiced on ${plural(practiceDays(own), "day")}, ${formatDuration(total(own))} in all` : "no practice";
+  return own.length ? `practiced on ${plural(daysOf(own).size, "day")}, ${formatDuration(total(own))} in all` : "no practice";
 }

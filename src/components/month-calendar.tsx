@@ -3,11 +3,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import type { Session } from "@/lib/data";
-import { addDays, mondayOf } from "@/lib/dates";
+import { daysFrom, mondayOf } from "@/lib/dates";
 import { formatDuration } from "@/lib/duration";
 import { longDay, monthAndYear } from "@/lib/format";
 import { monthSummary } from "@/lib/progress";
-import { LEVELS, level, total } from "@/lib/stats";
+import { LEVELS, level, onDay, total } from "@/lib/stats";
 
 /** The phone calendar: one month with tappable days. */
 export function MonthCalendar({
@@ -24,7 +24,6 @@ export function MonthCalendar({
   const [month, setMonth] = useState((selected ?? today).slice(0, 7));
   const [turned, setTurned] = useState(false); // only the month shown first lights up in a wave
   const first = `${month}-01`;
-  const start = mondayOf(first);
   const shift = (by: number) => {
     const date = new Date(`${first}T00:00:00Z`);
     date.setUTCMonth(date.getUTCMonth() + by);
@@ -32,7 +31,7 @@ export function MonthCalendar({
     setTurned(true);
   };
   // always six rows, so switching months never changes the height
-  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  const days = daysFrom(mondayOf(first), 42);
 
   return (
     <div className={`card p-3 ${turned ? "" : "arriving"}`}>
@@ -51,7 +50,7 @@ export function MonthCalendar({
         ))}
         {days.map((day, i) => {
           if (!day.startsWith(month)) return <span key={day} className="aspect-[6/5]" />;
-          const minutes = total(sessions.filter((s) => s.practiced_on === day));
+          const minutes = total(onDay(sessions, day));
           return (
             <button
               key={day}

@@ -3,7 +3,7 @@
 import { Flame, Plus, Timer } from "lucide-react";
 import type { Skill } from "@/lib/data";
 import { onPlainClick, skillUrl } from "@/lib/skill-url";
-import { total } from "@/lib/stats";
+import { ofSkill, total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
 import { CountUp } from "./motion";
 import { goalFor, GoalRing, Initial, ROW } from "./parts";
@@ -12,7 +12,7 @@ import type { ViewProps } from "./views";
 /** A skill, in a row like a session's. Press it to see the skill's page; the buttons at the end start a timer or log. */
 export function SkillRow(props: ViewProps & { skill: Skill }) {
   const { skill, today } = props;
-  const own = props.sessions.filter((s) => s.skill_id === skill.id);
+  const own = ofSkill(props.sessions, skill.id);
   const streak = streakFor(own, today);
   const goal = goalFor(skill, own, today);
   return (

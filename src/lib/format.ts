@@ -9,7 +9,7 @@ const formatter = (options: Intl.DateTimeFormatOptions) => {
 };
 
 export const shortDay = formatter({ month: "short", day: "numeric" });
-const shortDayAndYear = formatter({ month: "short", day: "numeric", year: "numeric" });
+export const shortDayAndYear = formatter({ month: "short", day: "numeric", year: "numeric" });
 
 export function friendlyDay(day: string, today: string) {
   if (day === today) return "Today";

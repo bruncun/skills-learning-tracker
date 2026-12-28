@@ -1,8 +1,8 @@
 import type { Data, Session, Skill } from "./data";
-import { addDays, mondayOf } from "./dates";
+import { addDays, daysBetween, daysFrom, mondayOf } from "./dates";
 import { formatDuration } from "./duration";
-import { longDay, monthAndYear, plural, shortDay, weekdayLetter } from "./format";
-import { level, milestoneBetween, total } from "./stats";
+import { monthAndYear, plural, shortDay, shortDayAndYear, weekdayLetter } from "./format";
+import { between, bySkill, daysOf, lastDay, level, milestoneBetween, ofSkill, onDay, total } from "./stats";
 import { streakFor } from "./streaks";
 
 // What a sharing card says. Drawing it is in card-canvas.ts. Notes never go on a card.
@@ -32,25 +32,20 @@ export type Card = {
 
 const STREAKS = [30, 100]; // days
 
-const daysOf = (sessions: Session[]) => new Set(sessions.map((s) => s.practiced_on));
-
 /** Most practiced first. Four or more become the top two and the rest, so the times add up. */
-function bySkill(skills: Skill[], sessions: Session[]): Card["details"] {
-  const rows = skills
-    .map(({ id, name, color }) => ({ name, color, minutes: total(sessions.filter((s) => s.skill_id === id)) }))
-    .filter((row) => row.minutes > 0)
-    .sort((a, b) => b.minutes - a.minutes);
+function skillDetails(skills: Skill[], sessions: Session[]): Card["details"] {
+  const rows = bySkill(skills, sessions).sort((a, b) => b.minutes - a.minutes);
   const shown = rows.length > 3 ? 2 : 3;
   const rest = rows.slice(shown);
   return [
-    ...rows.slice(0, shown).map(({ name, color, minutes }) => ({ label: name, value: formatDuration(minutes), color })),
+    ...rows.slice(0, shown).map(({ skill, minutes }) => ({ label: skill.name, value: formatDuration(minutes), color: skill.color })),
     ...(rest.length ? [{ label: `${rest.length} more skills`, value: formatDuration(rest.reduce((sum, row) => sum + row.minutes, 0)) }] : []),
   ];
 }
 
 function weekCard({ skills, sessions }: Data, monday: string): Card {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const own = sessions.filter((s) => s.practiced_on >= days[0] && s.practiced_on <= days[6]);
+  const days = daysFrom(monday, 7);
+  const own = between(sessions, days[0], days[6]);
   return {
     kind: "week",
     id: "week",
@@ -62,20 +57,17 @@ function weekCard({ skills, sessions }: Data, monday: string): Card {
       type: "bars",
       bars: days.map((day) => ({
         label: weekdayLetter(day),
-        parts: skills
-          .map((skill) => ({ color: skill.color, minutes: total(own.filter((s) => s.practiced_on === day && s.skill_id === skill.id)) }))
-          .filter((part) => part.minutes > 0),
+        parts: bySkill(skills, onDay(own, day)).map(({ skill, minutes }) => ({ color: skill.color, minutes })),
       })),
     },
-    details: bySkill(skills, own),
+    details: skillDetails(skills, own),
   };
 }
 
 function monthCard({ skills, sessions }: Data, month: string, today: string): Card {
   const own = sessions.filter((s) => s.practiced_on.startsWith(month));
   const first = `${month}-01`;
-  const days: string[] = [];
-  for (let day = first; day.startsWith(month); day = addDays(day, 1)) days.push(day);
+  const days = daysFrom(first, 31).filter((day) => day.startsWith(month));
   return {
     kind: "month",
     id: "month",
@@ -85,10 +77,10 @@ function monthCard({ skills, sessions }: Data, month: string, today: string): Ca
     caption: `practiced on ${plural(daysOf(own).size, "day")}`,
     visual: {
       type: "month",
-      offset: (Date.parse(first) - Date.parse(mondayOf(first))) / 86_400_000,
-      days: days.map((day) => ({ level: level(total(own.filter((s) => s.practiced_on === day))), future: day > today })),
+      offset: daysBetween(mondayOf(first), first),
+      days: days.map((day) => ({ level: level(total(onDay(own, day))), future: day > today })),
     },
-    details: bySkill(skills, own),
+    details: skillDetails(skills, own),
   };
 }
 
@@ -109,7 +101,7 @@ function streakCard({ skills, sessions }: Data, today: string): Card | null {
   if (!reached) return null;
   const end = longestEnds(daysOf(sessions), length);
   const start = addDays(end, 1 - length);
-  const own = sessions.filter((s) => s.practiced_on >= start && s.practiced_on <= end);
+  const own = between(sessions, start, end);
   const running = end >= addDays(today, -1);
   return {
     kind: "streak",
@@ -122,16 +114,14 @@ function streakCard({ skills, sessions }: Data, today: string): Card | null {
     details: [
       { label: "Practiced", value: formatDuration(total(own)) },
       { label: "Sessions", value: String(own.length) },
-      { label: "Skills", value: String(skills.filter((skill) => own.some((s) => s.skill_id === skill.id)).length) },
+      { label: "Skills", value: String(bySkill(skills, own).length) },
     ],
   };
 }
 
 /** The highest milestone a skill has reached. */
 function milestoneCard(sessions: Session[], skill: Skill): Card | null {
-  const own = sessions
-    .filter((s) => s.skill_id === skill.id)
-    .sort((a, b) => a.practiced_on.localeCompare(b.practiced_on));
+  const own = ofSkill(sessions, skill.id).sort((a, b) => a.practiced_on.localeCompare(b.practiced_on));
   const hours = milestoneBetween(0, total(own));
   if (!hours) return null;
 
@@ -150,7 +140,7 @@ function milestoneCard(sessions: Session[], skill: Skill): Card | null {
     kind: "milestone",
     id: `milestone-${skill.id}`,
     title: "Milestone reached",
-    dates: longDay(reached).replace(/^\w+, /, ""),
+    dates: shortDayAndYear(reached),
     big: `${hours}h`,
     caption: `of ${skill.name}`,
     color: skill.color,
@@ -167,7 +157,7 @@ function milestoneCard(sessions: Session[], skill: Skill): Card | null {
 export function cardsFor(data: Data, today: string): Card[] {
   const { skills, sessions } = data;
   if (!sessions.length) return [];
-  const latest = sessions.reduce((day, s) => (s.practiced_on > day ? s.practiced_on : day), "");
+  const latest = lastDay(sessions);
   return [
     weekCard(data, mondayOf(latest)),
     monthCard(data, latest.slice(0, 7), today),
