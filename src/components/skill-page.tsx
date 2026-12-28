@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Flame, Pencil, Plus, Timer as TimerIcon } from "lucid
 import { useState } from "react";
 import type { Session, Skill } from "@/lib/data";
 import { formatDuration } from "@/lib/duration";
-import { friendlyDay, longDay, plural } from "@/lib/format";
+import { friendlyDay, longDay } from "@/lib/format";
 import { byMonth, byWeek, paceFor } from "@/lib/progress";
 import { onPlainClick } from "@/lib/skill-url";
 import { total } from "@/lib/stats";
@@ -12,11 +12,11 @@ import { streakFor } from "@/lib/streaks";
 import { AccountMenu } from "./account-menu";
 import { Heatmap } from "./heatmap";
 import { MonthCalendar } from "./month-calendar";
-import { CountUp } from "./motion";
+import { CountUp, useArriving } from "./motion";
 import { TimerBar } from "./timer";
 import { TopBar } from "./top-bar";
 import { TrendChart } from "./trend-chart";
-import { Dot, EmptyCard, goalFor, GoalRing, Main, ROW, Stat } from "./parts";
+import { DayCount, Dot, EmptyCard, goalFor, GoalRing, Main, ROW, Stat } from "./parts";
 import { tint } from "./skill-cards";
 import { ShowMore } from "./ui";
 import type { ViewProps } from "./views";
@@ -40,7 +40,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
   );
 
   return (
-    <div className="arriving">
+    <div className={useArriving()}>
       <div className="hidden md:block">
         <TopBar {...props} onStart={start} onLog={log} />
       </div>
@@ -116,12 +116,12 @@ function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: str
         <Stat term="Current streak" note={streak.status === "at-risk" && <span className="font-semibold text-warning"> · at risk</span>}>
           <span className="inline-flex items-center gap-1.5">
             <Flame className={`size-5 ${streak.status === "broken" ? "text-text-tertiary" : "fill-streak/30 text-streak"}`} aria-hidden />
-            {plural(streak.current, "day")}
+            <span><DayCount days={streak.current} /></span>
           </span>
         </Stat>
-        <Stat term="Best streak">{plural(streak.longest, "day")}</Stat>
+        <Stat term="Best streak"><DayCount days={streak.longest} /></Stat>
         <Stat term="Sessions"><CountUp value={own.length} /></Stat>
-        <Stat term="Average session">{own.length ? formatDuration(Math.round(total(own) / own.length)) : "–"}</Stat>
+        <Stat term="Average session">{own.length ? <CountUp value={Math.round(total(own) / own.length)} as="duration" /> : "–"}</Stat>
       </dl>
     </section>
   );

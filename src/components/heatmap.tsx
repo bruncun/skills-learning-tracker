@@ -115,7 +115,8 @@ export function Heatmap({ skills, sessions, today, filterable = true }: { skills
                   onMouseEnter={(event) => show(day, event.currentTarget)}
                   onMouseLeave={() => setTip(null)}
                   onBlur={() => setTip(null)}
-                  className={`aspect-square rounded-[3px] motion-safe:transition-[background-color] motion-safe:duration-200 hover:ring-2 hover:ring-text-primary/40 ${LEVELS[level(minutesOn(day))]} ${
+                  style={{ animationDelay: `${Math.floor(index / 7) * 8 + (index % 7) * 15}ms` }}
+                  className={`${minutesOn(day) ? "lit " : ""}aspect-square rounded-[3px] motion-safe:transition-[background-color] motion-safe:duration-200 hover:ring-2 hover:ring-text-primary/40 ${LEVELS[level(minutesOn(day))]} ${
                     day === today ? "ring-2 ring-text-primary/70" : ""
                   }`}
                 />
