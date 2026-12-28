@@ -29,7 +29,7 @@ export function DesktopDashboard(props: ViewProps) {
       <Main className="@container mx-auto w-full max-w-wide px-4 py-3 lg:px-6">
         {/* today first, then the week, then the year */}
         <div className="grid grid-cols-2 gap-4 @min-[60rem]:grid-cols-12 @min-[60rem]:grid-rows-[auto_auto_1fr]">
-          <section aria-label="Streak" className="card relative col-span-2 flex flex-col justify-between gap-4 bright px-5 py-4 @min-[60rem]:col-span-4">
+          <section aria-label="Streak" className="card relative col-span-2 flex flex-col justify-between gap-4 tinted px-5 py-4 [--tint:var(--color-streak)] @min-[60rem]:col-span-4">
             <div className="pr-10">
               <h1 className="text-xl font-semibold">Hello, <FirstName name={name} /></h1>
               <p className="text-sm text-text-secondary">{headline}</p>

@@ -100,7 +100,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
 function Stats({ skill, own, today }: { skill: Skill; own: Session[]; today: string }) {
   const streak = streakFor(own, today);
   return (
-    <section aria-label="Totals" className="card vivid flex flex-col justify-between gap-3 px-5 py-4" style={tint(skill.color)}>
+    <section aria-label="Totals" className="card tinted flex flex-col justify-between gap-3 px-5 py-4" style={tint(skill.color)}>
       <div>
         <p className="text-sm font-semibold text-text-secondary">Total practice</p>
         <p className="font-heading text-3xl font-semibold tabular-nums"><span data-mask="text" className="inline-block"><CountUp value={total(own)} as="duration" /></span></p>

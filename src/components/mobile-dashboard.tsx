@@ -50,7 +50,7 @@ export function MobileDashboard(props: ViewProps) {
 
         {tab === "today" && (
           <>
-            <section aria-label="Streak" className="card relative flex flex-col gap-3 bright p-4">
+            <section aria-label="Streak" className="card relative flex flex-col gap-3 tinted p-4 [--tint:var(--color-streak)]">
               {props.onShare && (
                 <button type="button" aria-label="Share your progress" className="btn btn-bare btn-icon absolute top-1.5 right-1.5" onClick={props.onShare}>
                   <Share className="size-5" />

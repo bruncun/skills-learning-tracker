@@ -1,8 +1,7 @@
 import { Flame } from "lucide-react";
 import Link from "next/link";
+import { LEVELS } from "@/lib/stats";
 import { Logo, Main } from "./parts";
-
-const SHADES = [0.15, 0.4, 0.7, 1];
 
 // A decorative sample of the heatmap; the pattern is fixed so server and client match.
 function Mosaic() {
@@ -12,7 +11,7 @@ function Mosaic() {
         const noise = (i * 37 + 11) % 17;
         const recency = Math.floor(i / 7) / 16;
         const shade = noise / 17 > 0.85 - recency ? 1 + (noise % 3) : 0;
-        return <span key={i} className="aspect-square rounded-[4px] bg-current" style={{ opacity: SHADES[shade] }} />;
+        return <span key={i} className={`aspect-square rounded-[4px] ${LEVELS[shade]}`} />;
       })}
     </div>
   );
@@ -29,13 +28,13 @@ export function AuthPage({ title, intro, links, children }: {
 }) {
   return (
     <div className="grid flex-1 lg:grid-cols-2">
-      <aside className="hidden flex-col card vivid m-3 justify-between p-9 [--tint:#059669] lg:flex">
+      <aside className="hidden flex-col card tinted m-3 justify-between p-9 [--tint:var(--color-accent)] lg:flex">
         <Link href="/"><Logo /></Link>
         <div className="flex max-w-md flex-col gap-8">
           <p className="font-heading text-3xl font-semibold">See every hour you&apos;ve put into getting better.</p>
-          <div className="flex flex-col gap-4">
+          <div className="card flex flex-col gap-4 p-5">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <Flame className="size-5 fill-streak text-streak" aria-hidden /> Small sessions add up
+              <Flame className="size-5 fill-streak/30 text-streak" aria-hidden /> Small sessions add up
             </p>
             <Mosaic />
           </div>

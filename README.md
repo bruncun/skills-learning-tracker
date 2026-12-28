@@ -76,7 +76,7 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 ### Other design choices
 
-- **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now flat shapes with no lines around them, and the energy comes from solid color: amber for the streak, and each skill's own color for what to practice next, the week's chart, its rows and its page. Skills and sessions are the same kind of row, so they look and behave alike. Menus and dialogs keep a soft shadow, because they really do sit above the page.
+- **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now flat, quiet shapes with no lines around them. I also tried filling them with bold color, but then everything competed. So the tiles stay calm and the data brings the energy: the flame, the goal rings, the week's bars and the calendar are in full color. Skills and sessions are the same kind of row, so they look and behave alike. Menus and dialogs keep a soft shadow, because they really do sit above the page.
 - **One set of buttons.** They had grown into many shapes and sizes. Now actions are rounded rectangles, choices are pills, and everything in the floating bars is round.
 - **One place for a streak at risk.** "Your week" and "Practice next" both warned about it. Now only "Practice next" does, with the buttons to act on it.
 - **Floating bars.** Safari on iOS 26 lets a page run behind its own glass controls, and bars stuck to the edges looked clipped there. The navigation, the main button and pop-ups now float inside the page, and the demo notice is part of the top bar instead of a banner.

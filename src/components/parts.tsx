@@ -16,10 +16,10 @@ export function Main({ className, children }: { className: string; children: Rea
 
 /** A skill's color, next to its name. */
 export function Dot({ color, className = "size-3" }: { color: string; className?: string }) {
-  return <span aria-hidden data-mask="shape" className={`dot shrink-0 rounded-full forced-color-adjust-none ${className}`} style={{ background: color }} />;
+  return <span aria-hidden data-mask="shape" className={`shrink-0 rounded-full forced-color-adjust-none ${className}`} style={{ background: color }} />;
 }
 
-/** A skill's color, for `solid` and for tiles that are `vivid`. */
+/** For a tile with the `tinted` class. */
 export const tint = (color?: string) => ({ "--tint": color }) as React.CSSProperties;
 
 /** A skill's first letter on its color. */
@@ -27,8 +27,8 @@ export const Initial = ({ skill, className }: { skill?: Skill; className: string
   <span
     aria-hidden
     data-mask="shape"
-    className={`font-heading solid flex shrink-0 items-center justify-center rounded-full font-semibold uppercase ${className}`}
-    style={tint(skill?.color)}
+    className={`font-heading flex shrink-0 items-center justify-center rounded-full font-semibold uppercase ${className}`}
+    style={{ background: `color-mix(in srgb, ${skill?.color} 16%, transparent)` }}
   >
     {skill?.name.charAt(0)}
   </span>
@@ -53,14 +53,14 @@ export function ProgressRing({ value, color, label, size = "size-20 text-sm", ch
   return (
     <div role="img" aria-label={label} className={`relative shrink-0 ${size}`}>
       <svg viewBox="0 0 36 36" className="size-full -rotate-90" aria-hidden>
-        <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" stroke={color} opacity="0.22" />
+        <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="4" stroke={color} opacity="0.18" />
         {/* always here, so a first session fills it from empty */}
         <circle
           cx="18"
           cy="18"
           r="15.5"
           fill="none"
-          strokeWidth="3.5"
+          strokeWidth="4"
           strokeLinecap="round"
           stroke={color}
           strokeOpacity={percent > 0 ? 1 : 0}
@@ -114,6 +114,25 @@ export function WeekDots({ sessions, today }: { sessions: Session[]; today: stri
         );
       })}
     </ol>
+  );
+}
+
+/** A skill's last seven days, today at the end. The days are in its color, so they stand out on a calm tile. */
+export function LastDays({ skill, sessions, today, className }: { skill: Skill; sessions: Session[]; today: string; className: string }) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((day) => ({ day, done: sessions.some((s) => s.skill_id === skill.id && s.practiced_on === day) }));
+  return (
+    <div role="img" aria-label={`Practiced on ${days.filter(({ done }) => done).length} of the last 7 days`} className={`flex gap-1.5 ${className}`}>
+      {days.map(({ day, done }) => (
+        <span
+          key={day}
+          data-mask="shape"
+          className={`flex size-7 items-center justify-center rounded-full text-xs font-medium forced-color-adjust-none ${done ? "text-white" : day === today ? "border-2 border-dashed" : "bg-text-primary/6"}`}
+          style={done ? { background: `color-mix(in srgb, ${skill.color} 88%, black)` } : { borderColor: skill.color }}
+        >
+          {weekdayLetter(day)}
+        </span>
+      ))}
+    </div>
   );
 }
 

@@ -6,7 +6,7 @@ import { onPlainClick, skillUrl } from "@/lib/skill-url";
 import { total } from "@/lib/stats";
 import { streakFor } from "@/lib/streaks";
 import { CountUp } from "./motion";
-import { goalFor, Initial, ProgressRing, ROW } from "./parts";
+import { goalFor, GoalRing, Initial, ROW } from "./parts";
 import type { ViewProps } from "./views";
 
 /** A skill, in a row like a session's. Press it to see the skill's page; the buttons at the end start a timer or log. */
@@ -18,9 +18,7 @@ export function SkillRow(props: ViewProps & { skill: Skill }) {
   return (
     <li className={`${ROW} relative flex min-h-14 snap-start items-center gap-3 max-md:gap-2.5 px-2 py-2`}>
       {goal ? (
-        <span className="perk shrink-0">
-          <ProgressRing value={goal.ratio} color={skill.color} label={goal.text} size="size-10 text-xs"><Initial skill={skill} className="size-7" /></ProgressRing>
-        </span>
+        <span className="perk shrink-0"><GoalRing goal={goal} color={skill.color} label={goal.text} size="size-10 text-[0.6875rem]" /></span>
       ) : (
         <Initial skill={skill} className="perk size-10" />
       )}
