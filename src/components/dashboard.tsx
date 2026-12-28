@@ -2,9 +2,11 @@
 
 import { CloudOff, Flame, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { type Session, type SessionInput, type Skill, type Tracker } from "@/lib/data";
 import { type Cheer, cheerFor } from "@/lib/cheer";
 import { releaseHeight } from "@/lib/before-paint";
+import { useShortcuts } from "@/lib/shortcuts";
 import { useOpenSkill } from "@/lib/skill-url";
 import { streakFor } from "@/lib/streaks";
 import { pauseTimer, setTimer, startTimer, type Timer, timerMinutes, useTimer } from "@/lib/timer";
@@ -13,10 +15,12 @@ import { saveTab } from "@/lib/tab";
 import { useMedia, useToday } from "@/lib/use-media";
 import type { Visitor } from "@/lib/visitor";
 import { AccountMenu } from "./account-menu";
+import { Announcer } from "./announcer";
 import { DesktopDashboard } from "./desktop-dashboard";
 import { MobileDashboard } from "./mobile-dashboard";
 import { CheerToast, stayFor, useArriving } from "./motion";
 import { StartTimerDialog } from "./new-session";
+import { DisplayDialog } from "./display-dialog";
 import { ExportDialog } from "./export-dialog";
 import { Problem } from "./problem";
 import { SessionDialog } from "./session-dialog";
@@ -24,8 +28,8 @@ import { ShareDialog } from "./share-dialog";
 import { DashboardSkeleton } from "./skeleton";
 import { SkillDialog } from "./skill-dialog";
 import { SkillPage } from "./skill-page";
-import { TimerDialog, TimerTitle } from "./timer";
-import { Logo } from "./parts";
+import { PageTitle, TimerDialog, TimerTitle } from "./timer";
+import { Logo, Main } from "./parts";
 import type { ViewProps } from "./views";
 
 type Open =
@@ -34,6 +38,7 @@ type Open =
   | { kind: "timer" }
   | { kind: "start" }
   | { kind: "share" }
+  | { kind: "display" }
   | { kind: "export" }
   | null;
 
@@ -121,6 +126,25 @@ export function Dashboard({
     if (opened && !guest) rememberShape(openedShape(opened, sessions.filter((s) => s.skill_id === opened.id)));
   }, [opened, guest, sessions]);
 
+  function history() {
+    if (phone && !opened) flushSync(() => setTab("history")); // on the page before looking for its first row
+    const main = document.querySelector<HTMLElement>("main:not([inert] *)");
+    (main?.querySelector<HTMLElement>("[data-rows] button") ?? main)?.focus();
+  }
+
+  useShortcuts((key) => {
+    if (tracker.status !== "ready") return;
+    if (!skills.length) return;
+    const step = (by: number) => {
+      const at = skills.findIndex((s) => s.id === openSkillId);
+      openSkill(skills[at < 0 ? (by > 0 ? 0 : skills.length - 1) : (at + by + skills.length) % skills.length].id);
+    };
+    if (key === "l") setOpen({ kind: "session", skillId: opened?.id });
+    if (key === "]") step(1);
+    if (key === "[") step(-1);
+    if (key === "h") history();
+  });
+
   // the skill was deleted, or the address is wrong
   const lost = tracker.status === "ready" && openSkillId !== null && !opened;
   useEffect(() => {
@@ -155,6 +179,7 @@ export function Dashboard({
     },
     timer: timer && timedSkill ? { timer, skill: timedSkill, onOpen: () => setOpen({ kind: "timer" }), onFinish: finish } : undefined,
     onShare: sessions.length > 0 ? () => setOpen({ kind: "share" }) : undefined,
+    onDisplay: () => setOpen({ kind: "display" }),
     onExport: () => setOpen({ kind: "export" }),
     onSignOut,
     onAddSkill: () => setOpen({ kind: "skill" }),
@@ -167,7 +192,8 @@ export function Dashboard({
 
   return (
     <>
-      {view.timer && <TimerTitle {...view.timer} />}
+      <Announcer timer={timer} skills={skills} sessions={sessions} streak={streak.current} />
+      {view.timer ? <TimerTitle {...view.timer} /> : <PageTitle page={opened?.name ?? (guest ? "Demo" : "Dashboard")} />}
       <div role="alert" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 md:bottom-6">
         {tracker.unsaved && (
           <div className="card pop pointer-events-auto flex w-full max-w-md flex-col gap-3 p-4">
@@ -184,10 +210,10 @@ export function Dashboard({
       </div>
 
       {skills.length === 0 ? (
-        <main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
+        <Main className="fade mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-4 py-4 sm:px-8">
           <header className="flex items-center justify-between">
             <Logo />
-            <AccountMenu name={name} guest={guest} onExport={view.onExport} onSignOut={view.onSignOut} />
+            <AccountMenu name={name} guest={guest} onDisplay={view.onDisplay} onExport={view.onExport} onSignOut={view.onSignOut} />
           </header>
           <section className="my-auto flex flex-col items-center gap-4 py-12 text-center">
             <span className="flex size-16 items-center justify-center rounded-full bg-accent-subtle text-accent">
@@ -199,7 +225,7 @@ export function Dashboard({
               <Plus className="size-4" strokeWidth={3} aria-hidden /> Add your first skill
             </button>
           </section>
-        </main>
+        </Main>
       ) : opened ? (
         <SkillPage key={opened.id} {...view} skill={opened} />
       ) : phone ? (
@@ -208,7 +234,7 @@ export function Dashboard({
         <div className={arriving}><DesktopDashboard {...view} /></div>
       )}
 
-      <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 md:bottom-6 flex justify-center px-4">
+      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 md:bottom-6 flex justify-center px-4">
         {toast && !tracker.unsaved && (
           <CheerToast key={toast.id} cheer={toast} />
         )}
@@ -223,6 +249,7 @@ export function Dashboard({
         />
       )}
       {open?.kind === "share" && <ShareDialog skills={skills} sessions={sessions} today={today} onClose={close} />}
+      {open?.kind === "display" && <DisplayDialog onClose={close} />}
       {open?.kind === "export" && <ExportDialog skills={skills} sessions={sessions} today={today} onClose={close} />}
       {open?.kind === "start" && <StartTimerDialog skills={skills} sessions={sessions} onStart={begin} onClose={close} />}
       {open?.kind === "timer" && view.timer && <TimerDialog {...view.timer} today={today} onClose={close} />}

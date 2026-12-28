@@ -3,6 +3,7 @@
 import { CircleCheck, Flame } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Cheer } from "@/lib/cheer";
+import { isStill } from "@/lib/display";
 import { formatDuration } from "@/lib/duration";
 
 // Movement that answers something the person did. With reduced motion every piece simply
@@ -37,7 +38,7 @@ export function CountUp({ value, as = "number" }: { value: number; as?: keyof ty
   useLayoutEffect(() => {
     const from = shown.current;
     if (from === value) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isStill()) {
       shown.current = value;
       return;
     }

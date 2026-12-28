@@ -1,7 +1,7 @@
 import { Flame } from "lucide-react";
 import Link from "next/link";
 import { LEVELS } from "@/lib/stats";
-import { Logo } from "./parts";
+import { Logo, Main } from "./parts";
 
 // A decorative sample of the heatmap; the pattern is fixed so server and client match.
 function Mosaic() {
@@ -42,7 +42,7 @@ export function AuthPage({ title, intro, links, children }: {
         <p className="text-sm text-text-secondary">Even ten minutes counts.</p>
       </aside>
 
-      <main className="flex flex-col items-center justify-center p-6">
+      <Main className="flex flex-col items-center justify-center p-6">
         <div className="rise flex w-full max-w-sm flex-col gap-6">
           <Link href="/" className="lg:hidden"><Logo /></Link>
           <div>
@@ -58,7 +58,7 @@ export function AuthPage({ title, intro, links, children }: {
             ))}
           </nav>
         </div>
-      </main>
+      </Main>
     </div>
   );
 }

@@ -9,9 +9,14 @@ import { Burst, CountUp } from "./motion";
 
 // Nothing here needs the browser, so server and client components can both use it.
 
+/** Every page's main part. The skip link lands here, clear of the bar that stays at the top. */
+export function Main({ className, children }: { className: string; children: React.ReactNode }) {
+  return <main id="main" tabIndex={-1} className={`outline-none ${className}`}>{children}</main>;
+}
+
 /** A skill's color, next to its name. */
 export function Dot({ color, className = "size-3" }: { color: string; className?: string }) {
-  return <span aria-hidden data-mask="shape" className={`shrink-0 rounded-full ${className}`} style={{ background: color }} />;
+  return <span aria-hidden data-mask="shape" className={`shrink-0 rounded-full forced-color-adjust-none ${className}`} style={{ background: color }} />;
 }
 
 export const EmptyCard = ({ children }: { children: string }) => <p className="card p-6 text-center text-text-secondary">{children}</p>;
@@ -126,7 +131,7 @@ export function Stat({ term, note, children }: { term: string; note?: React.Reac
   return (
     <div>
       <dt className="text-xs text-text-secondary">{term}{note}</dt>
-      <dd className="font-heading text-xl font-bold whitespace-nowrap tabular-nums"><span data-mask="text">{children}</span></dd>
+      <dd className="font-heading text-xl font-bold whitespace-nowrap tabular-nums @max-[17rem]:text-lg"><span data-mask="text">{children}</span></dd>
     </div>
   );
 }
@@ -146,7 +151,7 @@ export function SessionList({
   onOpen?: (session: Session) => void;
 }) {
   return (
-    <ul className="card divide-y divide-border-subtle overflow-hidden">
+    <ul data-rows className="card divide-y divide-border-subtle overflow-hidden">
       {sessions.map((session) => {
         const skill = skills.find((s) => s.id === session.skill_id);
         return (

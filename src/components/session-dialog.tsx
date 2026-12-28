@@ -6,7 +6,7 @@ import { toDay } from "@/lib/dates";
 import { formatDuration, parseDuration } from "@/lib/duration";
 import { DateField } from "./date-field";
 import { Dot } from "./parts";
-import { ConfirmButton, Modal, RadioChip } from "./ui";
+import { ConfirmButton, Modal, RadioChip, RequiredLabel } from "./ui";
 
 const PRESETS = [15, 30, 45, 60, 90];
 
@@ -67,10 +67,11 @@ export function SessionDialog({
         </fieldset>
 
         <div>
-          <label htmlFor="duration" className="field-label">How long?</label>
+          <RequiredLabel htmlFor="duration">How long?</RequiredLabel>
           <input
             ref={durationInput}
             id="duration"
+            required
             autoFocus
             autoComplete="off"
             value={duration}
@@ -80,14 +81,14 @@ export function SessionDialog({
             aria-describedby="duration-help"
             className="field font-heading min-h-16 text-center text-2xl font-bold placeholder:font-normal placeholder:text-text-tertiary"
           />
-          <div className="mt-2 grid grid-cols-5 gap-2">
+          <div className="mt-2 grid grid-cols-5 gap-2 @max-[17rem]:grid-cols-3">
             {PRESETS.map((preset) => (
               <button
                 key={preset}
                 type="button"
                 aria-pressed={minutes === preset}
                 onClick={() => setDuration(formatDuration(preset))}
-                className="chip px-0 whitespace-nowrap max-[22.5rem]:text-xs"
+                className="chip px-0 whitespace-nowrap @max-[19.3rem]:text-xs"
               >
                 {formatDuration(preset)}
               </button>

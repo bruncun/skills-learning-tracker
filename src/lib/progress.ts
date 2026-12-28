@@ -1,7 +1,7 @@
 import type { Session, Skill } from "./data";
 import { addDays, daysBetween, mondayOf, weekday } from "./dates";
 import { formatDuration } from "./duration";
-import { monthAndYear } from "./format";
+import { monthAndYear, monthLong, plural } from "./format";
 import { thisWeek, total } from "./stats";
 
 export type Bucket = { start: string; minutes: number };
@@ -69,4 +69,20 @@ export function paceFor(skill: Skill, own: Session[], today: string): Pace | nul
   if (weeksLeft > 520) return { status: "steady", label, text: "At this pace it's more than ten years away. A little more each week goes far." };
   const when = monthAndYear(addDays(today, Math.ceil(weeksLeft * 7)));
   return { status: "steady", label, text: `At your recent pace, you'll get there around ${when}.` };
+}
+
+const practiceDays = (sessions: Session[]) => new Set(sessions.map((s) => s.practiced_on)).size;
+
+/** The heatmap in words. */
+export function yearSummary(sessions: Session[], from: string, today: string): string {
+  const year = sessions.filter((s) => s.practiced_on >= from && s.practiced_on <= today);
+  if (!year.length) return "No practice in the past year.";
+  const busiest = byMonth(year, today).reduce((best, month) => (month.minutes >= best.minutes ? month : best));
+  return `You practiced on ${plural(practiceDays(year), "day")}, ${formatDuration(total(year))} in all. Your busiest month was ${monthLong(busiest.start)}.`;
+}
+
+/** A month of the phone calendar in words. The month is "YYYY-MM". */
+export function monthSummary(sessions: Session[], month: string): string {
+  const own = sessions.filter((s) => s.practiced_on.startsWith(month));
+  return own.length ? `practiced on ${plural(practiceDays(own), "day")}, ${formatDuration(total(own))} in all` : "no practice";
 }

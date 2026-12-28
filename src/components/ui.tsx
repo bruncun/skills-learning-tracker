@@ -3,12 +3,14 @@
 import { X } from "lucide-react";
 import { AlertDialog, Dialog, DropdownMenu } from "radix-ui";
 import { useState } from "react";
+import { flushSync } from "react-dom";
+import { findOpener, focusOpener } from "@/lib/focus";
 
 const overlay = "fade fixed inset-0 z-40 bg-black/60 backdrop-blur-sm";
 
 export function Modal({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: React.ReactNode }) {
   // Read before the form's first field takes focus, so closing can hand it back.
-  const [opener] = useState(() => document.activeElement);
+  const [opener] = useState(findOpener);
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
@@ -19,9 +21,9 @@ export function Modal({ title, wide, onClose, children }: { title: string; wide?
             aria-describedby={undefined}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              if (opener instanceof HTMLElement) opener.focus();
+              focusOpener(opener);
             }}
-            className={`card sheet max-h-[92dvh] w-full overflow-y-auto rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-b-[1.25rem] ${wide ? "max-md:max-w-md md:max-w-3xl" : "max-w-md"}`}
+            className={`card sheet @container max-h-[92dvh] w-full overflow-y-auto rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-b-[1.25rem] ${wide ? "max-md:max-w-md md:max-w-3xl" : "max-w-md"}`}
           >
             <div className="mb-5 flex items-center justify-between gap-4">
               <Dialog.Title className="font-heading text-xl font-bold">{title}</Dialog.Title>
@@ -98,4 +100,20 @@ export function MenuContent({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const ShowMore = ({ onClick }: { onClick: () => void }) => <button type="button" className="btn btn-quiet self-center" onClick={onClick}>Show more</button>;
+/** Goes right after its list. Focus moves to the first row it adds, because the button may be gone by then. */
+export function ShowMore({ onClick }: { onClick: () => void }) {
+  function show({ currentTarget: { previousElementSibling: list } }: React.MouseEvent) {
+    const before = list?.children.length ?? 0;
+    flushSync(onClick);
+    list?.children[before]?.querySelector("button")?.focus({ preventScroll: true });
+  }
+  return <button type="button" className="btn btn-quiet self-center" onClick={show}>Show more</button>;
+}
+
+/** The label of a field that has to be filled in. The input's own `required` tells screen readers. */
+export const RequiredLabel = ({ htmlFor, children }: { htmlFor: string; children: string }) => (
+  <div className="flex items-baseline justify-between gap-3">
+    <label htmlFor={htmlFor} className="field-label">{children}</label>
+    <span aria-hidden className="text-xs text-text-secondary">Required</span>
+  </div>
+);
