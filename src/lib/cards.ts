@@ -1,7 +1,7 @@
 import type { Data, Session, Skill } from "./data";
 import { addDays, mondayOf } from "./dates";
 import { formatDuration } from "./duration";
-import { longDay, monthAndYear, plural, shortDay, weekdayLetter } from "./format";
+import { longDay, monthAndYear, monthName, plural, shortDay, shortDayAndYear, weekdayLetter } from "./format";
 import { level, milestoneBetween, total } from "./stats";
 import { streakFor } from "./streaks";
 
@@ -111,11 +111,13 @@ function streakCard({ skills, sessions }: Data, today: string): Card | null {
   const start = addDays(end, 1 - length);
   const own = sessions.filter((s) => s.practiced_on >= start && s.practiced_on <= end);
   const running = end >= addDays(today, -1);
+  const years = length >= 365; // the days alone would say too little
+  const month = (day: string) => `${monthName(day)} ${day.slice(0, 4)}`;
   return {
     kind: "streak",
     id: "streak",
     title: `${reached}-day streak reached`,
-    dates: running ? `Since ${shortDay(start)}` : `${shortDay(start)} – ${shortDay(end)}`,
+    dates: running ? `Since ${years ? shortDayAndYear(start) : shortDay(start)}` : years ? `${month(start)} – ${month(end)}` : `${shortDay(start)} – ${shortDay(end)}`,
     big: String(length),
     caption: "days in a row",
     visual: { type: "streak", end: running ? today : end, length, practiced: daysOf(sessions) },

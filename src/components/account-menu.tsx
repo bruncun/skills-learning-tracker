@@ -3,6 +3,7 @@
 import { Accessibility, Download, LogOut, Monitor, Moon, Sun, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
+import { firstLetter } from "@/lib/format";
 import { setTheme, type Theme, useTheme } from "@/lib/theme";
 import { MenuContent } from "./ui";
 import type { ViewProps } from "./views";
@@ -18,7 +19,7 @@ export function AccountMenu({ name, guest, onDisplay, onExport, onSignOut }: Pic
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger aria-label="Account menu" className="shrink-0 rounded-full">
-        <span className="btn btn-quiet btn-icon btn-pill font-heading uppercase">{name.trim().charAt(0)}</span>
+        <span className="btn btn-quiet btn-icon btn-pill font-heading uppercase">{firstLetter(name)}</span>
       </DropdownMenu.Trigger>
       <MenuContent>
         <DropdownMenu.Label className="px-3 py-2 text-sm text-text-secondary">{name}</DropdownMenu.Label>

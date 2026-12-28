@@ -34,9 +34,10 @@ const latest = (sessions: Session[]) => sessions.reduce((day, s) => (s.practiced
 
 /** "4 days of practice this week, most of it Spanish (3h 15m)." */
 function practiced(skills: Skill[], week: Session[], when: string) {
-  const [top] = skills
+  const [top, second] = skills
     .map((skill) => ({ name: skill.name, minutes: total(ofSkill(week, skill)) }))
     .sort((a, b) => b.minutes - a.minutes);
+  if (second?.minutes === top.minutes) return `${plural(daysIn(week), "day")} of practice ${when}, ${formatDuration(total(week))} in all.`;
   const share = top.minutes / total(week);
   const focus = share === 1 ? `all of it ${top.name}` : share > 0.5 ? `most of it ${top.name}` : `${top.name} most of all`;
   return `${plural(daysIn(week), "day")} of practice ${when}, ${focus} (${formatDuration(top.minutes)}).`;
@@ -149,6 +150,7 @@ export function describePractice({ skills, sessions }: Data, today: string): str
     thisWeekSinceMonday: describe(skills, thisWeek(past, today)),
     lastWeek: describe(skills, past.filter((s) => s.practiced_on >= addDays(monday, -7) && s.practiced_on < monday)),
     lastFourWeeks: describe(skills, own),
+    streakToSave: atRisk({ skills, sessions: past }, today)?.skill.name, // the one "Practice next" shows
     skills: skills.map((skill) => describeSkill(skill, past, today)),
   };
   return [

@@ -49,11 +49,12 @@ export function SkillDialog({
   const [tried, setTried] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const hoursInput = useRef<HTMLInputElement>(null);
-  const validHours = Number(hours) >= 0.5 && Number(hours) <= 99999;
+  const most = goal === "weekly" ? 168 : 99999; // a week has no more
+  const validHours = Number(hours) >= 0.5 && Number(hours) <= most;
   const nameError = tried && !name.trim();
   const hoursError = tried && goal !== "" && !validHours;
   const step = goal === "weekly" ? 1 : 10;
-  const nudge = (by: number) => setHours(String(Math.min(99999, Math.max(0.5, (Number(hours) || 0) + by))));
+  const nudge = (by: number) => setHours(String(Math.min(most, Math.max(0.5, (Number(hours) || 0) + by))));
 
   function chooseGoal(next: "" | "weekly" | "total") {
     setGoal(next);
@@ -150,7 +151,7 @@ export function SkillDialog({
               </button>
             </div>
           )}
-          {hoursError && <p id="goal-hours-error" role="alert" className="mt-2 text-sm text-error">Enter at least 0.5 hours.</p>}
+          {hoursError && <p id="goal-hours-error" role="alert" className="mt-2 text-sm text-error">{Number(hours) > most ? `Enter at most ${most} hours.` : "Enter at least 0.5 hours."}</p>}
         </fieldset>
 
         <div className="flex items-center justify-between gap-3">

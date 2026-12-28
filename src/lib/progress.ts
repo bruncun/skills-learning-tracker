@@ -77,7 +77,7 @@ const practiceDays = (sessions: Session[]) => new Set(sessions.map((s) => s.prac
 export function yearSummary(sessions: Session[], from: string, today: string): string {
   const year = sessions.filter((s) => s.practiced_on >= from && s.practiced_on <= today);
   if (!year.length) return "No practice in the past year.";
-  const busiest = byMonth(year, today).reduce((best, month) => (month.minutes >= best.minutes ? month : best));
+  const busiest = byMonth(year, today, 13).reduce((best, month) => (month.minutes >= best.minutes ? month : best));
   return `You practiced on ${plural(practiceDays(year), "day")}, ${formatDuration(total(year))} in all. Your busiest month was ${monthLong(busiest.start)}.`;
 }
 
