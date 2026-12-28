@@ -33,7 +33,7 @@ export function useOpenSkill() {
   }, [id]);
 
   const open = useCallback((next: string | null) => {
-    if (next) dashboardPlace.current = window.scrollY;
+    if (next && !previous.current) dashboardPlace.current = window.scrollY; // not a place on another skill's page
     window.history.pushState(null, "", next ? skillUrl(next) : window.location.pathname);
   }, []);
 
