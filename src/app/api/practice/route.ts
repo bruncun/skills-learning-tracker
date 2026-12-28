@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { readPractice, readSession } from "@/lib/neon-server";
+import { reportOnServer } from "@/lib/report-server";
 
 /** The page arrives with the practice in it; this is for reading it again. Null when signed out. */
 export async function GET() {
@@ -10,7 +11,7 @@ export async function GET() {
     if (!session) return Response.json(null, { headers });
     return Response.json(await readPractice(session), { headers });
   } catch (error) {
-    console.error("Couldn't read practice:", error instanceof Error ? error.message : error);
+    reportOnServer(error, "read practice again");
     return Response.json({ message: "Couldn't load your data." }, { status: 502, headers });
   }
 }

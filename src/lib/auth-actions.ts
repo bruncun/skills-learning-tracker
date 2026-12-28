@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { askAuth, dropCookies, keepCookies } from "./neon-server";
+import { reportOnServer } from "./report-server";
 
 export type Values = Record<string, string>;
 /** `next` is where to go once it worked. */
@@ -19,7 +20,7 @@ async function ask(path: string, body: object, done: Result): Promise<Result> {
     if (answer.status < 500 && message) return { error: message };
     throw new Error(`auth answered ${answer.status}`);
   } catch (error) {
-    console.error(`Couldn't ${path}:`, error instanceof Error ? error.message : error);
+    reportOnServer(error, `ask auth ${path}`);
     return { error: "The sign-in service didn't answer. Try again." };
   }
 }
@@ -41,6 +42,6 @@ export async function resetPassword({ password, token }: Values): Promise<Result
 }
 
 export async function signOut() {
-  await askAuth("/sign-out", {}).catch((error) => console.error("Couldn't sign out at Neon:", error));
+  await askAuth("/sign-out", {}).catch((error) => reportOnServer(error, "sign out at Neon"));
   await dropCookies();
 }
