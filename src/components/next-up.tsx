@@ -1,15 +1,15 @@
 import { Check, Plus, Timer } from "lucide-react";
-import { Dot } from "./parts";
-import { tint } from "./skill-cards";
+import { Dot, LastDays, tint } from "./parts";
 import type { ViewProps } from "./views";
 
-const BUTTON = "btn btn-quiet max-md:w-11 max-md:px-0"; // only the icon fits on a phone
-
-/** What to practice next. Stays in place when there is nothing left to suggest, so the page doesn't move. */
-export function NextUp({ suggestion, onStartTimer, onLog, className = "" }: Pick<ViewProps, "suggestion" | "onStartTimer" | "onLog"> & { className?: string }) {
+/**
+ * What to practice next. When a streak ends today, the coach says why instead: both pick the skill
+ * with the longest one. Stays in place when there is nothing left to suggest, so the page doesn't move.
+ */
+export function NextUp({ suggestion, sessions, today, coach: { nudge, status }, guest, onStartTimer, onLog, className = "" }: Pick<ViewProps, "suggestion" | "sessions" | "today" | "coach" | "guest" | "onStartTimer" | "onLog"> & { className?: string }) {
   if (!suggestion) {
     return (
-      <section aria-label="Practice next" className={`card flex min-h-24 items-center gap-3 ${className}`}>
+      <section aria-label="Practice next" className={`card flex flex-col justify-center gap-3 ${className}`}>
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent">
           <Check className="size-5" strokeWidth={3} aria-hidden />
         </span>
@@ -21,22 +21,26 @@ export function NextUp({ suggestion, onStartTimer, onLog, className = "" }: Pick
     );
   }
   const { skill, reason } = suggestion;
+  const writing = nudge !== "" && status === "writing";
   return (
-    <section aria-labelledby="next-title" className={`card flex min-h-24 items-center justify-between gap-3 ${className}`} style={tint(skill.color)}>
+    <section aria-labelledby="next-title" className={`card tinted flex flex-col justify-between gap-3 ${className}`} style={tint(skill.color)}>
       <div className="min-w-0">
-        <h2 id="next-title" className="text-xs font-medium text-text-secondary">Practice next</h2>
-        <p className="font-heading flex items-center gap-2 text-lg font-bold">
+        <h2 id="next-title" className="text-sm font-medium text-text-secondary">Practice next</h2>
+        <p className="font-heading mt-1 flex items-center gap-2 text-xl font-semibold">
           <Dot color={skill.color} />
           <span className="min-w-0 truncate"><span data-mask="text">{skill.name}</span></span>
         </p>
-        <p className="truncate text-sm text-text-secondary"><span data-mask="text">{reason}</span></p>
+        <p aria-busy={writing} className={`mt-1 text-sm text-pretty! text-text-secondary ${writing ? "skeleton" : ""} ${nudge && !guest ? "max-md:min-h-[2lh] max-md:@max-[21.5rem]:min-h-[3lh]" : ""}`}>
+          <span aria-hidden={writing} data-mask="text">{nudge || reason}</span>
+        </p>
       </div>
-      <div className="flex shrink-0 gap-2 md:gap-3">
-        <button type="button" aria-label={`Start timer for ${skill.name}`} className={BUTTON} onClick={() => onStartTimer(skill.id)}>
-          <Timer className="size-5 md:size-4" aria-hidden /> <span className="hidden md:inline">Start timer</span>
+      <LastDays skill={skill} sessions={sessions} today={today} className="mt-auto max-md:hidden" />
+      <div className="flex gap-2">
+        <button type="button" aria-label={`Start timer for ${skill.name}`} className="btn btn-quiet btn-sm flex-1" onClick={() => onStartTimer(skill.id)}>
+          <Timer className="size-4" aria-hidden /> Timer
         </button>
-        <button type="button" aria-label={`Log session for ${skill.name}`} className={BUTTON} onClick={() => onLog(skill.id)}>
-          <Plus className="size-5 md:size-4" aria-hidden /> <span className="hidden md:inline">Log session</span>
+        <button type="button" aria-label={`Log session for ${skill.name}`} className="btn btn-quiet btn-sm flex-1" onClick={() => onLog(skill.id)}>
+          <Plus className="size-4" aria-hidden /> Log
         </button>
       </div>
     </section>

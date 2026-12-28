@@ -20,7 +20,7 @@ export function ExportDialog({ skills, sessions, today, onClose }: Data & { toda
           <li key={end}>
             <button
               type="button"
-              className="flex min-h-18 w-full items-center gap-4 rounded-xl border border-border px-4 py-3 text-left hover:bg-bg-tertiary"
+              className="flex min-h-18 w-full items-center gap-4 btn-quiet rounded-xl px-4 py-3 text-left"
               onClick={() => {
                 download(new File([make({ skills, sessions })], `practice-${today}.${end}`, { type }));
                 onClose();
@@ -28,7 +28,7 @@ export function ExportDialog({ skills, sessions, today, onClose }: Data & { toda
             >
               <Icon className="size-5 shrink-0 text-accent" aria-hidden />
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">Download {label}</span>
+                <span className="block font-medium">Download {label}</span>
                 <span className="block text-sm text-text-secondary">{text}</span>
               </span>
               <Download className="size-4 shrink-0 text-text-secondary" aria-hidden />

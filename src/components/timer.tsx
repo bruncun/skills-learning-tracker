@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import type { Skill } from "@/lib/data";
 import { friendlyDay } from "@/lib/format";
 import { clock, pauseTimer, resumeTimer, setTimer, type Timer, useSeconds } from "@/lib/timer";
-import { Dot } from "./parts";
+import { Dot, tint } from "./parts";
 import { ConfirmButton, Modal } from "./ui";
 
 export type ActiveTimer = { timer: Timer; skill: Skill; onOpen: () => void; onFinish: () => void };
@@ -50,17 +50,17 @@ export function TimerBar({ timer, skill, onOpen, onFinish, className = "" }: Act
   const seconds = useSeconds(timer);
   const paused = timer.since === null;
   return (
-    <div role="group" aria-label={`${skill.name} timer, ${paused ? "paused" : "running"}`} className={`fade flex min-w-0 items-center rounded-full border border-border bg-surface shadow-md ${className}`}>
-      <button type="button" onClick={onOpen} aria-label={`Open the ${skill.name} timer`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-2 pl-4 text-left -outline-offset-2">
+    <div role="group" aria-label={`${skill.name} timer, ${paused ? "paused" : "running"}`} className={`fade flex min-w-0 items-center rounded-full p-1 ${className}`}>
+      <button type="button" onClick={onOpen} aria-label={`Open the ${skill.name} timer`} className="flex min-h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-2 pl-3 max-md:min-h-11 text-left -outline-offset-2">
         <Dot color={skill.color} className={`size-2.5 ${paused ? "opacity-40" : "motion-safe:animate-pulse"}`} />
         <span className="max-w-32 truncate text-sm font-medium">{skill.name}</span>
-        <span role="timer" className={`font-heading ml-auto font-bold tabular-nums ${paused ? "text-text-secondary" : ""}`}>{clock(seconds)}</span>
+        <span role="timer" className={`font-heading ml-auto font-semibold tabular-nums ${paused ? "text-text-secondary" : ""}`}>{clock(seconds)}</span>
       </button>
-      <button type="button" onClick={() => toggle(timer)} aria-label={paused ? "Resume timer" : "Pause timer"} className="round-button text-text-secondary -outline-offset-2 hover:bg-bg-tertiary">
+      <button type="button" onClick={() => toggle(timer)} aria-label={paused ? "Resume timer" : "Pause timer"} className="btn btn-bare btn-sm btn-icon btn-pill">
         {paused ? <Play className="size-4 fill-current" /> : <Pause className="size-4 fill-current" />}
       </button>
       <DiscardTimer timer={timer} skill={skill} icon={<Trash2 className="size-4" />} />
-      <button type="button" onClick={onFinish} aria-label="Finish and log" className="flex min-h-11 shrink-0 items-center rounded-full px-3.5 text-sm font-semibold text-accent -outline-offset-2 hover:bg-bg-tertiary">
+      <button type="button" onClick={onFinish} aria-label="Finish and log" className="btn btn-sm btn-pill shrink-0 text-accent hover:bg-accent/10">
         Finish
       </button>
     </div>
@@ -72,25 +72,25 @@ export function TimerDialog({ timer, skill, today, onFinish, onClose }: { timer:
   const paused = timer.since === null;
   return (
     <Modal title="Practice timer" onClose={onClose}>
-      <div className="flex flex-col items-center gap-1 pb-8 text-center">
+      <div className="card tinted mb-3 flex flex-col items-center gap-1 px-4 py-8 text-center" style={tint(skill.color)}>
         <p className="flex max-w-full items-center gap-2 font-semibold">
           <Dot color={skill.color} />
           <span className="truncate">{skill.name}</span>
         </p>
-        <p role="timer" className={`font-heading text-7xl font-bold tabular-nums ${paused ? "text-text-secondary" : ""}`}>{clock(seconds)}</p>
+        <p role="timer" className={`font-heading text-7xl font-semibold tabular-nums ${paused ? "text-text-secondary" : ""}`}>{clock(seconds)}</p>
         <p className="text-sm text-text-secondary">
           {paused ? "Paused" : "Running. You can close this, it keeps going."}
           {timer.day !== today && ` Started ${friendlyDay(timer.day, today).toLowerCase()}.`}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn btn-quiet min-h-12" onClick={() => toggle(timer)}>
+        <button type="button" className="btn btn-quiet btn-lg" onClick={() => toggle(timer)}>
           {paused ? <Play className="size-4 fill-current" aria-hidden /> : <Pause className="size-4 fill-current" aria-hidden />}
           {paused ? "Resume" : "Pause"}
         </button>
-        <button type="button" className="btn btn-primary min-h-12" onClick={onFinish}>Finish and log</button>
+        <button type="button" className="btn btn-primary btn-lg" onClick={onFinish}>Finish and log</button>
       </div>
-      <div className="mt-3 flex justify-center">
+      <div className="mt-3 grid">
         <DiscardTimer timer={timer} skill={skill} onDiscard={onClose} />
       </div>
     </Modal>

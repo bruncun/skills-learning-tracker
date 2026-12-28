@@ -36,12 +36,12 @@ export function MonthCalendar({
 
   return (
     <div className={`card p-3 ${turned ? "" : "arriving"}`}>
-      <div className="mb-2 flex items-center justify-between">
-        <button type="button" aria-label="Previous month" className="btn w-11 px-0" onClick={() => shift(-1)}>
+      <div className="mb-1 flex items-center justify-between">
+        <button type="button" aria-label="Previous month" className="btn btn-bare btn-icon" onClick={() => shift(-1)}>
           <ChevronLeft className="size-5" />
         </button>
-        <h2 className="text-base font-bold" aria-live="polite">{monthAndYear(first)}<span className="sr-only">: {monthSummary(sessions, month)}</span></h2>
-        <button type="button" aria-label="Next month" className="btn w-11 px-0 disabled:opacity-30" disabled={month >= today.slice(0, 7)} onClick={() => shift(1)}>
+        <h2 className="text-lg font-medium" aria-live="polite">{monthAndYear(first)}<span className="sr-only">: {monthSummary(sessions, month)}</span></h2>
+        <button type="button" aria-label="Next month" className="btn btn-bare btn-icon disabled:opacity-30" disabled={month >= today.slice(0, 7)} onClick={() => shift(1)}>
           <ChevronRight className="size-5" />
         </button>
       </div>
@@ -50,7 +50,7 @@ export function MonthCalendar({
           <span key={i} aria-hidden className="pb-1 text-center text-xs text-text-secondary">{letter}</span>
         ))}
         {days.map((day, i) => {
-          if (!day.startsWith(month)) return <span key={day} className="aspect-square" />;
+          if (!day.startsWith(month)) return <span key={day} className="aspect-[6/5]" />;
           const minutes = total(sessions.filter((s) => s.practiced_on === day));
           return (
             <button
@@ -61,13 +61,13 @@ export function MonthCalendar({
               aria-label={`${longDay(day)}: ${minutes ? formatDuration(minutes) : "no practice"}`}
               onClick={() => onSelect(day)}
               style={{ animationDelay: `${i * 15}ms` }}
-              className={`${minutes ? "lit " : ""}relative flex aspect-square items-center justify-center rounded-xl text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
+              className={`${minutes ? "lit " : ""}relative flex aspect-[6/5] items-center justify-center rounded-md text-sm font-medium disabled:bg-transparent disabled:opacity-30 ${level(minutes) ? LEVELS[level(minutes)] : "text-text-secondary"} ${
                 ["", "", "text-black", "text-heatmap-ink"][level(minutes)]
               } ${day === selected ? "ring-2 ring-text-primary" : day === today ? "ring-1 ring-accent" : ""}`}
             >
               {Number(day.slice(8))}
               {/* one to three dots, so the amount doesn't rest on color */}
-              <span aria-hidden className="absolute inset-x-0 bottom-1.5 flex justify-center gap-0.5">
+              <span aria-hidden className="absolute inset-x-0 bottom-1 flex justify-center gap-0.5">
                 {Array.from({ length: level(minutes) }, (_, i) => <i key={i} className="size-1 rounded-full bg-current forced-color-adjust-none" />)}
               </span>
             </button>

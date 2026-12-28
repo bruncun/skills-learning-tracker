@@ -73,14 +73,14 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
     <Modal title="Share your progress" onClose={onClose} wide>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-6">
         {/* the same size for every card, so the controls stay put */}
-        <div className="flex h-(--box) items-center justify-center rounded-xl bg-bg-tertiary p-(--pad) [--box:clamp(10rem,92dvh-26rem,20rem)] [--pad:0.75rem] md:[--box:26rem] md:[--pad:1.25rem]">
+        <div className="flex h-(--box) items-center justify-center rounded-xl bg-rest p-(--pad) [--box:clamp(10rem,92dvh-26rem,20rem)] [--pad:0.75rem] md:[--box:26rem] md:[--pad:1.25rem]">
           {/* sized from the box's height: iPhones ignore max-height on a canvas until the page next changes */}
           <canvas
             ref={canvas}
             role="img"
             aria-label={describeCard(card)}
             style={{ aspectRatio: ratio, width: `min(100%, (var(--box) - 2 * var(--pad)) * ${ratio})` }}
-            className="rounded-lg shadow-lg"
+            className="rounded-lg shadow-md"
           />
         </div>
 
@@ -94,7 +94,7 @@ export function ShareDialog({ skills, sessions, today, onClose }: Data & { today
           </div>}
           <Choice legend="Look" options={entries(LOOKS)} value={look} onChange={setLook} />
           <Choice legend="Shape" options={entries(SHAPES).map(([key, { label }]) => [key, label])} value={shape} onChange={setShape} />
-          <button type="button" className="btn btn-primary mt-auto min-h-12" onClick={save}>
+          <button type="button" className="btn btn-primary btn-lg mt-auto" onClick={save}>
             <Download className="size-4" aria-hidden /> Download
           </button>
           <p role="alert" className="text-sm text-error empty:hidden">{problem}</p>

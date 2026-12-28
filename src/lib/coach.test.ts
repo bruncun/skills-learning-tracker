@@ -14,7 +14,7 @@ describe("the week", () => {
 
   it("says how often, on what, and which streak is at risk", () => {
     expect(week([on("Spanish", 0, 60), on("Spanish", 3, 75), on("Guitar", 1), on("Guitar", 2)])).toBe(
-      "4 days of practice this week, most of it Spanish (2h 15m). Guitar was last practiced yesterday, so its streak ends tonight without a session.",
+      "4 days of practice this week, most of it Spanish (2h 15m).", // Guitar's streak ends tonight, which the nudge says
     );
   });
   it("mentions a skill left for a few days", () => {

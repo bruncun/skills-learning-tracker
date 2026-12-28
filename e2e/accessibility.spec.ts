@@ -38,7 +38,7 @@ for (const theme of ["light", "dark"] as const) {
       }
       await page.goto("/guest");
       await openLog(page);
-      await page.getByRole("button", { name: "+ Add a note" }).click();
+      await page.getByRole("button", { name: "Add a note" }).click();
       await check("log a session");
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toBeHidden();
@@ -79,6 +79,8 @@ test("the first Tab offers a way past the menus", async ({ page }) => {
 test("a skill's page has its own title, and focus follows", async ({ page }) => {
   await page.goto("/guest");
   await expect(page).toHaveTitle("Demo · Skills Learning Tracker");
+  // Playwright's phone doesn't say it is one, so it gets the desktop page first
+  if (page.viewportSize()!.width < 768) await expect(page.getByRole("banner")).toBeHidden();
   const link = page.getByRole("main").locator('a[href="?skill=skill-1"]');
   const name = "Spanish";
   await link.press("Enter");

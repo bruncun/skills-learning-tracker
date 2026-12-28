@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="text-xl font-semibold">{title}</h2>
       {children}
     </section>
   );
@@ -30,7 +30,7 @@ export default function AccessibilityPage() {
       </header>
       <Main className="flex flex-col gap-10 pt-4 pb-16">
         <div>
-          <h1 className="text-3xl font-bold">Accessibility</h1>
+          <h1 className="text-3xl font-semibold">Accessibility</h1>
           <p className="mt-2 text-text-secondary">
             SkillTrack is meant to work for everyone, including with a keyboard, a screen reader, bigger text, stronger colors or less movement. The aim is WCAG 2.2, level AA.
           </p>

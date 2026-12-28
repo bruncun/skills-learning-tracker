@@ -87,7 +87,7 @@ export function AuthForm({
                   type="button"
                   aria-label={reveal ? "Hide password" : "Show password"}
                   onClick={() => setReveal(!reveal)}
-                  className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-lg text-text-secondary"
+                  className="btn btn-bare btn-icon absolute top-0.5 right-0.5"
                 >
                   {reveal ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
@@ -99,7 +99,7 @@ export function AuthForm({
       })}
       <p role="alert" className="rounded-xl bg-error/10 px-4 py-3 text-sm text-error empty:hidden">{result.error}</p>
       <p role="status" className="rounded-xl bg-accent-subtle px-4 py-3 text-sm empty:hidden">{result.message}</p>
-      <button type="submit" disabled={pending} className="btn btn-primary min-h-12 disabled:opacity-60">
+      <button type="submit" disabled={pending} className="btn btn-primary btn-lg disabled:opacity-60">
         {pending ? "Working…" : submitLabel}
       </button>
     </form>

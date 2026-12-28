@@ -12,7 +12,7 @@ const SHAPE: Shape = {
   name: "Guest",
   headline: "You've already practiced today.",
   skills: 6,
-  sessions: 7,
+  sessions: 13,
   todays: 4,
   streaks: [true, true, true, false, true, true],
   streak: { current: 8, longest: 8, status: "active" },

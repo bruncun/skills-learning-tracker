@@ -4,7 +4,7 @@ import { CalendarDays, Layers, Plus, Share, Sun } from "lucide-react";
 import { useState } from "react";
 import { formatDuration } from "@/lib/duration";
 import { friendlyDay, plural } from "@/lib/format";
-import { thisWeek, total } from "@/lib/stats";
+import { total } from "@/lib/stats";
 import type { Tab } from "@/lib/tab";
 import { AccountMenu } from "./account-menu";
 import { MonthCalendar } from "./month-calendar";
@@ -13,8 +13,10 @@ import { NextUp } from "./next-up";
 import { YourWeek } from "./your-week";
 import { NewSession } from "./new-session";
 import { TimerBar } from "./timer";
-import { EmptyCard, FirstName, Main, SessionList, StreakCount, WeekDots } from "./parts";
-import { SkillRow } from "./skill-cards";
+import { EmptyCard, FirstName, Main, SessionList, Stat, StreakCount } from "./parts";
+import { SkillRow } from "./skill-row";
+import { SkillScroller } from "./skill-scroller";
+import { SignUp } from "./top-bar";
 import type { ViewProps } from "./views";
 
 const TABS = [
@@ -29,14 +31,6 @@ export function MobileDashboard(props: ViewProps) {
   const onDay = sessions.filter((s) => s.practiced_on === day);
   const todays = sessions.filter((s) => s.practiced_on === today);
 
-  const skillRows = (
-    <ul className="flex flex-col gap-3">
-      {skills.map((skill) => (
-        <SkillRow key={skill.id} {...props} skill={skill} />
-      ))}
-    </ul>
-  );
-
   function go(next: Tab) {
     props.onTab(next);
     window.scrollTo(0, 0);
@@ -44,39 +38,42 @@ export function MobileDashboard(props: ViewProps) {
 
   return (
     <div>
-      <Main className="@container flex flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
+      <Main className={`@container flex flex-col gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] ${props.timer ? "pb-44" : "pb-28"}`}>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-semibold">{tab === "today" ? <>Hi, <FirstName name={name} /></> : tab === "skills" ? "Skills" : "History"}</h1>
+            {props.guest && <p className="text-xs text-text-secondary">Made-up data. Change anything.</p>}
+          </div>
+          {props.guest && <SignUp />}
           <AccountMenu name={name} guest={props.guest} onDisplay={props.onDisplay} onExport={props.onExport} onSignOut={props.onSignOut} />
         </div>
 
         {tab === "today" && (
           <>
-            <section aria-label="Streak" className="card relative flex flex-col items-center gap-4 bg-linear-to-b from-streak/20 to-transparent to-70% p-6 text-center">
+            <section aria-label="Streak" className="card relative flex flex-col gap-3 tinted p-4 [--tint:var(--color-streak)]">
               {props.onShare && (
-                <button type="button" aria-label="Share your progress" className="round-button absolute top-2 right-2 text-text-secondary" onClick={props.onShare}>
+                <button type="button" aria-label="Share your progress" className="btn btn-bare btn-icon absolute top-1.5 right-1.5" onClick={props.onShare}>
                   <Share className="size-5" />
                 </button>
               )}
-              <StreakCount streak={streak} size="text-7xl" />
-              <p className="text-text-secondary">{headline}</p>
-              <WeekDots sessions={sessions} today={today} />
+              <div className="flex items-end justify-between pr-12">
+                <StreakCount streak={streak} size="text-5xl leading-none" />
+                <dl><Stat term="Today"><CountUp value={total(todays)} as="duration" /></Stat></dl>
+              </div>
+              <p className="text-sm text-text-secondary">{headline}</p>
             </section>
             <NextUp {...props} className="p-4" />
-            <dl className="grid grid-cols-2 gap-3">
-              {[
-                ["Today", total(todays)] as const,
-                ["This week", total(thisWeek(sessions, today))] as const,
-              ].map(([term, minutes]) => (
-                <div key={term} className="card p-4">
-                  <dt className="text-sm text-text-secondary">{term}</dt>
-                  <dd className="font-heading text-2xl font-bold whitespace-nowrap tabular-nums @max-[19rem]:text-xl"><span data-mask="text"><CountUp value={minutes} as="duration" /></span></dd>
-                </div>
-              ))}
-            </dl>
-            <h2 className="mt-2 text-lg font-bold">Tap a skill to log</h2>
-            {skillRows}
             <YourWeek {...props} className="p-4" />
+            <SkillScroller
+              id="skills-title"
+              title="Skills"
+              count={skills.length}
+              columns={1}
+              className="p-4 pt-3 pb-2"
+              action={<button type="button" className="btn btn-quiet btn-sm" onClick={() => go("skills")}>See all</button>}
+            >
+              {skills.map((skill) => <SkillRow key={skill.id} {...props} skill={skill} />)}
+            </SkillScroller>
           </>
         )}
 
@@ -85,8 +82,10 @@ export function MobileDashboard(props: ViewProps) {
             <p className="text-text-secondary">
               <span data-mask="text">{plural(skills.length, "skill")}</span> · <span data-mask="text">{formatDuration(total(sessions))}</span> practiced · best streak <span data-mask="text">{plural(streak.longest, "day")}</span>
             </p>
-            {skillRows}
-            <button type="button" className="btn btn-quiet min-h-12" onClick={props.onAddSkill}>
+            <ul className="card p-1.5">
+              {skills.map((skill) => <SkillRow key={skill.id} {...props} skill={skill} />)}
+            </ul>
+            <button type="button" className="btn btn-quiet" onClick={props.onAddSkill}>
               <Plus className="size-4" aria-hidden /> Add skill
             </button>
           </>
@@ -95,7 +94,7 @@ export function MobileDashboard(props: ViewProps) {
         {tab === "history" && (
           <>
             <MonthCalendar sessions={sessions} today={today} selected={day} onSelect={setDay} />
-            <h2 className="mt-2 flex items-baseline justify-between text-lg font-bold">
+            <h2 className="mt-2 flex items-baseline justify-between text-lg font-medium">
               {friendlyDay(day, today)}
               <span data-mask="text" className="text-sm font-medium text-text-secondary">{onDay.length ? formatDuration(total(onDay)) : ""}</span>
             </h2>
@@ -108,27 +107,26 @@ export function MobileDashboard(props: ViewProps) {
         )}
       </Main>
 
-      {/* thumb-reach navigation, with logging as the main action */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
-        {props.timer ? (
-          <TimerBar {...props.timer} className="absolute inset-x-4 -top-18 h-14 pr-1.5" />
-        ) : (
-          <NewSession floating onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
-        )}
-        <nav aria-label="Sections" className="grid grid-cols-3">
+      {/* thumb-reach navigation, floating clear of the browser's own bar, with logging as the main action */}
+      <div className="dock flex flex-col gap-2">
+        {props.timer && <TimerBar {...props.timer} className="glass h-13" />}
+        <div className="flex gap-2">
+        <nav aria-label="Sections" className="glass grid flex-1 grid-cols-3 rounded-full p-1">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
               aria-current={tab === id ? "page" : undefined}
               onClick={() => go(id)}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold -outline-offset-4 aria-[current]:picked ${tab === id ? "text-accent" : "text-text-secondary"}`}
+              className={`flex min-h-13.5 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-semibold -outline-offset-2 aria-[current]:picked ${tab === id ? "bg-accent/12 text-accent" : "text-text-secondary"}`}
             >
-              <Icon className="size-6" aria-hidden />
+              <Icon className="size-5" aria-hidden />
               {label}
             </button>
           ))}
         </nav>
+        <NewSession floating timer={props.timer} onStart={() => props.onStartTimer()} onLog={() => props.onLog()} />
+        </div>
       </div>
     </div>
   );

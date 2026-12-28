@@ -32,7 +32,7 @@ describe("logging a session", () => {
     const { onSave, onClose, user } = open();
     await user.click(screen.getByLabelText("Spanish"));
     await user.type(screen.getByLabelText("How long?"), "1h 30m");
-    await user.click(screen.getByRole("button", { name: "+ Add a note" }));
+    await user.click(screen.getByRole("button", { name: "Add a note" }));
     await user.type(screen.getByLabelText("Notes"), "  Verbs  ");
     await user.click(screen.getByRole("button", { name: "Log 1h 30m" }));
     expect(onSave).toHaveBeenCalledWith({

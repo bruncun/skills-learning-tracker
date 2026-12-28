@@ -6,12 +6,12 @@ A practice journal for any skill. Log a session in seconds, keep a streak going,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-dark.webp">
-  <img src="docs/images/desktop-light.webp" alt="Desktop dashboard with an 8-day streak, a year-long practice heatmap, skill cards with goal rings, and recent sessions">
+  <img src="docs/images/desktop-light.webp" alt="Desktop dashboard with an 8-day streak, what to practice next, the week in a chart, skills with goal rings, a year-long practice heatmap, and recent sessions">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp">
-  <img src="docs/images/phone-light.webp" alt="Three phone screens: the Today tab with the streak, the History tab with a month calendar, and the Log past session sheet">
+  <img src="docs/images/phone-light.webp" alt="Three phone screens: the Today tab with the streak, what to practice next and the week, the History tab with a month calendar, and the Log past session sheet">
 </picture>
 
 <picture>
@@ -62,9 +62,9 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 **The problem:** Show at a glance whether I'm keeping up, without digging through skills one by one.
 
-**The approach:** The overall streak and a year-long heatmap sit at the top, with skill cards and recent sessions below. Skills with a goal get a progress ring.
+**The approach:** A grid of tiles, each about the size of what it holds. Today comes first: the overall streak and what to practice next. Then the week, as a chart and in words, then your skills, and the past year last. Skills scroll sideways and recent sessions scroll down inside their own tiles, so nothing makes the page longer. Skills with a goal get a progress ring.
 
-**Why:** Claude suggested leading with the streak instead of one featured skill, and I agreed. My bigger push was on layout. The first redesign felt like one responsive page, not something designed for each device. Phones now have their own version with tabs and a month calendar.
+**Why:** Claude suggested leading with the streak instead of one featured skill, and I agreed. My bigger push was on layout. The first redesign felt like one responsive page, not something designed for each device. Phones now have their own version with tabs and a month calendar. Later, with every feature in, each one had become another full-width row to scroll past, so I asked for a compact grid that uses the space at the top.
 
 ### Session logging
 
@@ -76,6 +76,10 @@ Claude wrote the code and suggested many of the starting points. These are the c
 
 ### Other design choices
 
+- **Few lines.** Once everything fit on one screen, the outlines, shadows and dark headings made it feel busy. Tiles are now quiet shapes with no lines around them, lifted off the page by the lightest shadow. Darker surfaces and deeper shadows are kept for what you can press or what floats, so they mean something. I also tried filling them with bold color, but then everything competed. So the tiles stay calm and the data brings the energy: the flame, the goal rings, the week's bars and the calendar are in full color. Skills and sessions are the same kind of row, so they look and behave alike.
+- **One set of buttons.** They had grown into many shapes and sizes. Now actions are rounded rectangles, choices are pills, and everything in the floating bars is round.
+- **One place for a streak at risk.** "Your week" and "Practice next" both warned about it. Now only "Practice next" does, with the buttons to act on it.
+- **Floating bars.** Safari on iOS 26 lets a page run behind its own glass controls, and bars stuck to the edges looked clipped there. The navigation, the main button and pop-ups now float inside the page, and the demo notice is part of the top bar instead of a banner.
 - **The loading state matches the page.** The first version was a rough outline and everything shifted when the data arrived. Now the placeholder uses the real layout, including the tab you were on.
 - **Things stay put.** Opening a dialog doesn't push the page sideways, calendars keep the same height every month, and refreshing keeps your place.
 - **Nothing waits on the database.** Every change shows right away. If one doesn't save, it's taken back and you can try again. An earlier version held the form open with "Saving…", and that felt worse.
@@ -151,7 +155,7 @@ To be more trusting of the implementation.
 - Text with a number that isn't in your data is dropped, and the app's own words take its place.
 - The app also writes a plain version of everything. You see that one when AI fails or has reached its limit, and in the demo, which sends nothing. The hours in a milestone message are counted by the app. AI writes the insight after them ahead of time, once a skill is within 10 hours, so it is there the moment you log.
 - I wanted the project to stay free, so it uses an open model on the credit Vercel includes each month. An answer is kept for a day and used again until your practice changes. The database counts requests: 3 a day for each person and 40 for everyone together.
-- While AI writes, a placeholder of about the same size holds its place.
+- While AI writes, a placeholder holds its place. The tiles have room for the longest answer the app accepts, so nothing moves when it arrives.
 
 **What came out of building it:** In an early test with two short notes, the model described a difficulty that wasn't in them. Now it gets days and times instead of notes, and its numbers are checked against them. It can still get something wrong, and the page says so. A cache alone also didn't limit cost, because failed requests and requests at the same moment got around it. That is why the database does the counting.
 
@@ -170,7 +174,7 @@ To be more trusting of the implementation.
 
 ### Animations
 
-**What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak shows a flame with sparks instead. When a page opens, the calendar lights up in a wave. Skill cards lift under the pointer and give a little when pressed.
+**What it does:** Logging a session fills the goal ring from where it was, counts up the streak and totals, and lights today's flame. The confirmation draws a checkmark, and extending a streak shows a flame with sparks instead. When a page opens, the calendar lights up in a wave. A skill's or session's round picture grows a little under the pointer, and the row keeps its size, so nothing around it moves.
 
 **How it works:** Mostly CSS, with a small component that counts numbers ([`motion.tsx`](src/components/motion.tsx)) and no animation library. Nothing else on the page shifts while they play, and nothing makes you wait. With reduced motion on, every change is instant.
 

@@ -30,7 +30,7 @@ export function DisplaySettings() {
         <dl aria-label="Shortcuts in the app" className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm max-md:hidden">
           {SHORTCUTS.map(([key, does]) => (
             <div key={key} className="flex items-center gap-3">
-              <dt><kbd className="font-heading flex size-7 items-center justify-center rounded-md border border-border font-bold uppercase">{key}</kbd></dt>
+              <dt><kbd className="font-heading flex size-7 items-center justify-center rounded-md bg-rest font-semibold uppercase in-data-[contrast=more]:border in-data-[contrast=more]:border-border">{key}</kbd></dt>
               <dd className="text-text-secondary">{does}</dd>
             </div>
           ))}

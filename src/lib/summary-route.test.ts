@@ -90,6 +90,11 @@ describe("asking for a summary", () => {
     gateway.mockImplementationOnce(() => reply(JSON.stringify({ week: "2h 30m in all.", pattern: "You did 77 sessions.", nudge: "Try 15 minutes.", questions: { Guitar: "Ready for 99 more?" } })));
     expect(await (await POST()).json()).toEqual({ week: "2h 30m in all.", pattern: "", nudge: "Try 15 minutes.", questions: {}, milestones: {} });
   });
+  it("keeps the whole sentences that fit their tile", async () => {
+    const long = "You like to start the week early and keep it going, one short session after another, until the weekend comes around.";
+    gateway.mockImplementation(() => reply(JSON.stringify({ ...coaching, week: `Going well. You start early. ${long}`, pattern: long })));
+    expect(await (await POST()).json()).toMatchObject({ week: "Going well. You start early.", pattern: "" });
+  });
   it("fails when the gateway does or the answer can't be used, and can be asked again", async () => {
     gateway
       .mockImplementationOnce(() => Response.json({}, { status: 500 }))

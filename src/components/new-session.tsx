@@ -19,12 +19,12 @@ export function NewSession({ timer, onStart, onLog, floating }: { timer?: Active
   return (
     <DropdownMenu.Root modal={false}>
       {floating ? (
-        <DropdownMenu.Trigger aria-label="New session" className="absolute -top-18 right-4 rounded-full">
-          <span className="btn btn-primary size-14 rounded-full px-0"><Plus className="size-7" strokeWidth={2.5} /></span>
+        <DropdownMenu.Trigger aria-label="New session" className="shrink-0 rounded-full">
+          <span className="btn btn-primary btn-pill size-16 px-0"><Plus className="size-7" /></span>
         </DropdownMenu.Trigger>
       ) : (
-        <DropdownMenu.Trigger className="shrink-0">
-          <span className="btn btn-primary"><Plus className="size-4" strokeWidth={3} aria-hidden /> New session</span>
+        <DropdownMenu.Trigger className="shrink-0 rounded-full">
+          <span className="btn btn-primary btn-pill"><Plus className="size-4" aria-hidden /> New session</span>
         </DropdownMenu.Trigger>
       )}
       <MenuContent>
@@ -68,10 +68,10 @@ export function StartTimerDialog({ skills, sessions, onStart, onClose }: { skill
               onPointerMove={(event) => {
                 if (event.pointerType === "mouse" && document.activeElement !== event.currentTarget) event.currentTarget.focus({ preventScroll: true });
               }}
-              className="group flex min-h-14 w-full items-center gap-3 px-3 text-left outline-2 outline-transparent focus:bg-bg-tertiary"
+              className="group flex min-h-14 w-full items-center gap-3 px-3 text-left outline-2 outline-transparent focus:bg-rest"
             >
               <Dot color={skill.color} />
-              <span className="min-w-0 flex-1 truncate font-semibold">{skill.name}</span>
+              <span className="min-w-0 flex-1 truncate font-medium">{skill.name}</span>
               <TimerIcon className="size-5 shrink-0 text-text-secondary group-focus:text-accent" aria-hidden />
             </button>
           </li>

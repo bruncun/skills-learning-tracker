@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
+import { ROOM } from "../src/lib/summary";
 
 /** Fresh account each time, so tests never see each other's data. */
 async function signUp(page: Page, prefix = "") {
@@ -142,6 +143,64 @@ test("the demo comes from the server until it is changed, then keeps the changes
   await expect(today).toHaveText(total!);
 });
 
+test("bars float clear of the screen's edges, at the bottom of the page too", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "about Safari on iPhones");
+  for (const path of ["/guest", "/guest?skill=skill-1"]) {
+    await page.goto(path);
+    // this browser doesn't call itself a phone, so the server sends the desktop page first
+    await expect(page.getByRole("banner")).toBeHidden();
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const { edges, covered } = await page.evaluate(() => {
+      const visible = [...document.querySelectorAll<HTMLElement>("body *")].filter((e) => e.checkVisibility());
+      const bars = visible.filter((e) => ["fixed", "sticky"].includes(getComputedStyle(e).position) && e.getBoundingClientRect().height > 1 && getComputedStyle(e).pointerEvents !== "none");
+      const top = Math.min(...bars.map((e) => e.getBoundingClientRect().top));
+      const last = Math.max(...visible.filter((e) => e.matches("main .card, main button")).map((e) => e.getBoundingClientRect().bottom));
+      return {
+        edges: bars.map((e) => e.getBoundingClientRect()).filter((b) => b.left < 8 || b.top < 8 || innerWidth - b.right < 8 || innerHeight - b.bottom < 8).length,
+        covered: last > top,
+      };
+    });
+    expect({ edges, covered }, path).toEqual({ edges: 0, covered: false });
+  }
+});
+
+test("a long history scrolls inside its tile", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones list one day at a time");
+  await page.goto("/guest");
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  const rows = page.getByRole("region", { name: "Recent sessions" }).getByRole("listitem");
+  const shown = await rows.count();
+  await page.getByRole("button", { name: "Show more" }).click();
+  expect(await rows.count()).toBeGreaterThan(shown);
+  expect(await height()).toBe(before);
+});
+
+test("more skills go to the side, not down the page", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the button to add one is on another tab");
+  await page.goto("/guest");
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  for (const name of ["Piano", "Chess", "Drawing"]) {
+    await page.getByRole("button", { name: "Add skill" }).click();
+    await page.getByLabel("What are you learning?").fill(name);
+    await page.getByRole("dialog").getByRole("button", { name: "Add skill" }).click();
+    await expect(page.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
+  }
+  expect(await height()).toBe(before);
+  // sideways only, and pointing at one moves nothing
+  const list = page.getByRole("region", { name: "Skills" }).getByRole("list");
+  const size = () => list.evaluate((el) => [el.scrollHeight - el.clientHeight, el.getBoundingClientRect().height, getComputedStyle(el).overflowY]);
+  const still = await size();
+  expect(still[0]).toBe(0);
+  await list.getByRole("listitem").last().hover();
+  await page.waitForTimeout(300);
+  expect(await size()).toEqual(still);
+  await page.getByRole("button", { name: "Earlier skills" }).click();
+  await expect(page.getByRole("main").getByRole("link", { name: "Spanish" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Earlier skills" })).toBeDisabled();
+});
+
 test("forms open without the page going away", async ({ page }) => {
   await page.goto("/guest");
   await page.evaluate(() => {
@@ -162,6 +221,9 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   await page.goto("/guest");
   await expect(week).toContainText(/\d days? of practice (this|last) week/);
   expect(asked).toHaveLength(0); // the demo sends nothing
+  // a streak that ends today is said once, where it can be kept
+  await expect(page.getByRole("region", { name: "Practice next" }).filter({ visible: true })).toContainText(/Practice \w+ today/);
+  await expect(week).not.toContainText("streak");
 
   await signUp(page);
   await addSkill(page, "Piano");
@@ -180,6 +242,39 @@ test("AI writes about the week, and the app does when it can't", async ({ page }
   await page.reload();
   await expect(week.getByText("1 day of practice this week")).toBeVisible();
   await expect(week).not.toContainText("stand-in");
+});
+
+test("nothing moves when AI's words arrive, however long", async ({ page }) => {
+  const words = (length: number) => "You kept a steady rhythm across several skills and one of them took most of your time while two others waited for their turn at the weekend, as they did before.".slice(0, length);
+  let arrive = () => {};
+  const asked = new Promise<void>((done) => (arrive = done));
+  await page.route("**/api/summary", async (route) => {
+    await asked;
+    await route.fulfill({ json: { week: words(ROOM.week), pattern: words(ROOM.pattern), nudge: words(ROOM.nudge), questions: {}, milestones: {} } });
+  });
+  const layout = () => page.locator("main h2, main li").filter({ visible: true }).evaluateAll((all) => all.map((element) => Math.round(element.getBoundingClientRect().y)));
+  const written = page.getByText("Written by AI").filter({ visible: true });
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill("demo@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("practice");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/dashboard");
+  await expect(written).toBeHidden();
+  const before = await layout();
+  arrive();
+  await expect(written).toBeVisible();
+  expect(await layout()).toEqual(before);
+});
+
+test("the demo says so, with a timer running too", async ({ page }) => {
+  await page.goto("/guest");
+  const notice = page.getByText("Made-up data. Change anything.").filter({ visible: true });
+  await expect(notice).toBeVisible();
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByRole("menuitem", { name: "Start timer" }).click();
+  await page.getByRole("button", { name: "Start a Spanish timer" }).filter({ visible: true }).last().click();
+  await expect(page.getByRole("button", { name: "Finish and log" })).toBeVisible();
+  await expect(notice).toBeVisible();
 });
 
 test("a milestone comes with what AI wrote ahead", async ({ page }) => {
