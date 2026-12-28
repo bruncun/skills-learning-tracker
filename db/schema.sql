@@ -28,8 +28,7 @@ create table public.sessions (
 
 create table public.preferences (
   user_id text primary key default auth.user_id(),
-  theme text not null default 'system' check (theme in ('system', 'light', 'dark')),
-  dashboard_layout jsonb not null default '{}'::jsonb
+  theme text not null default 'system' check (theme in ('system', 'light', 'dark'))
 );
 
 create index skills_user_idx on public.skills (user_id);

@@ -6,8 +6,11 @@ import { friendlyDay, plural, weekdayLetter } from "@/lib/format";
 import { thisWeek, total } from "@/lib/stats";
 import { onPlainClick, skillUrl } from "@/lib/skill-url";
 import { type Streak, streakFor } from "@/lib/streaks";
-import { ProgressRing } from "./ui";
+import { Dot, ProgressRing } from "./ui";
 import type { ViewProps } from "./views";
+
+/** For greetings. Masked while the name isn't known. */
+export const FirstName = ({ name }: { name: string }) => <span data-mask={name ? undefined : "text"}>{name.split(" ")[0] || "there"}</span>;
 
 export function StreakCount({ streak, size = "text-6xl" }: { streak: Streak; size?: string }) {
   return (
@@ -95,7 +98,7 @@ export function SkillCard(props: SkillProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-lg font-bold">
-            <span aria-hidden data-mask="shape" className="size-3 shrink-0 rounded-full" style={{ background: skill.color }} />
+            <Dot color={skill.color} />
             <a href={skillUrl(skill.id)} onClick={onPlainClick(() => props.onOpenSkill(skill.id))} className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-[1.1875rem] focus-visible:after:outline-2 focus-visible:after:outline-accent">
               <span data-mask="text">{skill.name}</span>
             </a>

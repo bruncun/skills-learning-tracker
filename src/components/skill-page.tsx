@@ -16,6 +16,7 @@ import { goalFor, GoalRing, ROW, Stat, tint } from "./parts";
 import { TimerBar } from "./timer";
 import { TopBar } from "./top-bar";
 import { TrendChart } from "./trend-chart";
+import { Dot, EmptyCard, ShowMore } from "./ui";
 import type { ViewProps } from "./views";
 
 /** Everything about one skill. The same page on phones and desktop, with a layout for each. */
@@ -53,7 +54,7 @@ export function SkillPage({ skill, ...props }: ViewProps & { skill: Skill }) {
           </a>
           <div className="flex items-center justify-between gap-4">
             <h1 className="flex min-w-0 items-center gap-3 text-2xl font-bold">
-              <span aria-hidden data-mask="shape" className="size-4 shrink-0 rounded-full" style={{ background: skill.color }} />
+              <Dot color={skill.color} className="size-4" />
               <span data-mask="text" className="min-w-0 break-words">{skill.name}</span>
             </h1>
             <div className="flex shrink-0 gap-3">
@@ -205,7 +206,7 @@ function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen
           {day && <button type="button" className="btn btn-quiet text-sm" onClick={() => setDay(null)}>Show all</button>}
         </div>
         {picked.length === 0 ? (
-          <p className="card p-6 text-center text-text-secondary">No practice on this day.</p>
+          <EmptyCard>No practice on this day.</EmptyCard>
         ) : (
           <ul className="card divide-y divide-border-subtle overflow-hidden">
             {picked.slice(0, shown).map((session) => (
@@ -227,9 +228,7 @@ function History({ own, today, onOpen }: { own: Session[]; today: string; onOpen
             ))}
           </ul>
         )}
-        {picked.length > shown && (
-          <button type="button" className="btn btn-quiet self-center" onClick={() => setShown(shown + 20)}>Show more</button>
-        )}
+        {picked.length > shown && <ShowMore onClick={() => setShown(shown + 20)} />}
       </section>
     </>
   );

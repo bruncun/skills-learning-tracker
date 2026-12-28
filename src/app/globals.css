@@ -162,6 +162,10 @@ button:disabled { cursor: default; }
   &:hover { background: var(--color-bg-tertiary); }
 }
 
+@utility round-button { @apply flex size-11 shrink-0 items-center justify-center rounded-full; }
+@utility menu-item { @apply flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-highlighted:bg-bg-tertiary; }
+@utility field-label { @apply mb-2 block text-sm font-semibold; }
+
 /* a selectable pill wrapping a visually hidden radio or checkbox */
 @utility chip {
   display: inline-flex;
