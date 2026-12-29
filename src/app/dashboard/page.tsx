@@ -39,7 +39,7 @@ async function drawDashboard(visitor: Visitor) {
 async function readCoaching(practice: Practice, today: string) {
   const described = describePractice(practice, today);
   if (!described) return null;
-  return findCoaching(practice.id, described).catch((error) => {
+  return findCoaching(practice.id, described, today).catch((error) => {
     reportOnServer(error, "read a saved summary");
     return null;
   });

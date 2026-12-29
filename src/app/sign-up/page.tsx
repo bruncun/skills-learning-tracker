@@ -23,6 +23,7 @@ export default function SignUpPage() {
           { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
         ]}
       />
+      <p className="text-sm text-text-secondary">AI writes your insights from your skills, goals and practice times, never your notes.</p>
     </AuthPage>
   );
 }

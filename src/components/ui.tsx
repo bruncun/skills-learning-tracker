@@ -28,7 +28,7 @@ export function Modal({ title, wide, onClose, children }: { title: string; wide?
               event.preventDefault();
               focusOpener(opener);
             }}
-            className={`card sheet @container max-h-[92dvh] w-full overflow-y-auto p-6 outline-none max-md:rounded-[1.75rem] ${wide ? "max-md:max-w-md md:max-w-3xl" : "max-w-md"}`}
+            className={`card sheet @container max-h-[92dvh] w-full scroll-pb-24 overflow-y-auto p-6 outline-none max-md:rounded-[1.75rem] ${wide ? "max-md:max-w-md md:max-w-3xl" : "max-w-md"}`}
           >
             <div className="mb-5 flex items-center justify-between gap-4">
               <Dialog.Title className="font-heading text-lg font-semibold">{title}</Dialog.Title>

@@ -17,7 +17,7 @@ export async function POST() {
 
     const credential = (await headers()).get("x-vercel-oidc-token") ?? process.env.AI_GATEWAY_API_KEY;
     if (!credential) throw new Error("no credential for the AI gateway");
-    const coaching = await savedCoaching(session.id, practice, async () => {
+    const coaching = await savedCoaching(session.id, practice, today, async () => {
       const claim = await claimSummary(session); // only a new answer counts towards the limits
       if (claim !== "ok") throw new UsedUp(claim);
       return writeCoaching(practice, data.skills, credential);

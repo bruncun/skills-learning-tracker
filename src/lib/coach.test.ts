@@ -12,35 +12,46 @@ const days = (...ago: number[]) => ago.map((d) => on("Spanish", d));
 describe("the week", () => {
   const week = (sessions: Session[], day = today) => coachingFor({ skills, sessions }, day).week;
 
-  it("says how often, on what, and which streak is at risk", () => {
-    expect(week([on("Spanish", 0, 60), on("Spanish", 3, 75), on("Guitar", 1), on("Guitar", 2)])).toBe(
-      "4 days of practice this week, most of it Spanish (2h 15m).", // Guitar's streak ends tonight, which the nudge says
-    );
+  // a Thursday, so four days of this week and the same four of the last one, 7 to 10 days ago
+  it("compares with last week by the same day, which the chart doesn't show", () => {
+    expect(week([on("Spanish", 0, 60), on("Guitar", 1, 90), on("Guitar", 7, 60), on("Spanish", 5, 500)])).toBe("You're 1h 30m ahead of this point last week, with Spanish up the most.");
+    expect(week([on("Spanish", 0), on("Spanish", 8, 90)])).toBe("You're 1h behind this point last week. One longer session would close the gap.");
+    expect(week([on("Spanish", 0), on("Spanish", 8, 300)])).toMatch(/^You're 4h 30m behind .+ A short session today is a good start\.$/);
+    expect(week([on("Spanish", 0), on("Spanish", 8)])).toBe("You're right where you were at this point last week.");
   });
-  it("names no favorite when the time is shared", () => {
-    expect(week([on("Spanish", 0), on("Guitar", 1)])).toBe("2 days of practice this week, 1h in all.");
-  });
-  it("mentions a skill left for a few days", () => {
-    expect(week([on("Spanish", 0), on("Guitar", 4), on("Guitar", 9)])).toBe("1 day of practice this week, all of it Spanish (30m). Guitar has been waiting since Sunday.");
-    expect(week([on("Spanish", 0), on("Guitar", 9), on("Guitar", 10)])).toMatch(/Guitar has been waiting since Mar 10\.$/);
+  it("knows a first week from a return", () => {
+    expect(week([on("Spanish", 0)])).toMatch(/^This is your first week/);
+    expect(week([on("Spanish", 0), on("Spanish", 20)])).toMatch(/^You're back after a week off/);
   });
   it("looks at last week until there is practice in this one, and leaves out the future", () => {
-    expect(week([on("Spanish", 5), on("Spanish", -1)])).toMatch(/^1 day of practice last week, all of it Spanish/);
+    expect(week([on("Spanish", 5), on("Spanish", -1)])).toMatch(/^Spanish got the most time last week/);
     expect(week(days(30))).toBe("You last practiced on Feb 17. A short session today is enough to start again.");
     expect(week([])).toBe("");
   });
 });
 
-describe("the habit", () => {
-  const pattern = (sessions: Session[]) => coachingFor({ skills, sessions }, today).pattern;
+describe("a skill's habit", () => {
+  const pattern = (...ago: number[]) => coachingFor({ skills, sessions: days(...ago) }, today).patterns.Spanish;
 
-  it("suggests something that fits the habit", () => {
-    expect(pattern(days(4, 5, 11, 12, 1))).toMatch(/^Weekends are when/); // Sundays and Saturdays
-    expect(pattern(days(0, 1, 2, 3, 6))).toMatch(/^Weekdays are when/);
-    expect(pattern(days(0, 1, 2, 3, 4, 5, 6))).toMatch(/as often on weekdays/);
+  it("finds what stands out in twelve weeks", () => {
+    expect(pattern(0, 1, 2, 3, 40)).toBe("You practiced on 4 of the last 14 days, up from 0 in the 14 before. Short sessions will keep that going.");
+    expect(pattern(0, 1, 30, 31, 32)).toBe("You practice in bursts, with up to 4 weeks in between. One fixed day a week would bridge the gaps.");
+    expect(pattern(20, 21, 22, 23, 24)).toMatch(/^You practice in bursts, with up to 2 weeks/); // the break that isn't over counts
+    expect(pattern(0, 7, 14, 21, 26)).toBe("Thursday is your day: 4 of your last 5 practice days. A second fixed day would build on it.");
+    expect(pattern(0, 3, 6, 9, 12, 15, 18, 21, 24, 27)).toMatch(/^You practice about every 3 days, without long breaks/);
   });
   it("waits for enough practice", () => {
-    expect(pattern(days(0, 1, 2, 3))).toBe("");
+    expect(coachingFor({ skills, sessions: days(0, 1, 2, 3, 90) }, today).patterns).toEqual({});
+  });
+});
+
+describe("the question", () => {
+  const ask = (day: string) => coachingFor({ skills, sessions: [] }, day).questions;
+
+  it("stays for a week, from Monday to Sunday, and differs between skills", () => {
+    expect(ask("2026-03-16")).toEqual(ask("2026-03-22"));
+    expect(ask("2026-03-23")).not.toEqual(ask("2026-03-22"));
+    expect(ask(today).Spanish).not.toBe(ask(today).Guitar);
   });
 });
 

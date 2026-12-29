@@ -131,9 +131,9 @@ const ai = ({ messages }) => {
   const bySkill = (list, text) => Object.fromEntries(list.map((skill) => [skill.name, text(skill)]));
   const answer = {
     week: `Made up by the stand-in. This week has ${week.time} in it.`,
-    pattern: "The stand-in noticed something. It suggests 15 minutes tomorrow.",
     nudge: "The stand-in would keep this streak going.",
-    questions: bySkill(skills, ({ name }) => `What did AI want to know about ${name}?`),
+    patterns: bySkill(skills.filter((skill) => skill.enoughForPattern), ({ name }) => `The stand-in noticed something about ${name}. It suggests 15 minutes tomorrow.`),
+    questions: bySkill(skills, ({ name }) => `What did AI ask about ${name}?`),
     milestones: bySkill(skills.filter((skill) => skill.milestoneSoon), ({ started }) => `Made up by the stand-in: you started in ${started}.`),
   };
   return { json: { choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }] } };
